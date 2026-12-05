@@ -101,11 +101,11 @@ jobs:
           repo, tag, size, build = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
           fuente = {
             "name": "Lumetra", "identifier": "com.andres.lumetra.fuente",
-            "subtitle": "LiDAR · Satélite · IA para el campo",
+            "subtitle": "Agricultura de precisión con LiDAR, satélite e IA",
             "website": f"https://github.com/{repo}",
             "apps": [{
               "name": "Lumetra", "bundleIdentifier": "com.andres.lumetra",
-              "developerName": "Andrés · MANDingeniería", "subtitle": "LiDAR · Satélite · IA para el campo",
+              "developerName": "Andrés Felipe Narváez Perdomo", "subtitle": "Agricultura de precisión con LiDAR, satélite e IA",
               "localizedDescription": "Herramienta de campo para ingeniería agrícola: árboles y CO2 con LiDAR, NDVI satelital, diagnóstico con IA, lotes, suelos y riego.",
               "iconURL": f"https://raw.githubusercontent.com/{repo}/main/ios/LidarAgro/Assets.xcassets/AppIcon.appiconset/icon.png",
               "tintColor": "1E7542",
