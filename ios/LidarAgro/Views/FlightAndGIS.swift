@@ -102,7 +102,7 @@ struct FlightPlannerView: View {
             }
             if let l = lot, l.boundary.count >= 3 {
                 Section {
-                    ShareLink(item: GISExport.kmlMission(lot: l, spacing: espaciado, altitude: altura)) {
+                    ExportButton(single: { GISExport.kmlMission(lot: l, spacing: espaciado, altitude: altura) }) {
                         Label("Exportar KML (límite + líneas) para DJI Pilot 2", systemImage: "square.and.arrow.up")
                     }
                 } footer: {

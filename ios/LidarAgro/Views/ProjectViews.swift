@@ -89,11 +89,9 @@ struct ProjectDetailView: View {
                 NavigationLink { ResultsImportView(project: project) } label: { Label("Importar resultados del análisis", systemImage: "square.and.arrow.down") }
                 NavigationLink { PointCloudViewer() } label: { Label("Visor de nubes (LAS/PLY)", systemImage: "cube.transparent.fill") }
                 NavigationLink { MeasureMapView() } label: { Label("Medir distancia y área en el mapa", systemImage: "ruler") }
-                Menu {
-                    ShareLink(items: GISExport.shapefilePoints(trees: trees, name: project.name)) { Text("Shapefile de árboles") }
-                    ShareLink(items: GISExport.shapefileLots(lots: lots, name: project.name)) { Text("Shapefile de lotes") }
-                    ShareLink(item: GISExport.kml(lots: lots, trees: trees, name: project.name)) { Text("KML (Google Earth)") }
-                } label: { Label("Exportar a SIG (ArcGIS, QGIS)", systemImage: "square.and.arrow.up.on.square") }
+                ExportButton(make: { GISExport.shapefilePoints(trees: trees, name: project.name) }) { Label("Exportar Shapefile de árboles (ArcGIS, QGIS)", systemImage: "square.and.arrow.up") }
+                ExportButton(make: { GISExport.shapefileLots(lots: lots, name: project.name) }) { Label("Exportar Shapefile de lotes", systemImage: "square.and.arrow.up") }
+                ExportButton(single: { GISExport.kml(lots: lots, trees: trees, name: project.name) }) { Label("Exportar KML (Google Earth)", systemImage: "square.and.arrow.up") }
             }
 
             Section("Herramientas LiDAR") {
@@ -120,7 +118,7 @@ struct ProjectDetailView: View {
                     HStack {
                         Text("Árboles")
                         Spacer()
-                        ShareLink(item: CSVExport.trees(trees, project: project.name)) { Label("CSV", systemImage: "square.and.arrow.up") }
+                        ExportButton(single: { CSVExport.trees(trees, project: project.name) }) { Label("CSV", systemImage: "square.and.arrow.up") }
                     }
                 }
             }
@@ -143,7 +141,7 @@ struct ProjectDetailView: View {
                     HStack {
                         Text("Cultivos")
                         Spacer()
-                        ShareLink(item: CSVExport.crops(crops, project: project.name)) { Label("CSV", systemImage: "square.and.arrow.up") }
+                        ExportButton(single: { CSVExport.crops(crops, project: project.name) }) { Label("CSV", systemImage: "square.and.arrow.up") }
                     }
                 }
             }
@@ -188,7 +186,7 @@ struct ProjectDetailView: View {
         }
         .navigationTitle(project.name)
         .toolbar {
-            ShareLink(item: CSVExport.geojson(lots: lots, trees: trees, crops: crops, project: project.name)) {
+            ExportButton(single: { CSVExport.geojson(lots: lots, trees: trees, crops: crops, project: project.name) }) {
                 Label("GeoJSON", systemImage: "map")
             }
         }

@@ -80,7 +80,7 @@ struct FieldProtocolView: View {
                 Text("La propuesta usa ≥ 5 GCP y 5 puntos de validación con el GNSS Foif A90. Lleva \(gcps.filter { $0.type == "control" }.count) de control y \(gcps.filter { $0.type == "validación" }.count) de validación.")
             }
             Section {
-                ShareLink(items: AnalysisExport.files(trees: trees, gcps: gcps, project: project.name)) {
+                ExportButton(make: { AnalysisExport.files(trees: trees, gcps: gcps, project: project.name) }) {
                     Label("Exportar paquete para el análisis en R", systemImage: "square.and.arrow.up.on.square")
                 }
             } header: { Text("5 · Análisis") } footer: {
