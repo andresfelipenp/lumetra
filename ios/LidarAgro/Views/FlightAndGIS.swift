@@ -222,7 +222,7 @@ enum GISExport {
                                        fields: [DBFField], rows: [[String]]) -> [URL] {
         var shp = Data(), shx = Data()
         let all = geometries.flatMap { $0.flatMap { $0 } }
-        let bbox = [all.map(\.lon).min() ?? 0, all.map(\.lat).min() ?? 0, all.map(\.lon).max() ?? 0, all.map(\.lat).max() ?? 0]
+        let bbox: [Double] = [all.map(\.lon).min() ?? 0, all.map(\.lat).min() ?? 0, all.map(\.lon).max() ?? 0, all.map(\.lat).max() ?? 0]
         var records = Data()
         var offsets: [(Int32, Int32)] = []
         var offset: Int32 = 50   // en palabras de 16 bits (cabecera = 100 bytes)

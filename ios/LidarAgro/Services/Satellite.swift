@@ -98,7 +98,6 @@ enum SatelliteService {
             "resx": 0.0001, "resy": 0.0001,
         ]
         let body: [String: Any] = ["input": input, "aggregation": aggregation]
-        ]
         var req = URLRequest(url: statsURL)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
