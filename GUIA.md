@@ -61,7 +61,7 @@ SideStore renueva la firma de 7 días **en el mismo iPhone**, sin PC, y además 
    - Abre **LocalDevVPN** y toca **Connect**.
    - Abre SideStore, ingresa el mismo Apple ID y ve a **My Apps → "7 DAYS"** para la primera renovación.
 5. En SideStore ve a **Sources → +** y pega la dirección de la fuente:
-   `https://github.com/TU_USUARIO/lumetra/releases/latest/download/fuente.json`
+   `https://github.com/andresfelipenp/lumetra/releases/latest/download/fuente.json`
 6. Instala **Lumetra** desde esa fuente. Desde ahí:
    - Las actualizaciones aparecen solas en SideStore.
    - La renovación de 7 días se hace sola en segundo plano.
