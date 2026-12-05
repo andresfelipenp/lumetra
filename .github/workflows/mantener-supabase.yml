@@ -1,0 +1,19 @@
+name: Mantener nube activa
+
+# Supabase pausa los proyectos gratuitos tras 7 días sin actividad. Esto hace una consulta mínima cada 3 días.
+on:
+  schedule:
+    - cron: "43 13 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base de datos
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -sf -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+               -H "Content-Type: application/json" -d '{}' && echo " ✓ activa"

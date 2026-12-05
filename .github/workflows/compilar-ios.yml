@@ -1,0 +1,127 @@
+name: Compilar app iOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**"]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Entrenar IA"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compilar-ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Insertar configuración (secretos del repositorio)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+          REPO: ${{ github.repository }}
+        run: |
+          f=ios/LidarAgro/App/Config.swift
+          python3 - "$f" <<'PY'
+          import os, sys
+          p = sys.argv[1]; s = open(p).read()
+          for k, env in [("__SUPABASE_URL__", "SUPABASE_URL"), ("__SUPABASE_ANON_KEY__", "SUPABASE_ANON_KEY"),
+                         ("__CDSE_CLIENT_ID__", "CDSE_CLIENT_ID"), ("__CDSE_CLIENT_SECRET__", "CDSE_CLIENT_SECRET"),
+                         ("__GITHUB_REPO__", "REPO")]:
+              v = os.environ.get(env, "").strip().replace("\\", "").replace('"', "")
+              if v:
+                  s = s.replace(k, v)
+              else:
+                  print(f"aviso: secreto {env} vacío (se puede escribir luego en la app)")
+          open(p, "w").write(s)
+          PY
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Compilar (sin firma; Sideloadly la firma al instalar)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project LidarAgro.xcodeproj -scheme LidarAgro -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION=1.1.${{ github.run_number }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/LidarAgro.app
+
+      - name: Errores de compilación (copiar y pegar en el chat)
+        if: failure()
+        working-directory: ios
+        run: |
+          echo "================ ERRORES ================"
+          grep -E "error:" build.log | sed 's#.*/ios/##' | sort -u | head -80 || true
+
+      - name: Empaquetar IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LidarAgro.app Payload/
+          zip -qry Lumetra.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumetra-ipa
+          path: ios/Lumetra.ipa
+          retention-days: 30
+
+      - name: Publicar versión (GitHub Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.1.${{ github.run_number }}"
+          NOTAS="$(git log -5 --pretty='• %s')"
+          REPO="${{ github.repository }}"
+          SIZE=$(stat -f%z ios/Lumetra.ipa)
+          python3 - "$REPO" "$TAG" "$SIZE" "${{ github.run_number }}" <<'PY'
+          import json, sys, datetime
+          repo, tag, size, build = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+          fuente = {
+            "name": "Lumetra", "identifier": "com.andres.lumetra.fuente",
+            "subtitle": "LiDAR · Satélite · IA para el campo",
+            "website": f"https://github.com/{repo}",
+            "apps": [{
+              "name": "Lumetra", "bundleIdentifier": "com.andres.lumetra",
+              "developerName": "Andrés · MANDingeniería", "subtitle": "LiDAR · Satélite · IA para el campo",
+              "localizedDescription": "Herramienta de campo para ingeniería agrícola: árboles y CO2 con LiDAR, NDVI satelital, diagnóstico con IA, lotes, suelos y riego.",
+              "iconURL": f"https://raw.githubusercontent.com/{repo}/main/ios/LidarAgro/Assets.xcassets/AppIcon.appiconset/icon.png",
+              "tintColor": "1E7542",
+              "versions": [{
+                "version": f"1.1.{build}", "buildVersion": build,
+                "date": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "downloadURL": f"https://github.com/{repo}/releases/download/{tag}/Lumetra.ipa",
+                "size": size, "minOSVersion": "17.0",
+                "localizedDescription": "Nueva versión publicada automáticamente."
+              }],
+              "appPermissions": {"entitlements": [], "privacy": {
+                "NSCameraUsageDescription": "Cámara y LiDAR para mediciones.",
+                "NSLocationWhenInUseUsageDescription": "Ubicación GPS de cada medición.",
+                "NSPhotoLibraryUsageDescription": "Elegir fotos de cultivos."}}
+            }],
+            "news": []
+          }
+          json.dump(fuente, open("fuente.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          gh release create "$TAG" ios/Lumetra.ipa fuente.json --title "Lumetra $TAG" --notes "$NOTAS" --latest

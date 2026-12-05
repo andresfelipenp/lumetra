@@ -1,0 +1,33 @@
+{
+  "_ayuda": "Rutas relativas a esta carpeta. Coordenadas del inventario en lat/lon (exportadas por la app) o x,y en el EPSG de la nube.",
+  "nube": "datos/nube.laz",
+  "inventario": "datos/inventario.csv",
+  "campo": "datos/campo.csv",
+  "puntos_control": "datos/puntos_control.csv",
+  "recorte": "",
+  "salida": "resultados",
+  "epsg": 9377,
+
+  "sor_k": 10,
+  "sor_m": 3,
+  "comparar_pmf": true,
+  "csf_resolucion": 0.5,
+  "csf_rigidez": 2,
+  "csf_umbral": 0.5,
+  "res_mdt": 0.5,
+  "res_chm": 0.25,
+  "tolerancia_z": 0.10,
+  "densidad_min": 50,
+
+  "altura_min_arbol": 2,
+  "lmf_a": 0.6,
+  "lmf_b": 2,
+  "marco_plantacion": 9,
+  "diametro_copa_max": 14,
+
+  "densidad_madera_sd": 0.05,
+  "fraccion_carbono": 0.47,
+  "fraccion_carbono_sensibilidad": 0.50,
+  "iteraciones_monte_carlo": 5000,
+  "guardar_las": true
+}

@@ -1,0 +1,7 @@
+ios/LidarAgro.xcodeproj/
+ios/build/
+ios/Payload/
+*.ipa
+servidor/.venv/
+servidor/datos/
+__pycache__/

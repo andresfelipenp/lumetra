@@ -1,0 +1,419 @@
+{
+ "_nota": "Fuentes públicas de imágenes por cultivo. 'reglas' asigna la clase final (expresión regular sobre la etiqueta original, sin mayúsculas). 'uso': train = entrena y se reserva 20 % para prueba; campo = solo prueba en campo. Los cultivos se entrenan en este orden.",
+ "por_clase_max": 600,
+ "cultivos": [
+  {
+   "clave": "cafe",
+   "nombre": "Café",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "yy2k5y8mxg",
+     "version": 1,
+     "nombre": "BRACOL – Mendeley",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "mendeley",
+     "id": "c5yvn32dzg",
+     "version": 2,
+     "nombre": "RoCoLe (Parraga-Alava et al. 2019)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "mendeley",
+     "id": "mfpxg4y65r",
+     "version": 2,
+     "nombre": "Coffee leaf dataset by phytosanitary class (Santa María 2026)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana|sano|^0$|predominant_stress=0"
+    ],
+    [
+     "roya",
+     "rust|roya|hemileia|^2$|predominant_stress=2"
+    ],
+    [
+     "minador",
+     "miner|minador|^1$|predominant_stress=1"
+    ],
+    [
+     "phoma",
+     "phoma|brown.?leaf.?spot|^3$|predominant_stress=3"
+    ],
+    [
+     "mancha_de_hierro",
+     "cercospora|mancha.?de.?hierro|^4$|predominant_stress=4"
+    ],
+    [
+     "ojo_de_gallo",
+     "mycena|ojo.?de.?gallo|american.?leaf.?spot|coffee.?leaf.?spot"
+    ],
+    [
+     "arana_roja",
+     "red.?spider|spider.?mite|ara[nñ]a|[aá]caro"
+    ]
+   ]
+  },
+  {
+   "clave": "maiz",
+   "nombre": "Maíz",
+   "fuentes": [
+    {
+     "tipo": "git",
+     "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+     "ruta": "raw/color",
+     "filtro": "^Corn",
+     "nombre": "PlantVillage (Hughes & Salathé 2015)",
+     "uso": "train"
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "train",
+     "filtro": "^Corn",
+     "nombre": "PlantDoc (Singh et al. 2020) – entrenamiento",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "test",
+     "filtro": "^Corn",
+     "nombre": "PlantDoc – prueba en campo",
+     "uso": "campo"
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "roya_comun",
+     "rust|roya"
+    ],
+    [
+     "tizon_foliar",
+     "blight|tiz[oó]n"
+    ],
+    [
+     "mancha_gris",
+     "gray.?leaf.?spot|cercospora|mancha.?gris"
+    ]
+   ]
+  },
+  {
+   "clave": "tomate",
+   "nombre": "Tomate",
+   "fuentes": [
+    {
+     "tipo": "git",
+     "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+     "ruta": "raw/color",
+     "filtro": "^Tomato",
+     "nombre": "PlantVillage",
+     "uso": "train"
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "train",
+     "filtro": "^Tomato",
+     "nombre": "PlantDoc – entrenamiento",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "test",
+     "filtro": "^Tomato",
+     "nombre": "PlantDoc – prueba en campo",
+     "uso": "campo"
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|^tomato leaf$|sana"
+    ],
+    [
+     "tizon_temprano",
+     "early.?blight|tiz[oó]n temprano|alternaria"
+    ],
+    [
+     "tizon_tardio",
+     "late.?blight|tiz[oó]n tard[ií]o|phytophthora"
+    ],
+    [
+     "mancha_bacteriana",
+     "bacterial.?spot|mancha bacteriana"
+    ],
+    [
+     "septoria",
+     "septori"
+    ],
+    [
+     "moho_foliar",
+     "mold|moho"
+    ],
+    [
+     "acaro",
+     "spider.?mite|[aá]caro"
+    ],
+    [
+     "virus_mosaico",
+     "mosaic|mosaico"
+    ],
+    [
+     "virus_hoja_amarilla",
+     "yellow|amarill|tylcv"
+    ],
+    [
+     "mancha_diana",
+     "target.?spot|diana"
+    ]
+   ]
+  },
+  {
+   "clave": "papa",
+   "nombre": "Papa",
+   "fuentes": [
+    {
+     "tipo": "git",
+     "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+     "ruta": "raw/color",
+     "filtro": "^Potato",
+     "nombre": "PlantVillage",
+     "uso": "train"
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "train",
+     "filtro": "^Potato",
+     "nombre": "PlantDoc – entrenamiento",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "test",
+     "filtro": "^Potato",
+     "nombre": "PlantDoc – prueba en campo",
+     "uso": "campo"
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "tizon_temprano",
+     "early.?blight|tiz[oó]n temprano|alternaria"
+    ],
+    [
+     "gota_tizon_tardio",
+     "late.?blight|gota|tiz[oó]n tard[ií]o|phytophthora"
+    ]
+   ]
+  },
+  {
+   "clave": "pimenton",
+   "nombre": "Pimentón",
+   "fuentes": [
+    {
+     "tipo": "git",
+     "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+     "ruta": "raw/color",
+     "filtro": "^Pepper",
+     "nombre": "PlantVillage",
+     "uso": "train"
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "train",
+     "filtro": "^Bell_pepper",
+     "nombre": "PlantDoc – entrenamiento",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "test",
+     "filtro": "^Bell_pepper",
+     "nombre": "PlantDoc – prueba en campo",
+     "uso": "campo"
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "mancha_foliar",
+     "bacterial.?spot|leaf spot|mancha"
+    ],
+    [
+     "sana",
+     "(?<!un)healthy|^bell.pepper leaf$|sana"
+    ]
+   ]
+  },
+  {
+   "clave": "cacao",
+   "nombre": "Cacao",
+   "fuentes": [
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "sana|ninguno"
+    ],
+    [
+     "monilia",
+     "monilia"
+    ],
+    [
+     "escoba_de_bruja",
+     "escoba"
+    ],
+    [
+     "mazorca_negra",
+     "mazorca negra|phytophthora"
+    ],
+    [
+     "monalonion",
+     "monalonion"
+    ]
+   ]
+  },
+  {
+   "clave": "platano",
+   "nombre": "Plátano",
+   "fuentes": [
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "sana|ninguno"
+    ],
+    [
+     "sigatoka_negra",
+     "sigatoka"
+    ],
+    [
+     "moko",
+     "moko"
+    ],
+    [
+     "fusarium",
+     "fusarium"
+    ]
+   ]
+  },
+  {
+   "clave": "arroz",
+   "nombre": "Arroz",
+   "fuentes": [
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "sana|ninguno"
+    ],
+    [
+     "piricularia",
+     "piricularia|blast"
+    ],
+    [
+     "hoja_blanca",
+     "hoja blanca"
+    ],
+    [
+     "anublo_vaina",
+     "añublo|anublo|vaina"
+    ]
+   ]
+  },
+  {
+   "clave": "mango",
+   "nombre": "Mango",
+   "fuentes": [
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "sana|ninguno"
+    ],
+    [
+     "antracnosis",
+     "antracnosis"
+    ],
+    [
+     "oidio",
+     "oidio|oídio"
+    ],
+    [
+     "malformacion",
+     "malformaci|escoba"
+    ]
+   ]
+  }
+ ]
+}

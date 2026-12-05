@@ -1,0 +1,63 @@
+name: Entrenar IA
+
+# Entrena los modelos de diagnóstico (primero café, luego los demás cultivos) con Create ML,
+# mide su exactitud con imágenes no vistas y guarda modelos + métricas en el repositorio.
+# Al terminar se dispara "Compilar app iOS" y sale una nueva versión de la app con los modelos.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cultivos:
+        description: "Claves separadas por coma (vacío = todos, en orden: cafe, maiz, tomate, papa, pimenton…)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 6 1 * *"   # el día 1 de cada mes: reentrena con tus fotos confirmadas
+
+permissions:
+  contents: write
+
+jobs:
+  entrenar:
+    runs-on: macos-15
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ia/cache
+          key: datasets-${{ hashFiles('ia/fuentes.json') }}
+          restore-keys: datasets-
+
+      - name: Preparar datos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          brew install unar
+          python3 -m pip install -q --break-system-packages openpyxl pillow || python3 -m pip install -q openpyxl pillow
+          python3 ia/preparar_datos.py --solo "${{ github.event.inputs.cultivos }}"
+
+      - name: Compilar entrenador
+        run: swiftc -O ia/entrenar.swift -o ia/entrenar
+
+      - name: Entrenar (café primero, luego el resto)
+        run: |
+          mkdir -p ios/LidarAgro/Modelos
+          while read -r clave; do
+            [ -z "$clave" ] && continue
+            nombre=$(python3 -c "import json;print(next(c['nombre'] for c in json.load(open('ia/fuentes.json'))['cultivos'] if c['clave']=='$clave'))")
+            ./ia/entrenar "$clave" "ia/datos/$clave" "ios/LidarAgro/Modelos/Diagnostico_$clave.mlmodel" \
+                          "ios/LidarAgro/Modelos/metricas_$clave.json" "$nombre" || echo "⚠️ falló $clave"
+          done < ia/datos/listos.txt
+          python3 ia/combinar_metricas.py
+
+      - name: Guardar modelos en el repositorio
+        run: |
+          git config user.name "Lumetra bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add ios/LidarAgro/Modelos
+          git diff --cached --quiet && echo "sin cambios" && exit 0
+          git commit -m "IA: modelos de diagnóstico actualizados"
+          git push

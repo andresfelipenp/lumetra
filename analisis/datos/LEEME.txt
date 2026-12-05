@@ -1,0 +1,5 @@
+Pon aquí:
+- nube.laz o nube.las (exportada de DJI Terra)
+- inventario.csv (exportado de la app: id, lat, lon, variedad)
+- campo.csv (exportado de la app: id, dap_cm, altura_m, copa_m)
+- puntos_control.csv (exportado de la app: id, tipo, x, y, z  o  lat, lon, z)

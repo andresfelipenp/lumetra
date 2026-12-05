@@ -1,0 +1,68 @@
+name: Analizar nube LiDAR
+
+# Corre analisis/lumetra_lidar.R en la nube. Los archivos se indican por enlace directo de descarga
+# (Google Drive compartido "cualquiera con el enlace", Dropbox con ?dl=1, OneDrive, etc.).
+on:
+  workflow_dispatch:
+    inputs:
+      nube:        { description: "Enlace a la nube .laz/.las", required: true }
+      inventario:  { description: "Enlace a inventario.csv (exportado de la app)", required: false, default: "" }
+      campo:       { description: "Enlace a campo.csv (exportado de la app)", required: false, default: "" }
+      control:     { description: "Enlace a puntos_control.csv", required: false, default: "" }
+      densidad_madera: { description: "Densidad de madera ρ (g/cm³) de Mangifera indica (GWDD)", required: false, default: "" }
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with: { use-public-rspm: true }
+      - name: Dependencias del sistema
+        run: sudo apt-get update -q && sudo apt-get install -y -q libgdal-dev libgeos-dev libproj-dev libudunits2-dev libglu1-mesa-dev
+      - name: Paquetes de R (binarios)
+        run: Rscript -e 'install.packages(c("lidR","RCSF","terra","sf","jsonlite","clue","ForestTools"))'
+      - name: Descargar datos
+        working-directory: analisis
+        env:
+          NUBE: ${{ github.event.inputs.nube }}
+          INV: ${{ github.event.inputs.inventario }}
+          CAMPO: ${{ github.event.inputs.campo }}
+          CTRL: ${{ github.event.inputs.control }}
+        run: |
+          pip install -q gdown
+          bajar() {  # $1 enlace  $2 destino
+            [ -z "$1" ] && return 0
+            if echo "$1" | grep -q "drive.google.com"; then gdown --fuzzy "$1" -O "$2"; else curl -fL "$1" -o "$2"; fi
+          }
+          mkdir -p datos
+          ext=laz; echo "$NUBE" | grep -qi "\.las" && ext=las
+          bajar "$NUBE" "datos/nube.$ext"
+          bajar "$INV" datos/inventario.csv
+          bajar "$CAMPO" datos/campo.csv
+          bajar "$CTRL" datos/puntos_control.csv
+          # Si gdown descargó .las con nombre .laz o viceversa, se detecta por la firma del archivo
+          ls -la datos
+          python3 - <<'PY'
+          import json, os
+          c = json.load(open("config.json"))
+          n = [f for f in os.listdir("datos") if f.startswith("nube.")][0]
+          c["nube"] = "datos/" + n
+          for k, f in [("inventario", "inventario.csv"), ("campo", "campo.csv"), ("puntos_control", "puntos_control.csv")]:
+              c[k] = "datos/" + f if os.path.exists("datos/" + f) else ""
+          rho = os.environ.get("RHO", "").strip()
+          if rho: c["densidad_madera"] = float(rho)
+          json.dump(c, open("config.json", "w"), indent=1)
+          PY
+      - name: Análisis
+        working-directory: analisis
+        env: { RHO: "${{ github.event.inputs.densidad_madera }}" }
+        run: |
+          if [ -n "$RHO" ]; then python3 -c "import json,os;c=json.load(open('config.json'));c['densidad_madera']=float(os.environ['RHO']);json.dump(c,open('config.json','w'),indent=1)"; fi
+          Rscript lumetra_lidar.R config.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultados-lidar
+          path: analisis/resultados
+          retention-days: 60
