@@ -133,6 +133,7 @@ ${card(`#/p/${pid}/l/stockpile`, '⛰️', 'Acopios', `${c('stockpile')} registr
 <h2>Maquinaria y cosecha</h2><div class="cards">
 ${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura, traslapes y monitor en vivo`)}
 ${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
+${card(`#/p/${pid}/piedras`, '🪨', 'Piedras y obstáculos', `${c('stone')} registradas · detección con dron térmico y ruta de recolección`)}
 ${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
 </div>
 <h2>Análisis</h2><div class="cards">
