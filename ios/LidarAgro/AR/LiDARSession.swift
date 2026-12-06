@@ -291,10 +291,37 @@ enum PLYWriter {
 
 // MARK: - Vistas AR reutilizables
 
+/// La ARView va dentro de un UIView simple con tamaño fijado por SwiftUI: así SwiftUI nunca le
+/// pregunta su tamaño a RealityKit (eso provocaba un ciclo infinito de layout que congelaba la app).
+final class ARHostView: UIView {
+    let arView: ARView
+    init(arView: ARView) {
+        self.arView = arView
+        super.init(frame: .zero)
+        backgroundColor = .black
+        clipsToBounds = true
+        arView.removeFromSuperview()
+        arView.translatesAutoresizingMaskIntoConstraints = true
+        arView.autoresizingMask = []
+        addSubview(arView)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if arView.frame != bounds { arView.frame = bounds }
+    }
+}
+
 struct ARViewContainer: UIViewRepresentable {
     let session: LiDARSession
-    func makeUIView(context: Context) -> ARView { session.arView }
-    func updateUIView(_ uiView: ARView, context: Context) {}
+    func makeUIView(context: Context) -> ARHostView { ARHostView(arView: session.arView) }
+    func updateUIView(_ uiView: ARHostView, context: Context) {}
+    @available(iOS 16.0, *)
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: ARHostView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? UIScreen.main.bounds.width,
+               height: proposal.height ?? UIScreen.main.bounds.height)
+    }
 }
 
 struct Crosshair: View {
