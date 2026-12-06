@@ -51,7 +51,15 @@ export function parsePLY(buf) {
   } else {
     const le = format === 'binary_little_endian', dv = new DataView(buf, dataStart);
     const offs = []; let stride = 0; props.forEach((p) => { offs.push(stride); stride += sizes[p.type]; });
-    const rd = (o, t) => ({ 1: t.startsWith('u') ? dv.getUint8(o) : dv.getInt8(o), 2: t.startsWith('u') ? dv.getUint16(o, le) : dv.getInt16(o, le), 4: t.startsWith('float') ? dv.getFloat32(o, le) : t.startsWith('u') ? dv.getUint32(o, le) : dv.getInt32(o, le), 8: dv.getFloat64(o, le) }[sizes[t]]);
+    // solo lee el tipo pedido (antes evaluaba las cuatro lecturas y la de 8 bytes se salía del archivo en el último punto)
+    const rd = (o, t) => {
+      switch (sizes[t]) {
+        case 1: return t.startsWith('u') ? dv.getUint8(o) : dv.getInt8(o);
+        case 2: return t.startsWith('u') ? dv.getUint16(o, le) : dv.getInt16(o, le);
+        case 4: return t.startsWith('float') ? dv.getFloat32(o, le) : t.startsWith('u') ? dv.getUint32(o, le) : dv.getInt32(o, le);
+        default: return dv.getFloat64(o, le);
+      }
+    };
     for (let i = 0; i < n; i++) {
       const o = i * stride;
       pos[i * 3] = rd(o + offs[ix], props[ix].type); pos[i * 3 + 1] = rd(o + offs[iy], props[iy].type); pos[i * 3 + 2] = rd(o + offs[iz], props[iz].type);
