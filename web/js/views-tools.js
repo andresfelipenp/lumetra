@@ -48,6 +48,7 @@ export async function toolsHome() {
   return {
     title: 'Herramientas',
     html: `<div class="cards">
+${card('#/monitor', '📡', 'Monitor en vivo del tractor', 'Ve en el mapa, en tiempo real, el celular que va en el tractor')}
 ${card('#/t/clino', '📐', 'Clinómetro', 'Altura de árboles con la cámara y el sensor de inclinación')}
 ${card('#/t/co2', '🌳', 'Calculadora de biomasa y CO₂', 'Chave 2014 o ecuación propia, con fustes múltiples')}
 ${card('#/t/vuelo', '🚁', 'Planificación de vuelo', 'LiDAR L2, GSD fotogrametría, aspersión tipo Agras')}

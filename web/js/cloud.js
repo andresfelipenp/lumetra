@@ -102,11 +102,13 @@ export async function sync() {
   if (syncState.running || !session.loggedIn || session.local || !cfg.ok || !navigator.onLine) return;
   syncState.running = true; emitChange();
   try {
-    const up = pending();
-    for (let i = 0; i < up.length; i += 200) {
-      const chunk = up.slice(i, i + 200);
-      await authed('/rest/v1/rpc/upsert_records', { method: 'POST', json: { recs: chunk.map(payload) } });
-      await markSynced(chunk.map((r) => r.id));
+    const up = pending().map((r) => [r, JSON.stringify(payload(r))]);
+    // lotes de hasta 200 registros o ~1,5 MB (los recorridos traen muchos puntos)
+    for (let i = 0; i < up.length;) {
+      const chunk = []; let bytes = 0;
+      while (i < up.length && chunk.length < 200 && (chunk.length === 0 || bytes + up[i][1].length < 1.5e6)) { chunk.push(up[i]); bytes += up[i][1].length; i++; }
+      await authed('/rest/v1/rpc/upsert_records', { method: 'POST', body: `{"recs":[${chunk.map((c) => c[1]).join(',')}]}`, headers: { 'Content-Type': 'application/json' } });
+      await markSynced(chunk.map(([r]) => [r.id, r._rev || 0]));
     }
     if (up.length) addLog(`Subidos ${up.length} registros`);
     let since = kv.get('lastPull') || '1970-01-01T00:00:00Z', nIn = 0;
@@ -233,3 +235,41 @@ export async function weather(lat, lon) {
   const days = (D.time || []).map((t, i) => ({ date: t, tmax: D.temperature_2m_max[i], tmin: D.temperature_2m_min[i], rain: D.precipitation_sum[i] || 0, et0: D.et0_fao_evapotranspiration[i] || 0 }));
   return { hours, past: days.filter((x) => x.date < today), forecast: days.filter((x) => x.date >= today) };
 }
+
+// ---------- en vivo (Supabase Realtime, canal «broadcast») ----------
+/**
+ * Canal en vivo entre el celular del tractor y el monitor (otro celular o el PC).
+ * Usa el protocolo Phoenix de Supabase Realtime por WebSocket, sin librerías.
+ * Si se cae la señal, reintenta solo; los datos del recorrido quedan guardados en el teléfono igualmente.
+ */
+export class LiveChannel {
+  constructor(code, onMsg, onState = () => {}) {
+    this.topic = 'realtime:lumetra-' + String(code).toUpperCase(); this.onMsg = onMsg; this.onState = onState;
+    this.ref = 0; this.closed = false; this.joined = false; this.retry = 1000; this.connect();
+  }
+  connect() {
+    if (this.closed || !cfg.ok) { this.onState(cfg.ok ? 'cerrado' : 'sin nube'); return; }
+    const url = cfg.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.key) + '&vsn=1.0.0';
+    let ws; try { ws = new WebSocket(url); } catch { return this.later(); }
+    this.ws = ws; this.onState('conectando');
+    ws.onopen = async () => {
+      let access_token; try { if (session.loggedIn && !session.local) access_token = await token(); } catch {}
+      this.send({ topic: this.topic, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false }, ...(access_token ? { access_token } : {}) } });
+      this.hb = setInterval(() => this.send({ topic: 'phoenix', event: 'heartbeat', payload: {} }), 25000);
+    };
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.event === 'phx_reply' && m.topic === this.topic && m.payload?.status === 'ok' && !this.joined) { this.joined = true; this.retry = 1000; this.onState('en vivo'); this.onJoin?.(); }
+      else if (m.event === 'phx_reply' && m.payload?.status === 'error') this.onState('error: ' + (m.payload?.response?.reason || 'canal'));
+      else if (m.event === 'broadcast' && m.topic === this.topic) this.onMsg(m.payload?.event, m.payload?.payload);
+    };
+    ws.onclose = () => { clearInterval(this.hb); this.joined = false; if (!this.closed) { this.onState('sin señal, reintentando'); this.later(); } };
+    ws.onerror = () => { try { ws.close(); } catch {} };
+  }
+  later() { clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), this.retry); this.retry = Math.min(this.retry * 2, 30000); }
+  send(o) { if (this.ws?.readyState === 1) { this.ws.send(JSON.stringify({ ...o, ref: String(++this.ref) })); return true; } return false; }
+  /** Emite un evento; devuelve false si no hay conexión (no se encola: lo en vivo es lo último). */
+  emit(event, payload) { return this.joined && this.send({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event, payload } }); }
+  close() { this.closed = true; clearTimeout(this.rt); clearInterval(this.hb); try { this.send({ topic: this.topic, event: 'phx_leave', payload: {} }); this.ws?.close(); } catch {} }
+}
+export const liveCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach((v) => (s += a[v % a.length])); return s; };

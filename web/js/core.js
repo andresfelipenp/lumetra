@@ -138,6 +138,7 @@ export async function save(rec, { silent = false } = {}) {
   if (k?.compute) k.compute(rec);
   rec.updatedAt = nowISO();
   rec._synced = false;
+  rec._rev = (recs.get(rec.id)?._rev || rec._rev || 0) + 1; // revisión local: evita marcar como subido algo editado durante la subida
   recs.set(rec.id, rec);
   await idb('records', 'readwrite', (s) => s.put(rec));
   if (!silent) emit();
@@ -152,17 +153,19 @@ export async function ingest(d) {
   d.id = UP(d.id); if (d.projectID) d.projectID = UP(d.projectID); if (d.lotID) d.lotID = UP(d.lotID);
   const cur = recs.get(d.id);
   if (cur && cur.updatedAt && d.updatedAt && new Date(cur.updatedAt) > new Date(d.updatedAt)) return false;
-  const merged = { ...(cur || defaults(d.kind, d.projectID)), ...d, _synced: true };
+  if (cur && !cur._synced && cur.updatedAt === d.updatedAt) return false; // es nuestra propia copia pendiente
+  const merged = { ...(cur || defaults(d.kind, d.projectID)), ...d, _synced: true, _rev: cur?._rev || 0 };
   recs.set(d.id, merged);
   await idb('records', 'readwrite', (s) => s.put(merged));
   return true;
 }
-export async function markSynced(ids) {
-  await idb('records', 'readwrite', (s) => ids.forEach((id) => { const r = recs.get(id); if (r) { r._synced = true; s.put(r); } }));
+/** Marca como respaldados solo los registros que no cambiaron desde que se enviaron ([id, rev]). */
+export async function markSynced(sent) {
+  await idb('records', 'readwrite', (s) => sent.forEach(([id, rev]) => { const r = recs.get(id); if (r && (rev === undefined || (r._rev || 0) === rev)) { r._synced = true; s.put(r); } }));
 }
 export const emitChange = emit;
 
-export function payload(r) { const o = { ...r }; delete o._synced; return o; }
+export function payload(r) { const o = { ...r }; delete o._synced; delete o._rev; return o; }
 export const pending = () => [...recs.values()].filter((r) => !r._synced);
 
 export function list(kind, projectID) {
@@ -192,6 +195,10 @@ export const CROPS = [
 export const crop = (n) => CROPS.find((c) => c.name === n) || CROPS[CROPS.length - 1];
 export const PROBLEM_TYPES = ['Ninguno', 'Plaga', 'Enfermedad', 'Deficiencia nutricional', 'Estrés hídrico', 'Maleza', 'Daño mecánico'];
 export const SEVERITY = ['0 · Sano', '1 · Muy leve', '2 · Leve', '3 · Moderado', '4 · Severo', '5 · Muy severo'];
+export const OPERATIONS = ['Labranza', 'Siembra', 'Fertilización', 'Aspersión', 'Encalado', 'Guadaña / control de malezas', 'Cosecha', 'Riego', 'Inspección', 'Otra'];
+export const TRACK_EVENTS = [['maleza', '🌿', 'Maleza'], ['plaga', '🐛', 'Plaga'], ['enfermedad', '🍂', 'Enfermedad'], ['piedra', '🪨', 'Piedra / obstáculo'], ['agua', '💧', 'Encharcamiento'], ['falla', '⚙️', 'Falla de máquina'], ['otro', '📍', 'Otro']];
+/** Unidades de cosecha y su peso en kg (editable en cada pesaje). */
+export const HARVEST_UNITS = [['kg', 1], ['arroba', 12.5], ['bulto 50 kg', 50], ['caneca', 0], ['carga 125 kg', 125], ['t', 1000]];
 export const ACTIVITY_TYPES = ['Siembra', 'Fertilización', 'Aplicación fitosanitaria', 'Riego', 'Labranza', 'Poda', 'Control de malezas', 'Cosecha', 'Muestreo', 'Otra'];
 
 const base = (kind, projectID) => ({ id: uid(), kind, projectID: projectID ? UP(projectID) : '', createdAt: nowISO(), updatedAt: nowISO(), removed: false });
@@ -213,6 +220,11 @@ export function defaults(kind, projectID) {
     case 'gcp': return { ...b, code: '', type: 'control', latitude: 0, longitude: 0, x: 0, y: 0, z: 0, epsg: 9377, photoFile: '', notes: '' };
     case 'section': return { ...b, lotID: '', name: '', sectionType: 'Canal', topWidthM: 0, depthM: 0, waterDepthM: 0, areaM2: 0, wettedPerimeterM: 0, hydraulicRadiusM: 0, slope: 0.001, manningN: 0.025, flowLs: 0, velocityMs: 0, profileJSON: '[]', latitude: 0, longitude: 0, notes: '' };
     case 'stockpile': return { ...b, name: '', material: 'Compost', volumeM3: 0, radiusM: 0, maxHeightM: 0, coveragePct: 0, bulkDensity: 0.6, massT: 0, latitude: 0, longitude: 0, notes: '' };
+    case 'track': return { ...b, name: '', lotID: '', operation: 'Fertilización', implementWidthM: 6, device: '', startedAt: nowISO(), endedAt: '', status: 'grabando',
+      durationS: 0, workTimeS: 0, distanceM: 0, workDistanceM: 0, areaWorkedHa: 0, appliedHa: 0, overlapPct: 0, avgSpeedKmh: 0, fieldCapHaH: 0, lotCoveragePct: 0,
+      gnssSource: 'celular', pointsJSON: '[]', eventsJSON: '[]', samplesJSON: '[]', notes: '' };
+    case 'harvest': return { ...b, lotID: '', date: nowISO(), product: 'Café cereza', amount: 0, unit: 'kg', unitKg: 1, kg: 0, plants: 0, areaM2: 0, picker: '', moisturePct: 0,
+      latitude: 0, longitude: 0, accuracyM: 0, notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     default: return b;
   }
@@ -260,6 +272,8 @@ export const KINDS = {
     },
   },
   stockpile: { label: 'Acopio', compute(s) { s.massT = s.volumeM3 * s.bulkDensity; } },
+  harvest: { label: 'Pesaje', compute(h) { h.kg = (h.amount || 0) * (h.unitKg || 0); } },
+  track: { label: 'Recorrido' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
 };
 

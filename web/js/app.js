@@ -5,6 +5,7 @@ import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
 import { evaluate } from './advisor.js';
 import * as P from './views-project.js';
 import * as T from './views-tools.js';
+import * as FV from './views-field.js';
 
 const routes = [
   [/^#\/?$/, home],
@@ -19,6 +20,11 @@ const routes = [
   [/^#\/p\/([^/]+)\/sig$/, (m) => P.gisView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/mapa$/, (m) => P.projectMap({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/modelos$/, (m) => P.modelsView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/recorridos$/, (m) => FV.trackList({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/recorrido\/nuevo$/, (m) => FV.trackRecorder({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/recorrido\/([^/]+)$/, (m) => FV.trackDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/rendimiento$/, (m) => FV.yieldView({ pid: m[1] })],
+  [/^#\/monitor$/, () => FV.monitorView({})], [/^#\/monitor\/(\w+)$/, (m) => FV.monitorView({ code: m[1] })],
   [/^#\/p\/([^/]+)\/vuelo$/, (m) => T.flightTool({ pid: m[1] })],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
   [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
@@ -203,9 +209,12 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\//.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
-  setInterval(() => { if (pending().length) sync().catch(() => {}); }, 60000);
+  setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });
+  // pide almacenamiento persistente para que el sistema no borre los datos guardados sin señal
+  navigator.storage?.persist?.().then((ok) => kv.set('persist', !!ok)).catch(() => {});
   await render();
   // splash
   setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);

@@ -126,3 +126,12 @@ details summary { cursor: pointer; color: var(--mut); margin-top: .5rem; } pre {
 .hero.small { padding-top: 1rem; } .hero.small .logo { width: 80px; height: 80px; }
 .auth { max-width: 440px; margin: 1rem auto; }
 ol, ul { padding-left: 1.3rem; } li { margin: .25rem 0; }
+/* recorrido del tractor */
+.map.rec { height: 46vh; min-height: 260px; border-radius: 0; border: 0; margin: 0; }
+.recbar { padding: .3rem .8rem 1rem; } .kpis.k4 { grid-template-columns: repeat(4, 1fr); gap: .35rem; } .kpis.k4 .kpi b { font-size: 1.05rem; }
+@media (max-width: 420px) { .kpis.k4 { grid-template-columns: repeat(2, 1fr); } }
+.btn.big { font-size: 1.05rem; padding: .8rem 1rem; flex: 1 1 100%; }
+.evgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .35rem; } .evgrid .btn { margin: 0; }
+.evicon { font-size: 20px; line-height: 26px; text-align: center; background: rgba(0,0,0,.55); border-radius: 50%; }
+.legend { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--mut); margin: .3rem 0; } .legend i { flex: 1; height: 10px; border-radius: 5px; }
+.tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: left; padding: .35rem .3rem; border-bottom: 1px solid var(--line); }

@@ -1,6 +1,6 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
 import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
-  CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, treeHeight, fieldCrown, onChange } from './core.js';
+  CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
@@ -76,6 +76,14 @@ export const SCHEMA = {
     { k: 'massT', l: 'Masa', t: 'num', u: 't', ro: true }, { k: 'radiusM', l: 'Radio de la base', t: 'num', u: 'm' }, { k: 'maxHeightM', l: 'Altura máxima', t: 'num', u: 'm' },
     { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' }, { k: 'notes', l: 'Notas', t: 'area' },
   ],
+  harvest: [
+    { k: 'date', l: 'Fecha', t: 'date' }, { k: 'lotID', l: 'Lote', t: 'lot' }, { k: 'product', l: 'Producto', list: ['Café cereza', 'Café pergamino seco', 'Cacao en baba', 'Mango', 'Aguacate', 'Plátano', 'Maíz', 'Arroz paddy', 'Frijol', 'Otro'] },
+    { k: 'amount', l: 'Cantidad', t: 'num' }, { k: 'unit', l: 'Unidad', t: 'sel', o: HARVEST_UNITS.map(([u]) => u) },
+    { k: 'unitKg', l: 'Peso de la unidad', t: 'num', u: 'kg', h: 'kg = 1 · arroba = 12,5 · bulto = 50 · carga = 125. La caneca varía: pésala una vez y escribe su peso.' },
+    { k: 'areaM2', l: 'Área que representa', t: 'num', u: 'm²', h: 'Opcional. Con área el mapa sale en t/ha; con plantas, en kg/planta.' }, { k: 'plants', l: 'Plantas cosechadas', t: 'int' },
+    { k: 'picker', l: 'Recolector / operario' }, { k: 'moisturePct', l: 'Humedad del grano', t: 'num', u: '%' },
+    { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' }, { k: 'accuracyM', l: 'Precisión GPS', t: 'num', u: 'm', ro: true }, { k: 'notes', l: 'Notas', t: 'area' },
+  ],
   lot: [
     { k: 'name', l: 'Nombre' }, { k: 'code', l: 'Código' }, { k: 'crop', l: 'Cultivo', t: 'sel', o: CROPS.map((c) => c.name) }, { k: 'variety', l: 'Variedad' },
     { k: 'plantingDate', l: 'Fecha de siembra', t: 'date' }, { k: 'plantSpacing', l: 'Distancia de siembra', h: 'Ej. 8 x 8 m' },
@@ -92,6 +100,7 @@ export const KIND_INFO = {
   gcp: { title: 'Puntos de control (GCP)', icon: '📍', sub: (r) => `${r.type} · ${r.x ? `X ${fmt(r.x, 2)} Y ${fmt(r.y, 2)}` : 'sin GNSS'} · Z ${fmt(r.z, 2)}`, name: (r) => r.code || 'Punto' },
   section: { title: 'Canales y secciones', icon: '🌊', sub: (r) => `${r.sectionType} · Q ${fmt(r.flowLs, 1)} L/s · V ${fmt(r.velocityMs, 2)} m/s`, name: (r) => r.name || r.sectionType },
   stockpile: { title: 'Acopios', icon: '⛰️', sub: (r) => `${r.material} · ${fmt(r.volumeM3, 2)} m³ · ${fmt(r.massT, 2)} t`, name: (r) => r.name || r.material },
+  harvest: { title: 'Pesajes de cosecha', icon: '⚖️', sub: (r) => `${dateStr(r.date)} · ${fmt(r.kg, 1)} kg ${esc(r.product)}${r.picker ? ' · ' + r.picker : ''}${r.latitude ? '' : ' · sin GPS'}`, name: (r) => `${fmt(r.amount, 1)} ${r.unit}${r.picker ? ' · ' + r.picker : ''}` },
   scan: { title: 'Nubes y escaneos 3D', icon: '🛰️', sub: (r) => `${r.scanKind} · ${fmt0(r.pointCount)} puntos · ${dateStr(r.createdAt)}`, name: (r) => r.name || r.fileName },
 };
 
@@ -119,6 +128,11 @@ ${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activit
 ${card(`#/p/${pid}/l/soil`, '🧪', 'Suelos', `${c('soil')} muestras`)}
 ${card(`#/p/${pid}/l/section`, '🌊', 'Canales y secciones (Manning)', `${c('section')} registros`)}
 ${card(`#/p/${pid}/l/stockpile`, '⛰️', 'Acopios', `${c('stockpile')} registros`)}
+</div>
+<h2>Maquinaria y cosecha</h2><div class="cards">
+${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura, traslapes y monitor en vivo`)}
+${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
+${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
 </div>
 <h2>Análisis</h2><div class="cards">
 ${card(`#/p/${pid}/consejos`, '💡', 'Consejos', 'Reglas de la app + análisis en R', crit ? `${crit}` : '')}
@@ -221,6 +235,7 @@ export async function recordEdit({ pid, kind, rid }) {
       <button class="btn" data-calc>Calcular volumen</button><p class="muted">Cono: V = π·r²·h/3. Prisma triangular: V = (2r·h/2)·L. Para formas irregulares usa el LiDAR del iPhone.</p><button class="btn" data-gps>📡 Usar mi GPS</button></div>`,
     gcp: () => `<div class="panel"><button class="btn" data-gps>📡 Usar mi GPS</button><button class="btn" data-9377>Convertir lat/lon a EPSG 9377</button><p class="muted">La conversión sirve de referencia. Para la tesis usa las coordenadas del receptor GNSS (RTK/PPK).</p></div>`,
     activity: () => '',
+    harvest: () => `<div class="panel"><div class="btns"><button class="btn" data-gps>📡 Usar mi GPS</button><a class="btn" href="#/p/${pid}/rendimiento">🗺️ Ver mapa de rendimiento</a></div><p class="muted">Sin señal no pasa nada: el pesaje queda en el teléfono y sube solo cuando haya red.</p></div>`,
   }[kind]?.() || '';
   return {
     title: isNew ? 'Nuevo · ' + info.title : info.name(rec), back: `#/p/${pid}/l/${kind}`,
@@ -229,11 +244,19 @@ export async function recordEdit({ pid, kind, rid }) {
       const F = root.querySelector('[data-f]');
       const sync = () => read(F, f, rec);
       const setVal = (k, v) => { const el = F.querySelector(`[name="${k}"]`); if (el) el.value = Number.isFinite(v) ? +v.toFixed(8) : v; };
-      on(root, '[data-gps]', 'click', async () => { toast('Buscando GPS…'); try { const g = await getGPS(); setVal('latitude', g.lat); setVal('longitude', g.lon); toast(`GPS ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } });
+      const gps = async () => { toast('Buscando GPS…'); try { const g = await getGPS(); setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', Math.round(g.acc)); rec.accuracyM = Math.round(g.acc); toast(`GPS ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } };
+      on(root, '[data-gps]', 'click', gps);
+      if (isNew && kind === 'harvest') {
+        const last = list('harvest', pid).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        if (last) ['lotID', 'product', 'unit', 'unitKg', 'picker'].forEach((k) => { const el = F.querySelector(`[name="${k}"]`); if (el && last[k]) el.value = last[k]; });
+        gps();
+      }
+      on(root, '[name="unit"]', 'change', (e, t) => { const u = HARVEST_UNITS.find(([n]) => n === t.value); if (u && u[1]) setVal('unitKg', u[1]); });
       on(root, '[data-save]', 'click', async () => {
         sync();
         if (kind === 'tree') { const st = (root.querySelector('[data-stems]').value.match(/[\d.,]+/g) || []).map(num).filter((v) => v > 0); rec.stemsJSON = JSON.stringify(st); if (!rec.code && rec.treeNumber) rec.code = 'M' + String(rec.treeNumber).padStart(3, '0'); }
         if (kind === 'section') applySection();
+        if (kind === 'harvest' && !(rec.unitKg > 0)) return toast('Escribe el peso de la unidad en kg (pesa una caneca una vez).', 4500);
         await save(rec); toast('Guardado'); location.hash = `#/p/${pid}/l/${kind}`;
       });
       on(root, '[data-del]', 'click', async () => { if (await confirmBox('¿Eliminar este registro?')) { await remove(get(rec.id)); location.hash = `#/p/${pid}/l/${kind}`; } });

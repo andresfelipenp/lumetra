@@ -206,3 +206,93 @@ export function ndviClass(v) {
 
 /** Altura con clinómetro (método de las tangentes): H = d·(tan α_copa − tan α_base). */
 export const clinoHeight = (d, topDeg, baseDeg) => d * (Math.tan(topDeg * Math.PI / 180) - Math.tan(baseDeg * Math.PI / 180));
+
+// ---------- recorridos (tractor) ----------
+/** Proyección local en metros alrededor de un origen (equirectangular; error < 0,1 % en < 10 km). */
+export function localXY(lat0, lon0) {
+  const R = GeoMath.R, c = Math.cos(lat0 * Math.PI / 180), k = Math.PI / 180;
+  return { xy: (lat, lon) => [R * (lon - lon0) * k * c, R * (lat - lat0) * k], ll: (x, y) => [lat0 + y / (R * k), lon0 + x / (R * k * c)] };
+}
+
+/**
+ * Cobertura incremental de una labor con implemento de ancho w (m).
+ * Rasteriza cada tramo trabajado como una franja de ancho w en celdas de lado c.
+ * Una celda cuenta como traslape si se vuelve a tocar después de avanzar más de 1,5·w (otra pasada).
+ * Área aplicada = distancia trabajada × w. Área neta = celdas únicas × c².
+ * Traslape % = (aplicada − neta) / aplicada × 100.
+ */
+export class Coverage {
+  constructor(widthM, lat0, lon0) {
+    this.w = Math.max(0.2, widthM || 0); this.c = Math.max(0.25, Math.min(1, this.w / 8));
+    this.P = localXY(lat0, lon0); this.cells = new Map(); this.overlapCells = 0;
+    this.dist = 0; this.workDist = 0; this.workTime = 0; this.time = 0; this.last = null;
+  }
+  /** p = {t (s), lat, lon, w (1 implemento abajo / 0 tránsito), acc (m)} */
+  add(p) {
+    if (p.acc > 25) return false; // descarta fijos malos
+    const [x, y] = this.P.xy(p.lat, p.lon), q = { ...p, x, y };
+    const L = this.last; this.last = q;
+    if (!L) return true;
+    const dt = q.t - L.t, d = Math.hypot(x - L.x, y - L.y);
+    if (dt <= 0) return true;
+    if (d / dt > 15) return true; // salto de GPS (> 54 km/h)
+    this.dist += d; this.time += dt;
+    if (q.w && L.w) { this.paint(L, q, this.workDist); this.workDist += d; this.workTime += dt; }
+    return true;
+  }
+  paint(a, b, s0) {
+    const c = this.c, h = this.w / 2, dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy, len = Math.sqrt(len2), gap = 1.5 * this.w;
+    const i0 = Math.floor((Math.min(a.x, b.x) - h) / c), i1 = Math.floor((Math.max(a.x, b.x) + h) / c);
+    const j0 = Math.floor((Math.min(a.y, b.y) - h) / c), j1 = Math.floor((Math.max(a.y, b.y) + h) / c);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const px = (i + 0.5) * c, py = (j + 0.5) * c;
+      let u = len2 > 0 ? ((px - a.x) * dx + (py - a.y) * dy) / len2 : 0; u = Math.max(0, Math.min(1, u));
+      if (Math.hypot(px - a.x - u * dx, py - a.y - u * dy) > h) continue;
+      const s = s0 + u * len, key = i + ',' + j, prev = this.cells.get(key);
+      if (prev === undefined) this.cells.set(key, s);
+      else { if (s - prev > gap && prev >= 0) { this.overlapCells++; this.cells.set(key, -s); } else if (prev >= 0) this.cells.set(key, s); else if (s + prev > gap) { this.overlapCells++; this.cells.set(key, -s); } }
+    }
+  }
+  get netM2() { return this.cells.size * this.c * this.c; }
+  get appliedM2() { return this.workDist * this.w; }
+  get overlapPct() { const a = this.appliedM2; return a > 0 ? Math.max(0, (a - this.netM2) / a * 100) : 0; }
+  /** Fracción del lote (polígono [{lat,lon}]) cubierta. */
+  lotCoverage(poly) {
+    if (!poly?.length) return 0;
+    const lotM2 = GeoMath.measure(poly).areaM2; if (!lotM2) return 0;
+    let n = 0;
+    for (const k of this.cells.keys()) { const [i, j] = k.split(',').map(Number); const [lat, lon] = this.P.ll((i + 0.5) * this.c, (j + 0.5) * this.c); if (GeoMath.contains(poly, { lat, lon })) n++; }
+    return Math.min(100, n * this.c * this.c / lotM2 * 100);
+  }
+  summary() {
+    const h = this.workTime / 3600;
+    return { distanceM: this.dist, workDistanceM: this.workDist, durationS: this.time, workTimeS: this.workTime, areaWorkedHa: this.netM2 / 1e4, appliedHa: this.appliedM2 / 1e4,
+      overlapPct: this.overlapPct, avgSpeedKmh: this.workTime > 0 ? this.workDist / this.workTime * 3.6 : 0, fieldCapHaH: h > 0 ? this.netM2 / 1e4 / h : 0 };
+  }
+}
+
+// ---------- mapa de rendimiento ----------
+/** IDW: z(x0) = Σ wᵢ zᵢ / Σ wᵢ, con wᵢ = 1 / dᵢ^p (p = 2). pts = [{x, y, v}] en metros. */
+export function idw(pts, x, y, p = 2, skip = -1) {
+  let sw = 0, sz = 0;
+  for (let k = 0; k < pts.length; k++) {
+    if (k === skip) continue;
+    const d = Math.hypot(pts[k].x - x, pts[k].y - y);
+    if (d < 1e-6) return pts[k].v;
+    const w = 1 / d ** p; sw += w; sz += w * pts[k].v;
+  }
+  return sw > 0 ? sz / sw : NaN;
+}
+/** Validación cruzada dejando uno fuera: RMSE y error medio (sesgo). */
+export function idwLOOCV(pts, p = 2) {
+  if (pts.length < 4) return null;
+  let se = 0, me = 0;
+  pts.forEach((q, k) => { const e = idw(pts, q.x, q.y, p, k) - q.v; se += e * e; me += e; });
+  return { rmse: Math.sqrt(se / pts.length), bias: me / pts.length };
+}
+/** Cuantiles por interpolación lineal (tipo 7, como R). */
+export function quantile(sorted, q) {
+  if (!sorted.length) return NaN;
+  const h = (sorted.length - 1) * q, lo = Math.floor(h);
+  return sorted[lo] + (h - lo) * ((sorted[Math.min(lo + 1, sorted.length - 1)]) - sorted[lo]);
+}
