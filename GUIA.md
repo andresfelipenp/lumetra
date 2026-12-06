@@ -152,5 +152,5 @@ GitHub → Actions → **Fotogrametría (OpenDroneMap)** → enlace a un `.zip` 
 - **Monitor en vivo** (Herramientas → Monitor en vivo): otro celular o el PC ve el tractor en el mapa con el código de 6 letras. Necesita la nube (Supabase) conectada y señal en ambos equipos.
 - **Pesajes y mapa de rendimiento**: pesajes con GPS → IDW, zonas por terciles, validación cruzada. Importa CSV de cosechadora (lat, lon, t/ha o kg/ha).
 - **Satélite y zonas** (por lote, requiere cuenta gratuita de Copernicus): NDVI, NDRE, NDMI, RECI, EVI por fecha, color real, comparación de fechas, zonas débiles recurrentes, zonas de productividad de varios años, prescripción de dosis variable (Shapefile con campo RATE) y muestreo de suelo por zonas.
-- **Piedras y obstáculos**: detección de piedras en fotos térmicas de dron (al atardecer), con GPS, altura y rumbo leídos de las fotos DJI; registro sin señal, «recogida» y ruta de recolección más corta.
+- **Inspección térmica con dron**: piedras (al atardecer), fallas en paneles solares (ΔT y severidad), fugas de riego (puntos fríos) y conteo de animales, con GPS, altura y rumbo leídos de las fotos DJI; registro sin señal, «recogida» y ruta de recolección más corta.
 - **Pendiente**: receptor GNSS RTK externo (requiere app nativa en iPhone).

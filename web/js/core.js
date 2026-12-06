@@ -225,7 +225,7 @@ export function defaults(kind, projectID) {
       gnssSource: 'celular', pointsJSON: '[]', eventsJSON: '[]', samplesJSON: '[]', notes: '' };
     case 'harvest': return { ...b, lotID: '', date: nowISO(), product: 'Café cereza', amount: 0, unit: 'kg', unitKg: 1, kg: 0, plants: 0, areaM2: 0, picker: '', moisturePct: 0,
       latitude: 0, longitude: 0, accuracyM: 0, notes: '' };
-    case 'stone': return { ...b, code: '', lotID: '', latitude: 0, longitude: 0, sizeM: 0, score: 0, source: '', picked: false, pickedAt: '', notes: '' };
+    case 'stone': return { ...b, type: 'piedra', code: '', deltaT: 0, severity: '', lotID: '', latitude: 0, longitude: 0, sizeM: 0, score: 0, source: '', picked: false, pickedAt: '', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     default: return b;
   }
