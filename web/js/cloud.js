@@ -301,6 +301,26 @@ function evaluatePixel(s){var g=2.8;return[g*s.B04,g*s.B03,g*s.B02,s.dataMask];}
   return { blob: await r.blob(), bounds: G.bounds };
 }
 
+// ---------- suelo global (ISRIC SoilGrids 2.0, 250 m, gratis y sin clave) ----------
+export const SG_DEPTHS = ['0-5cm', '5-15cm', '15-30cm', '30-60cm', '60-100cm'];
+const SG_PROPS = ['clay', 'sand', 'silt', 'phh2o', 'soc', 'cec', 'nitrogen', 'bdod', 'cfvo'];
+/** Propiedades por profundidad en unidades convencionales (se divide entre d_factor). null = sin dato (zonas urbanas, agua, roca). */
+export async function soilGrids(lat, lon) {
+  const q = new URLSearchParams({ lon: lon.toFixed(5), lat: lat.toFixed(5), value: 'mean' });
+  SG_PROPS.forEach((p) => q.append('property', p)); SG_DEPTHS.forEach((d) => q.append('depth', d));
+  let r;
+  try { r = await fetch('https://rest.isric.org/soilgrids/v2.0/properties/query?' + q); }
+  catch { throw new Error('Sin conexión con SoilGrids (necesita internet una vez; luego queda guardado).'); }
+  if (r.status === 429) throw new Error('SoilGrids limita a 5 consultas por minuto: espera un minuto.');
+  if (!r.ok) throw new Error('SoilGrids no respondió (' + r.status + '). El servicio a veces está en mantenimiento.');
+  const d = await r.json(), out = {};
+  for (const L of d.properties?.layers || []) {
+    const f = L.unit_measure?.d_factor || 1;
+    for (const dp of L.depths || []) { const v = dp.values?.mean; (out[dp.label] ||= {})[L.name] = v === null || v === undefined ? null : v / f; }
+  }
+  return out;
+}
+
 // ---------- clima (Open-Meteo, sin clave) ----------
 export async function weather(lat, lon) {
   const q = new URLSearchParams({ latitude: lat.toFixed(5), longitude: lon.toFixed(5),

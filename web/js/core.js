@@ -226,6 +226,7 @@ export function defaults(kind, projectID) {
     case 'harvest': return { ...b, lotID: '', date: nowISO(), product: 'Café cereza', amount: 0, unit: 'kg', unitKg: 1, kg: 0, plants: 0, areaM2: 0, picker: '', moisturePct: 0,
       latitude: 0, longitude: 0, accuracyM: 0, notes: '' };
     case 'stone': return { ...b, type: 'piedra', code: '', deltaT: 0, severity: '', lotID: '', latitude: 0, longitude: 0, sizeM: 0, score: 0, source: '', picked: false, pickedAt: '', notes: '' };
+    case 'soilgrid': return { ...b, lotID: '', latitude: 0, longitude: 0, source: 'ISRIC SoilGrids 2.0 (250 m)', layersJSON: '{}', fetchedAt: '', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     default: return b;
   }
@@ -274,7 +275,7 @@ export const KINDS = {
   },
   stockpile: { label: 'Acopio', compute(s) { s.massT = s.volumeM3 * s.bulkDensity; } },
   harvest: { label: 'Pesaje', compute(h) { h.kg = (h.amount || 0) * (h.unitKg || 0); } },
-  track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' }, stone: { label: 'Piedra' },
+  track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' }, stone: { label: 'Piedra' }, soilgrid: { label: 'Suelo SoilGrids' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
 };
 

@@ -296,3 +296,42 @@ export function quantile(sorted, q) {
   const h = (sorted.length - 1) * q, lo = Math.floor(h);
   return sorted[lo] + (h - lo) * ((sorted[Math.min(lo + 1, sorted.length - 1)]) - sorted[lo]);
 }
+
+// ---------- suelos: textura y agua disponible ----------
+/** Clase textural USDA a partir de % arena, limo y arcilla (triángulo USDA; nombres en español). */
+export function textureUSDA(sa, si, cl) {
+  const t = sa + si + cl; if (!(t > 0)) return '';
+  sa = sa / t * 100; si = si / t * 100; cl = cl / t * 100;
+  if (si + 1.5 * cl < 15) return 'Arenosa';
+  if (si + 1.5 * cl >= 15 && si + 2 * cl < 30) return 'Arenosa franca';
+  if ((cl >= 7 && cl < 20 && sa > 52 && si + 2 * cl >= 30) || (cl < 7 && si < 50 && si + 2 * cl >= 30)) return 'Franco arenosa';
+  if (cl >= 7 && cl < 27 && si >= 28 && si < 50 && sa <= 52) return 'Franca';
+  if ((si >= 50 && cl >= 12 && cl < 27) || (si >= 50 && si < 80 && cl < 12)) return 'Franco limosa';
+  if (si >= 80 && cl < 12) return 'Limosa';
+  if (cl >= 20 && cl < 35 && si < 28 && sa > 45) return 'Franco arcillo arenosa';
+  if (cl >= 27 && cl < 40 && sa > 20 && sa <= 45) return 'Franco arcillosa';
+  if (cl >= 27 && cl < 40 && sa <= 20) return 'Franco arcillo limosa';
+  if (cl >= 35 && sa > 45) return 'Arcillo arenosa';
+  if (cl >= 40 && si >= 40) return 'Arcillo limosa';
+  if (cl >= 40 && sa <= 45 && si < 40) return 'Arcillosa';
+  return 'Franca';
+}
+/**
+ * Saxton y Rawls (2006), Soil Sci. Soc. Am. J. 70:1569–1578. S y C en fracción (0–1), MO en % (peso).
+ * Devuelve contenidos volumétricos (m³/m³) a −1500 kPa (PMP), −33 kPa (CC), saturación, agua útil y Ksat (mm/h).
+ * Válido aprox. para MO ≤ 8 % y arcilla ≤ 60 %.
+ */
+export function saxtonRawls(S, C, OM) {
+  const t1500 = -0.024 * S + 0.487 * C + 0.006 * OM + 0.005 * S * OM - 0.013 * C * OM + 0.068 * S * C + 0.031;
+  const pwp = t1500 + (0.14 * t1500 - 0.02);
+  const t33 = -0.251 * S + 0.195 * C + 0.011 * OM + 0.006 * S * OM - 0.027 * C * OM + 0.452 * S * C + 0.299;
+  const fc = t33 + (1.283 * t33 * t33 - 0.374 * t33 - 0.015);
+  const ts33 = 0.278 * S + 0.034 * C + 0.022 * OM - 0.018 * S * OM - 0.027 * C * OM - 0.584 * S * C + 0.078;
+  const s33 = ts33 + (0.636 * ts33 - 0.107);
+  const sat = fc + s33 - 0.097 * S + 0.043;
+  const B = (Math.log(1500) - Math.log(33)) / (Math.log(fc) - Math.log(pwp)), lam = 1 / B;
+  const ksat = 1930 * Math.pow(Math.max(0, sat - fc), 3 - lam);
+  return { pwp, fc, sat, awc: fc - pwp, ksat, B };
+}
+/** Carbono orgánico del suelo en una capa: COS (t C/ha) = COS(g/kg) × Da(g/cm³) × espesor(cm) × (1 − fragmentos) × 0,1. */
+export const socStock = (socGkg, bd, cm, cfFrac = 0) => socGkg * bd * cm * (1 - cfFrac) * 0.1;

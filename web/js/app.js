@@ -8,6 +8,7 @@ import * as T from './views-tools.js';
 import * as FV from './views-field.js';
 import * as SV from './views-sat.js';
 import * as ST from './views-stones.js';
+import * as SO from './views-soil.js';
 
 const routes = [
   [/^#\/?$/, home],
@@ -25,6 +26,7 @@ const routes = [
   [/^#\/p\/([^/]+)\/recorridos$/, (m) => FV.trackList({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/recorrido\/nuevo$/, (m) => FV.trackRecorder({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/recorrido\/([^/]+)$/, (m) => FV.trackDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/suelo\/([^/]+)$/, (m) => SO.soilLot({ pid: m[1], lid: m[2] })],
   [/^#\/p\/([^/]+)\/piedras$/, (m) => ST.stonesView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/sat$/, (m) => SV.satHome({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/sat\/([^/]+)$/, (m) => SV.satLot({ pid: m[1], lid: m[2] })],
@@ -214,7 +216,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\//.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });

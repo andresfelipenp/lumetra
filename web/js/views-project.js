@@ -167,7 +167,7 @@ export function editDialog(kind, rec, after) {
 export async function recordList({ pid, kind }) {
   const info = KIND_INFO[kind];
   const rows = list(kind, pid).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-  const extra = kind === 'tree' ? treeSummary(rows) : kind === 'activity' ? activitySummary(rows, pid) : kind === 'soil' ? soilSummary(rows) : '';
+  const extra = kind === 'tree' ? treeSummary(rows) : kind === 'activity' ? activitySummary(rows, pid) : kind === 'soil' ? soilSummary(rows, pid) : '';
   return {
     title: info.title, back: `#/p/${pid}`,
     html: `${extra}<div class="toolbar"><input type="search" placeholder="Buscar…" data-q><button class="btn primary" data-new>＋ Nuevo</button>${kind === 'scan' ? '<button class="btn" data-up>Subir LAS/PLY</button>' : ''}<button class="btn" data-csv>CSV</button></div>
@@ -206,10 +206,12 @@ function activitySummary(rows, pid) {
   return `<div class="kpis">${kpi('Costo total', '$' + fmt0(cost))}${kpi('Costo por ha', area ? '$' + fmt0(cost / area) : '—', area ? fmt(area, 2) + ' ha' : 'dibuja los lotes')}${kpi('Mano de obra', fmt(hours, 0) + ' h', fmt(hours / 8, 1) + ' jornales')}${kpi('Producción', fmt(harvest, 2) + ' t', area && harvest ? fmt(harvest / area, 2) + ' t/ha' : '')}${harvest ? kpi('Costo por kg', '$' + fmt0(cost / (harvest * 1000))) : ''}</div>
 <div class="panel"><h3>Costos por labor (COP)</h3>${barChart(Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v / 1e6]), { fmtV: (v) => fmt(v, 2) + ' M' })}</div>`;
 }
-function soilSummary(rows) {
-  if (!rows.length) return '';
+function soilSummary(rows, pid) {
+  const lots = list('lot', pid).filter((l) => JSON.parse(l.boundaryJSON || '[]').length >= 3);
+  const sg = lots.length ? `<p class="muted">🌍 Suelo estimado por SoilGrids (sin muestrear): ${lots.map((l) => `<a href="#/p/${pid}/suelo/${l.id}">${esc(l.name || 'Lote')}</a>`).join(' · ')}</p>` : '';
+  if (!rows.length) return sg;
   const ph = stats(rows.map((r) => r.pH).filter((v) => v > 0)), mo = stats(rows.map((r) => r.organicMatterPct).filter((v) => v > 0));
-  return `<div class="kpis">${kpi('Muestras', fmt0(rows.length))}${kpi('pH medio', fmt(ph.mean, 2), pHClass(ph.mean))}${kpi('MO media', fmt(mo.mean, 2) + ' %')}</div>`;
+  return `<div class="kpis">${kpi('Muestras', fmt0(rows.length))}${kpi('pH medio', fmt(ph.mean, 2), pHClass(ph.mean))}${kpi('MO media', fmt(mo.mean, 2) + ' %')}</div>${sg}`;
 }
 
 // ---------- editor de registro ----------
@@ -391,7 +393,7 @@ export async function lotDetail({ pid, rid }) {
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
 <section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
 <section data-p="clima" hidden><div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
-<section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Requiere tu cuenta gratuita de Copernicus (Perfil → Conexiones).</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}</div><div data-nd></div></section>
+<section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Requiere tu cuenta gratuita de Copernicus (Perfil → Conexiones).</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-nd></div></section>
 <section data-p="eco" hidden><div class="kpis">${kpi('Costos registrados', '$' + fmt0(cost))}${kpi('Costo por ha', l.areaHa ? '$' + fmt0(cost / l.areaHa) : '—')}${kpi('Producción', fmt(harvest, 2) + ' t', l.areaHa && harvest ? fmt(harvest / l.areaHa, 2) + ' t/ha' : '')}${kpi('Labores', fmt0(acts.length))}</div>
 <div class="list">${acts.sort((a, b) => b.date.localeCompare(a.date)).map((a) => `<a class="item" href="#/p/${pid}/e/activity/${a.id}"><b>${esc(a.type)}</b><small>${dateStr(a.date)} · ${esc(a.product)} · $${fmt0(a.costCOP)}</small></a>`).join('') || empty('Registra labores en «Labores y costos» y asígnalas a este lote.')}</div></section>`,
     mount(root) {
