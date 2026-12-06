@@ -1,0 +1,208 @@
+// Fórmulas de ingeniería (SI). Mismas que la app iOS; fuentes en cada bloque.
+
+export const Allometry = {
+  /** Chave et al. (2014): AGB[kg] = 0,0673·(ρ·D²·H)^0,976 · D cm, H m, ρ g/cm³ */
+  chave2014(D, H, rho) { return D > 0 && H > 0 && rho > 0 ? 0.0673 * Math.pow(rho * D * D * H, 0.976) : 0; },
+  /** Potencial propia: AGB[kg] = a·D^b */
+  power(D, a, b) { return D > 0 ? a * Math.pow(D, b) : 0; },
+  agb(eq, D, H, rho, a, b) { return eq === 'potencia' ? this.power(D, a, b) : this.chave2014(D, H, rho); },
+  /** CO₂[kg] = AGB·(1 + R:S)·FC·44/12 */
+  co2(agb, rs, fc) { return agb * (1 + rs) * fc * 44 / 12; },
+};
+
+export const Hydraulics = {
+  /** Área, perímetro mojado y ancho superficial para un nivel de agua wl sobre el perfil [{s,z}]. */
+  analyze(p, wl) {
+    const r = { area: 0, wettedPerimeter: 0, topWidth: 0, maxDepth: 0 };
+    for (let i = 0; i < p.length - 1; i++) {
+      const { s: s1, z: z1 } = p[i], { s: s2, z: z2 } = p[i + 1];
+      const h1 = wl - z1, h2 = wl - z2, ds = s2 - s1, L = Math.hypot(ds, z2 - z1);
+      r.maxDepth = Math.max(r.maxDepth, h1, h2);
+      if (h1 <= 0 && h2 <= 0) continue;
+      if (h1 > 0 && h2 > 0) { r.area += (h1 + h2) / 2 * ds; r.wettedPerimeter += L; r.topWidth += ds; }
+      else { const hp = Math.max(h1, h2), hn = Math.min(h1, h2), f = hp / (hp - hn); r.area += hp / 2 * f * ds; r.wettedPerimeter += f * L; r.topWidth += f * ds; }
+    }
+    return r;
+  },
+  /** Manning (SI): Q = (1/n)·A·R^(2/3)·S^(1/2) [m³/s] */
+  manning(A, R, S, n) { return A > 0 && R > 0 && S > 0 && n > 0 ? A * Math.pow(R, 2 / 3) * Math.sqrt(S) / n : 0; },
+  trapezoid(b, z, y) {
+    const area = (b + z * y) * y, wp = b + 2 * y * Math.sqrt(1 + z * z);
+    return { area, wettedPerimeter: wp, topWidth: b + 2 * z * y, maxDepth: y };
+  },
+  /** Tirante normal por bisección para un caudal Q en sección trapezoidal. */
+  normalDepth(Q, b, z, S, n) {
+    if (!(Q > 0 && S > 0 && n > 0)) return 0;
+    let lo = 1e-4, hi = 20;
+    for (let i = 0; i < 80; i++) {
+      const y = (lo + hi) / 2, t = this.trapezoid(b, z, y);
+      const q = this.manning(t.area, t.area / t.wettedPerimeter, S, n);
+      if (q > Q) hi = y; else lo = y;
+    }
+    return (lo + hi) / 2;
+  },
+  /** Número de Froude F = V / √(g·A/T) */
+  froude(V, A, T) { return A > 0 && T > 0 ? V / Math.sqrt(9.80665 * A / T) : 0; },
+};
+
+export const MANNING_N = [
+  ['Tierra limpia, recta', 0.022], ['Tierra con pasto corto', 0.027], ['Tierra con maleza', 0.035],
+  ['Concreto', 0.015], ['Mampostería', 0.025], ['Tubo PVC', 0.010], ['Roca irregular', 0.040],
+];
+
+export const GeoMath = {
+  R: 6371008.8,
+  /** Proyección local equirectangular (error < 0,1 % para lotes < 10 km). */
+  measure(pts) {
+    if (!pts.length) return { areaM2: 0, perimeterM: 0, center: { lat: 0, lon: 0 } };
+    const lat0 = pts.reduce((a, p) => a + p.lat, 0) / pts.length, lon0 = pts.reduce((a, p) => a + p.lon, 0) / pts.length;
+    const c = Math.cos(lat0 * Math.PI / 180);
+    const xy = pts.map((p) => [this.R * (p.lon - lon0) * Math.PI / 180 * c, this.R * (p.lat - lat0) * Math.PI / 180]);
+    let a = 0, per = 0;
+    if (xy.length >= 3) for (let i = 0; i < xy.length; i++) { const [x1, y1] = xy[i], [x2, y2] = xy[(i + 1) % xy.length]; a += x1 * y2 - x2 * y1; per += Math.hypot(x2 - x1, y2 - y1); }
+    else if (xy.length === 2) per = Math.hypot(xy[1][0] - xy[0][0], xy[1][1] - xy[0][1]);
+    return { areaM2: Math.abs(a) / 2, perimeterM: per, center: { lat: lat0, lon: lon0 } };
+  },
+  /** Haversine [m] */
+  distance(a, b) {
+    const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * this.R * Math.asin(Math.sqrt(h));
+  },
+  contains(poly, p) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a.lat > p.lat) !== (b.lat > p.lat) && p.lon < (b.lon - a.lon) * (p.lat - a.lat) / (b.lat - a.lat) + a.lon) inside = !inside;
+    }
+    return inside;
+  },
+};
+
+/** MAGNA-SIRGAS / Origen-Nacional (EPSG 9377): Transversa de Mercator, GRS80,
+ *  lat0 = 4°N, lon0 = 73°W, k0 = 0,9992, FE = 5 000 000, FN = 2 000 000 (Resolución IGAC 471/2020). */
+export function toOrigenNacional(lat, lon) {
+  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9992, FE = 5000000, FN = 2000000;
+  const lat0 = 4 * Math.PI / 180, lon0 = -73 * Math.PI / 180;
+  const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const M = (phi) => a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * phi - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * phi)
+    + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * phi) - (35 * e2 ** 3 / 3072) * Math.sin(6 * phi));
+  const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180;
+  const N = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2), T = Math.tan(phi) ** 2, C = ep2 * Math.cos(phi) ** 2, A = (lam - lon0) * Math.cos(phi);
+  const x = FE + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120);
+  const y = FN + k0 * (M(phi) - M(lat0) + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  return { x, y };
+}
+
+// ---------- muestreo (protocolo de la tesis) ----------
+/** n = N·Z²·p·q / [e²(N−1) + Z²·p·q], redondeado hacia arriba a la decena. */
+export function sampleSize(N, z = 1.645, e = 0.10, p = 0.5) {
+  if (!(N > 0)) return { raw: 0, n: 0 };
+  const zpq = z * z * p * (1 - p);
+  const raw = N * zpq / (e * e * (N - 1) + zpq);
+  return { raw, n: Math.min(N, Math.ceil(raw / 10) * 10) };
+}
+export const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export function relDiff(a, b) { return a > 0 && b > 0 ? Math.abs(a - b) / ((a + b) / 2) : null; }
+
+// ---------- estadística básica ----------
+export function stats(v) {
+  const x = v.filter(Number.isFinite); const n = x.length;
+  if (!n) return { n: 0, mean: 0, sd: 0, min: 0, max: 0, cv: 0 };
+  const mean = x.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(x.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+  return { n, mean, sd, min: Math.min(...x), max: Math.max(...x), cv: mean ? sd / mean * 100 : 0, sum: mean * n };
+}
+/** Regresión lineal y = a + b·x con R² y RMSE. */
+export function linreg(xs, ys) {
+  const n = xs.length; if (n < 2) return null;
+  const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  if (!sxx) return null;
+  const b = sxy / sxx, a = my - b * mx;
+  const sse = xs.reduce((s, x, i) => s + (ys[i] - (a + b * x)) ** 2, 0);
+  return { a, b, r2: syy ? 1 - sse / syy : 0, rmse: Math.sqrt(sse / n), n };
+}
+/** Modelo potencial y = a·x^b ajustado en log-log (con factor de corrección de Baskerville). */
+export function powerFit(xs, ys) {
+  const p = xs.map((x, i) => [x, ys[i]]).filter(([x, y]) => x > 0 && y > 0);
+  const r = linreg(p.map(([x]) => Math.log(x)), p.map(([, y]) => Math.log(y)));
+  if (!r) return null;
+  const cf = Math.exp(r.rmse ** 2 / 2);
+  const a = Math.exp(r.a) * cf, b = r.b;
+  const pred = p.map(([x]) => a * Math.pow(x, b));
+  const my = p.reduce((s, [, y]) => s + y, 0) / p.length;
+  const sse = p.reduce((s, [, y], i) => s + (y - pred[i]) ** 2, 0), sst = p.reduce((s, [, y]) => s + (y - my) ** 2, 0);
+  return { a, b, r2: sst ? 1 - sse / sst : 0, rmse: Math.sqrt(sse / p.length), n: p.length };
+}
+
+// ---------- vuelo ----------
+export function flightPlan(o) {
+  const areaM2 = o.areaHa * 1e4;
+  const franja = 2 * o.altura * Math.tan(o.fov / 2 * Math.PI / 180);
+  const espaciado = franja * (1 - o.traslape / 100);
+  const densidad = o.tasa / (o.velocidad * franja) / Math.max(0.01, 1 - o.traslape / 100) * (o.cruzada ? 2 : 1);
+  const lineas = areaM2 / Math.max(espaciado, 0.1) * (o.cruzada ? 2 : 1);
+  const minLidar = lineas / o.velocidad / 60 * 1.15;
+  const gsd = o.sensorMm * o.altura * 100 / (o.focalMm * o.imgW);
+  const hw = gsd / 100 * o.imgW, hh = gsd / 100 * o.imgH;
+  const fotos = areaM2 / (hw * (1 - o.lateral / 100) * hh * (1 - o.frontal / 100));
+  const caudal = o.dosis * o.ancho * o.velAplic * 60 / 1e4;
+  const haH = o.ancho * o.velAplic * 3600 / 1e4 * o.eficiencia / 100;
+  const litros = o.dosis * o.areaHa;
+  return { franja, espaciado, densidad, lineas, minLidar, baterias: Math.ceil(minLidar / 25), gsd, hw, hh, fotos, caudal, haH, litros, tanques: Math.ceil(litros / Math.max(o.tanque, 1)), horas: o.areaHa / Math.max(haH, 1e-6) };
+}
+
+// ---------- suelos ----------
+export function pHClass(pH) {
+  if (!pH) return '—';
+  if (pH < 4.5) return 'Extremadamente ácido'; if (pH < 5.5) return 'Fuertemente ácido'; if (pH < 6.5) return 'Moderada a ligeramente ácido';
+  if (pH < 7.4) return 'Neutro'; if (pH < 8.4) return 'Alcalino'; return 'Fuertemente alcalino';
+}
+export const alSat = (s) => { const t = s.caCmol + s.mgCmol + s.kCmol + s.alCmol; return t > 0 ? s.alCmol / t * 100 : 0; };
+/** Interpretación orientativa; no reemplaza la recomendación del laboratorio. */
+export function soilNotes(s) {
+  const n = [];
+  const sat = alSat(s);
+  if (s.pH && s.pH < 5.5) n.push('pH ácido: evalúa encalado según saturación de Al y cultivo.');
+  if (sat > 60) n.push(`Saturación de Al ${sat.toFixed(0)} %: tóxica para la mayoría de cultivos.`); else if (sat > 25) n.push(`Saturación de Al ${sat.toFixed(0)} %: limitante para cultivos sensibles.`);
+  if (s.organicMatterPct && s.organicMatterPct < 2) n.push('Materia orgánica baja (< 2 %).'); else if (s.organicMatterPct > 5) n.push('Materia orgánica alta (> 5 %).');
+  if (s.pPpm && s.pPpm < 15) n.push('Fósforo bajo (< 15 ppm, Bray II).');
+  if (s.kCmol && s.kCmol < 0.2) n.push('Potasio bajo (< 0,2 cmol(+)/kg).');
+  if (s.caCmol && s.mgCmol) { const r = s.caCmol / s.mgCmol; if (r < 2 || r > 6) n.push(`Relación Ca/Mg = ${r.toFixed(1)} (fuera de 2–6).`); }
+  if (s.mgCmol && s.kCmol) { const r = s.mgCmol / s.kCmol; if (r < 6 || r > 25) n.push(`Relación Mg/K = ${r.toFixed(1)} (fuera de 6–25).`); }
+  if (s.ecDsM > 4) n.push('CE > 4 dS/m: suelo salino.');
+  if (s.bulkDensity > 1.6) n.push('Densidad aparente > 1,6 g/cm³: posible compactación.');
+  return n;
+}
+
+// ---------- índices RGB de una foto (no es NDVI) ----------
+export function rgbIndices(imgData) {
+  const px = imgData.data, w = imgData.width, h = imgData.height;
+  const mask = new Uint8ClampedArray(px.length);
+  let veg = 0, sExg = 0, sVari = 0, nVari = 0, sGli = 0, sG = 0;
+  for (let i = 0; i < w * h; i++) {
+    const R = px[i * 4], G = px[i * 4 + 1], B = px[i * 4 + 2];
+    const isVeg = G > 0 && R / G < 0.95 && B / G < 0.95 && 2 * G - R - B > 20;
+    if (isVeg) {
+      veg++; const t = R + G + B;
+      if (t > 0) { const r = R / t, g = G / t, b = B / t; sExg += 2 * g - r - b; sG += g; }
+      const dv = G + R - B; if (Math.abs(dv) > 1) { sVari += (G - R) / dv; nVari++; }
+      const dg = 2 * G + R + B; if (dg > 0) sGli += (2 * G - R - B) / dg;
+      mask[i * 4] = 40; mask[i * 4 + 1] = 200; mask[i * 4 + 2] = 70;
+    } else { const g = (R + G + B) / 6; mask[i * 4] = mask[i * 4 + 1] = mask[i * 4 + 2] = g; }
+    mask[i * 4 + 3] = 255;
+  }
+  const n = Math.max(veg, 1), meanG = sG / n;
+  const cls = veg === 0 ? 'Sin vegetación detectada' : meanG > 0.40 ? 'Verde intenso (referencial)' : meanG > 0.36 ? 'Verde moderado (referencial)' : 'Verde pálido / posible clorosis (referencial)';
+  return { canopyCoverPct: veg / (w * h) * 100, exg: sExg / n, vari: nVari ? sVari / nVari : 0, gli: sGli / n, greenClass: cls, mask: new ImageData(mask, w, h) };
+}
+
+export function ndviClass(v) {
+  if (v < 0.2) return 'Suelo desnudo / sin vegetación'; if (v < 0.4) return 'Vegetación escasa o estresada';
+  if (v < 0.6) return 'Vegetación moderada'; return 'Vegetación densa y vigorosa';
+}
+
+/** Altura con clinómetro (método de las tangentes): H = d·(tan α_copa − tan α_base). */
+export const clinoHeight = (d, topDeg, baseDeg) => d * (Math.tan(topDeg * Math.PI / 180) - Math.tan(baseDeg * Math.PI / 180));

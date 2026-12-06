@@ -3,7 +3,7 @@ name: Compilar app iOS
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**"]
+    paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**", "web/**", ".github/workflows/publicar-web.yml"]
   workflow_dispatch:
   workflow_run:
     workflows: ["Entrenar IA"]

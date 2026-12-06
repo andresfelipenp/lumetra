@@ -1,0 +1,217 @@
+// Lumetra web · arranque, navegación, inicio, perfil y administración.
+import { APP, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
+import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile } from './cloud.js';
+import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
+import { evaluate } from './advisor.js';
+import * as P from './views-project.js';
+import * as T from './views-tools.js';
+
+const routes = [
+  [/^#\/?$/, home],
+  [/^#\/p\/([^/]+)$/, (m) => P.projectHome({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/l\/(\w+)$/, (m) => P.recordList({ pid: m[1], kind: m[2] })],
+  [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/]+)$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3] })],
+  [/^#\/p\/([^/]+)\/lotes$/, (m) => P.lotsList({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/lote\/([^/]+)$/, (m) => P.lotDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/protocolo$/, (m) => P.fieldProtocol({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/consejos$/, (m) => P.advisorView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/importar$/, (m) => P.importView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/sig$/, (m) => P.gisView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/mapa$/, (m) => P.projectMap({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/modelos$/, (m) => P.modelsView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/vuelo$/, (m) => T.flightTool({ pid: m[1] })],
+  [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
+  [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
+  [/^#\/visor$/, () => T.viewerView({})], [/^#\/visor\/([^/]+)$/, (m) => T.viewerView({ id: m[1] })],
+  [/^#\/perfil$/, profile], [/^#\/admin$/, adminView], [/^#\/instalar$/, installView], [/^#\/acerca$/, aboutView],
+];
+
+let cleanup = null, rendering = false, pendingRender = false;
+async function render() {
+  if (rendering) { pendingRender = true; return; }
+  rendering = true;
+  try {
+    if (!session.loggedIn) return renderWelcome();
+    const h = location.hash || '#/';
+    const pm = h.match(/^#\/p\/([^/]+)/); if (pm) kv.set('lastProject', pm[1]);
+    const r = routes.find(([re]) => re.test(h));
+    const view = r ? await r[1](h.match(r[0])) : { title: 'No encontrado', html: empty('Página no encontrada.') };
+    if (typeof cleanup === 'function') { try { cleanup(); } catch {} } cleanup = null;
+    // contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
+    const main = freshMain();
+    $('#title').textContent = view.title || APP.name;
+    $('#back').hidden = !view.back; $('#back').href = view.back || '#/';
+    document.body.classList.toggle('fullview', !!view.full);
+    main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
+    const c = view.mount?.(main); cleanup = c instanceof Promise ? null : c; if (c instanceof Promise) c.then((f) => (cleanup = f));
+    document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', h === a.getAttribute('href') || (a.dataset.match && new RegExp(a.dataset.match).test(h))));
+    updateSyncBadge();
+  } catch (e) { console.error(e); $('#main').innerHTML = `<div class="panel"><p class="red">Error: ${esc(e.message)}</p></div>`; }
+  finally { rendering = false; if (pendingRender) { pendingRender = false; render(); } }
+}
+
+// ---------- bienvenida / ingreso ----------
+const freshMain = () => { const old = $('#main'), m = old.cloneNode(false); old.replaceWith(m); return m; };
+function renderWelcome() {
+  document.body.classList.add('welcome');
+  freshMain().innerHTML = `<div class="hero"><img src="icons/logo.png" alt="" class="logo"><h1>${APP.name}</h1><p>${APP.tagline}</p><small>por ${APP.creator}</small></div>
+<div class="panel auth"><div class="seg"><button class="on" data-m="in">Ingresar</button><button data-m="up">Crear cuenta</button></div>
+<form data-f><label class="fld" data-name hidden><span>Nombre</span><input name="name" autocomplete="name"></label><label class="fld"><span>Correo</span><input name="email" type="email" autocomplete="email" required></label><label class="fld"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn primary wide" type="submit" data-go>Ingresar</button></form>
+<p class="muted"><a href="#" data-reset>¿Olvidaste la contraseña?</a></p>${cfg.ok ? '' : '<p class="orange">La nube aún no está conectada. Puedes usar la app sin cuenta y conectarla luego en Perfil → Conexiones.</p>'}
+<button class="btn ghost wide" data-local>Usar sin cuenta (solo en este dispositivo)</button><button class="btn ghost wide" data-conn>Conectar la nube (Supabase)</button></div>`;
+  let mode = 'in'; const root = $('#main');
+  on(root, '[data-m]', 'click', (e, t) => { mode = t.dataset.m; root.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelector('[data-name]').hidden = mode === 'in'; root.querySelector('[data-go]').textContent = mode === 'in' ? 'Ingresar' : 'Crear cuenta'; });
+  root.querySelector('[data-f]').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = new FormData(e.target), b = root.querySelector('[data-go]'); b.disabled = true;
+    try {
+      if (mode === 'in') await login(f.get('email'), f.get('password'));
+      else { const msg = await register(f.get('name'), f.get('email'), f.get('password')); if (msg) { toast(msg, 6000); b.disabled = false; return; } }
+      document.body.classList.remove('welcome'); toast('Bienvenido'); sync().catch(() => {}); location.hash = '#/'; render();
+    } catch (err) { toast(err.message, 5000); } finally { b.disabled = false; }
+  });
+  on(root, '[data-reset]', 'click', async (e) => { e.preventDefault(); const em = root.querySelector('[name=email]').value; if (!em) return toast('Escribe tu correo arriba.'); try { await resetPassword(em); toast('Te enviamos un correo para cambiar la contraseña.', 5000); } catch (err) { toast(err.message); } });
+  on(root, '[data-local]', 'click', () => { useLocally(); document.body.classList.remove('welcome'); render(); });
+  on(root, '[data-conn]', 'click', () => connectionsDialog(() => renderWelcome()));
+}
+
+// ---------- inicio ----------
+async function home() {
+  const projects = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  const msg = kv.get('globalMsg'); const u = session.user;
+  return {
+    title: APP.name,
+    html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
+<div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
+<div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>
+<h2>Herramientas rápidas</h2><div class="cards grid2">${card('#/t/clino', '📐', 'Clinómetro')}${card('#/t/co2', '🌳', 'Biomasa y CO₂')}${card('#/visor', '🛰️', 'Visor de nubes')}${card('#/t/vuelo', '🚁', 'Vuelo')}${card('#/t/canal', '🌊', 'Canal')}${card('#/t', '🧰', 'Todas')}</div>`,
+    mount(root) {
+      on(root, '[data-new]', 'click', () => { const p = defaults('project'); p._new = true; P.editDialog('project', p, (r) => (location.hash = `#/p/${r.id}`)); });
+      on(root, '[data-sync]', 'click', doSync);
+    },
+  };
+}
+
+async function doSync() { if (!navigator.onLine) return toast('Sin internet. Se sincroniza solo cuando vuelva la conexión.'); toast('Sincronizando…'); try { await sync(); toast(syncState.log[0] || 'Listo'); loadGlobalMsg(); } catch (e) { toast(e.message, 5000); } }
+
+// ---------- perfil ----------
+async function profile() {
+  const u = session.user, p = session.profile, n = pending().length, last = kv.get('lastSync');
+  return {
+    title: 'Perfil',
+    html: `<div class="panel"><h3>${esc(u?.name || 'Usuario')}</h3><p class="muted">${session.local ? 'Modo sin cuenta: los datos solo están en este dispositivo.' : esc(u?.email)} ${p?.role === 'admin' ? '<span class="tag">Administrador</span>' : ''}</p>
+${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresar</button>' : ''}</div>
+${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
+<div class="cards">
+${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
+<button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
+${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
+<button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
+${card('#/instalar', '📲', 'Instalar en iPhone y PC')}
+${card('#/acerca', 'ℹ️', 'Acerca de Lumetra', 'Versión ' + APP.version)}
+</div><button class="btn danger ghost wide" data-out>${session.local ? 'Salir del modo sin cuenta' : 'Cerrar sesión'}</button>`,
+    mount(root) {
+      on(root, '[data-sync]', 'click', doSync);
+      on(root, '[data-login]', 'click', () => { logout(); render(); });
+      on(root, '[data-conn]', 'click', () => connectionsDialog(() => render()));
+      on(root, '[data-pass]', 'click', () => modal(`<h2>Cambiar contraseña</h2><label class="fld"><span>Nueva contraseña (8+ con letras y números)</span><input type="password" data-p></label><div class="btns"><button class="btn primary" data-ok>Guardar</button></div>`, { onOpen(s, close) { on(s, '[data-ok]', 'click', async () => { try { await changePassword(s.querySelector('[data-p]').value); toast('Contraseña actualizada'); close(); } catch (e) { toast(e.message); } }); } }));
+      on(root, '[data-backup]', 'click', () => modal(`<h2>Copia de seguridad</h2><p class="muted">Descarga todos tus registros en un archivo JSON (fotos y nubes aparte) o restaura uno. Al restaurar gana la versión más reciente de cada registro.</p><div class="btns"><button class="btn primary" data-dl>Descargar copia</button><button class="btn" data-rs>Restaurar copia</button></div>`, {
+        onOpen(s, close) {
+          on(s, '[data-dl]', 'click', () => download(`lumetra_copia_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'Lumetra', version: APP.version, date: new Date().toISOString(), records: [...recs.values()] }), 'application/json'));
+          on(s, '[data-rs]', 'click', async () => { const [f] = await pickFiles('.json'); if (!f) return; try { const d = JSON.parse(await f.text()); let n = 0; for (const r of d.records || []) { const ok = await ingest({ ...r }); if (ok) { n++; await save(get(r.id), { silent: true }); } } emitChange(); toast(`Restaurados ${n} registros`); close(); } catch (e) { toast('Archivo no válido: ' + e.message); } });
+        },
+      }));
+      on(root, '[data-out]', 'click', async () => {
+        const n = pending().length;
+        if (n && !session.local && !(await confirmBox(`Hay ${n} registros sin respaldar. Si cierras sesión se pueden perder. ¿Cerrar igual?`, 'Cerrar sesión'))) return;
+        logout(); location.hash = '#/'; render();
+      });
+    },
+  };
+}
+
+function connectionsDialog(after) {
+  const f = [{ k: 'url', l: 'Supabase · Project URL' }, { k: 'key', l: 'Supabase · anon public key' }, { k: 'cid', l: 'Copernicus · Client ID (opcional, para NDVI)' }, { k: 'cs', l: 'Copernicus · Client secret' }];
+  const rec = { url: cfg.url, key: cfg.key, cid: cfg.cdseId, cs: cfg.cdseSecret };
+  modal(`<h2>Conexiones</h2><p class="muted">Supabase guarda cuentas y datos (gratis). Lo normal es que ya vengan configuradas al publicar la app; aquí puedes cambiarlas. Copernicus da el NDVI de Sentinel-2; sus claves quedan solo en este dispositivo.</p><form class="frm">${form(f, rec)}</form><p data-t></p><div class="btns"><button class="btn" data-test>Probar conexión</button><button class="btn primary" data-ok>Guardar</button></div>`, {
+    onOpen(s, close) {
+      const store = () => { read(s, f, rec); kv.set('cfg_supabaseURL', rec.url.replace(/\/+$/, '')); kv.set('cfg_supabaseAnonKey', rec.key); kv.set('cfg_cdseClientID', rec.cid); kv.set('cfg_cdseClientSecret', rec.cs); };
+      on(s, '[data-test]', 'click', async () => { store(); s.querySelector('[data-t]').textContent = 'Probando…'; s.querySelector('[data-t]').textContent = await testConnection(); });
+      on(s, '[data-ok]', 'click', () => { store(); toast('Conexiones guardadas'); close(); after?.(); });
+    },
+  });
+}
+
+// ---------- administración ----------
+async function adminView() {
+  if (!session.isAdmin) return { title: 'Administración', back: '#/perfil', html: empty('Solo el administrador puede ver esta sección.') };
+  return {
+    title: 'Administración', back: '#/perfil',
+    html: `<div class="panel"><h3>Configuración global</h3><label class="row check"><input type="checkbox" data-open> Registros de cuentas nuevas abiertos</label><label class="fld"><span>Mensaje para todos los usuarios (vacío = ninguno)</span><textarea rows="2" data-msg></textarea></label><button class="btn" data-pub>Publicar mensaje</button></div>
+<div class="panel"><h3>Cuentas</h3><div data-users><p class="muted">Cargando…</p></div></div>`,
+    async mount(root) {
+      try { const c = await admin.config(); root.querySelector('[data-open]').checked = c.registros_abiertos !== false; root.querySelector('[data-msg]').value = c.mensaje_global || ''; } catch (e) { toast(e.message); }
+      on(root, '[data-open]', 'change', async (e, t) => { try { await admin.setConfig('registros_abiertos', t.checked); toast(t.checked ? 'Registros abiertos' : 'Registros cerrados'); } catch (err) { toast(err.message); } });
+      on(root, '[data-pub]', 'click', async () => { try { await admin.setConfig('mensaje_global', root.querySelector('[data-msg]').value.trim()); toast('Mensaje publicado'); loadGlobalMsg(); } catch (err) { toast(err.message); } });
+      const load = async () => {
+        try {
+          const us = await admin.users(), me = session.user?.id;
+          root.querySelector('[data-users]').innerHTML = us.map((u) => `<div class="item"><b>${esc(u.name || u.email)} ${u.role === 'admin' ? '<span class="tag">admin</span>' : ''} ${u.status === 'suspended' ? '<span class="tag red">restringida</span>' : ''}</b><small>${esc(u.email)} · ${fmt0(u.registros)} registros · creada ${dateTimeStr(u.created_at)} · última conexión ${dateTimeStr(u.last_seen)}</small>${u.id !== me ? `<div class="btns"><button class="btn" data-st="${u.id}" data-s="${u.status === 'suspended' ? 0 : 1}">${u.status === 'suspended' ? 'Reactivar' : 'Restringir'}</button><button class="btn danger ghost" data-del="${u.id}" data-em="${esc(u.email)}">Eliminar</button></div>` : ''}</div>`).join('');
+        } catch (e) { root.querySelector('[data-users]').innerHTML = `<p class="red">${esc(e.message)}</p>`; }
+      };
+      load();
+      on(root, '[data-st]', 'click', async (e, t) => { try { await admin.setStatus(t.dataset.st, t.dataset.s === '1'); toast('Listo'); load(); } catch (err) { toast(err.message); } });
+      on(root, '[data-del]', 'click', async (e, t) => { if (!(await confirmBox(`¿Eliminar la cuenta ${t.dataset.em} con todos sus datos y archivos? No se puede deshacer.`))) return; try { await admin.remove(t.dataset.del); toast('Cuenta eliminada'); load(); } catch (err) { toast(err.message); } });
+    },
+  };
+}
+
+async function installView() {
+  return {
+    title: 'Instalar', back: '#/perfil',
+    html: `<div class="panel"><h3>📱 iPhone (Safari)</h3><ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha).</li><li>Elige <b>Agregar a pantalla de inicio</b> → <b>Agregar</b>.</li><li>Abre Lumetra desde el ícono: funciona a pantalla completa y sin internet.</li></ol><p class="muted">En iOS 16.4 o superior también puedes instalarla desde Chrome o Edge con el mismo menú Compartir.</p></div>
+<div class="panel"><h3>💻 PC (Chrome o Edge)</h3><ol><li>Abre esta página.</li><li>Toca el ícono <b>Instalar</b> en la barra de direcciones (o menú ⋮ → <b>Instalar Lumetra</b>).</li><li>Queda como programa en el menú Inicio, con su propia ventana.</li></ol></div>
+<div class="panel"><h3>Datos</h3><p>Todo se guarda primero en el dispositivo y se respalda en tu nube privada de Supabase. Con la misma cuenta ves los mismos proyectos en el iPhone, el PC y la app iOS nativa.</p><p class="muted">Las mediciones con el sensor LiDAR y el diagnóstico de enfermedades con IA solo existen en la app iOS nativa, porque Safari no deja que una página use el LiDAR ni modelos Core ML.</p></div>
+${installPrompt ? '<button class="btn primary wide" data-inst>Instalar ahora</button>' : ''}`,
+    mount(root) { on(root, '[data-inst]', 'click', async () => { installPrompt.prompt(); installPrompt = null; }); },
+  };
+}
+
+async function aboutView() {
+  return {
+    title: 'Acerca de', back: '#/perfil',
+    html: `<div class="hero small"><img src="icons/logo.png" class="logo" alt=""><h1>${APP.name}</h1><p>${APP.tagline}</p><small>Versión web ${APP.version}</small></div>
+<div class="panel"><p><b>${APP.creator}</b><br>${APP.role}<br>${APP.company}<br>${APP.place}</p></div>
+<div class="panel"><h3>Fuentes técnicas</h3><ul class="muted"><li>Biomasa: Chave et al. (2014), Global Change Biology 20: 3177–3190.</li><li>Evapotranspiración y Kc: FAO-56 (Allen et al., 1998).</li><li>Clima: Open-Meteo. NDVI: Copernicus Sentinel-2 L2A (CDSE).</li><li>Hidráulica: ecuación de Manning (SI).</li><li>Coordenadas: MAGNA-SIRGAS Origen-Nacional, Resolución IGAC 471 de 2020.</li></ul></div>`,
+  };
+}
+
+// ---------- arranque ----------
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+
+function updateSyncBadge() {
+  const n = pending().length, b = $('#syncb');
+  b.hidden = session.local || !session.loggedIn;
+  b.textContent = syncState.running ? '⟳' : n ? `☁︎ ${n}` : '☁︎ ✓';
+  b.classList.toggle('warn', n > 0 && !syncState.running);
+  b.title = n ? `${n} registros sin respaldar` : 'Todo respaldado';
+}
+async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admin.config(); kv.set('globalMsg', c.mensaje_global || ''); } catch {} }
+
+async function start() {
+  await openDB();
+  $('#syncb').addEventListener('click', doSync);
+  window.addEventListener('hashchange', render);
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\//.test(location.hash)) render(); }, 150); });
+  window.addEventListener('online', () => sync().catch(() => {}));
+  setInterval(() => { if (pending().length) sync().catch(() => {}); }, 60000);
+  await render();
+  // splash
+  setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
+  if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });
+  }).catch(() => {});
+}
+start();

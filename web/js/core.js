@@ -1,0 +1,267 @@
+// Lumetra web · núcleo: utilidades, almacenamiento local (IndexedDB) y esquema de registros.
+// El formato de cada registro es idéntico al de la app iOS (tabla public.records de Supabase),
+// así la web y el iPhone comparten la misma cuenta y los mismos datos.
+
+export const APP = {
+  name: 'Lumetra',
+  version: '2.0.0',
+  tagline: 'Agricultura de precisión con LiDAR, satélite e IA',
+  creator: 'Andrés Felipe Narváez Perdomo',
+  role: 'Estudiante de Ingeniería Agrícola · Universidad Surcolombiana',
+  company: 'Cofundador de MANDingeniería · Dueño y administrador de la app',
+  place: 'Neiva, Huila, Colombia',
+};
+
+// ---------- utilidades ----------
+export const $ = (s, el = document) => el.querySelector(s);
+export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+  const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+})).toUpperCase();
+export const nowISO = () => new Date().toISOString();
+export const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+export const fmt = (v, d = 2) => (Number.isFinite(+v) ? (+v).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+export const fmt0 = (v) => fmt(v, 0);
+export const dateStr = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' }); };
+export const dateTimeStr = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }); };
+export const isoDay = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : '');
+
+export function toast(msg, ms = 2600) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+export function download(name, data, type = 'text/plain;charset=utf-8') {
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/** Comparte archivos con el menú del sistema (iPhone) o los descarga (PC). */
+export async function shareOrDownload(files) {
+  const fs = files.map(([n, d, t]) => new File([d], n, { type: t || 'text/plain' }));
+  if (navigator.canShare && navigator.canShare({ files: fs })) {
+    try { await navigator.share({ files: fs, title: 'Lumetra' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  files.forEach(([n, d, t]) => download(n, d, t));
+}
+
+export function pickFiles(accept, multiple = false) {
+  return new Promise((res) => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = accept; i.multiple = multiple;
+    i.onchange = () => res([...i.files]);
+    i.click();
+  });
+}
+
+/** CSV simple con comillas dobles opcionales (igual que la app iOS). */
+export function parseCSV(text) {
+  const rows = []; let row = [], field = '', q = false;
+  text = text.replace(/\r\n/g, '\n').replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === ';') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => !(r.length === 1 && r[0] === ''));
+}
+export const csvCell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+export const toCSV = (rows) => rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
+
+// ---------- GPS ----------
+export function getGPS(timeout = 15000) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Este navegador no da ubicación.'));
+    navigator.geolocation.getCurrentPosition(
+      (p) => res({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude }),
+      (e) => rej(new Error(e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en Ajustes → Safari → Ubicación.' : 'No se obtuvo la ubicación GPS.')),
+      { enableHighAccuracy: true, timeout, maximumAge: 0 });
+  });
+}
+
+// ---------- configuración y estado local ----------
+export const kv = {
+  get(k, d = null) { try { const v = localStorage.getItem('lm_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { localStorage.setItem('lm_' + k, JSON.stringify(v)); },
+  del(k) { localStorage.removeItem('lm_' + k); },
+};
+
+// ---------- IndexedDB ----------
+let db;
+export const recs = new Map();
+const listeners = new Set();
+export const onChange = (f) => { listeners.add(f); return () => listeners.delete(f); };
+const emit = () => listeners.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+
+function idb(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, mode);
+    const r = fn(tx.objectStore(store));
+    tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+export async function openDB() {
+  db = await new Promise((res, rej) => {
+    const r = indexedDB.open('lumetra', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('records')) d.createObjectStore('records', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const all = await idb('records', 'readonly', (s) => s.getAll());
+  all.forEach((r) => recs.set(r.id, r));
+  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+}
+
+export const putFile = (name, blob) => idb('files', 'readwrite', (s) => s.put(blob, name));
+export const getFile = (name) => idb('files', 'readonly', (s) => s.get(name));
+
+const UP = (v) => (typeof v === 'string' ? v.toUpperCase() : v);
+
+/** Guarda un registro (lo marca para subir a la nube). */
+export async function save(rec, { silent = false } = {}) {
+  const k = KINDS[rec.kind];
+  if (k?.compute) k.compute(rec);
+  rec.updatedAt = nowISO();
+  rec._synced = false;
+  recs.set(rec.id, rec);
+  await idb('records', 'readwrite', (s) => s.put(rec));
+  if (!silent) emit();
+  return rec;
+}
+export async function saveMany(list) { for (const r of list) await save(r, { silent: true }); emit(); }
+export async function remove(rec) { rec.removed = true; return save(rec); }
+
+/** Registro llegado de la nube: gana el más reciente. */
+export async function ingest(d) {
+  if (!d || !d.id || !d.kind) return false;
+  d.id = UP(d.id); if (d.projectID) d.projectID = UP(d.projectID); if (d.lotID) d.lotID = UP(d.lotID);
+  const cur = recs.get(d.id);
+  if (cur && cur.updatedAt && d.updatedAt && new Date(cur.updatedAt) > new Date(d.updatedAt)) return false;
+  const merged = { ...(cur || defaults(d.kind, d.projectID)), ...d, _synced: true };
+  recs.set(d.id, merged);
+  await idb('records', 'readwrite', (s) => s.put(merged));
+  return true;
+}
+export async function markSynced(ids) {
+  await idb('records', 'readwrite', (s) => ids.forEach((id) => { const r = recs.get(id); if (r) { r._synced = true; s.put(r); } }));
+}
+export const emitChange = emit;
+
+export function payload(r) { const o = { ...r }; delete o._synced; return o; }
+export const pending = () => [...recs.values()].filter((r) => !r._synced);
+
+export function list(kind, projectID) {
+  const out = [];
+  for (const r of recs.values()) if (r.kind === kind && !r.removed && (!projectID || UP(r.projectID) === UP(projectID))) out.push(r);
+  return out;
+}
+export const get = (id) => recs.get(UP(id));
+
+// ---------- esquema de registros (mismos campos que la app iOS) ----------
+export const CROPS = [
+  { name: 'Café', sci: 'Coffea arabica', varieties: ['Castillo', 'Cenicafé 1', 'Colombia', 'Caturra', 'Tabi', 'Geisha', 'Otra'], stages: ['Almácigo', 'Levante', 'Floración', 'Fruto verde', 'Maduración', 'Cosecha', 'Zoca'], problems: ['Broca', 'Roya', 'Mancha de hierro', 'Llaga macana', 'Minador', 'Ojo de gallo'], kc: 0.95, tb: 10 },
+  { name: 'Cacao', sci: 'Theobroma cacao', varieties: ['CCN-51', 'ICS-95', 'FSV-41', 'FEAR-5', 'TCS-01', 'Otra'], stages: ['Vivero', 'Crecimiento', 'Floración', 'Fructificación', 'Cosecha'], problems: ['Monilia', 'Escoba de bruja', 'Mazorca negra', 'Monalonion'], kc: 1.05, tb: 10 },
+  { name: 'Mango', sci: 'Mangifera indica', varieties: ['Tommy Atkins', 'Keitt', 'Kent', 'Azúcar', 'Hilacha', 'Otra'], stages: ['Vegetativo', 'Inducción floral', 'Floración', 'Cuajado', 'Llenado', 'Cosecha'], problems: ['Antracnosis', 'Mosca de la fruta', 'Oídio', 'Escoba de bruja (malformación)'], kc: 0.80, tb: 10 },
+  { name: 'Arroz', sci: 'Oryza sativa', varieties: ['Fedearroz 67', 'Fedearroz 68', 'Fedearroz 70', 'Otra'], stages: ['Germinación', 'Plántula', 'Macollamiento', 'Primordio', 'Floración', 'Llenado', 'Madurez'], problems: ['Piricularia', 'Hoja blanca', 'Sogata', 'Añublo de la vaina', 'Malezas'], kc: 1.20, tb: 10 },
+  { name: 'Maíz', sci: 'Zea mays', varieties: ['Híbrido amarillo', 'Híbrido blanco', 'Criollo', 'Otra'], stages: ['VE', 'V3', 'V6', 'V10', 'VT', 'R1', 'R3', 'R6'], problems: ['Gusano cogollero', 'Mancha de asfalto', 'Roya', 'Tizón foliar'], kc: 1.20, tb: 10 },
+  { name: 'Plátano', sci: 'Musa AAB', varieties: ['Hartón', 'Dominico hartón', 'FHIA-21', 'Otra'], stages: ['Colino', 'Vegetativo', 'Floración', 'Llenado', 'Cosecha'], problems: ['Sigatoka negra', 'Moko', 'Picudo', 'Fusarium R4T'], kc: 1.10, tb: 14 },
+  { name: 'Aguacate', sci: 'Persea americana', varieties: ['Hass', 'Lorena', 'Choquette', 'Otra'], stages: ['Vegetativo', 'Floración', 'Cuajado', 'Crecimiento de fruto', 'Cosecha'], problems: ['Phytophthora', 'Antracnosis', 'Trips', 'Monalonion'], kc: 0.85, tb: 10 },
+  { name: 'Cítricos', sci: 'Citrus spp.', varieties: ['Naranja Valencia', 'Tahití', 'Mandarina Oneco', 'Otra'], stages: ['Vegetativo', 'Floración', 'Cuajado', 'Crecimiento de fruto', 'Cosecha'], problems: ['HLB (sospecha)', 'Ácaro tostador', 'Gomosis', 'Mosca de la fruta'], kc: 0.70, tb: 13 },
+  { name: 'Tomate', sci: 'Solanum lycopersicum', varieties: ['Chonto', 'Milano', 'Larga vida', 'Cherry', 'Otra'], stages: ['Plántula', 'Vegetativo', 'Floración', 'Cuajado', 'Llenado', 'Cosecha'], problems: ['Tizón tardío', 'Tizón temprano', 'Mancha bacteriana', 'Moho foliar', 'Mosca blanca'], kc: 1.0, tb: 10 },
+  { name: 'Papa', sci: 'Solanum tuberosum', varieties: ['Diacol Capiro', 'Pastusa Suprema', 'Criolla', 'Otra'], stages: ['Emergencia', 'Vegetativo', 'Tuberización', 'Llenado', 'Madurez'], problems: ['Gota (tizón tardío)', 'Tizón temprano', 'Polilla guatemalteca', 'Punta morada'], kc: 1.0, tb: 10 },
+  { name: 'Pimentón', sci: 'Capsicum annuum', varieties: ['Nathalie', 'California Wonder', 'Otra'], stages: ['Plántula', 'Vegetativo', 'Floración', 'Fructificación', 'Cosecha'], problems: ['Mancha bacteriana', 'Antracnosis', 'Ácaros', 'Trips'], kc: 1.0, tb: 10 },
+  { name: 'Frijol', sci: 'Phaseolus vulgaris', varieties: ['Cargamanto', 'Radical', 'Otra'], stages: ['V1', 'V3', 'R5', 'R6', 'R8', 'R9'], problems: ['Antracnosis', 'Mancha angular', 'Mosca blanca'], kc: 1.15, tb: 10 },
+  { name: 'Pasto', sci: 'Varios', varieties: ['Brachiaria', 'Kikuyo', 'Estrella', 'Otra'], stages: ['Rebrote', 'Crecimiento', 'Punto de corte', 'Sobremaduro'], problems: ['Salivazo', 'Malezas', 'Sobrepastoreo'], kc: 0.95, tb: 10 },
+  { name: 'Otro', sci: '', varieties: ['Otra'], stages: ['Vegetativo', 'Reproductivo', 'Cosecha'], problems: [], kc: 1.0, tb: 10 },
+];
+export const crop = (n) => CROPS.find((c) => c.name === n) || CROPS[CROPS.length - 1];
+export const PROBLEM_TYPES = ['Ninguno', 'Plaga', 'Enfermedad', 'Deficiencia nutricional', 'Estrés hídrico', 'Maleza', 'Daño mecánico'];
+export const SEVERITY = ['0 · Sano', '1 · Muy leve', '2 · Leve', '3 · Moderado', '4 · Severo', '5 · Muy severo'];
+export const ACTIVITY_TYPES = ['Siembra', 'Fertilización', 'Aplicación fitosanitaria', 'Riego', 'Labranza', 'Poda', 'Control de malezas', 'Cosecha', 'Muestreo', 'Otra'];
+
+const base = (kind, projectID) => ({ id: uid(), kind, projectID: projectID ? UP(projectID) : '', createdAt: nowISO(), updatedAt: nowISO(), removed: false });
+
+export function defaults(kind, projectID) {
+  const b = base(kind, projectID);
+  switch (kind) {
+    case 'project': b.projectID = b.id; return { ...b, name: '', location: '', notes: '' };
+    case 'tree': return { ...b, lotID: '', treeNumber: 0, variety: '', inSample: false, repeatSelected: false, quadrant: '', source: 'campo',
+      heightClinoM: 0, crownAxisMajorM: 0, crownAxisMinorM: 0, stemsJSON: '[]', rep2HeightM: 0, rep2DbhCm: 0, rep2CrownM: 0,
+      code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
+      woodDensity: 0.55, rootShoot: 0.24, carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, agbKg: 0, co2Kg: 0,
+      fitRmseMm: 0, arcCoverage: 0, pointCount: 0, notes: '' };
+    case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
+      boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
+    case 'activity': return { ...b, lotID: '', type: 'Fertilización', date: nowISO(), crop: '', product: '', dose: 0, unit: 'kg/ha', areaHa: 0, laborHours: 0, costCOP: 0, yieldT: 0, notes: '' };
+    case 'soil': return { ...b, lotID: '', sampleCode: '', depthCm: 20, date: nowISO(), latitude: 0, longitude: 0, pH: 0, organicMatterPct: 0, pPpm: 0, kCmol: 0, caCmol: 0, mgCmol: 0, alCmol: 0, cecCmol: 0, ecDsM: 0, texture: '', bulkDensity: 0, moisturePct: 0, lab: '', notes: '' };
+    case 'crop': return { ...b, aiLabel: '', aiConfidence: 0, diagnosisConfirmed: false, lotID: '', crop: 'Café', variety: '', lot: '', stage: '', canopyCoverPct: 0, exg: 0, vari: 0, gli: 0, greenIndexClass: '', cropHeightM: 0, problemType: 'Ninguno', problemName: '', incidencePct: 0, severity: 0, photoFile: '', latitude: 0, longitude: 0, notes: '' };
+    case 'gcp': return { ...b, code: '', type: 'control', latitude: 0, longitude: 0, x: 0, y: 0, z: 0, epsg: 9377, photoFile: '', notes: '' };
+    case 'section': return { ...b, lotID: '', name: '', sectionType: 'Canal', topWidthM: 0, depthM: 0, waterDepthM: 0, areaM2: 0, wettedPerimeterM: 0, hydraulicRadiusM: 0, slope: 0.001, manningN: 0.025, flowLs: 0, velocityMs: 0, profileJSON: '[]', latitude: 0, longitude: 0, notes: '' };
+    case 'stockpile': return { ...b, name: '', material: 'Compost', volumeM3: 0, radiusM: 0, maxHeightM: 0, coveragePct: 0, bulkDensity: 0.6, massT: 0, latitude: 0, longitude: 0, notes: '' };
+    case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
+    default: return b;
+  }
+}
+
+// cálculos que se rehacen al guardar (mismas fórmulas que la app iOS)
+import { Allometry, Hydraulics, GeoMath } from './calc.js';
+export const KINDS = {
+  project: { label: 'Proyecto' },
+  tree: {
+    label: 'Árbol',
+    compute(t) {
+      const stems = JSON.parse(t.stemsJSON || '[]').filter((d) => d > 0);
+      if (stems.length) t.dbhCm = Math.round(Math.sqrt(stems.reduce((a, d) => a + d * d, 0)) * 10) / 10;
+      if (t.source !== 'UAV-LiDAR' || !(t.agbKg > 0)) {
+        const H = t.heightM > 0 ? t.heightM : t.heightClinoM;
+        t.agbKg = Allometry.agb(t.equation, t.dbhCm, H, t.woodDensity, t.coefA, t.coefB);
+        t.co2Kg = Allometry.co2(t.agbKg, t.rootShoot, t.carbonFraction);
+      }
+    },
+  },
+  lot: {
+    label: 'Lote',
+    compute(l) {
+      const pts = JSON.parse(l.boundaryJSON || '[]').map(([lat, lon]) => ({ lat, lon }));
+      if (pts.length) { const m = GeoMath.measure(pts); l.areaHa = m.areaM2 / 1e4; l.perimeterM = m.perimeterM; l.centerLat = m.center.lat; l.centerLon = m.center.lon; }
+    },
+  },
+  section: {
+    label: 'Sección',
+    compute(s) {
+      const prof = JSON.parse(s.profileJSON || '[]');
+      let r;
+      if (prof.length >= 2) {
+        const zs = prof.map((p) => p.z);
+        const wl = Math.min(...zs) + (s.waterDepthM || 0);
+        r = Hydraulics.analyze(prof, wl);
+        s.depthM = Math.max(...zs) - Math.min(...zs);
+        s.topWidthM = prof[prof.length - 1].s - prof[0].s;
+      } else r = { area: s.areaM2, wettedPerimeter: s.wettedPerimeterM };
+      s.areaM2 = r.area; s.wettedPerimeterM = r.wettedPerimeter;
+      s.hydraulicRadiusM = r.wettedPerimeter > 0 ? r.area / r.wettedPerimeter : 0;
+      const Q = Hydraulics.manning(s.areaM2, s.hydraulicRadiusM, s.slope, s.manningN);
+      s.flowLs = Q * 1000; s.velocityMs = s.areaM2 > 0 ? Q / s.areaM2 : 0;
+    },
+  },
+  stockpile: { label: 'Acopio', compute(s) { s.massT = s.volumeM3 * s.bulkDensity; } },
+  crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
+};
+
+export const treeHeight = (t) => (t.heightClinoM > 0 ? t.heightClinoM : t.heightM);
+export const fieldCrown = (t) => (t.crownAxisMajorM > 0 && t.crownAxisMinorM > 0 ? Math.sqrt(t.crownAxisMajorM * t.crownAxisMinorM) : t.crownDiameterM);

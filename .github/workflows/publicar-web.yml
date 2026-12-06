@@ -1,0 +1,56 @@
+name: Publicar app web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/publicar-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Insertar configuración (secretos del repositorio)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          REPO: ${{ github.repository }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os
+          p = "web/js/config.js"; s = open(p).read()
+          for k, env in [("__SUPABASE_URL__", "SUPABASE_URL"), ("__SUPABASE_ANON_KEY__", "SUPABASE_ANON_KEY"), ("__GITHUB_REPO__", "REPO")]:
+              v = os.environ.get(env, "").strip().replace("\\", "").replace("'", "")
+              if v: s = s.replace(k, v)
+              else: print(f"aviso: secreto {env} vacío (se puede escribir luego en la app: Perfil → Conexiones)")
+          open(p, "w").write(s)
+          p = "web/sw.js"; s = open(p).read().replace("__BUILD__", os.environ["BUILD"]); open(p, "w").write(s)
+          p = "web/js/core.js"; s = open(p).read().replace("version: '2.0.0'", f"version: '2.0.{os.environ['BUILD']}'"); open(p, "w").write(s)
+          PY
+          touch web/.nojekyll
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
