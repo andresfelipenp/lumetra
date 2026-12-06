@@ -214,6 +214,93 @@ function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;if(s.dataM
   return { blob: await r.blob(), bounds: [[Math.min(...lats), Math.min(...lons)], [Math.max(...lats), Math.max(...lons)]] };
 }
 
+// ---------- índices satelitales como datos (para zonas, comparación y prescripciones) ----------
+/** Índices: expresión con bandas L2A en reflectancia, rango para codificar en 8 bits. */
+export const SAT_INDEX = {
+  NDVI: { name: 'NDVI', expr: '(s.B08-s.B04)/(s.B08+s.B04)', lo: -0.2, hi: 1, help: 'Vigor y cobertura verde.' },
+  NDRE: { name: 'NDRE', expr: '(s.B08-s.B05)/(s.B08+s.B05)', lo: -0.2, hi: 0.8, help: 'Clorofila y nitrógeno; útil con dosel cerrado (café, frutales).' },
+  NDMI: { name: 'NDMI (humedad)', expr: '(s.B08-s.B11)/(s.B08+s.B11)', lo: -0.6, hi: 0.7, help: 'Agua en el dosel: valores bajos indican estrés hídrico.' },
+  RECI: { name: 'RECI', expr: 's.B08/s.B05-1', lo: 0, hi: 8, help: 'Clorofila en cultivos densos.' },
+  EVI: { name: 'EVI', expr: '2.5*(s.B08-s.B04)/(s.B08+6*s.B04-7.5*s.B02+1)', lo: -0.2, hi: 1, help: 'Como el NDVI pero se satura menos en doseles densos.' },
+};
+const BAD_SCL = '[0,1,3,8,9,10,11]';
+/** Tamaño en píxeles de 10 m (máx. 512 por lado) y caja del lote. */
+export function satGrid(pts) {
+  const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
+  const s = Math.min(...lats), n = Math.max(...lats), w = Math.min(...lons), e = Math.max(...lons);
+  const hM = (n - s) * 110574, wM = (e - w) * 111320 * Math.cos((s + n) / 2 * Math.PI / 180);
+  const f = Math.min(1, 512 / Math.max(wM / 10, hM / 10));
+  return { w: Math.max(2, Math.round(wM / 10 * f)), h: Math.max(2, Math.round(hM / 10 * f)), bounds: [[s, w], [n, e]], resM: 10 / f };
+}
+/**
+ * Descarga el índice del lote como imagen de datos (PNG de 8 bits: 0 = sin dato) y la decodifica a valores.
+ * mode 'fecha': mosaico con menos nubes en [from, to]. mode 'pct': percentil p por píxel de todas las pasadas despejadas en [from, to].
+ */
+export async function satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p = 0.5 }) {
+  const I = SAT_INDEX[index], G = satGrid(pts);
+  const enc = `var LO=${I.lo},HI=${I.hi};function enc(x){if(!isFinite(x))return 0;x=Math.max(LO,Math.min(HI,x));return 1+Math.round((x-LO)/(HI-LO)*254);}`;
+  const script = mode === 'pct'
+    ? `//VERSION=3
+function setup(){return{input:[{bands:["B02","B04","B05","B08","B11","SCL","dataMask"]}],output:{bands:1,sampleType:"UINT8"},mosaicking:"ORBIT"};}
+${enc}function evaluatePixel(ss){var v=[];for(var i=0;i<ss.length;i++){var s=ss[i];if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)continue;var x=${I.expr};if(isFinite(x))v.push(x);}if(v.length<3)return[0];v.sort(function(a,b){return a-b;});return[enc(v[Math.min(v.length-1,Math.floor(${p}*(v.length-1)+0.5))])];}`
+    : `//VERSION=3
+function setup(){return{input:["B02","B04","B05","B08","B11","SCL","dataMask"],output:{bands:1,sampleType:"UINT8"}};}
+${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)return[0];return[enc(${I.expr})];}`;
+  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: mode === 'pct' ? 90 : 80, mosaickingOrder: 'leastCC' } }] },
+    output: { width: G.w, height: G.h, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
+  let r;
+  try { r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/process', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'image/png', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) }); }
+  catch { throw new Error('Sin conexión con Copernicus. Las imágenes necesitan internet; lo demás funciona sin señal.'); }
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error('Copernicus: ' + (t.match(/"message"\s*:\s*"([^"]+)/)?.[1] || 'error ' + r.status)); }
+  const bmp = await createImageBitmap(await r.blob());
+  const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, G.w, G.h);
+  const px = g.getImageData(0, 0, G.w, G.h).data, vals = new Float32Array(G.w * G.h);
+  for (let i = 0; i < vals.length; i++) { const v = px[i * 4]; vals[i] = v === 0 ? NaN : I.lo + (v - 1) / 254 * (I.hi - I.lo); }
+  // fuera del polígono del lote = sin dato
+  const [[s, w], [n, e]] = G.bounds;
+  for (let j = 0; j < G.h; j++) for (let i = 0; i < G.w; i++) {
+    const lat = n - (j + 0.5) / G.h * (n - s), lon = w + (i + 0.5) / G.w * (e - w);
+    if (!inside(pts, lat, lon)) vals[j * G.w + i] = NaN;
+  }
+  return { ...G, vals, index };
+}
+function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.lat > lat) !== (b.lat > lat) && lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon) c = !c; } return c; }
+/** Fechas despejadas y media del índice (API estadística). */
+export async function satSeries(pts, index = 'NDVI', days = 365) {
+  const I = SAT_INDEX[index];
+  const script = `//VERSION=3
+function setup(){return{input:[{bands:["B02","B04","B05","B08","B11","SCL","dataMask"]}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
+function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};return{v:[isFinite(x)?x:0],dataMask:[(s.dataMask===1&&!bad&&isFinite(x))?1:0]};}`;
+  const to = new Date(), from = new Date(Date.now() - days * 864e5);
+  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 90, mosaickingOrder: 'leastCC' } }] },
+    aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
+  let r;
+  try { r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/statistics', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) }); }
+  catch { throw new Error('Sin conexión con Copernicus.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
+  const out = [];
+  for (const it of d.data || []) {
+    const st = it.outputs?.v?.bands?.B0?.stats; if (!st) continue;
+    const n = st.sampleCount || 0, nd = st.noDataCount || 0; if (!n || !Number.isFinite(st.mean)) continue;
+    out.push({ date: it.interval.from, mean: st.mean, min: st.min, max: st.max, std: st.stDev || 0, validPct: (n - nd) / n * 100 });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+/** Color real (B04, B03, B02) de una fecha. */
+export async function satTrueColor(pts, from, to) {
+  const G = satGrid(pts);
+  const script = `//VERSION=3
+function setup(){return{input:["B02","B03","B04","dataMask"],output:{bands:4}};}
+function evaluatePixel(s){var g=2.8;return[g*s.B04,g*s.B03,g*s.B02,s.dataMask];}`;
+  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: 80, mosaickingOrder: 'leastCC' } }] },
+    output: { width: G.w * 2, height: G.h * 2, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
+  const r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/process', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'image/png', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('No hay imagen para esa fecha.');
+  return { blob: await r.blob(), bounds: G.bounds };
+}
+
 // ---------- clima (Open-Meteo, sin clave) ----------
 export async function weather(lat, lon) {
   const q = new URLSearchParams({ latitude: lat.toFixed(5), longitude: lon.toFixed(5),

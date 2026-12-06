@@ -273,7 +273,7 @@ export const KINDS = {
   },
   stockpile: { label: 'Acopio', compute(s) { s.massT = s.volumeM3 * s.bulkDensity; } },
   harvest: { label: 'Pesaje', compute(h) { h.kg = (h.amount || 0) * (h.unitKg || 0); } },
-  track: { label: 'Recorrido' },
+  track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
 };
 

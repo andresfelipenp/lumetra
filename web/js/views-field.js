@@ -336,17 +336,48 @@ export function yieldSurface(rows, lotPts, target = 60) {
   const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const cell = Math.max(1, Math.ceil(Math.max(x1 - x0, y1 - y0) / target));
-  const cells = [];
-  for (let x = x0; x < x1; x += cell) for (let y = y0; y < y1; y += cell) {
-    const cx = x + cell / 2, cy = y + cell / 2; if (!inPoly(poly, cx, cy)) continue;
-    cells.push({ x, y, v: idw(pts, cx, cy) });
+  const nx = Math.max(1, Math.ceil((x1 - x0) / cell)), ny = Math.max(1, Math.ceil((y1 - y0) / cell));
+  const cells = [], gv = new Float32Array(nx * ny).fill(NaN);
+  for (let ix = 0; ix < nx; ix++) for (let iy = 0; iy < ny; iy++) {
+    const x = x0 + ix * cell, y = y0 + iy * cell, cx = x + cell / 2, cy = y + cell / 2; if (!inPoly(poly, cx, cy)) continue;
+    const c = { x, y, v: idw(pts, cx, cy), k: (ny - 1 - iy) * nx + ix }; cells.push(c); gv[c.k] = c.v;
   }
   const sorted = cells.map((c) => c.v).filter(Number.isFinite).sort((a, b) => a - b);
   const q1 = quantile(sorted, 1 / 3), q2 = quantile(sorted, 2 / 3);
   cells.forEach((c) => (c.z = c.v < q1 ? 0 : c.v < q2 ? 1 : 2));
   const zones = [0, 1, 2].map((z) => { const cz = cells.filter((c) => c.z === z); return { z, n: cz.length, ha: cz.length * cell * cell / 1e4, mean: cz.length ? cz.reduce((a, c) => a + c.v, 0) / cz.length : 0 }; });
   const corners = (c) => [[c.x, c.y], [c.x + cell, c.y], [c.x + cell, c.y + cell], [c.x, c.y + cell]].map(([x, y]) => { const [lat, lon] = T.ll(x, y); return { lat, lon }; });
-  return { M, pts, cells, cell, q1, q2, zones, corners, cv: idwLOOCV(pts), min: sorted[0], max: sorted.at(-1) };
+  // malla alineada a lat/lon (fila 0 = norte) para guardarla como mapa de zonas
+  const [s0, w0] = T.ll(x0, y0), [n0, e0] = T.ll(x0 + nx * cell, y0 + ny * cell);
+  const grid = { w: nx, h: ny, bounds: [[s0, w0], [n0, e0]], vals: gv, cls: Int8Array.from(gv, () => -1) };
+  cells.forEach((c) => (grid.cls[c.k] = c.z));
+  const cvPts = pts.length > 1500 ? pts.filter((_, i) => i % Math.ceil(pts.length / 1500) === 0) : pts; // validación cruzada en máx. 1500 puntos
+  return { M, pts, cells, cell, q1, q2, zones, corners, grid, cv: idwLOOCV(cvPts), min: sorted[0], max: sorted.at(-1) };
+}
+
+/**
+ * Importa puntos de un monitor de cosecha o de cualquier tabla con coordenadas.
+ * Columnas reconocidas: lat/latitud/y, lon/longitud/x, y una de rendimiento (t/ha, kg/ha, yield, rend, valor).
+ */
+async function importYieldCSV(pid, lotID) {
+  const { pickFiles, parseCSV, saveMany } = await import('./core.js');
+  const [f] = await pickFiles('.csv,.txt'); if (!f) return;
+  const rows = parseCSV(await f.text()); if (rows.length < 2) return toast('El archivo está vacío.');
+  const H = rows[0].map((h) => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+  const find = (...ks) => H.findIndex((h) => ks.some((k) => h === k || h.startsWith(k)));
+  const iLat = find('lat', 'latitud', 'y'), iLon = find('lon', 'lng', 'long', 'longitud', 'x'), iV = find('t_ha', 't/ha', 'kg_ha', 'kg/ha', 'yield', 'rend', 'produccion', 'valor', 'vry');
+  if (iLat < 0 || iLon < 0 || iV < 0) return toast('Necesito columnas de latitud, longitud y rendimiento (t/ha o kg/ha).', 5000);
+  const kgHa = /kg/.test(H[iV]), vals = rows.slice(1).map((r) => num(r[iV])).filter((v) => v > 0);
+  const asT = !kgHa && vals.length && quantile([...vals].sort((a, b) => a - b), 0.5) < 100; // si la mediana es < 100 se asume t/ha
+  const recs = [];
+  for (const r of rows.slice(1)) {
+    const lat = num(r[iLat]), lon = num(r[iLon]), v = num(r[iV]);
+    if (!lat || !lon || !(v > 0) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const h = defaults('harvest', pid); Object.assign(h, { lotID, product: 'Monitor de cosecha', amount: asT ? v * 1000 : v, unit: 'kg', unitKg: 1, areaM2: 10000, latitude: lat, longitude: lon, notes: 'Importado de ' + f.name });
+    recs.push(h);
+  }
+  if (!recs.length) return toast('No encontré filas válidas.');
+  await saveMany(recs); toast(`Importados ${recs.length} puntos (${asT ? 't/ha' : 'kg/ha'})`); location.reload();
 }
 
 export async function yieldView({ pid }) {
@@ -359,18 +390,25 @@ export async function yieldView({ pid }) {
   const ZN = ['Baja', 'Media', 'Alta'];
   return {
     title: 'Mapa de rendimiento', back: `#/p/${pid}`,
-    html: `<div class="toolbar"><select data-lot><option value="">Todos los lotes</option>${lots.map((l) => `<option value="${l.id}" ${l.id === lotSel ? 'selected' : ''}>${esc(l.name || 'Lote')}</option>`).join('')}</select><a class="btn primary" href="#/p/${pid}/e/harvest/nuevo">⚖️ Nuevo pesaje</a><a class="btn" href="#/p/${pid}/l/harvest">Ver pesajes</a></div>
+    html: `<div class="toolbar"><select data-lot><option value="">Todos los lotes</option>${lots.map((l) => `<option value="${l.id}" ${l.id === lotSel ? 'selected' : ''}>${esc(l.name || 'Lote')}</option>`).join('')}</select><a class="btn primary" href="#/p/${pid}/e/harvest/nuevo">⚖️ Nuevo pesaje</a><a class="btn" href="#/p/${pid}/l/harvest">Ver pesajes</a><button class="btn" data-imp>📥 Importar datos de cosechadora (CSV)</button></div>
 ${S ? `<div class="kpis">${kpi('Pesajes', fmt0(st.n))}${kpi('Media', fmt(st.mean, S.M.dec) + ' ' + S.M.label)}${kpi('CV', fmt(st.cv, 1) + ' %', st.cv > 30 ? '<span class="orange">variabilidad alta: vale la pena manejar por zonas</span>' : 'variabilidad baja a media')}${kpi('Rango', `${fmt(st.min, S.M.dec)}–${fmt(st.max, S.M.dec)}`)}${kpi('Error de interpolación', S.cv ? fmt(S.cv.rmse, S.M.dec) : '—', 'RMSE validación cruzada')}${kpi('Total cosechado', fmt(rows.reduce((a, h) => a + h.kg, 0) / 1000, 3) + ' t')}</div>
 <div class="map tall" data-map></div>
 <div class="legend"><span>${fmt(S.min, S.M.dec)}</span><i style="background:linear-gradient(90deg,${ramp(0)},${ramp(0.5)},${ramp(1)})"></i><span>${fmt(S.max, S.M.dec)} ${S.M.label}</span></div>
 <div class="seg"><button class="on" data-v="v">Rendimiento</button><button data-v="z">Zonas de manejo</button></div>
 <div class="panel"><h3>Zonas de manejo (terciles)</h3><table class="tbl"><tr><th>Zona</th><th>Área</th><th>Media</th></tr>${S.zones.map((z) => `<tr><td><i class="sw" style="background:${ramp(z.z / 2)}"></i> ${ZN[z.z]}</td><td>${fmt(z.ha, 3)} ha</td><td>${fmt(z.mean, S.M.dec)} ${S.M.label}</td></tr>`).join('')}</table>
 <p class="muted">Interpolación IDW (p = 2) en celdas de ${S.cell} m, recortada ${lp.length ? 'al lote' : 'a la envolvente de los pesajes'}. Métrica: ${S.M.label}${S.M.key === 'kg' ? ' (agrega el área o las plantas de cada pesaje para obtener t/ha o kg/planta comparables)' : ''}. Con pocos puntos el mapa es orientativo: apunta a 1 pesaje cada 0,1–0,25 ha y revisa el RMSE frente a la media.</p></div>
-<div class="btns"><button class="btn" data-gj>GeoJSON de zonas</button><button class="btn" data-shp>Shapefile de zonas</button><button class="btn" data-csv>CSV de pesajes</button></div>`
+<div class="btns"><button class="btn" data-gj>GeoJSON de zonas</button><button class="btn" data-shp>Shapefile de zonas</button><button class="btn" data-csv>CSV de pesajes</button>${lotSel ? '<button class="btn primary" data-usez>Usar como zonas de manejo del lote</button>' : ''}</div>`
   : empty(`Se necesitan al menos 3 pesajes con GPS${lotSel ? ' en este lote' : ''} para el mapa (hay ${rows.length}). Registra cada pesaje donde se cosechó: sin señal también funciona.`)}`,
     mount(root) {
       on(root, '[data-lot]', 'change', (e, t) => { kv.set('yieldLot_' + pid, t.value); location.reload(); });
+      on(root, '[data-imp]', 'click', () => importYieldCSV(pid, lotSel));
       if (!S) return;
+      on(root, '[data-usez]', 'click', async () => {
+        const { saveZoneMap } = await import('./views-sat.js');
+        const lo = Math.min(...S.cells.map((c) => c.v)), hi = Math.max(...S.cells.map((c) => c.v));
+        await saveZoneMap(pid, lotSel, S.grid, S.grid.vals, S.grid.cls, { source: 'rendimiento', label: `Rendimiento (${S.M.label}) ${new Date().getFullYear()}`, lo, hi: hi > lo ? hi : lo + 1, unit: S.M.label });
+        toast('Zonas guardadas: úsalas para dosis variable y muestreo'); location.hash = `#/p/${pid}/sat/${lotSel}`;
+      });
       const map = makeMap(root.querySelector('[data-map]'));
       if (lp.length) L.polygon(lp.map((p) => [p.lat, p.lon]), { color: '#ffd60a', weight: 2, fill: false }).addTo(map);
       const layer = L.layerGroup().addTo(map), span = (S.max - S.min) || 1;

@@ -145,3 +145,11 @@ GitHub → Actions → **Fotogrametría (OpenDroneMap)** → enlace a un `.zip` 
   - LiDAR hasta unos 5 m.
   - GPS con error de ±3 a 5 m.
   - Archivos de hasta 48 MB en la nube; las mallas más grandes quedan en el teléfono y se comparten con Exportar.
+
+## Novedades web (diciembre 2026)
+
+- **Recorridos del tractor** (Proyecto → Maquinaria y cosecha): un celular en el tractor graba GPS, área neta, traslapes, velocidad, ha/h, eventos (maleza, plaga, piedra…) y fotos con índices RGB. Sigue grabando sin señal y guarda cada 10 s; si se cierra la app, «Continuar recorrido en curso».
+- **Monitor en vivo** (Herramientas → Monitor en vivo): otro celular o el PC ve el tractor en el mapa con el código de 6 letras. Necesita la nube (Supabase) conectada y señal en ambos equipos.
+- **Pesajes y mapa de rendimiento**: pesajes con GPS → IDW, zonas por terciles, validación cruzada. Importa CSV de cosechadora (lat, lon, t/ha o kg/ha).
+- **Satélite y zonas** (por lote, requiere cuenta gratuita de Copernicus): NDVI, NDRE, NDMI, RECI, EVI por fecha, color real, comparación de fechas, zonas débiles recurrentes, zonas de productividad de varios años, prescripción de dosis variable (Shapefile con campo RATE) y muestreo de suelo por zonas.
+- **Pendiente**: receptor GNSS RTK externo (requiere app nativa en iPhone).

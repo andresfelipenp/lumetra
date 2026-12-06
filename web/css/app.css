@@ -135,3 +135,5 @@ ol, ul { padding-left: 1.3rem; } li { margin: .25rem 0; }
 .evicon { font-size: 20px; line-height: 26px; text-align: center; background: rgba(0,0,0,.55); border-radius: 50%; }
 .legend { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--mut); margin: .3rem 0; } .legend i { flex: 1; height: 10px; border-radius: 5px; }
 .tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: left; padding: .35rem .3rem; border-bottom: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; } .chip { font: inherit; font-size: .85rem; background: var(--card); color: var(--txt, inherit); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .7rem; cursor: pointer; } .chip.on { background: var(--acc2); color: #fff; } .chip small { opacity: .7; }
+.legend span .sw { margin-left: .3rem; }
