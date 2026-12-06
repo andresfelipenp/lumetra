@@ -11,14 +11,20 @@ final class LiDARSession: NSObject, ObservableObject, ARSessionDelegate {
     @Published var centerDistance: Float?
     @Published var groundY: Float?
     @Published var groundManual = false
+    /// Se llama en el hilo principal, con a lo sumo un cuadro pendiente (los demás se descartan).
     var frameHandler: ((ARFrame) -> Void)?
     private var frameIndex = 0
+    private var handlerBusy = false
+    private let arQueue = DispatchQueue(label: "lumetra.lidar", qos: .userInitiated)
 
     static var isSupported: Bool { ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) }
 
     override init() {
         arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
         super.init()
+        // Callbacks de ARKit en una cola propia: el hilo principal queda libre para la interfaz
+        // y no se acumulan ARFrames retenidos (eso congela la cámara).
+        arView.session.delegateQueue = arQueue
         arView.session.delegate = self
         arView.renderOptions.insert(.disableMotionBlur)
     }
@@ -37,7 +43,11 @@ final class LiDARSession: NSObject, ObservableObject, ARSessionDelegate {
         }
         groundY = nil
         groundManual = false
-        arView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        trackingText = "Iniciando…"
+        // Arranca en el siguiente ciclo, cuando la vista AR ya está en pantalla.
+        DispatchQueue.main.async { [weak self] in
+            self?.arView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        }
     }
 
     func pause() {
@@ -55,29 +65,48 @@ final class LiDARSession: NSObject, ObservableObject, ARSessionDelegate {
         return true
     }
 
-    // MARK: ARSessionDelegate (se llama en el hilo principal)
+    // MARK: ARSessionDelegate (cola lumetra.lidar; lo publicado pasa al hilo principal)
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         frameIndex += 1
-        if frameIndex % 6 == 0 { centerDistance = DepthSampler.centerDepth(frame) }
-        frameHandler?(frame)
+        if frameIndex % 6 == 0 {
+            let d = DepthSampler.centerDepth(frame)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                if let d, let c = self.centerDistance, abs(c - d) < 0.005 { return }
+                self.centerDistance = d
+            }
+        }
+        guard !handlerBusy else { return }
+        handlerBusy = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.frameHandler?(frame)
+            self.arQueue.async { self.handlerBusy = false }
+        }
     }
 
     func session(_ session: ARSession, cameraDidChangeTrackingState camera: ARCamera) {
+        let ok: Bool
+        let text: String
         switch camera.trackingState {
         case .normal:
-            trackingOK = true; trackingText = "Seguimiento OK"
+            ok = true; text = "Seguimiento OK"
         case .notAvailable:
-            trackingOK = false; trackingText = "Seguimiento no disponible"
+            ok = false; text = "Seguimiento no disponible"
         case .limited(let reason):
-            trackingOK = false
+            ok = false
             switch reason {
-            case .excessiveMotion: trackingText = "Muévete más despacio"
-            case .insufficientFeatures: trackingText = "Poca textura: apunta a otra zona"
-            case .initializing: trackingText = "Iniciando: mueve el teléfono suavemente"
-            case .relocalizing: trackingText = "Relocalizando…"
-            @unknown default: trackingText = "Seguimiento limitado"
+            case .excessiveMotion: text = "Muévete más despacio"
+            case .insufficientFeatures: text = "Poca textura: apunta a otra zona"
+            case .initializing: text = "Iniciando: mueve el teléfono suavemente"
+            case .relocalizing: text = "Relocalizando…"
+            @unknown default: text = "Seguimiento limitado"
             }
+        }
+        DispatchQueue.main.async { [weak self] in
+            self?.trackingOK = ok
+            self?.trackingText = text
         }
     }
 
@@ -85,14 +114,28 @@ final class LiDARSession: NSObject, ObservableObject, ARSessionDelegate {
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) { updateGround(anchors) }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
-        trackingText = "Error AR: \(error.localizedDescription)"
+        let msg = "Error AR: \(error.localizedDescription)"
+        DispatchQueue.main.async { [weak self] in self?.trackingText = msg }
+    }
+
+    func sessionWasInterrupted(_ session: ARSession) {
+        DispatchQueue.main.async { [weak self] in
+            self?.trackingOK = false
+            self?.trackingText = "Cámara interrumpida"
+        }
     }
 
     private func updateGround(_ anchors: [ARAnchor]) {
-        guard !groundManual else { return }
+        var lowest: Float?
         for case let plane as ARPlaneAnchor in anchors where plane.alignment == .horizontal {
             let y = plane.transform.columns.3.y
-            if let g = groundY { if y < g { groundY = y } } else { groundY = y }
+            lowest = min(lowest ?? y, y)
+        }
+        guard let y = lowest else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.groundManual else { return }
+            if let g = self.groundY, y >= g - 0.005 { return }
+            self.groundY = y
         }
     }
 }
