@@ -113,7 +113,7 @@ export async function refreshPlans() {
   catch (e) { if (/could not find|not found|404|does not exist/i.test(e.message)) kv.del('plans'); }
 }
 export function useLocally() { kv.set('user', { id: 'local', email: '', name: 'Sin cuenta', local: true }); kv.del('sb'); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'local' }); } catch {} }
-export function logout() { ['sb', 'user', 'profile', 'access'].forEach(kv.del); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'logout' }); } catch {} }
+export function logout() { ['sb', 'user', 'profile', 'access', 'inbox', 'msgSeen', 'msgSeenInit', 'pendingAccounts', 'pendingSeen'].forEach(kv.del); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'logout' }); } catch {} }
 
 // ---------- sincronización ----------
 export const syncState = { running: false, log: [] };
@@ -221,6 +221,18 @@ export const admin = {
   savePlan: (p) => authed('/rest/v1/rpc/admin_save_plan', { method: 'POST', json: { pid: p.id, pname: p.name, pfeatures: p.features, pquotas: p.quotas || {}, psort: p.sort || 0 } }),
   usage: (meses = 3) => authed('/rest/v1/rpc/admin_usage', { method: 'POST', json: { meses } }),
   serviceStatus: () => authed('/functions/v1/servicios/estado'),
+  /** Mensaje a usuarios: aud 'todos' | 'plan' (pplan) | 'cuenta' (ptarget = id de la cuenta). Llega como aviso push y queda en el buzón. */
+  sendMessage: (aud, ttl, txt, pplan = null, ptarget = null) => authed('/rest/v1/rpc/admin_send_message', { method: 'POST', json: { aud, ttl, txt, pplan, ptarget } }),
+  sentMessages: (lim = 50) => authed('/rest/v1/rpc/admin_messages', { method: 'POST', json: { lim } }),
+};
+
+// ---------- buzón de mensajes del administrador ----------
+export const inbox = {
+  /** [{ id, title, body, created_at, audience, leido }] · sin migración devuelve [] */
+  async list(lim = 100) { try { const r = await authed('/rest/v1/rpc/my_messages', { method: 'POST', json: { lim } }); kv.set('inbox', r || []); return r || []; } catch (e) { if (/404|PGRST202|does not exist/i.test(e.message)) return []; throw e; } },
+  cached: () => kv.get('inbox', []),
+  unread: () => kv.get('inbox', []).filter((m) => !m.leido).length,
+  async read(mid) { await authed('/rest/v1/rpc/message_read', { method: 'POST', json: { mid } }); kv.set('inbox', kv.get('inbox', []).map((m) => (m.id === mid ? { ...m, leido: true } : m))); },
 };
 
 // ---------- avisos push al administrador (cuenta nueva por aprobar) ----------
@@ -232,7 +244,7 @@ export const push = {
   async active() { try { const r = await navigator.serviceWorker.getRegistration(); return !!(await r?.pushManager.getSubscription()); } catch { return false; } },
   async enable() {
     const c = await admin.config(), key = c.vapid_public;
-    if (!key) throw new Error('Primero genera las claves de avisos (abajo) y guárdalas en Supabase.');
+    if (!key) throw new Error(session.isAdmin ? 'Primero genera las claves de avisos (abajo) y guárdalas en Supabase.' : 'Los avisos todavía no están configurados en Lumetra. Los mensajes igual quedan en tu buzón.');
     if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permiso de notificaciones negado. Actívalo en los ajustes del navegador.');
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(key) });

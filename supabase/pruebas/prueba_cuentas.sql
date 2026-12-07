@@ -144,4 +144,30 @@ select pg_temp.debe_fallar($$select * from public.push_subs$$, 'cliente lee susc
 select public.push_unsubscribe('https://web.push.apple.com/abc');
 reset role;
 select pg_temp.check((select count(*) from public.push_subs) = 1, 'otro no borra la suscripción del admin');
+-- Mensajes: general (todos), por plan e individual; solo el admin envía; leído por usuario
+select pg_temp.as_user(:'A', 'a@x.co'); set role authenticated;
+select public.admin_send_message('todos', 'Mantenimiento', 'Esta noche');
+select public.admin_send_message('plan', 'Novedad Pro', 'x', 'pro');
+select public.admin_send_message('cuenta', 'Hola N', 'Tu pago llegó', null, :'N');
+select public.admin_send_message('cuenta', 'Hola V', 'privado', null, :'V');
+select pg_temp.debe_fallar($$select public.admin_send_message('plan', 't', 'x', 'noexiste')$$, 'plan inexistente');
+select pg_temp.check((select count(*) from public.admin_messages()) = 4, 'admin ve los enviados');
+reset role;
+select id as hv from public.app_messages where title = 'Hola V' \gset
+select pg_temp.as_user(:'N', 'n@x.co'); set role authenticated;   -- N está en pro
+select pg_temp.check((select string_agg(title, ',' order by title) from public.my_messages()) = 'Hola N,Mantenimiento,Novedad Pro', 'N recibe general, su plan y el suyo (no el de V)');
+select pg_temp.debe_fallar($$select public.admin_send_message('todos', 'x', 'y')$$, 'cliente no envía mensajes');
+select pg_temp.debe_fallar($$select * from public.app_messages$$, 'cliente no lee la tabla de mensajes');
+select public.message_read((select id from public.my_messages() where title = 'Hola N'));
+select pg_temp.check((select count(*) from public.my_messages() where leido) = 1, 'marcado como leído');
+-- no puede marcar ni ver el mensaje de otra cuenta
+select public.message_read(:'hv');
+reset role;
+select pg_temp.check((select count(*) from public.message_reads r join public.app_messages m on m.id = r.message_id where m.title = 'Hola V') = 0, 'no marca mensajes ajenos');
+select pg_temp.as_user(:'A', 'a@x.co'); set role authenticated;
+select pg_temp.check((select leidos from public.admin_messages() where title = 'Hola N') = 1, 'admin ve quién leyó');
+reset role;
+
+-- Cambio de correo del administrador: mismo id, sigue siendo admin, el correo viejo ya no da admin
+\i /home/user/lumetra/supabase/pruebas/_cambio_correo.sql
 select 'TODAS LAS PRUEBAS DE CUENTAS PASARON' as resultado;

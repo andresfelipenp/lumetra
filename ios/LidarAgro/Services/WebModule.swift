@@ -194,7 +194,7 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
         (function(){try{var n=\(json);var s=function(k,v){localStorage.setItem('lm_'+k,JSON.stringify(v));};
         if(n.url){s('cfg_supabaseURL',n.url);s('cfg_supabaseAnonKey',n.key);}
         if(n.cid){s('cfg_cdseClientID',n.cid);s('cfg_cdseClientSecret',n.cs);}
-        if(n.user){var cu=JSON.parse(localStorage.getItem('lm_user')||'null');if(cu&&cu.id!==n.user.id){localStorage.removeItem('lm_profile');localStorage.removeItem('lm_access');localStorage.removeItem('lm_sb');}
+        if(n.user){var cu=JSON.parse(localStorage.getItem('lm_user')||'null');if(cu&&cu.id!==n.user.id){localStorage.removeItem('lm_profile');localStorage.removeItem('lm_access');localStorage.removeItem('lm_inbox');localStorage.removeItem('lm_msgSeen');localStorage.removeItem('lm_msgSeenInit');localStorage.removeItem('lm_sb');}
         s('user',n.user);
         if(n.sb){var cs=JSON.parse(localStorage.getItem('lm_sb')||'null');if(!cs||cs.uid!==n.sb.uid||(cs.exp||0)<n.sb.exp){s('sb',n.sb);}}
         else{localStorage.removeItem('lm_sb');}}

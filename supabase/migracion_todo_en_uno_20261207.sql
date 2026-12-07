@@ -190,6 +190,8 @@ do $$ begin
     update public.profiles set plan = 'completo' where role <> 'admin';
     insert into public.app_config (key, value) values ('migracion_cuentas_hecha', to_jsonb(now()));
   end if;
+  -- el administrador nunca queda «pendiente» (de todos modos tiene todas las funciones)
+  update public.profiles set plan = 'completo' where role = 'admin' and plan = 'pendiente';
 end $$;
 
 -- 3. Uso de servicios externos por cuenta y mes
@@ -441,6 +443,96 @@ $$;
 revoke all on function public.push_subscribe(text, text, text), public.push_unsubscribe(text) from public, anon;
 grant execute on function public.push_subscribe(text, text, text), public.push_unsubscribe(text) to authenticated;
 insert into public.app_config (key, value) values ('vapid_public', '""'::jsonb) on conflict (key) do nothing;
+
+-- 11. Si una cuenta cambia de correo en Auth, su perfil lo sigue (el rol NUNCA depende del correo: va por id)
+create or replace function public.sync_profile_email() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.email is distinct from old.email then
+    update public.profiles set email = new.email where id = new.id;
+    -- el registro del dueño (solo se usa al crear la primera cuenta) también sigue al administrador
+    update public.app_admins set email = lower(new.email) where lower(email) = lower(old.email);
+  end if;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_email on auth.users;
+create trigger on_auth_user_email after update of email on auth.users
+  for each row execute function public.sync_profile_email();
+
+-- 12. Mensajes del administrador: generales (todos o un plan) e individuales (una cuenta), con buzón y leído
+create table if not exists public.app_messages (
+  id         uuid primary key default gen_random_uuid(),
+  audience   text not null check (audience in ('todos', 'plan', 'cuenta')),
+  plan       text,
+  target     uuid references auth.users(id) on delete cascade,
+  title      text not null,
+  body       text not null default '',
+  created_at timestamptz not null default now(),
+  check ((audience = 'plan') = (plan is not null) and (audience = 'cuenta') = (target is not null))
+);
+create index if not exists app_messages_target on public.app_messages (target);
+create table if not exists public.message_reads (
+  message_id uuid not null references public.app_messages(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  read_at    timestamptz not null default now(),
+  primary key (message_id, user_id)
+);
+alter table public.app_messages enable row level security;   -- sin políticas: solo por funciones
+alter table public.message_reads enable row level security;
+
+create or replace function public.admin_send_message(aud text, ttl text, txt text, pplan text default null, ptarget uuid default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare mid uuid;
+begin
+  if not public.is_admin() then raise exception 'Solo el administrador'; end if;
+  if coalesce(trim(ttl), '') = '' then raise exception 'Escribe un título'; end if;
+  if length(ttl) > 120 or length(coalesce(txt, '')) > 4000 then raise exception 'Mensaje demasiado largo'; end if;
+  if aud = 'plan' and not exists (select 1 from public.app_plans where id = pplan) then raise exception 'Plan inexistente'; end if;
+  if aud = 'cuenta' and not exists (select 1 from public.profiles where id = ptarget) then raise exception 'Cuenta no encontrada'; end if;
+  insert into public.app_messages (audience, plan, target, title, body)
+  values (aud, case when aud = 'plan' then pplan end, case when aud = 'cuenta' then ptarget end, trim(ttl), coalesce(txt, ''))
+  returning id into mid;
+  return mid;
+end $$;
+
+-- Mi buzón: mensajes para todos, para mi plan (efectivo) o para mí, desde que creé la cuenta
+create or replace function public.my_messages(lim int default 100)
+returns table (id uuid, title text, body text, created_at timestamptz, audience text, leido boolean)
+language plpgsql security definer set search_path = public as $$
+declare p public.profiles;
+begin
+  select * into p from public.profiles where profiles.id = auth.uid();
+  if p.id is null then return; end if;
+  return query
+    select m.id, m.title, m.body, m.created_at, m.audience,
+           exists (select 1 from public.message_reads r where r.message_id = m.id and r.user_id = p.id)
+    from public.app_messages m
+    where (m.audience = 'todos' and m.created_at >= p.created_at - interval '30 days')
+       or (m.audience = 'plan' and m.plan = public.effective_plan(p))
+       or (m.audience = 'cuenta' and m.target = p.id)
+    order by m.created_at desc limit greatest(1, least(lim, 300));
+end $$;
+
+create or replace function public.message_read(mid uuid) returns void
+language sql security definer set search_path = public as $$
+  insert into public.message_reads (message_id, user_id) select mid, auth.uid()
+  where auth.uid() is not null and exists (select 1 from public.my_messages(300) x where x.id = mid)
+  on conflict do nothing
+$$;
+
+-- Para el administrador: mensajes enviados con cuántos los leyeron
+create or replace function public.admin_messages(lim int default 50)
+returns table (id uuid, audience text, plan text, target_email text, title text, body text, created_at timestamptz, leidos bigint)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Solo el administrador'; end if;
+  return query select m.id, m.audience, m.plan, (select email from public.profiles where profiles.id = m.target), m.title, m.body, m.created_at,
+                      (select count(*) from public.message_reads r where r.message_id = m.id)
+               from public.app_messages m order by m.created_at desc limit greatest(1, least(lim, 300));
+end $$;
+
+revoke all on function public.admin_send_message(text, text, text, text, uuid), public.my_messages(int), public.message_read(uuid), public.admin_messages(int) from public, anon;
+grant execute on function public.admin_send_message(text, text, text, text, uuid), public.my_messages(int), public.message_read(uuid), public.admin_messages(int) to authenticated;
 
 -- Paso 4: verificación (debe mostrar las mismas filas en records y respaldo, y tu cuenta como admin)
 select (select count(*) from public.records) as filas_records,

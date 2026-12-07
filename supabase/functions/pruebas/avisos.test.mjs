@@ -41,3 +41,41 @@ test('suscripción vencida (410) se borra; otros errores no', async () => {
   const del = m.calls.filter((c) => c.init.method === 'DELETE');
   assert.equal(del.length, 1); assert.ok(del[0].url.includes(encodeURIComponent('https://web.push.apple.com/1')));
 });
+
+// ---------- mensajes del administrador (INSERT en app_messages) ----------
+const U = (n) => `00000000-0000-0000-0000-00000000000${n}`;
+const future = new Date(Date.now() + 864e5).toISOString(), past = new Date(Date.now() - 864e5).toISOString();
+const PROFS = [
+  { id: U(1), role: 'admin', status: 'active', plan: 'completo' },
+  { id: U(2), role: 'user', status: 'active', plan: 'pro' },
+  { id: U(3), role: 'user', status: 'active', plan: 'gratis', trial_plan: 'pro', trial_until: future },
+  { id: U(4), role: 'user', status: 'active', plan: 'pro', expires_at: past },
+  { id: U(5), role: 'user', status: 'active', plan: 'gratis' },
+];
+function mockMsg() {
+  const calls = [];
+  const f = async (url, init = {}) => {
+    calls.push({ url, init });
+    if (url.includes('/profiles?')) return new Response(JSON.stringify(PROFS));
+    if (url.includes('/push_subs?select')) { const ids = decodeURIComponent(url).match(/in\.\(([^)]*)\)/)[1].split(','); return new Response(JSON.stringify(ids.map((id) => ({ endpoint: 'https://push/' + id, p256dh: 'p', auth: 'a' })))); }
+    return new Response(null, { status: 204 });
+  };
+  return { f, calls };
+}
+const msg = (o) => ({ type: 'INSERT', table: 'app_messages', schema: 'public', record: { id: 'm1', title: 'Hola', body: 'x'.repeat(300), ...o } });
+const sentTo = async (o) => { const sent = [], m = mockMsg(); const r = await handle(req(msg(o)), env(), async (s, p) => sent.push([s.endpoint.split('/').pop(), JSON.parse(p)]), m.f); assert.equal(r.status, 200); return sent; };
+
+test('mensaje general → todas las cuentas activas no vencidas (no el admin)', async () => {
+  const s = await sentTo({ audience: 'todos' });
+  assert.deepEqual(s.map((x) => x[0]).sort(), [U(2), U(3), U(5)]);
+  assert.equal(s[0][1].url, './#/mensajes'); assert.equal(s[0][1].title, 'Lumetra · Hola'); assert.ok(s[0][1].body.length <= 180);
+});
+test('mensaje por plan → plan efectivo (la prueba cuenta), sin vencidas', async () => {
+  assert.deepEqual((await sentTo({ audience: 'plan', plan: 'pro' })).map((x) => x[0]).sort(), [U(2), U(3)]);
+  assert.deepEqual((await sentTo({ audience: 'plan', plan: 'gratis' })).map((x) => x[0]), [U(5)]);
+});
+test('mensaje individual → solo esa cuenta; destino inválido no envía', async () => {
+  assert.deepEqual((await sentTo({ audience: 'cuenta', target: U(5) })).map((x) => x[0]), [U(5)]);
+  assert.equal((await sentTo({ audience: 'cuenta', target: 'x) or (1' })).length, 0);
+  assert.equal((await sentTo({ audience: 'otro' })).length, 0);
+});

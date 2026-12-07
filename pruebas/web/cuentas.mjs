@@ -34,6 +34,10 @@ const ACCOUNTS = [
   { id: 'cccc', email: 'nuevo@x.co', name: 'Nuevo', role: 'user', status: 'active', plan: 'pendiente', plan_efectivo: 'pendiente', features: [], features_add: [], features_del: [], quotas: {}, expires_at: null, notes: '', created_at: '2026-12-07T06:00:00Z', last_seen: null, registros: 0, sat_usado: 0 },
 ];
 
+const MSGS = [
+  { id: '11111111-0000-0000-0000-000000000001', title: 'Mantenimiento', body: 'El domingo la nube no estará disponible de 2 a 4 a. m.', created_at: new Date().toISOString(), audience: 'todos', leido: false },
+  { id: '11111111-0000-0000-0000-000000000002', title: 'Tu plan', body: 'Te activé el plan Pro por 30 días.', created_at: new Date().toISOString(), audience: 'cuenta', leido: true },
+];
 const browser = await chromium.launch();
 async function escenario(nombre, { access, uid = 'bbbb', role = 'user', migrado = true, local = false }, fn) {
   const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], locale: 'es-CO', timezoneId: 'America/Bogota', serviceWorkers: 'block' });
@@ -53,6 +57,10 @@ async function escenario(nombre, { access, uid = 'bbbb', role = 'user', migrado 
     if (p.endsWith('/rpc/team_my_projects')) return j([]);
     if (p.endsWith('/rpc/admin_list_accounts')) return j(ACCOUNTS);
     if (p.endsWith('/rpc/admin_update_account') || p.endsWith('/rpc/admin_save_plan')) return j(null);
+    if (p.endsWith('/rpc/my_messages')) return migrado ? j(MSGS) : j({ message: 'Could not find the function public.my_messages' }, 404);
+    if (p.endsWith('/rpc/message_read')) { const id = JSON.parse(body).mid; const m = MSGS.find((x) => x.id === id); if (m) m.leido = true; return j(null); }
+    if (p.endsWith('/rpc/admin_send_message')) return j('99999999-0000-0000-0000-000000000000');
+    if (p.endsWith('/rpc/admin_messages')) return j([{ id: 'm9', audience: 'plan', plan: 'pro', target_email: null, title: 'Novedad Pro', body: 'Ya hay mapas de zonas', created_at: new Date().toISOString(), leidos: 3 }]);
     if (p.endsWith('/rpc/admin_usage')) return j([{ service: 'sat', month: new Date().toISOString().slice(0, 8) + '01', total: 15, cuentas: 2 }]);
     if (p.endsWith('/functions/v1/servicios/estado')) return j({ sat: true });
     if (p.includes('/functions/v1/servicios/sat/') && !migrado) return j({ error: 'El servicio satelital del negocio aún no está listo.' }, 503);
@@ -172,6 +180,25 @@ await escenario('pendiente', { access: ACCESS.pendiente }, async ({ page, go }) 
   ok(!/pendiente de aprobación/.test(t), 'pendiente: puede registrar datos básicos');
 });
 
+await escenario('mensajes', { access: ACCESS.pro }, async ({ page, go, llamadas, shot }) => {
+  await page.evaluate(() => location.reload()); await page.waitForTimeout(2500);
+  let t = await go('#/');
+  ok(/1 mensaje nuevo/.test(t), 'mensajes: aviso de no leídos en el inicio');
+  t = await go('#/perfil');
+  ok(/Mensajes/.test(t), 'mensajes: entrada en Perfil');
+  t = await go('#/mensajes');
+  ok(/Mantenimiento/.test(t) && /Tu plan/.test(t) && /para ti/.test(t) && /todos/.test(t), 'mensajes: buzón con general e individual');
+  ok(await page.locator('details.msg.new').count() === 1, 'mensajes: uno sin leer marcado');
+  await shot('buzon');
+  await page.click('details.msg.new summary'); await page.waitForTimeout(500);
+  const r = llamadas.filter((x) => x.p.endsWith('/rpc/message_read')).at(-1);
+  ok(r && JSON.parse(r.body).mid === '11111111-0000-0000-0000-000000000001', 'mensajes: al abrirlo queda leído');
+  ok(await page.locator('details.msg.new').count() === 0 && /2 a 4 a\. m\./.test(await page.locator('#main').innerText()), 'mensajes: muestra el texto completo');
+  ok(!llamadas.some((x) => x.p.endsWith('/rpc/admin_send_message') || x.p.endsWith('/rpc/admin_messages')), 'mensajes: un cliente no llama funciones de envío');
+  const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+  ok(w.sw <= w.iw, 'mensajes: cabe en 390 px');
+});
+
 await escenario('admin', { access: ACCESS.admin, uid: 'aaaa', role: 'admin' }, async ({ page, go, llamadas, shot }) => {
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('lm_profile') || '{}'); p.role = 'admin'; localStorage.setItem('lm_profile', JSON.stringify(p)); });
   let t = await go('#/admin');
@@ -218,6 +245,27 @@ await escenario('admin', { access: ACCESS.admin, uid: 'aaaa', role: 'admin' }, a
   ok(vb && typeof vb.value === 'string' && vb.value.length === 87, 'admin: clave pública de avisos publicada');
   const shown = await page.locator('.modal input[readonly]').evaluateAll((els) => els.map((e) => e.value));
   ok(shown.length === 3 && shown[1].length === 43 && !llamadas.some((x) => (x.body || '').includes(shown[1])), 'admin: la clave privada solo se muestra, nunca se envía');
+  // mensajes: general, por plan e individual
+  await page.click('.modal .x'); await go('#/admin'); await page.waitForTimeout(900);
+  ok(/Mensajes a usuarios/.test(await page.locator('#main').innerText()), 'admin: panel de mensajes');
+  const enviar = async (aud, extra) => {
+    await page.selectOption('[data-aud]', aud); if (extra) await extra();
+    await page.fill('[data-mt]', 'Aviso ' + aud); await page.fill('[data-mb]', 'Texto ' + aud);
+    await page.click('[data-msend]'); await page.waitForTimeout(300); await page.click('.modal [data-a="ok"]'); await page.waitForTimeout(500);
+    const c = llamadas.filter((x) => x.p.endsWith('/rpc/admin_send_message')).at(-1); return c && JSON.parse(c.body);
+  };
+  let m = await enviar('todos');
+  ok(m && m.aud === 'todos' && m.ttl === 'Aviso todos' && m.pplan === null && m.ptarget === null, 'admin: mensaje general a todas las cuentas');
+  ok(await page.locator('[data-audplan]').isHidden() && await page.locator('[data-audacct]').isHidden(), 'admin: general no pide plan ni cuenta');
+  m = await enviar('plan', () => page.selectOption('[data-mplan]', 'pro'));
+  ok(m && m.aud === 'plan' && m.pplan === 'pro' && m.ptarget === null, 'admin: mensaje a un plan');
+  m = await enviar('cuenta', () => page.selectOption('[data-macct]', 'bbbb'));
+  ok(m && m.aud === 'cuenta' && m.ptarget === 'bbbb' && m.pplan === null, 'admin: mensaje individual a una cuenta');
+  const opts = await page.locator('[data-macct] option').evaluateAll((o) => o.map((x) => x.value));
+  ok(!opts.includes('aaaa'), 'admin: no se envía mensajes a sí mismo');
+  await page.locator('details:has([data-msent]) summary').click(); await page.waitForTimeout(300);
+  ok(/leído por 3/.test(await page.locator('[data-msent]').innerText()), 'admin: enviados con cuántos lo leyeron');
+  await shot('admin-mensajes');
   t = await go('#/perfil');
   ok(/Administración de cuentas/.test(t), 'admin: ve la entrada al panel');
   const t2 = await go('#/b/6');

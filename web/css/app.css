@@ -287,3 +287,9 @@ label.item.check > span { display: flex; flex-direction: column; min-width: 0; }
 .acct .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; }
 .tile.locked { opacity: .5; }
 a.banner { display: block; text-decoration: none; color: inherit; }
+/* buzón de mensajes */
+.msgs { display: grid; gap: 8px; }
+details.msg { background: var(--card, #fff); border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(0,0,0,.08); min-width: 0; }
+details.msg.new { border-color: var(--accent, #2e7d32); }
+details.msg summary { cursor: pointer; overflow-wrap: anywhere; }
+details.msg p { margin: 8px 0 0; overflow-wrap: anywhere; }
