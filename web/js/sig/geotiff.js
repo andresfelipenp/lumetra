@@ -6,10 +6,10 @@
 
 import { CRS } from './proj.js';
 
-const T = { W: 256, H: 257, BPS: 258, COMP: 259, PHOTO: 262, SOFF: 273, SPP: 277, RPS: 278, SBC: 279, PLANAR: 284, PRED: 317, TW: 322, TH: 323, TOFF: 324, TBC: 325, SFMT: 339, SCALE: 33550, TIE: 33922, MTX: 34264, GKD: 34735, GDP: 34736, GAP: 34737, NODATA: 42113 };
+export const T = { W: 256, H: 257, BPS: 258, COMP: 259, PHOTO: 262, SOFF: 273, SPP: 277, RPS: 278, SBC: 279, PLANAR: 284, PRED: 317, TW: 322, TH: 323, TOFF: 324, TBC: 325, SFMT: 339, SCALE: 33550, TIE: 33922, MTX: 34264, GKD: 34735, GDP: 34736, GAP: 34737, NODATA: 42113 };
 const SIZES = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8, 18: 8 };
 
-function readIFDs(dv) {
+export function readIFDs(dv) {
   const le = dv.getUint16(0) === 0x4949, magic = dv.getUint16(2, le), big = magic === 43;
   if (magic !== 42 && !big) throw new Error('No es un TIFF válido');
   const u16 = (o) => dv.getUint16(o, le), u32 = (o) => dv.getUint32(o, le), u64 = (o) => Number(dv.getBigUint64(o, le));
@@ -34,12 +34,12 @@ function readIFDs(dv) {
   return { ifds, le };
 }
 
-async function inflate(bytes, fmt = 'deflate') {
+export async function inflate(bytes, fmt = 'deflate') {
   const ds = new DecompressionStream(fmt), w = ds.writable.getWriter();
   w.write(bytes); w.close();
   return new Uint8Array(await new Response(ds.readable).arrayBuffer());
 }
-function lzw(src, expected) {
+export function lzw(src, expected) {
   const out = new Uint8Array(expected); let op = 0, bit = 0, width = 9;
   let dict = [], prev = null;
   const reset = () => { dict = []; for (let i = 0; i < 256; i++) dict[i] = [i]; dict[256] = dict[257] = null; width = 9; prev = null; };
@@ -77,7 +77,7 @@ function makeReader(bytes, bps, fmt, le) {
   return bps === 8 ? (i) => bytes[i] : bps === 16 ? (i) => dv.getUint16(i * 2, le) : (i) => dv.getUint32(i * 4, le);
 }
 
-function unpredict(bytes, pred, w, rows, spp, bpsB, le) {
+export function unpredict(bytes, pred, w, rows, spp, bpsB, le) {
   if (pred === 2) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     for (let r = 0; r < rows; r++) for (let c = spp; c < w * spp; c++) {
@@ -99,7 +99,7 @@ function unpredict(bytes, pred, w, rows, spp, bpsB, le) {
   }
 }
 
-function geoInfo(t, w, h) {
+export function geoInfo(t, w, h) {
   let ox = 0, oy = 0, px = 1, py = 1;
   if (t[T.MTX]) { const m = t[T.MTX]; px = m[0]; py = -m[5]; ox = m[3]; oy = m[7]; }
   else if (t[T.SCALE] && t[T.TIE]) { const s = t[T.SCALE], tp = t[T.TIE]; px = s[0]; py = s[1]; ox = tp[3] - tp[0] * px; oy = tp[4] + tp[1] * py; }

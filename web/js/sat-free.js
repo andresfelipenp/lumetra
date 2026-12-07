@@ -1,28 +1,52 @@
 // Sentinel-2 L2A sin cuenta: Microsoft Planetary Computer (catálogo STAC + API de datos titiler).
 // Se usa cuando no hay credenciales de Copernicus. Descarga las bandas del lote (B02, B03, B04, B05, B08, B11, SCL)
 // remuestreadas a la malla del lote y calcula índices, máscara de nubes (SCL) y estadísticas en el teléfono.
+import { esScenes, esSceneBands } from './sat-cog.js';
 const STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
 const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item';
 let route = null; // 'bbox' (titiler ≥ 0.15), 'crop' (anterior) o 'png' (sin .npy)
 const BANDS = ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL'];
-const BAD = new Set([0, 1, 3, 8, 9, 10]); // sin dato, saturado, sombra de nube, nubes, cirros (11 «nieve» = suelo muy claro en Colombia: se deja)
+export const BAD = new Set([0, 1, 3, 8, 9, 10]); // sin dato, saturado, sombra de nube, nubes, cirros (11 «nieve» = suelo muy claro en Colombia: se deja)
 
 const bboxOf = (pts) => { const la = pts.map((p) => p.lat), lo = pts.map((p) => p.lon); return [Math.min(...lo), Math.min(...la), Math.max(...lo), Math.max(...la)]; };
 const ring = (pts) => { const r = pts.map((p) => [p.lon, p.lat]); r.push(r[0]); return { type: 'Polygon', coordinates: [r] }; };
 
-/** Escenas que tocan el lote, de la más reciente a la más antigua. */
-export async function scenes(pts, from, to, maxCloud = 80, limit = 200) {
+/** fetch con reintentos ante fallos de red o 5xx pasajeros (2 reintentos, 1,5 s y 4 s). */
+async function fetchRetry(url, init) {
+  let last;
+  for (const wait of [0, 1500, 4000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    try { const r = await fetch(url, init); if (r.status < 500 && r.status !== 429) return r; last = r; } catch (e) { last = e; }
+  }
+  if (last instanceof Response) return last;
+  throw last;
+}
+/** Fuente gratuita en uso: Planetary Computer ('pc') y, si no responde, Earth Search ('es'). */
+let provider = 'pc';
+export const freeProvider = () => provider;
+export const _setProvider = (p) => { provider = p; };
+
+async function pcScenes(pts, from, to, maxCloud, limit) {
   const out = []; let body = { collections: ['sentinel-2-l2a'], intersects: ring(pts), datetime: `${new Date(from).toISOString()}/${new Date(to).toISOString()}`,
     query: { 'eo:cloud_cover': { lt: maxCloud } }, sortby: [{ field: 'datetime', direction: 'desc' }], limit: Math.min(limit, 100) };
   for (let page = 0; page < 5 && out.length < limit; page++) {
-    let r; try { r = await fetch(STAC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    let r; try { r = await fetchRetry(STAC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
     catch { throw new Error('Sin conexión con el catálogo satelital (Planetary Computer).'); }
     if (!r.ok) throw new Error('Catálogo satelital: error ' + r.status);
     const d = await r.json();
-    for (const f of d.features || []) out.push({ id: f.id, date: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], baseline: parseFloat(f.properties['s2:processing_baseline'] || '0') });
+    for (const f of d.features || []) out.push({ id: f.id, date: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], baseline: parseFloat(f.properties['s2:processing_baseline'] || '0'), provider: 'pc' });
     const next = (d.links || []).find((l) => l.rel === 'next'); if (!next?.body) break; body = next.body;
   }
   return out.slice(0, limit);
+}
+/** Escenas que tocan el lote, de la más reciente a la más antigua (Planetary; si falla, Earth Search). */
+export async function scenes(pts, from, to, maxCloud = 80, limit = 200) {
+  if (provider === 'pc') {
+    try { return await pcScenes(pts, from, to, maxCloud, limit); }
+    catch (e) { try { const r = await esScenes(pts, from, to, maxCloud, limit); provider = 'es'; return r; } catch { throw e; } }
+  }
+  try { return await esScenes(pts, from, to, maxCloud, limit); }
+  catch (e) { const r = await pcScenes(pts, from, to, maxCloud, limit).catch(() => { throw e; }); provider = 'pc'; return r; }
 }
 
 /** Lee un .npy (numpy.save): devuelve {shape, data}. */
@@ -37,10 +61,11 @@ export function parseNpy(buf) {
   return { shape, data };
 }
 
-async function get(url) { let r; try { r = await fetch(url); } catch { throw new Error('Sin conexión con el servicio satelital.'); } return r; }
+async function get(url) { let r; try { r = await fetchRetry(url); } catch { throw new Error('Sin conexión con el servicio satelital.'); } return r; }
 
 /** Bandas en reflectancia (0–1) de una escena sobre la malla G; ok[k] = píxel despejado y con dato. */
 export async function sceneBands(sc, G, bands = BANDS) {
+  if (sc.provider === 'es') return esSceneBands(sc, G, bands, BAD);
   const [[s, w], [n, e]] = G.bounds, box = `${w},${s},${e},${n}/${G.w}x${G.h}`, N = G.w * G.h;
   const off = sc.baseline >= 4 ? 1000 : 0; // desde la línea base 04.00 (ene-2022) los niveles digitales llevan +1000
   const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: sc.id, resampling: 'nearest' }); bands.forEach((b) => q.append('assets', b));
@@ -93,10 +118,13 @@ const perDay = (list) => { const m = new Map(); for (const s of list) { const d 
 /** Serie temporal del índice sobre el lote (media de píxeles despejados dentro del polígono). */
 export async function freeSeries(pts, G, inPoly, expr, days = 365, maxScenes = 80) {
   const to = Date.now(), from = to - days * 864e5;
-  const sc = perDay(await scenes(pts, from, to, 90, 300)).sort((a, b) => a.cloud - b.cloud).slice(0, maxScenes);
+  const all = perDay(await scenes(pts, from, to, 90, 300)).sort((a, b) => a.cloud - b.cloud);
+  // Earth Search descarga teselas completas del COG: solo las bandas del índice y menos fechas
+  const es = all[0]?.provider === 'es', sc = all.slice(0, es ? Math.min(maxScenes, 30) : maxScenes);
+  const need = es ? [...new Set([...(expr.match(/B\d{2}/g) || []), 'SCL'])] : ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL'];
   const small = shrink(G), inS = small === G ? inPoly : polyMask(small, pts);
-  const res = await pool(sc, 6, async (s) => {
-    const sb = await sceneBands(s, small, ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL']); const v = indexVals(sb, expr, small.w * small.h);
+  const res = await pool(sc, es ? 4 : 6, async (s) => {
+    const sb = await sceneBands(s, small, need); const v = indexVals(sb, expr, small.w * small.h);
     let n = 0, sum = 0, sq = 0, mn = Infinity, mx = -Infinity, tot = 0;
     for (let k = 0; k < v.length; k++) { if (!inS[k]) continue; tot++; const x = v[k]; if (!Number.isFinite(x)) continue; n++; sum += x; sq += x * x; if (x < mn) mn = x; if (x > mx) mx = x; }
     if (!n) return null; const mean = sum / n;

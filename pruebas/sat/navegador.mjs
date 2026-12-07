@@ -36,6 +36,23 @@ const res = await p.evaluate(async () => {
   return out;
 });
 console.log(JSON.stringify(res, null, 1));
+// ---- Earth Search (segunda fuente gratuita) forzada: lee COG de sentinel-cogs con Range ----
+const es = await p.evaluate(async () => {
+  const C = await import('./js/cloud.js'), F = await import('./js/sat-free.js');
+  const pts = [{ lat: 2.9885, lon: -75.304 }, { lat: 2.9885, lon: -75.302 }, { lat: 2.9905, lon: -75.302 }, { lat: 2.9905, lon: -75.304 }];
+  const out = {}; F._setProvider('es'); const t0 = performance.now();
+  try { const s = await C.satSeries(pts, 'NDVI', 120); out.proveedor = F.freeProvider(); out.fechas = s.length; out.serie = s.slice(-8).map((x) => `${x.date.slice(0, 10)} ${x.mean.toFixed(3)} ${x.validPct.toFixed(0)}%`);
+    const u = s.filter((x) => x.validPct >= 60).at(-1); out.ultima = u ? { fecha: u.date.slice(0, 10), ndvi: u.mean } : null;
+  } catch (e) { out.err = e.message; }
+  out.ms = Math.round(performance.now() - t0); F._setProvider('pc'); return out;
+});
+console.log('EARTH SEARCH', JSON.stringify(es, null, 1));
+const esOk = !es.err && es.proveedor === 'es' && es.fechas > 0 && es.ultima && es.ultima.ndvi > 0.1 && es.ultima.ndvi < 1 && es.serie.every((x) => { const v = +x.split(' ')[1]; return v >= -1 && v <= 1; });
+const pcMap = Object.fromEntries((res.serie || []).map((x) => { const [d, v, c] = x.split(' '); return [d, [+v, parseFloat(c)]]; }));
+const dif = (es.serie || []).map((x) => { const [d, v, c] = x.split(' '); return pcMap[d] && parseFloat(c) >= 80 && pcMap[d][1] >= 80 ? Math.abs(+v - pcMap[d][0]) : null; }).filter((x) => x != null);
+console.log('Earth Search vs Planetary, misma fecha (|ΔNDVI|):', dif.map((x) => x.toFixed(3)).join(' '));
+const esIgual = dif.length > 0 && Math.max(...dif) <= 0.05;
+console.log(esOk && esIgual ? `::notice::Earth Search OK: ${es.fechas} fechas, última ${es.ultima.fecha} NDVI ${es.ultima.ndvi.toFixed(3)} (${es.ms} ms)` : `::error::Earth Search falló: ${JSON.stringify(es).slice(0, 400)}`);
 // ---- interfaz real: lote de Neiva en modo local, pestaña NDVI y módulo Satélite ----
 const ui = {};
 const ids = await p.evaluate(async () => {
@@ -82,5 +99,6 @@ console.log('INTERFAZ', JSON.stringify(ui, null, 1));
 const uiFalla = Object.values(ui).some((v) => String(v).startsWith('FALLA')) || !ui.overlay || !ui.fechas;
 console.log('Red:\n' + [...new Set(net)].slice(0, 40).join('\n'));
 await b.close(); srv.close();
+if (!esOk || !esIgual) { console.error('✗ FALLA: Earth Search no trae datos'); process.exit(1); }
 if (res.errSerie || res.errMapa || res.errImagen || res.errBorde || !res.mapa?.pixeles || uiFalla || ['MSAVI', 'NDWI', 'BSI'].some((k) => String(res[k]).startsWith('ERROR') || res[k] === 'sin píxeles')) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
 console.log('✓ NDVI real OK');
