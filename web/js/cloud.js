@@ -312,29 +312,59 @@ export async function cdseToken() {
 }
 const CRS = 'http://www.opengis.net/def/crs/OGC/1.3/CRS84';
 const geom = (pts) => { const ring = pts.map((p) => [p.lon, p.lat]); ring.push(ring[0]); return { type: 'Polygon', coordinates: [ring] }; };
-const STATS = `//VERSION=3
-function setup(){return{input:[{bands:["B04","B08","SCL","dataMask"]}],output:[{id:"ndvi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
-function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;var den=s.B08+s.B04;var ndvi=den===0?0:(s.B08-s.B04)/den;return{ndvi:[ndvi],dataMask:[(s.dataMask===1&&!bad)?1:0]};}`;
 /** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
 export const useFree = () => !(cfg.cdseId && cfg.cdseSecret) && !useServer();
 export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
 export async function ndviSeries(pts, days = 365) {
   if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
+  const all = await shStatsSeries(pts, SAT_INDEX.NDVI.expr, days, 80, ['B04', 'B08']);
+  const out = all.filter((x) => x.validPct >= 60); out.diag = all.diag; return out;
+}
+/**
+ * Serie de un índice con la API estadística de Sentinel Hub.
+ * La máscara de nubes (SCL) NO va en dataMask: va en una salida «clear» (1 despejado / 0 nube), y dataMask es solo
+ * «hay dato del satélite en el lote». Así la media del lote despejado = media(v)/media(clear), y si Copernicus no trae
+ * dato o todo sale nublado se sabe cuál de las dos cosas pasó (out.diag), en vez de «no hubo fechas».
+ */
+export async function shStatsSeries(pts, expr, days = 365, maxCloud = 90, bands = ['B02', 'B03', 'B04', 'B05', 'B08', 'B11']) {
+  const script = `//VERSION=3
+function setup(){return{input:[{bands:${JSON.stringify([...bands, 'SCL', 'dataMask'])}}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"clear",bands:1,sampleType:"FLOAT32"},{id:"lo",bands:1,sampleType:"FLOAT32"},{id:"hi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
+function evaluatePixel(s){var x=${expr};var ok=isFinite(x);var c=(ok&&${BAD_SCL}.indexOf(s.SCL)<0)?1:0;return{v:[c?x:0],clear:[c],lo:[c?x:9],hi:[c?x:-9],dataMask:[s.dataMask]};}`;
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
-  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 80, mosaickingOrder: 'leastCC' } }] },
-    aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: STATS, resx: 0.0001, resy: 0.0001 } };
-  const r = await shFetch('statistics', body, 'application/json');
+  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: maxCloud } }] },
+    aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
+  let r;
+  try { r = await shFetch('statistics', body, 'application/json'); }
+  catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
-  const out = [];
-  for (const it of d.data || []) {
-    const st = it.outputs?.ndvi?.bands?.B0?.stats; if (!st) continue;
-    const n = st.sampleCount || 0, nd = st.noDataCount || 0;
-    if (!n || !Number.isFinite(st.mean)) continue;
-    const valid = (n - nd) / n; if (valid < 0.6) continue;
-    out.push({ date: it.interval.from, mean: st.mean, min: st.min, max: st.max, std: st.stDev || 0, validPct: valid * 100 });
+  return parseStats(d);
+}
+/** Convierte la respuesta de la API estadística (salidas v, clear, dataMask) en la serie del lote despejado. */
+export function parseStats(d) {
+  const out = [], diag = { fechas: 0, sinDato: 0, nubladas: 0, errores: 0 };
+  for (const it of d?.data || []) {
+    diag.fechas++;
+    if (it.error) { diag.errores++; continue; }
+    const v = it.outputs?.v?.bands?.B0?.stats, c = it.outputs?.clear?.bands?.B0?.stats;
+    if (!v || !c) { diag.errores++; continue; }
+    const n = c.sampleCount || 0, nd = c.noDataCount || 0, cover = n ? (n - nd) / n : 0;
+    if (!cover || !Number.isFinite(c.mean)) { diag.sinDato++; continue; }
+    const cm = c.mean; if (!(cm > 0)) { diag.nubladas++; continue; }
+    const mu = v.mean / cm, varV = (v.stDev || 0) ** 2, s2 = Math.max(0, (varV + v.mean * v.mean) / cm - mu * mu), sd = Math.sqrt(s2);
+    if (!Number.isFinite(mu)) { diag.errores++; continue; }
+    // lo/hi valen 9/−9 en píxeles nublados: su mínimo/máximo es el del lote despejado
+    const lo = it.outputs?.lo?.bands?.B0?.stats?.min, hi = it.outputs?.hi?.bands?.B0?.stats?.max;
+    out.push({ date: it.interval.from, mean: mu, min: Number.isFinite(lo) && lo < 9 ? lo : mu, max: Number.isFinite(hi) && hi > -9 ? hi : mu, std: sd, validPct: cover * cm * 100 });
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  Object.defineProperty(out, 'diag', { value: diag, enumerable: false });
+  return out;
+}
+/** Texto para cuando no quedan fechas útiles: dice si fue falta de dato o nubes. */
+export function statsDiagText(diag) {
+  if (!diag || !diag.fechas) return 'Copernicus no encontró imágenes del lote en el periodo.';
+  return `Copernicus trajo ${diag.fechas} fechas: ${diag.nubladas} nubladas sobre el lote, ${diag.sinDato} sin dato del satélite${diag.errores ? `, ${diag.errores} con error` : ''}. Ninguna tuvo el 60 % del lote despejado.`;
 }
 let lastNdvi = null;
 export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
@@ -363,7 +393,7 @@ export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
   const script = `//VERSION=3
 function setup(){return{input:["B04","B08","SCL","dataMask"],output:{bands:4}};}
 var ramp=[[-0.2,0xA0522D],[0.1,0xD2B48C],[0.25,0xF4E04D],[0.4,0xA6D96A],[0.6,0x4CAF50],[0.8,0x1B5E20]];var viz=new ColorRampVisualizer(ramp);
-function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;if(s.dataMask===0)return[0,0,0,0];if(bad)return[0.85,0.85,0.85,1];var c=viz.process((s.B08-s.B04)/(s.B08+s.B04));return[c[0],c[1],c[2],1];}`;
+function evaluatePixel(s){var bad=[0,1,3,8,9,10].indexOf(s.SCL)>=0;if(s.dataMask===0)return[0,0,0,0];if(bad)return[0.85,0.85,0.85,1];var c=viz.process((s.B08-s.B04)/(s.B08+s.B04));return[c[0],c[1],c[2],1];}`;
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
   const hM = (Math.max(...lats) - Math.min(...lats)) * 111320, wM = (Math.max(...lons) - Math.min(...lons)) * 111320 * Math.cos(lats[0] * Math.PI / 180);
   const pxW = Math.max(1, wM / 10), pxH = Math.max(1, hM / 10), f = Math.min(6, 512 / Math.max(pxW, pxH));
@@ -388,7 +418,8 @@ export const SAT_INDEX = {
   NDWI: { name: 'NDWI (agua)', expr: '(s.B03-s.B08)/(s.B03+s.B08)', lo: -0.8, hi: 0.8, inv: true, help: 'Agua en superficie (McFeeters 1996): > 0 = agua o encharcamiento; vegetación y suelo dan valores negativos.' },
   BSI: { name: 'Brillo de suelo (BSI)', expr: '((s.B11+s.B04)-(s.B08+s.B02))/((s.B11+s.B04)+(s.B08+s.B02))', lo: -0.6, hi: 0.6, inv: true, help: 'Índice de suelo desnudo: alto = suelo expuesto (preparación, erosión, calvas); bajo = cubierto por vegetación.' },
 };
-const BAD_SCL = '[0,1,3,8,9,10,11]';
+// SCL 11 («nieve») no se descarta: en lotes de Colombia es siempre un suelo muy claro (minas, arena, cal) mal clasificado
+const BAD_SCL = '[0,1,3,8,9,10]';
 /** Tamaño en píxeles de 10 m (máx. 512 por lado) y caja del lote. */
 export function satGrid(pts) {
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
@@ -440,24 +471,7 @@ function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length
 export async function satSeries(pts, index = 'NDVI', days = 365) {
   const I = SAT_INDEX[index];
   if (useFree()) { const G = satGrid(pts); return FREE.freeSeries(pts, G, FREE.polyMask(G, pts), I.expr, days); }
-  const script = `//VERSION=3
-function setup(){return{input:[{bands:["B02","B03","B04","B05","B08","B11","SCL","dataMask"]}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
-function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};return{v:[isFinite(x)?x:0],dataMask:[(s.dataMask===1&&!bad&&isFinite(x))?1:0]};}`;
-  const to = new Date(), from = new Date(Date.now() - days * 864e5);
-  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 90, mosaickingOrder: 'leastCC' } }] },
-    aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
-  let r;
-  try { r = await shFetch('statistics', body, 'application/json'); }
-  catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
-  const out = [];
-  for (const it of d.data || []) {
-    const st = it.outputs?.v?.bands?.B0?.stats; if (!st) continue;
-    const n = st.sampleCount || 0, nd = st.noDataCount || 0; if (!n || !Number.isFinite(st.mean)) continue;
-    out.push({ date: it.interval.from, mean: st.mean, min: st.min, max: st.max, std: st.stDev || 0, validPct: (n - nd) / n * 100 });
-  }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  return shStatsSeries(pts, I.expr, days, 90);
 }
 /** Color real (B04, B03, B02) de una fecha. */
 export async function satTrueColor(pts, from, to) {
