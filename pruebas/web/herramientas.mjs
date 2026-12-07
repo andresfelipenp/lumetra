@@ -137,6 +137,15 @@ await prueba('Laboratorio: límites de Atterberg → LL, LP, IP y carta', async 
   const ll = parseFloat((t.match(/([\d,]+) %\s+Límite líquido/) || [])[1]?.replace(',', '.')), lp = parseFloat((t.match(/([\d,]+) %\s+Límite plástico/) || [])[1]?.replace(',', '.'));
   return [Math.abs(ll - LL) < 0.3 && Math.abs(lp - 22.5) < 0.05 && /\bCL\b|arcilla de baja/i.test(t), `LL app ${ll} (a mano ${LL.toFixed(1)}), LP ${lp} (22,5), IP ${(ll - lp).toFixed(1)}, ${/\bCL\b/.test(t) ? 'CL' : 'sin grupo'}`]; });
 
+// ---------------- Ingeniería agrícola del lote ----------------
+await prueba('Encalado (Cochrane, Salinas y Sánchez)', async () => { await go(`#/p/${pid}/fertil`); await fill({ ph: 4.8, al: 2.5, ca: 1, mg: 0.3, ras: 25, d: 0.2, rhob: 1.2, prnt: 0.8 }); const t = await txt();
+  // 1,5·[2,5 − 0,25·3,8] = 2,325 cmol·… → CaCO₃ 1,5·1,55·0,5 g·2 400 t = 2,79 t/ha; material PRNT 0,8 → 3,49 t/ha
+  return [cerca(t, 3.49, 0.01) || cerca(t, 3487.5, 1), `esperado 3,49 t/ha de cal · app: ${(t.match(/[\d,.]+ t\/ha[^\n]*/) || [''])[0]}`]; });
+await prueba('Costos, ingreso y margen del lote', async () => { await go(`#/p/${pid}/costos/${lid}`, 2000); await fill({ cat: 'Insumos', cname: 'Urea', cop: 1000000 }); await page.click('[data-add]'); await page.waitForTimeout(3000);
+  await set('price', 2000); await page.waitForTimeout(3500); const t = await txt();
+  // 540 kg pesados × 2 000 = 1 080 000; margen 80 000; costo/kg 1 852
+  return [/1\.080\.000/.test(t) && /80\.000/.test(t) && /1\.852/.test(t), `ingreso ${(t.match(/\$\s?1\.080\.000/) || ['—'])[0]} · margen ${(t.match(/\$\s?80\.000/) || ['—'])[0]} · costo/kg ${(t.match(/\$\s?1\.852/) || ['—'])[0]}`]; });
+
 // ---------------- Análisis y entrega ----------------
 await prueba('Informe del proyecto a PDF', async () => { await go(`#/p/${pid}/reporte`, 2500); await page.click('[data-print]'); await page.waitForTimeout(1500); const p = await page.evaluate(() => (window.__printed || 0) + (window.__nat || []).filter((m) => /print/.test(JSON.stringify(m))).length); const t = await txt(); return [p > 0 && /Lote prueba/.test(t) && /4,0\d? ha|3,9\d ha/.test(t), `impresión ${p} · ${(t.match(/[\d,]+ ha/) || [''])[0]}`]; });
 await prueba('Excel del proyecto', async () => { await go(`#/p/${pid}/excel`); await page.click('[data-all]').catch(() => {}); const d = await download(() => page.click('[data-go]')); const b = fs.readFileSync(d.fp); return [b.subarray(0, 2).toString() === 'PK' && d.bytes > 3000, `${d.nombre} ${d.bytes} B`]; });
