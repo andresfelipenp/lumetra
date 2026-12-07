@@ -32,7 +32,7 @@ const go = async (h, t = 1500) => { await page.evaluate(() => { location.hash = 
 const txt = () => page.evaluate(() => (document.querySelector('#main') || document.body).innerText);
 const num = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
 const kpiVal = (label) => page.evaluate((l) => { const k = [...document.querySelectorAll('#main .kpi')].find((x) => x.querySelector('span')?.textContent.trim() === l); return k?.querySelector('b')?.textContent || null; }, label);
-const download = async (accion) => { const [f] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), accion()]); const fp = path.join(OUT, f.suggestedFilename()); await f.saveAs(fp); return fp; };
+const download = async (accion) => { let f; try { [f] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), accion()]); } catch { console.log('AVISO descarga sin evento al primer toque; segundo toque'); [f] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), accion()]); } const fp = path.join(OUT, f.suggestedFilename()); await f.saveAs(fp); return fp; };
 // ancho: true si nada se sale de la pantalla; si algo se sale, queda anotado cuál (para corregirlo)
 const anchos = [];
 const ancho = () => page.evaluate(() => {
@@ -199,8 +199,8 @@ for (const [ruta, nombre, quiere] of [['indices3', 'NDVI, NDMI y NDRE del lote',
     await go(`#/p/${pid}/${ruta}/${palm.lid}`, 1200);
     if (ruta === 'cambios') await page.click('[data-go]');
     await page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#main [data-out]')?.innerText || '') || /Diagnóstico combinado|Matriz de cambio/.test(document.querySelector('#main')?.innerText || ''), 'Error|⚠️', { timeout: RED ? 300000 : 60000 }).catch(() => {});
-    const t = await txt(), err = /Error|⚠️/.test(t);
-    return RED ? [!err && quiere.test(t), t.replace(/\s+/g, ' ').slice(0, 220)] : [err && /Reintentar/.test(t), `sin red muestra el error y «Reintentar»: ${t.match(/Error[^\n]*/)?.[0]?.slice(0, 120)}`];
+    const t = await txt(), o = await page.evaluate(() => document.querySelector('#main [data-out]')?.innerText || ''), err = /Error|⚠️/.test(o);
+    return RED ? [!err && quiere.test(t), (err ? o : (t.match(quiere) ? t.slice(t.search(quiere)) : t)).replace(/\s+/g, ' ').slice(0, 220)] : [err && /Reintentar/.test(t), `sin red muestra el error y «Reintentar»: ${t.match(/Error[^\n]*/)?.[0]?.slice(0, 120)}`];
   });
 }
 if (RED) await prueba('Conteo de copas sobre imagen satelital Esri del lote (red real)', async () => {

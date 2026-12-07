@@ -53,6 +53,9 @@ export async function esriImage(ring, { z = 19, maxPx = 4096, pad = 12 } = {}) {
     try { const r = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, { mode: 'cors' }); if (!r.ok) return; ctx.drawImage(await createImageBitmap(await r.blob()), (x - x0) * 256, (y - y0) * 256); ok++; } catch {}
   }));
   if (!ok) throw new Error('No se pudo bajar la imagen satelital (sin señal o servicio caído).');
+  // Donde Esri no tiene imagen a ese zoom manda una tesela gris lisa («Map data not yet available»): bajar un nivel
+  let flat = 0; for (const [x, y] of jobs) { const d = ctx.getImageData((x - x0) * 256 + 64, (y - y0) * 256 + 64, 128, 128).data; let m = 0, m2 = 0, n = 0; for (let i = 0; i < d.length; i += 16) { const g = d[i + 1]; m += g; m2 += g * g; n++; } if (Math.sqrt(Math.max(0, m2 / n - (m / n) ** 2)) < 5) flat++; }
+  if (flat > jobs.length * 0.4 && z > 16) return esriImage(ring, { z: z - 1, maxPx, pad });
   const lon2 = (X) => (X / 2 ** z) * 360 - 180, lat2 = (Y) => Math.atan(Math.sinh(Math.PI * (1 - (2 * Y) / 2 ** z))) / D2R;
   const W = cv.width, H = cv.height;
   return { img: { w: W, h: H, data: ctx.getImageData(0, 0, W, H).data }, bounds: [[lat2(y1 + 1), lon2(x0)], [lat2(y0), lon2(x1 + 1)]], z, tiles: ok, of: jobs.length };
