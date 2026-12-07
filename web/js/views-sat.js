@@ -2,7 +2,7 @@
 // zonas débiles recurrentes, zonas de productividad multianuales, prescripción de dosis variable y muestreo de suelo por zonas.
 import { esc, fmt, fmt0, dateStr, num, toast, list, get, save, saveMany, defaults, kv, toCSV, download, OPERATIONS } from './core.js';
 import { kpi, empty, on, lineChart, card } from './ui.js';
-import { SAT_INDEX, satData, satSeries, satTrueColor, cfg } from './cloud.js';
+import { SAT_INDEX, satData, satSeries, satTrueColor, cfg, satAvailable } from './cloud.js';
 import { smooth, classify, zoneStats, zonePolygons, samplePoints, gridImage, vegRamp, divRamp, ZONE_COLORS, ZONE_NAMES, prescribe, vraPotential, vraEconomics, packCls, unpackCls, cellLatLon } from './zones.js';
 import { quantile, linreg } from './calc.js';
 import { geojson, kml, shpPolygons, shpPoints, zip } from './gis.js';
@@ -33,8 +33,9 @@ export async function satHome({ pid }) {
   const lots = list('lot', pid).filter((l) => lotPts(l).length >= 3);
   return {
     title: 'Satélite y zonas', back: `#/p/${pid}`,
-    html: `${cfg.cdseId ? '' : '<div class="panel"><p class="orange">Para ver imágenes conecta tu cuenta gratuita de Copernicus Data Space en Perfil → Conexiones (Client ID y secret). Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p></div>'}
+    html: `${satAvailable() ? '' : '<div class="panel"><p class="orange">Las imágenes satelitales necesitan una cuenta de Lumetra (Perfil → Crear cuenta o ingresar). Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p></div>'}
 <p class="muted">Sentinel‑2 pasa cada ~5 días con píxeles de 10 m: sirve para ver zonas dentro del lote, no plantas individuales. Las nubes y sombras se filtran con la capa de clasificación (SCL).</p>
+<p class="muted"><small>Contiene datos modificados de Copernicus Sentinel ${new Date().getFullYear()}, procesados con Copernicus Data Space Ecosystem.</small></p>
 <div class="cards">${lots.map((l) => card(`#/p/${pid}/sat/${l.id}`, '🛰️', l.name || 'Lote', `${esc(l.crop)} · ${fmt(l.areaHa, 2)} ha · ${zoneMaps(l.id).length} mapas de zonas`)).join('') || empty('Dibuja primero el borde de un lote.')}</div>`,
   };
 }

@@ -1,6 +1,7 @@
 // Lumetra web · arranque, navegación, inicio, perfil y administración.
 import { APP, inApp, callNative, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
-import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile } from './cloud.js';
+import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile, refreshAccess, satViaServer } from './cloud.js';
+import { access, allowed, featureFor, FEATURES, FEATURE_KEYS } from './plans.js';
 import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
 import { evaluate } from './advisor.js';
 import * as P from './views-project.js';
@@ -98,7 +99,8 @@ async function render() {
     const h = location.hash || '#/';
     const pm = h.match(/^#\/p\/([^/]+)/); if (pm) kv.set('lastProject', pm[1]);
     const r = routes.find(([re]) => re.test(h));
-    const view = r ? await r[1](h.match(r[0])) : { title: 'No encontrado', html: empty('Página no encontrada.') };
+    const blk = access.blocked();
+    const view = blk && !/^#\/(perfil|acerca)$/.test(h) ? blockedView(blk) : !allowed(h) ? lockedView(featureFor(h)) : r ? await r[1](h.match(r[0])) : { title: 'No encontrado', html: empty('Página no encontrada.') };
     if (typeof cleanup === 'function') { try { cleanup(); } catch {} } cleanup = null;
     // contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
     const main = freshMain();
@@ -145,6 +147,31 @@ async function nativeOnly(key, pid) {
   };
 }
 
+// ---------- planes: función no incluida o acceso vencido ----------
+function lockedView(f) {
+  const F = FEATURES[f] || { name: 'Esta función', ic: '🔒' };
+  return {
+    title: F.name, back: '#/',
+    html: `<div class="panel nativeonly"><div class="big">🔒</div><h3>${esc(F.name)}</h3><p>Esta función no está incluida en tu plan${access.info?.plan_name ? ` (<b>${esc(access.info.plan_name)}</b>)` : session.local ? ' sin cuenta' : ''}.</p>
+<p class="muted">${session.local ? 'Crea una cuenta para ver los planes disponibles.' : 'Pídele al administrador de Lumetra que la active en tu cuenta.'} Tus datos siguen guardados en este dispositivo.</p>
+${session.local ? '<button class="btn primary wide" data-login>Crear cuenta o ingresar</button>' : '<button class="btn wide" data-chk>Ya me la activaron: actualizar</button>'}</div>`,
+    mount(root) {
+      on(root, '[data-login]', 'click', () => { logout(); render(); });
+      on(root, '[data-chk]', 'click', async () => { try { await refreshAccess(); toast(allowed(location.hash) ? 'Función activada' : 'Aún no está activada'); render(); } catch (e) { toast(e.message); } });
+    },
+  };
+}
+function blockedView(why) {
+  const a = access.info;
+  return {
+    title: 'Acceso ' + (why === 'vencida' ? 'vencido' : 'restringido'),
+    html: `<div class="panel nativeonly"><div class="big">⏳</div><h3>${why === 'vencida' ? `Tu acceso a Lumetra venció el ${dateTimeStr(a?.expires_at)}` : 'Tu cuenta está restringida'}</h3>
+<p>Tus datos no se borran: quedan guardados en este dispositivo y en la nube. Para seguir usando la app, comunícate con el administrador de Lumetra.</p>
+<div class="btns"><button class="btn primary" data-chk>Ya me renovaron: actualizar</button><a class="btn" href="#/perfil">Perfil y copia de seguridad</a></div></div>`,
+    mount(root) { on(root, '[data-chk]', 'click', async () => { try { await refreshAccess(); toast(access.blocked() ? 'El acceso sigue sin renovarse' : 'Acceso renovado'); render(); } catch (e) { toast(e.message); } }); },
+  };
+}
+
 // ---------- bienvenida / ingreso ----------
 const freshMain = () => { const old = $('#main'), m = old.cloneNode(false); old.replaceWith(m); return m; };
 function renderWelcome() {
@@ -154,8 +181,9 @@ function renderWelcome() {
 <form data-f><label class="fld" data-name hidden><span>Nombre</span><input name="name" autocomplete="name"></label><label class="fld"><span>Correo</span><input name="email" type="email" autocomplete="email" required></label><label class="fld"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required></label>
 <button class="btn primary wide" type="submit" data-go>Ingresar</button></form>
 <p class="muted"><a href="#" data-reset>¿Olvidaste la contraseña?</a></p>${cfg.ok ? '' : '<p class="orange">La nube aún no está conectada. Puedes usar la app sin cuenta y conectarla luego en Perfil → Conexiones.</p>'}
-<button class="btn ghost wide" data-local>Usar sin cuenta (solo en este dispositivo)</button><button class="btn ghost wide" data-conn>Conectar la nube (Supabase)</button></div>`;
+${kv.get('appcfg')?.modo_sin_cuenta === false ? '' : '<button class="btn ghost wide" data-local>Usar sin cuenta (solo en este dispositivo)</button>'}<button class="btn ghost wide" data-conn>Conectar la nube (Supabase)</button></div>`;
   let mode = 'in'; const root = $('#main');
+  if (cfg.ok && navigator.onLine && !renderWelcome.cfgLoaded) { renderWelcome.cfgLoaded = true; admin.config().then((c) => { const was = kv.get('appcfg')?.modo_sin_cuenta; kv.set('appcfg', c); if (was !== c.modo_sin_cuenta && document.body.classList.contains('welcome')) renderWelcome(); }).catch(() => {}); }
   on(root, '[data-m]', 'click', (e, t) => { mode = t.dataset.m; root.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelector('[data-name]').hidden = mode === 'in'; root.querySelector('[data-go]').textContent = mode === 'in' ? 'Ingresar' : 'Crear cuenta'; });
   root.querySelector('[data-f]').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = new FormData(e.target), b = root.querySelector('[data-go]'); b.disabled = true;
@@ -197,21 +225,26 @@ async function home() {
   };
 }
 
-async function doSync() { if (!navigator.onLine) return toast('Sin internet. Se sincroniza solo cuando vuelva la conexión.'); toast('Sincronizando…'); try { await sync(); toast(syncState.log[0] || 'Listo'); loadGlobalMsg(); } catch (e) { toast(e.message, 5000); } }
+async function doSync() { if (!navigator.onLine) return toast('Sin internet. Se sincroniza solo cuando vuelva la conexión.'); toast('Sincronizando…'); try { await sync(); toast(syncState.log[0] || 'Listo'); loadGlobalMsg(); refreshAccess().then(() => render()).catch(() => {}); } catch (e) { toast(e.message, 5000); } }
 
 // ---------- perfil ----------
+function planInfo() {
+  const a = access.info; if (!a || session.local) return '';
+  const d = access.daysLeft(), tr = a.trial_until ? Math.ceil((new Date(a.trial_until) - Date.now()) / 864e5) : null;
+  return `<p class="muted">Plan <b>${esc(a.plan_name || a.plan || '—')}</b>${tr !== null ? ` · prueba: ${tr} días` : ''}${d !== null ? ` · ${d > 0 ? `acceso hasta ${dateTimeStr(a.expires_at)} (${d} días)` : '<span class="red">acceso vencido</span>'}` : ''}${a.role !== 'admin' && access.has('satelite') ? ` · imágenes satelitales este mes: ${fmt0(a.sat_usado)} de ${fmt0(a.sat_mes)}` : ''}</p>`;
+}
 async function profile() {
   const u = session.user, p = session.profile, n = pending().length, last = kv.get('lastSync');
   return {
     title: 'Perfil',
     html: `<div class="panel"><h3>${esc(u?.name || 'Usuario')}</h3><p class="muted">${session.local ? 'Modo sin cuenta: los datos solo están en este dispositivo.' : esc(u?.email)} ${p?.role === 'admin' ? '<span class="tag">Administrador</span>' : ''}</p>
-${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresar</button>' : ''}</div>
+${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresar</button>' : ''}${planInfo()}</div>
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
 <div class="cards menu">
-${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
+${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Planes, funciones, acceso temporal, restringir o eliminar') : ''}
 ${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bloqueo, valores por defecto de árboles y modelos de IA') : card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 ${card('#/dispositivos', '🛰️', 'Dispositivos', 'RTK/GNSS por Bluetooth, NTRIP, balizas, básculas, estaciones y sondas')}
-<button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
+<button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Satélite ${cfg.cdseId ? '✅ cuenta propia' : satViaServer() ? '✅ cuenta de Lumetra' : '❌ requiere cuenta'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
 ${card('#/marca', '🏷️', 'Logo y firma de los informes', 'Empresa, responsable, matrícula y color')}
@@ -239,9 +272,9 @@ ${card('#/acerca', 'ℹ️', 'Acerca de Lumetra', 'Versión ' + APP.version)}
 }
 
 function connectionsDialog(after) {
-  const f = [{ k: 'url', l: 'Supabase · Project URL' }, { k: 'key', l: 'Supabase · anon public key' }, { k: 'cid', l: 'Copernicus · Client ID (opcional, para NDVI)' }, { k: 'cs', l: 'Copernicus · Client secret' }];
+  const f = [{ k: 'url', l: 'Supabase · Project URL' }, { k: 'key', l: 'Supabase · anon public key' }, { k: 'cid', l: 'Copernicus propio · Client ID (opcional)' }, { k: 'cs', l: 'Copernicus propio · Client secret (opcional)' }];
   const rec = { url: cfg.url, key: cfg.key, cid: cfg.cdseId, cs: cfg.cdseSecret };
-  modal(`<h2>Conexiones</h2><p class="muted">Supabase guarda cuentas y datos (gratis). Lo normal es que ya vengan configuradas al publicar la app; aquí puedes cambiarlas. Copernicus da el NDVI de Sentinel-2; sus claves quedan solo en este dispositivo.</p><form class="frm">${form(f, rec)}</form><p data-t></p><div class="btns"><button class="btn" data-test>Probar conexión</button><button class="btn primary" data-ok>Guardar</button></div>`, {
+  modal(`<h2>Conexiones</h2><p class="muted">Supabase guarda cuentas y datos (gratis). Lo normal es que ya vengan configuradas al publicar la app; aquí puedes cambiarlas. Las imágenes Sentinel-2 se piden con la cuenta de Lumetra desde el servidor; solo si quieres usar tu propia cuenta de Copernicus pon aquí sus claves (quedan solo en este dispositivo).</p><form class="frm">${form(f, rec)}</form><p data-t></p><div class="btns"><button class="btn" data-test>Probar conexión</button><button class="btn primary" data-ok>Guardar</button></div>`, {
     onOpen(s, close) {
       const store = () => { read(s, f, rec); kv.set('cfg_supabaseURL', rec.url.replace(/\/+$/, '')); kv.set('cfg_supabaseAnonKey', rec.key); kv.set('cfg_cdseClientID', rec.cid); kv.set('cfg_cdseClientSecret', rec.cs); };
       on(s, '[data-test]', 'click', async () => { store(); s.querySelector('[data-t]').textContent = 'Probando…'; s.querySelector('[data-t]').textContent = await testConnection(); });
@@ -251,25 +284,123 @@ function connectionsDialog(after) {
 }
 
 // ---------- administración ----------
+// Solo el dueño (primera cuenta). El servidor vuelve a verificarlo en cada función admin_*.
+const isoDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 async function adminView() {
   if (!session.isAdmin) return { title: 'Administración', back: '#/perfil', html: empty('Solo el administrador puede ver esta sección.') };
   return {
     title: 'Administración', back: '#/perfil',
-    html: `<div class="panel"><h3>Configuración global</h3><label class="row check"><input type="checkbox" data-open> Registros de cuentas nuevas abiertos</label><label class="fld"><span>Mensaje para todos los usuarios (vacío = ninguno)</span><textarea rows="2" data-msg></textarea></label><button class="btn" data-pub>Publicar mensaje</button></div>
-<div class="panel"><h3>Cuentas</h3><div data-users><p class="muted">Cargando…</p></div></div>`,
+    html: `<div class="panel"><h3>Configuración global</h3><label class="row check"><input type="checkbox" data-open> Registros de cuentas nuevas abiertos</label>
+<label class="row check"><input type="checkbox" data-local> Permitir usar la app sin cuenta (solo funciones del plan Gratis)</label>
+<div class="acct grid2"><label class="fld"><span>Plan de las cuentas nuevas</span><select data-newplan></select></label><label class="fld"><span>Días de prueba con plan Completo</span><input type="number" min="0" max="90" data-trial></label></div>
+<label class="fld"><span>Tope mensual de imágenes satelitales del negocio (Copernicus gratis da 10 000 solicitudes/mes)</span><input type="number" min="0" data-tope></label>
+<button class="btn" data-savecfg>Guardar configuración</button>
+<label class="fld"><span>Mensaje para todos los usuarios (vacío = ninguno)</span><textarea rows="2" data-msg></textarea></label><button class="btn" data-pub>Publicar mensaje</button></div>
+<div class="panel"><h3>Servicios del negocio</h3><div data-svc><p class="muted">Cargando…</p></div></div>
+<div class="panel"><h3>Planes</h3><div data-plans><p class="muted">Cargando…</p></div><button class="btn" data-newp>＋ Nuevo plan</button></div>
+<div class="panel"><h3>Cuentas</h3><input type="search" placeholder="Buscar por nombre o correo" data-q><div data-users><p class="muted">Cargando…</p></div></div>`,
     async mount(root) {
-      try { const c = await admin.config(); root.querySelector('[data-open]').checked = c.registros_abiertos !== false; root.querySelector('[data-msg]').value = c.mensaje_global || ''; } catch (e) { toast(e.message); }
+      let cfgv = {}, plans = [], accts = [], modern = true;
+      const $r = (q) => root.querySelector(q);
+      try {
+        cfgv = await admin.config();
+        $r('[data-open]').checked = cfgv.registros_abiertos !== false; $r('[data-msg]').value = cfgv.mensaje_global || '';
+        $r('[data-local]').checked = cfgv.modo_sin_cuenta !== false; $r('[data-trial]').value = cfgv.dias_prueba ?? 0; $r('[data-tope]').value = cfgv.tope_sat_mes_negocio ?? 9000;
+      } catch (e) { toast(e.message); }
       on(root, '[data-open]', 'change', async (e, t) => { try { await admin.setConfig('registros_abiertos', t.checked); toast(t.checked ? 'Registros abiertos' : 'Registros cerrados'); } catch (err) { toast(err.message); } });
-      on(root, '[data-pub]', 'click', async () => { try { await admin.setConfig('mensaje_global', root.querySelector('[data-msg]').value.trim()); toast('Mensaje publicado'); loadGlobalMsg(); } catch (err) { toast(err.message); } });
-      const load = async () => {
+      on(root, '[data-pub]', 'click', async () => { try { await admin.setConfig('mensaje_global', $r('[data-msg]').value.trim()); toast('Mensaje publicado'); loadGlobalMsg(); } catch (err) { toast(err.message); } });
+      on(root, '[data-savecfg]', 'click', async () => {
         try {
-          const us = await admin.users(), me = session.user?.id;
-          root.querySelector('[data-users]').innerHTML = us.map((u) => `<div class="item"><b>${esc(u.name || u.email)} ${u.role === 'admin' ? '<span class="tag">admin</span>' : ''} ${u.status === 'suspended' ? '<span class="tag red">restringida</span>' : ''}</b><small>${esc(u.email)} · ${fmt0(u.registros)} registros · creada ${dateTimeStr(u.created_at)} · última conexión ${dateTimeStr(u.last_seen)}</small>${u.id !== me ? `<div class="btns"><button class="btn" data-st="${u.id}" data-s="${u.status === 'suspended' ? 0 : 1}">${u.status === 'suspended' ? 'Reactivar' : 'Restringir'}</button><button class="btn danger ghost" data-del="${u.id}" data-em="${esc(u.email)}">Eliminar</button></div>` : ''}</div>`).join('');
-        } catch (e) { root.querySelector('[data-users]').innerHTML = `<p class="red">${esc(e.message)}</p>`; }
+          await admin.setConfig('modo_sin_cuenta', $r('[data-local]').checked);
+          await admin.setConfig('plan_nuevas_cuentas', $r('[data-newplan]').value);
+          await admin.setConfig('dias_prueba', Math.max(0, Math.round(+$r('[data-trial]').value || 0)));
+          await admin.setConfig('tope_sat_mes_negocio', Math.max(0, Math.round(+$r('[data-tope]').value || 0)));
+          toast('Configuración guardada'); loadGlobalMsg();
+        } catch (err) { toast(err.message); }
+      });
+      const featBoxes = (sel, name) => `<div class="feats">${FEATURE_KEYS.map((k) => `<label><input type="checkbox" name="${name}" value="${k}" ${sel.includes(k) ? 'checked' : ''}> ${FEATURES[k].ic} ${esc(FEATURES[k].name.split(' (')[0])}</label>`).join('')}</div>`;
+      const checked = (s, name) => [...s.querySelectorAll(`input[name=${name}]:checked`)].map((i) => i.value);
+      const services = async () => {
+        let st = null, us = [];
+        try { st = await admin.serviceStatus(); } catch {}
+        try { us = await admin.usage(3); } catch {}
+        const m = new Date().toISOString().slice(0, 7), now = us.filter((u) => u.service === 'sat' && String(u.month).startsWith(m))[0];
+        $r('[data-svc]').innerHTML = `<p>🛰️ Copernicus (cuenta general del negocio): ${st?.sat ? '✅ configurado en el servidor' : st ? '❌ faltan los secretos CDSE_CLIENT_ID y CDSE_CLIENT_SECRET' : '❌ función «servicios» sin publicar'}</p>
+<p class="muted">Imágenes este mes: <b>${fmt0(now?.total || 0)}</b> de ${fmt0(cfgv.tope_sat_mes_negocio ?? 9000)} (tope) · ${fmt0(now?.cuentas || 0)} cuentas</p>${us.length ? `<details><summary>Últimos meses</summary><pre>${esc(us.map((u) => `${String(u.month).slice(0, 7)}  ${u.service}  ${u.total} (${u.cuentas} cuentas)`).join('\n'))}</pre></details>` : ''}`;
       };
-      load();
-      on(root, '[data-st]', 'click', async (e, t) => { try { await admin.setStatus(t.dataset.st, t.dataset.s === '1'); toast('Listo'); load(); } catch (err) { toast(err.message); } });
-      on(root, '[data-del]', 'click', async (e, t) => { if (!(await confirmBox(`¿Eliminar la cuenta ${t.dataset.em} con todos sus datos y archivos? No se puede deshacer.`))) return; try { await admin.remove(t.dataset.del); toast('Cuenta eliminada'); load(); } catch (err) { toast(err.message); } });
+      const renderPlans = () => {
+        $r('[data-newplan]').innerHTML = plans.map((p) => `<option value="${esc(p.id)}" ${p.id === (cfgv.plan_nuevas_cuentas || 'gratis') ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+        $r('[data-plans]').innerHTML = plans.map((p) => `<div class="acct"><b>${esc(p.name)}</b> <small class="muted">(${esc(p.id)})</small><small> · ${p.features.length} funciones · ${fmt0(p.quotas?.sat_mes || 0)} imágenes/mes</small> <button class="btn ghost" data-ep="${esc(p.id)}">Editar</button></div>`).join('');
+      };
+      const planDialog = (p) => modal(`<h2>${p.id ? 'Plan ' + esc(p.name) : 'Nuevo plan'}</h2>
+<div class="acct grid2"><label class="fld"><span>Identificador (minúsculas, sin espacios)</span><input data-id value="${esc(p.id || '')}" ${p.id ? 'readonly' : ''}></label><label class="fld"><span>Nombre</span><input data-nm value="${esc(p.name || '')}"></label></div>
+<p><b>Funciones incluidas</b></p>${featBoxes(p.features || [], 'pf')}
+<div class="acct grid2"><label class="fld"><span>Imágenes satelitales por mes</span><input type="number" min="0" data-sat value="${p.quotas?.sat_mes ?? 0}"></label><label class="fld"><span>Orden</span><input type="number" data-sort value="${p.sort ?? plans.length + 1}"></label></div>
+<p class="muted">Lo de proyectos, lotes, registros, fotos, notas, mapas y herramientas básicas está en todos los planes.</p><div class="btns"><button class="btn primary" data-ok>Guardar plan</button></div>`, {
+        onOpen(s, close) {
+          on(s, '[data-ok]', 'click', async () => {
+            const np = { id: s.querySelector('[data-id]').value.trim().toLowerCase(), name: s.querySelector('[data-nm]').value.trim(), features: checked(s, 'pf'), quotas: { ...(p.quotas || {}), sat_mes: Math.max(0, Math.round(+s.querySelector('[data-sat]').value || 0)) }, sort: +s.querySelector('[data-sort]').value || 0 };
+            if (!np.id || !np.name) return toast('Pon identificador y nombre');
+            try { await admin.savePlan(np); toast('Plan guardado'); close(); await loadPlans(); loadAccounts(); } catch (err) { toast(err.message); }
+          });
+        },
+      });
+      on(root, '[data-ep]', 'click', (e, t) => planDialog(plans.find((p) => p.id === t.dataset.ep)));
+      on(root, '[data-newp]', 'click', () => planDialog({ features: [], quotas: { sat_mes: 0 } }));
+      const loadPlans = async () => { try { plans = await admin.plans(); renderPlans(); } catch { modern = false; $r('[data-plans]').innerHTML = '<p class="orange">Falta correr la migración de cuentas (supabase/migracion_cuentas.sql) para tener planes, funciones por cuenta y acceso temporal.</p>'; } };
+      const me = session.user?.id;
+      const row = (u) => {
+        const exp = u.expires_at ? new Date(u.expires_at) : null, vencida = exp && exp < new Date();
+        const pl = plans.find((p) => p.id === u.plan_efectivo);
+        return `<div class="acct"><b>${esc(u.name || u.email)} ${u.role === 'admin' ? '<span class="tag">dueño · admin</span>' : ''} ${u.status === 'suspended' ? '<span class="tag red">restringida</span>' : ''} ${vencida ? '<span class="tag red">vencida</span>' : ''}</b>
+<small>${esc(u.email)} · ${fmt0(u.registros)} registros · creada ${dateTimeStr(u.created_at)} · última conexión ${dateTimeStr(u.last_seen)}</small>
+${modern && u.role !== 'admin' ? `<small>Plan <b>${esc(pl?.name || u.plan_efectivo || u.plan || '—')}</b>${u.plan_efectivo !== u.plan ? ' (prueba)' : ''} · ${(u.features || []).length} funciones${(u.features_add || []).length ? ' · +' + u.features_add.length : ''}${(u.features_del || []).length ? ' · −' + u.features_del.length : ''} · acceso ${exp ? (vencida ? 'venció ' : 'hasta ') + dateTimeStr(u.expires_at) : 'sin vencimiento'} · satélite ${fmt0(u.sat_usado || 0)}/mes</small>` : ''}
+${u.id !== me && u.role !== 'admin' ? `<div class="btns">${modern ? `<button class="btn" data-ed="${u.id}">Plan y funciones</button>` : ''}<button class="btn" data-st="${u.id}" data-s="${u.status === 'suspended' ? 0 : 1}">${u.status === 'suspended' ? 'Reactivar' : 'Restringir'}</button><button class="btn danger ghost" data-del="${u.id}" data-em="${esc(u.email)}">Eliminar</button></div>` : ''}</div>`;
+      };
+      const paint = () => { const q = ($r('[data-q]').value || '').toLowerCase(); $r('[data-users]').innerHTML = accts.filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q)).map(row).join('') || empty('Sin cuentas'); };
+      const loadAccounts = async () => {
+        try { accts = modern ? await admin.accounts() : await admin.users(); }
+        catch (e) { if (modern) { modern = false; return loadAccounts(); } $r('[data-users]').innerHTML = `<p class="red">${esc(e.message)}</p>`; return; }
+        paint();
+      };
+      on(root, '[data-q]', 'input', paint);
+      on(root, '[data-ed]', 'click', (e, t) => {
+        const u = accts.find((x) => x.id === t.dataset.ed); if (!u) return;
+        const base = () => plans.find((p) => p.id === s0.querySelector('[data-pl]').value)?.features || [];
+        let s0;
+        modal(`<h2>${esc(u.name || u.email)}</h2><p class="muted">${esc(u.email)}</p>
+<label class="fld"><span>Plan</span><select data-pl>${plans.map((p) => `<option value="${esc(p.id)}" ${p.id === u.plan ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+<p><b>Funciones de esta cuenta</b> <small class="muted">(marca o desmarca para darle o quitarle algo aparte de su plan)</small></p><div data-fb>${featBoxes(u.features || [], 'af')}</div>
+<div class="acct grid2"><label class="fld"><span>Imágenes satelitales por mes (vacío = las del plan)</span><input type="number" min="0" data-sat value="${u.quotas?.sat_mes ?? ''}"></label>
+<label class="fld"><span>Acceso hasta (vacío = sin vencimiento)</span><input type="date" data-exp value="${isoDate(u.expires_at)}"></label></div>
+<div class="btns"><button class="btn ghost" data-add="7">+7 días</button><button class="btn ghost" data-add="30">+30 días</button><button class="btn ghost" data-add="365">+1 año</button><button class="btn ghost" data-add="0">Sin vencimiento</button></div>
+<label class="fld"><span>Notas (pago, contacto…)</span><textarea rows="2" data-notes>${esc(u.notes || '')}</textarea></label>
+<div class="btns"><button class="btn primary" data-ok>Guardar</button></div>`, {
+          onOpen(s, close) {
+            s0 = s;
+            on(s, '[data-pl]', 'change', () => { s.querySelector('[data-fb]').innerHTML = featBoxes(base(), 'af'); });
+            on(s, '[data-add]', 'click', (ev, b) => {
+              const n = +b.dataset.add, inp = s.querySelector('[data-exp]');
+              if (!n) { inp.value = ''; return; }
+              const from = inp.value && new Date(inp.value) > new Date() ? new Date(inp.value) : new Date();
+              inp.value = isoDate(new Date(from.getTime() + n * 864e5));
+            });
+            on(s, '[data-ok]', 'click', async () => {
+              const want = checked(s, 'af'), pf = base();
+              const ex = s.querySelector('[data-exp]').value, sat = s.querySelector('[data-sat]').value;
+              const quotas = { ...(u.quotas || {}) }; if (sat === '') delete quotas.sat_mes; else quotas.sat_mes = Math.max(0, Math.round(+sat));
+              const c = { new_plan: s.querySelector('[data-pl]').value, add_features: want.filter((f) => !pf.includes(f)), del_features: pf.filter((f) => !want.includes(f)),
+                new_quotas: quotas, new_notes: s.querySelector('[data-notes]').value };
+              // fin del día en hora de Colombia
+              if (ex) c.new_expires_at = new Date(ex + 'T23:59:59-05:00').toISOString(); else c.clear_expiry = true;
+              try { await admin.updateAccount(u.id, c); toast('Cuenta actualizada'); close(); loadAccounts(); } catch (err) { toast(err.message); }
+            });
+          },
+        });
+      });
+      on(root, '[data-st]', 'click', async (e, t) => { try { await admin.setStatus(t.dataset.st, t.dataset.s === '1'); toast('Listo'); loadAccounts(); } catch (err) { toast(err.message); } });
+      on(root, '[data-del]', 'click', async (e, t) => { if (!(await confirmBox(`¿Eliminar la cuenta ${t.dataset.em} con todos sus datos y archivos? No se puede deshacer.`))) return; try { await admin.remove(t.dataset.del); toast('Cuenta eliminada'); loadAccounts(); } catch (err) { toast(err.message); } });
+      await loadPlans(); services(); loadAccounts();
     },
   };
 }
@@ -309,7 +440,7 @@ function updateSyncBadge() {
   b.classList.toggle('warn', n > 0 && !syncState.running);
   b.title = n ? `${n} registros sin respaldar` : 'Todo respaldado';
 }
-async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admin.config(); kv.set('globalMsg', c.mensaje_global || ''); } catch {} }
+async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admin.config(); kv.set('globalMsg', c.mensaje_global || ''); kv.set('appcfg', c); } catch {} }
 
 async function start() {
   if (EMBED) document.body.classList.add('embed');
@@ -317,7 +448,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|^#\/admin$/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });
