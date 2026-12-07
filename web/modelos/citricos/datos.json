@@ -11,11 +11,19 @@
    "train": 600,
    "prueba": 150
   },
+  "hlb": {
+   "train": 600,
+   "prueba": 150
+  },
   "antracnosis": {
    "train": 600,
    "prueba": 150
   },
-  "minador": {
+  "mancha_negra": {
+   "train": 269,
+   "prueba": 67
+  },
+  "cancro": {
    "train": 600,
    "prueba": 150
   },
@@ -23,17 +31,9 @@
    "train": 152,
    "prueba": 37
   },
-  "cancro": {
+  "minador": {
    "train": 600,
    "prueba": 150
-  },
-  "hlb": {
-   "train": 600,
-   "prueba": 150
-  },
-  "mancha_negra": {
-   "train": 269,
-   "prueba": 67
   },
   "sarna": {
    "train": 12,

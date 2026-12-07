@@ -18,56 +18,56 @@
  },
  "prueba": {
   "n": 486,
-  "exactitud": 0.8601,
-  "top2": 0.9815,
+  "exactitud": 0.8724,
+  "top2": 0.9918,
   "por_clase": {
    "carbon": {
     "n": 41,
-    "sensibilidad": 0.8537,
+    "sensibilidad": 0.8293,
     "precision": 1.0
    },
    "hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.86,
-    "precision": 0.8658
+    "sensibilidad": 0.8333,
+    "precision": 0.8865
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.8,
-    "precision": 0.8219
+    "sensibilidad": 0.9,
+    "precision": 0.7803
    },
    "pokkah_boeng": {
     "n": 59,
     "sensibilidad": 0.9322,
-    "precision": 0.7237
+    "precision": 0.873
    },
    "sana": {
     "n": 86,
-    "sensibilidad": 0.9186,
-    "precision": 0.9875
+    "sensibilidad": 0.8721,
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    35,
-    4,
+    34,
+    5,
     2,
     0,
     0
    ],
    [
     0,
-    129,
-    20,
-    1,
+    125,
+    25,
+    0,
     0
    ],
    [
     0,
-    12,
-    120,
-    17,
-    1
+    7,
+    135,
+    8,
+    0
    ],
    [
     0,
@@ -79,19 +79,19 @@
    [
     0,
     0,
-    4,
-    3,
-    79
+    11,
+    0,
+    75
    ]
   ],
-  "umbral": 0.61,
-  "cobertura": 0.8909,
-  "ece": 0.0415
+  "umbral": 0.56,
+  "cobertura": 0.9342,
+  "ece": 0.0465
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 3.5,
+ "minutos": 3.9,
  "fuentes": [
   "Sugarcane Leaf Dataset (2024, 11 clases)"
  ]

@@ -25,17 +25,17 @@
   "prueba": {
    "n": 565,
    "exactitud": 0.8991,
-   "top2": 0.9876,
+   "top2": 0.9841,
    "por_clase": {
     "mancha_gris": {
      "n": 115,
-     "sensibilidad": 0.8696,
-     "precision": 0.7576
+     "sensibilidad": 0.7913,
+     "precision": 0.7982
     },
     "roya_comun": {
      "n": 150,
-     "sensibilidad": 0.9733,
-     "precision": 0.9182
+     "sensibilidad": 0.94,
+     "precision": 0.9463
     },
     "sana": {
      "n": 150,
@@ -44,22 +44,22 @@
     },
     "tizon_foliar": {
      "n": 150,
-     "sensibilidad": 0.7467,
-     "precision": 0.9032
+     "sensibilidad": 0.84,
+     "precision": 0.8289
     }
    },
    "confusion": [
     [
-     100,
-     5,
+     91,
+     4,
      0,
-     10
+     20
     ],
     [
-     2,
-     146,
+     3,
+     141,
      0,
-     2
+     6
     ],
     [
      0,
@@ -68,24 +68,24 @@
      0
     ],
     [
-     30,
-     8,
+     20,
+     4,
      0,
-     112
+     126
     ]
    ],
-   "umbral": 0.43,
+   "umbral": 0.35,
    "cobertura": 0.9982,
-   "ece": 0.0242
+   "ece": 0.0191
   },
   "prueba_campo": {
    "n": 23,
-   "exactitud": 0.6957,
+   "exactitud": 0.6522,
    "top2": 0.9565,
-   "umbral": 0.94,
-   "cobertura": 0.2609
+   "umbral": 0.99,
+   "cobertura": 0.0
   },
-  "bytes": 2333702
+  "bytes": 2323623
  },
  {
   "clave": "tomate",
@@ -124,194 +124,194 @@
   ],
   "prueba": {
    "n": 1433,
-   "exactitud": 0.8102,
-   "top2": 0.9142,
+   "exactitud": 0.813,
+   "top2": 0.917,
    "por_clase": {
     "acaro": {
      "n": 150,
-     "sensibilidad": 0.74,
-     "precision": 0.8952
+     "sensibilidad": 0.9,
+     "precision": 0.8084
     },
     "mancha_bacteriana": {
      "n": 150,
-     "sensibilidad": 0.8867,
-     "precision": 0.6927
+     "sensibilidad": 0.8467,
+     "precision": 0.7697
     },
     "mancha_diana": {
      "n": 150,
-     "sensibilidad": 0.84,
-     "precision": 0.6885
+     "sensibilidad": 0.72,
+     "precision": 0.806
     },
     "moho_foliar": {
      "n": 150,
-     "sensibilidad": 0.8333,
-     "precision": 0.8013
+     "sensibilidad": 0.8533,
+     "precision": 0.7356
     },
     "sana": {
      "n": 150,
      "sensibilidad": 0.98,
-     "precision": 0.7989
+     "precision": 0.7737
     },
     "septoria": {
      "n": 150,
      "sensibilidad": 0.7533,
-     "precision": 0.7687
+     "precision": 0.7793
     },
     "tizon_tardio": {
      "n": 150,
-     "sensibilidad": 0.66,
-     "precision": 0.8684
+     "sensibilidad": 0.6667,
+     "precision": 0.8475
     },
     "tizon_temprano": {
      "n": 150,
-     "sensibilidad": 0.6533,
-     "precision": 0.8673
+     "sensibilidad": 0.62,
+     "precision": 0.8532
     },
     "virus_hoja_amarilla": {
      "n": 150,
-     "sensibilidad": 0.9333,
-     "precision": 0.9589
+     "sensibilidad": 0.9467,
+     "precision": 0.9103
     },
     "virus_mosaico": {
      "n": 83,
-     "sensibilidad": 0.8313,
-     "precision": 0.9324
+     "sensibilidad": 0.8675,
+     "precision": 0.96
     }
    },
    "confusion": [
     [
-     111,
-     1,
-     20,
-     4,
-     13,
+     135,
      0,
-     0,
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     133,
-     0,
-     2,
+     3,
      2,
      9,
-     4,
      0,
      0,
+     0,
+     1,
      0
     ],
     [
-     3,
-     6,
-     126,
      0,
-     10,
-     3,
+     127,
      0,
+     4,
      2,
-     0,
+     9,
+     5,
+     2,
+     1,
      0
     ],
     [
+     11,
+     7,
+     108,
+     1,
+     18,
+     3,
+     0,
+     1,
+     1,
+     0
+    ],
+    [
+     7,
      4,
-     6,
-     6,
-     125,
+     1,
+     128,
+     4,
+     1,
      2,
      0,
      3,
-     2,
-     1,
-     1
+     0
     ],
     [
      0,
-     1,
-     1,
+     0,
+     0,
      0,
      147,
      0,
      0,
      1,
-     0,
+     2,
      0
     ],
     [
      1,
-     21,
-     8,
-     2,
+     14,
+     6,
+     7,
      2,
      113,
-     1,
-     1,
-     0,
-     1
-    ],
-    [
-     3,
-     9,
-     8,
-     12,
-     1,
-     6,
-     99,
-     9,
      2,
+     3,
+     1,
      1
     ],
     [
-     1,
-     11,
-     13,
+     4,
+     4,
      5,
-     3,
-     13,
+     18,
+     1,
      6,
-     98,
-     0,
+     100,
+     9,
+     1,
+     2
+    ],
+    [
+     4,
+     7,
+     11,
+     9,
+     6,
+     10,
+     9,
+     93,
+     1,
      0
     ],
     [
-     1,
-     4,
-     1,
-     1,
+     2,
      2,
      0,
+     2,
+     1,
+     1,
      0,
      0,
-     140,
-     1
+     142,
+     0
     ],
     [
+     3,
      0,
      0,
+     3,
      0,
-     5,
      2,
-     3,
-     1,
+     0,
      0,
      3,
-     69
+     72
     ]
    ],
-   "umbral": 0.63,
-   "cobertura": 0.7816,
-   "ece": 0.0143
+   "umbral": 0.6,
+   "cobertura": 0.7823,
+   "ece": 0.0181
   },
   "prueba_campo": {
    "n": 66,
-   "exactitud": 0.3182,
-   "top2": 0.5303,
+   "exactitud": 0.2879,
+   "top2": 0.4848,
    "umbral": 0.99,
    "cobertura": 0.0
   },
-  "bytes": 2334240
+  "bytes": 2344304
  },
  {
   "clave": "papa",
@@ -336,30 +336,30 @@
   ],
   "prueba": {
    "n": 330,
-   "exactitud": 0.9,
+   "exactitud": 0.8939,
    "top2": 1.0,
    "por_clase": {
     "gota_tizon_tardio": {
      "n": 150,
-     "sensibilidad": 0.8333,
-     "precision": 0.9398
+     "sensibilidad": 0.84,
+     "precision": 0.9265
     },
     "sana": {
      "n": 30,
      "sensibilidad": 1.0,
-     "precision": 0.7895
+     "precision": 0.7317
     },
     "tizon_temprano": {
      "n": 150,
-     "sensibilidad": 0.9467,
-     "precision": 0.8931
+     "sensibilidad": 0.9267,
+     "precision": 0.9085
     }
    },
    "confusion": [
     [
-     125,
-     8,
-     17
+     126,
+     10,
+     14
     ],
     [
      0,
@@ -367,23 +367,23 @@
      0
     ],
     [
-     8,
-     0,
-     142
+     10,
+     1,
+     139
     ]
    ],
-   "umbral": 0.3,
-   "cobertura": 1.0,
-   "ece": 0.0265
+   "umbral": 0.52,
+   "cobertura": 0.9879,
+   "ece": 0.0428
   },
   "prueba_campo": {
    "n": 12,
-   "exactitud": 0.6667,
+   "exactitud": 0.75,
    "top2": 0.9167,
-   "umbral": 0.99,
-   "cobertura": 0.0
+   "umbral": 0.75,
+   "cobertura": 0.4167
   },
-  "bytes": 2331942
+  "bytes": 2331955
  },
  {
   "clave": "pimenton",
@@ -411,37 +411,37 @@
    "por_clase": {
     "mancha_foliar": {
      "n": 150,
-     "sensibilidad": 0.98,
-     "precision": 0.9363
+     "sensibilidad": 0.9733,
+     "precision": 0.9419
     },
     "sana": {
      "n": 150,
-     "sensibilidad": 0.9333,
-     "precision": 0.979
+     "sensibilidad": 0.94,
+     "precision": 0.9724
     }
    },
    "confusion": [
     [
-     147,
-     3
+     146,
+     4
     ],
     [
-     10,
-     140
+     9,
+     141
     ]
    ],
    "umbral": 0.3,
    "cobertura": 1.0,
-   "ece": 0.0309
+   "ece": 0.0262
   },
   "prueba_campo": {
    "n": 17,
-   "exactitud": 0.7647,
+   "exactitud": 0.8235,
    "top2": 1.0,
-   "umbral": 0.66,
-   "cobertura": 0.6471
+   "umbral": 0.6,
+   "cobertura": 0.8824
   },
-  "bytes": 2330372
+  "bytes": 2330365
  },
  {
   "clave": "platano",
@@ -535,38 +535,38 @@
   ],
   "prueba": {
    "n": 832,
-   "exactitud": 0.8846,
-   "top2": 0.9639,
+   "exactitud": 0.875,
+   "top2": 0.9688,
    "por_clase": {
     "anublo_bacteriano": {
      "n": 150,
      "sensibilidad": 0.9467,
-     "precision": 0.993
+     "precision": 0.966
     },
     "anublo_vaina": {
      "n": 121,
      "sensibilidad": 0.9339,
-     "precision": 0.7847
+     "precision": 0.7793
     },
     "hoja_blanca": {
      "n": 111,
-     "sensibilidad": 0.955,
-     "precision": 0.9907
+     "sensibilidad": 0.9369,
+     "precision": 0.9905
     },
     "mancha_parda": {
      "n": 150,
-     "sensibilidad": 0.8,
-     "precision": 0.8633
+     "sensibilidad": 0.7333,
+     "precision": 0.8661
     },
     "piricularia": {
      "n": 150,
      "sensibilidad": 0.7933,
-     "precision": 0.7881
+     "precision": 0.7933
     },
     "sana": {
      "n": 150,
-     "sensibilidad": 0.9067,
-     "precision": 0.9189
+     "sensibilidad": 0.9333,
+     "precision": 0.8861
     }
    },
    "confusion": [
@@ -574,57 +574,57 @@
      142,
      3,
      0,
-     1,
-     2,
+     0,
+     3,
      2
     ],
     [
      0,
      113,
      0,
-     1,
      0,
-     7
+     0,
+     8
     ],
     [
      0,
      1,
-     106,
+     104,
      0,
-     4,
+     6,
      0
     ],
     [
+     5,
+     14,
      1,
-     12,
-     1,
-     120,
-     15,
-     1
+     110,
+     16,
+     4
     ],
     [
      0,
-     14,
+     12,
      0,
      15,
      119,
-     2
+     4
     ],
     [
      0,
-     1,
+     2,
      0,
      2,
-     11,
-     136
+     6,
+     140
     ]
    ],
-   "umbral": 0.5,
-   "cobertura": 0.9615,
-   "ece": 0.0183
+   "umbral": 0.52,
+   "cobertura": 0.9435,
+   "ece": 0.0259
   },
   "prueba_campo": null,
-  "bytes": 2336111
+  "bytes": 2336114
  },
  {
   "clave": "mango",
@@ -653,12 +653,12 @@
   ],
   "prueba": {
    "n": 595,
-   "exactitud": 0.995,
+   "exactitud": 0.9966,
    "top2": 1.0,
    "por_clase": {
     "antracnosis": {
      "n": 97,
-     "sensibilidad": 1.0,
+     "sensibilidad": 0.9897,
      "precision": 1.0
     },
     "cancro_bacteriano": {
@@ -668,8 +668,8 @@
     },
     "fumagina": {
      "n": 100,
-     "sensibilidad": 1.0,
-     "precision": 0.9709
+     "sensibilidad": 0.99,
+     "precision": 1.0
     },
     "muerte_descendente": {
      "n": 98,
@@ -678,23 +678,23 @@
     },
     "oidio": {
      "n": 100,
-     "sensibilidad": 0.97,
-     "precision": 1.0
+     "sensibilidad": 1.0,
+     "precision": 0.9901
     },
     "sana": {
      "n": 100,
      "sensibilidad": 1.0,
-     "precision": 1.0
+     "precision": 0.9901
     }
    },
    "confusion": [
     [
-     97,
+     96,
      0,
      0,
      0,
      0,
-     0
+     1
     ],
     [
      0,
@@ -707,9 +707,9 @@
     [
      0,
      0,
-     100,
+     99,
      0,
-     0,
+     1,
      0
     ],
     [
@@ -723,9 +723,9 @@
     [
      0,
      0,
-     3,
      0,
-     97,
+     0,
+     100,
      0
     ],
     [
@@ -739,10 +739,10 @@
    ],
    "umbral": 0.3,
    "cobertura": 1.0,
-   "ece": 0.0087
+   "ece": 0.0092
   },
   "prueba_campo": null,
-  "bytes": 2336024
+  "bytes": 2336035
  },
  {
   "clave": "frijol",
@@ -765,48 +765,48 @@
   ],
   "prueba": {
    "n": 258,
-   "exactitud": 0.8915,
+   "exactitud": 0.8953,
    "top2": 0.9845,
    "por_clase": {
     "mancha_angular": {
      "n": 86,
-     "sensibilidad": 0.8953,
-     "precision": 0.8953
+     "sensibilidad": 0.8721,
+     "precision": 0.9615
     },
     "roya": {
      "n": 87,
-     "sensibilidad": 0.8506,
-     "precision": 0.8506
+     "sensibilidad": 0.8966,
+     "precision": 0.8298
     },
     "sana": {
      "n": 85,
-     "sensibilidad": 0.9294,
-     "precision": 0.9294
+     "sensibilidad": 0.9176,
+     "precision": 0.907
     }
    },
    "confusion": [
     [
-     77,
-     7,
+     75,
+     9,
      2
     ],
     [
-     9,
-     74,
-     4
+     3,
+     78,
+     6
     ],
     [
      0,
-     6,
-     79
+     7,
+     78
     ]
    ],
-   "umbral": 0.5,
+   "umbral": 0.51,
    "cobertura": 0.9767,
-   "ece": 0.0478
+   "ece": 0.0432
   },
   "prueba_campo": null,
-  "bytes": 2321328
+  "bytes": 2331398
  },
  {
   "clave": "cana",
@@ -833,56 +833,56 @@
   ],
   "prueba": {
    "n": 486,
-   "exactitud": 0.8601,
-   "top2": 0.9815,
+   "exactitud": 0.8724,
+   "top2": 0.9918,
    "por_clase": {
     "carbon": {
      "n": 41,
-     "sensibilidad": 0.8537,
+     "sensibilidad": 0.8293,
      "precision": 1.0
     },
     "hoja_amarilla": {
      "n": 150,
-     "sensibilidad": 0.86,
-     "precision": 0.8658
+     "sensibilidad": 0.8333,
+     "precision": 0.8865
     },
     "mancha_parda": {
      "n": 150,
-     "sensibilidad": 0.8,
-     "precision": 0.8219
+     "sensibilidad": 0.9,
+     "precision": 0.7803
     },
     "pokkah_boeng": {
      "n": 59,
      "sensibilidad": 0.9322,
-     "precision": 0.7237
+     "precision": 0.873
     },
     "sana": {
      "n": 86,
-     "sensibilidad": 0.9186,
-     "precision": 0.9875
+     "sensibilidad": 0.8721,
+     "precision": 1.0
     }
    },
    "confusion": [
     [
-     35,
-     4,
+     34,
+     5,
      2,
      0,
      0
     ],
     [
      0,
-     129,
-     20,
-     1,
+     125,
+     25,
+     0,
      0
     ],
     [
      0,
-     12,
-     120,
-     17,
-     1
+     7,
+     135,
+     8,
+     0
     ],
     [
      0,
@@ -894,17 +894,17 @@
     [
      0,
      0,
-     4,
-     3,
-     79
+     11,
+     0,
+     75
     ]
    ],
-   "umbral": 0.61,
-   "cobertura": 0.8909,
-   "ece": 0.0415
+   "umbral": 0.56,
+   "cobertura": 0.9342,
+   "ece": 0.0465
   },
   "prueba_campo": null,
-  "bytes": 2334493
+  "bytes": 2334491
  },
  {
   "clave": "fresa",
@@ -926,17 +926,17 @@
   ],
   "prueba": {
    "n": 258,
-   "exactitud": 0.9961,
+   "exactitud": 0.9922,
    "top2": 1.0,
    "por_clase": {
     "quemadura_foliar": {
      "n": 150,
      "sensibilidad": 1.0,
-     "precision": 0.9934
+     "precision": 0.9868
     },
     "sana": {
      "n": 108,
-     "sensibilidad": 0.9907,
+     "sensibilidad": 0.9815,
      "precision": 1.0
     }
    },
@@ -946,15 +946,15 @@
      0
     ],
     [
-     1,
-     107
+     2,
+     106
     ]
    ],
    "umbral": 0.3,
    "cobertura": 1.0,
-   "ece": 0.0051
+   "ece": 0.0083
   },
   "prueba_campo": null,
-  "bytes": 2329892
+  "bytes": 2319822
  }
 ]

@@ -14,50 +14,50 @@
  },
  "prueba": {
   "n": 258,
-  "exactitud": 0.8915,
+  "exactitud": 0.8953,
   "top2": 0.9845,
   "por_clase": {
    "mancha_angular": {
     "n": 86,
-    "sensibilidad": 0.8953,
-    "precision": 0.8953
+    "sensibilidad": 0.8721,
+    "precision": 0.9615
    },
    "roya": {
     "n": 87,
-    "sensibilidad": 0.8506,
-    "precision": 0.8506
+    "sensibilidad": 0.8966,
+    "precision": 0.8298
    },
    "sana": {
     "n": 85,
-    "sensibilidad": 0.9294,
-    "precision": 0.9294
+    "sensibilidad": 0.9176,
+    "precision": 0.907
    }
   },
   "confusion": [
    [
-    77,
-    7,
+    75,
+    9,
     2
    ],
    [
-    9,
-    74,
-    4
+    3,
+    78,
+    6
    ],
    [
     0,
-    6,
-    79
+    7,
+    78
    ]
   ],
-  "umbral": 0.5,
+  "umbral": 0.51,
   "cobertura": 0.9767,
-  "ece": 0.0478
+  "ece": 0.0432
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.0,
+ "minutos": 2.2,
  "fuentes": [
   "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)"
  ]
