@@ -12,7 +12,7 @@ import * as SO from './views-soil.js';
 import * as MV from './views-map.js';
 
 const routes = [
-  [/^#\/?$/, home],
+  [/^#\/?$/, dashboard], [/^#\/proyectos$/, home],
   [/^#\/p\/([^/]+)$/, (m) => P.projectHome({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/l\/(\w+)$/, (m) => P.recordList({ pid: m[1], kind: m[2] })],
   [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/]+)$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3] })],
@@ -57,7 +57,7 @@ async function render() {
     const main = freshMain();
     $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
     // botón ‹ Atrás en toda pantalla que no sea una pestaña principal
-    const isTab = /^#\/?$|^#\/(mapa|t|perfil)$/.test(h);
+    const isTab = !view.back && /^#\/?$|^#\/(mapa|t|perfil|proyectos)$/.test(h);
     $('#back').hidden = isTab; $('#back').href = view.back || (h.match(/^#\/p\/([^/]+)\//) ? `#/p/${h.split('/')[2]}` : h.startsWith('#/t/') ? '#/t' : '#/');
     document.body.classList.toggle('fullview', !!view.full);
     main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
@@ -122,12 +122,23 @@ function renderWelcome() {
   on(root, '[data-conn]', 'click', () => connectionsDialog(() => renderWelcome()));
 }
 
-// ---------- inicio ----------
+// ---------- inicio: tablero del proyecto activo ----------
+async function dashboard() {
+  const ps = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  if (!ps.length) return home();
+  const last = kv.get('lastProject'), p = ps.find((x) => x.id === last) || ps[0];
+  const v = await P.projectHome({ pid: p.id, dashboard: true });
+  const msg = kv.get('globalMsg'), u = session.user;
+  v.html = `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>` + v.html;
+  return v;
+}
+
+// ---------- lista de proyectos ----------
 async function home() {
   const projects = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   const msg = kv.get('globalMsg'); const u = session.user;
   return {
-    title: 'Proyectos',
+    title: 'Proyectos', back: projects.length ? '#/' : '',
     html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
 <div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
 <div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>`,

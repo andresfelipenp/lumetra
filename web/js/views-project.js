@@ -108,57 +108,59 @@ const P = (pid) => get(pid);
 const lotName = (id) => (id ? get(id)?.name || '' : '');
 
 // ---------- resumen del proyecto ----------
-export async function projectHome({ pid }) {
-  const p = P(pid); if (!p) return { title: 'Proyecto', html: empty('Proyecto no encontrado.') };
+/** Funciones del proyecto: una sola lista para el tablero (web y app nativa usan la misma). */
+export function projectBlocks(pid) {
+  const c = (k) => list(k, pid).length, P_ = `#/p/${pid}`;
+  const lots = list('lot', pid), crit = evaluate(pid).filter((a) => a.priority === 0).length;
+  return [
+    { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
+      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'],
+      [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'] ] },
+    { n: 2, t: 'Medir en campo', col: 'b2', items: [
+      [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
+      [`${P_}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', c('stockpile'), 1], [`${P_}/nativa/seccion`, '🌊', 'Canal con LiDAR', c('section'), 1],
+      [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/nativa/ia`, '🤖', 'IA de enfermedades', 0, 1],
+      [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')] ] },
+    { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
+      [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
+      [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
+      [`${P_}/l/activity`, '🧑‍🌾', 'Labores y costos', c('activity')], ['#/t/calib', '🧴', 'Calibrar aspersora'],
+      ['#/t/riego', '💧', 'Riego por goteo'], ['#/t/etc', '☔', 'Riego (ETc)'] ] },
+    { n: 4, t: 'Satélite y drones', col: 'b4', items: [
+      [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/sat`, '🗓️', 'Comparar fechas'],
+      [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'],
+      [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
+      [`${P_}/l/scan`, '☁️', 'Nubes de puntos', c('scan')], ['#/visor', '🔭', 'Visor 3D'] ] },
+    { n: 5, t: 'Análisis y entrega', col: 'b5', items: [
+      [`${P_}/consejos`, '💡', 'Consejos', crit], [`${P_}/modelos`, '📈', 'Estadística'],
+      [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
+      ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
+      [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'] ] },
+  ];
+}
+
+/** Rejilla de accesos con ícono (tablero). */
+export const tiles = (items, col = '') => `<div class="tiles ${col}">${items.map(([h, i, t, n, app]) =>
+  `<a class="tile" href="${h}"><span class="ti">${i}</span><span class="tl">${esc(t)}</span>${n ? `<span class="tn">${n > 999 ? '999+' : n}</span>` : ''}${app ? '<span class="tapp">📱</span>' : ''}</a>`).join('')}</div>`;
+
+export async function projectHome({ pid, dashboard = false }) {
+  const p = P(pid); if (!p) return { title: 'Proyecto', html: empty('Proyecto no encontrado. Si lo creaste en otro equipo, sincroniza primero (Perfil → Nube).') };
   const trees = list('tree', pid), lots = list('lot', pid), adv = evaluate(pid);
   const co2 = trees.filter((t) => t.source !== 'UAV-LiDAR').reduce((a, t) => a + t.co2Kg, 0) / 1000;
   const area = lots.reduce((a, l) => a + l.areaHa, 0);
-  const crit = adv.filter((a) => a.priority === 0).length;
-  const c = (k) => list(k, pid).length;
+  const crit = adv.filter((a) => a.priority === 0);
   const nPend = pending().filter((r) => r.projectID === pid || r.id === pid).length;
+  const others = list('project').filter((x) => x.id !== pid).length;
   return {
-    title: p.name || 'Proyecto', back: '#/',
-    html: `<div class="kpis summary">${kpi('Área', fmt(area, 2) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂ campo', fmt(co2, 2) + ' t')}${kpi('Alertas', fmt0(crit), `${adv.length} consejos`)}${kpi('Nube', nPend ? fmt0(nPend) : '✓', nPend ? 'sin respaldar' : 'respaldado')}</div>
-<p class="muted">${esc(p.location)}</p>
-<h2>1 · Lotes y mapa</h2><div class="cards menu">
-${card(`#/p/${pid}/lotes`, '🗺️', 'Lotes', `${lots.length} lotes · ${fmt(area, 2)} ha · clima, NDVI y suelo SoilGrids`)}
-${card(`#/p/${pid}/mapa`, '🧭', 'Mapa del proyecto', 'Lotes, árboles, GCP, suelos y medición')}
-</div>
-<h2>2 · Medir en campo</h2><div class="cards menu">
-${card(`#/p/${pid}/l/tree`, '🌳', 'Árboles y carbono', `${trees.length} árboles · DAP, altura con clinómetro, copa y CO₂`)}
-${card(`#/p/${pid}/nativa/arbol`, '📱', 'Medir árbol con LiDAR', 'DAP y altura con el sensor del iPhone', 'App')}
-${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
-${card(`#/p/${pid}/nativa/seccion`, '🌊', 'Sección de canal con LiDAR', `${c('section')} secciones`, 'App')}
-${card(`#/p/${pid}/nativa/escaner`, '🧊', 'Escáner 3D (malla PLY)', 'Escaneo LiDAR del entorno', 'App')}
-${card(`#/p/${pid}/nativa/ia`, '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja o el fruto con la cámara', 'App')}
-${card(`#/p/${pid}/l/crop`, '🌱', 'Cultivo y sanidad', `${c('crop')} registros · foto con índices, incidencia y severidad`)}
-${card(`#/p/${pid}/l/soil`, '🧪', 'Muestras de suelo', `${c('soil')} muestras`)}
-${card(`#/p/${pid}/l/gcp`, '📍', 'Puntos de control (GCP)', `${c('gcp')} puntos`)}
-</div>
-<h2>3 · Maquinaria y cosecha</h2><div class="cards menu">
-${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura y traslapes`)}
-${card('#/monitor', '📡', 'Monitor en vivo', 'Sigue en el mapa el celular que va en el tractor')}
-${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
-${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
-${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activity')} registros`)}
-</div>
-<h2>4 · Satélite y drones</h2><div class="cards menu">
-${card(`#/p/${pid}/sat`, '🛰️', 'Satélite, zonas y dosis variable', 'Índices por fecha, zonas débiles, productividad, prescripción y muestreo')}
-${card(`#/p/${pid}/piedras`, '🌡️', 'Inspección térmica con dron', `${c('stone')} hallazgos · piedras, paneles, fugas de riego y animales`)}
-${card(`#/p/${pid}/vuelo`, '🚁', 'Planificación de vuelo', 'L2, fotogrametría, aspersión y KML')}
-${card(`#/p/${pid}/l/scan`, '☁️', 'Nubes de puntos', `${c('scan')} archivos · visor LAS/PLY`)}
-</div>
-<h2>5 · Análisis y entrega</h2><div class="cards menu">
-${card(`#/p/${pid}/consejos`, '💡', 'Consejos', 'Reglas de la app + análisis en R', crit ? `${crit}` : '')}
-${card(`#/p/${pid}/modelos`, '📈', 'Estadística y modelos', 'DAP–copa, altura, carbono por lote, validación')}
-${card(`#/p/${pid}/protocolo`, '📋', 'Protocolo de campo (tesis)', 'Inventario, muestreo, repetición, GCP y exportación')}
-${card(`#/p/${pid}/importar`, '📥', 'Importar resultados', 'arboles_app.csv y consejos.csv del análisis')}
-${card(`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG', 'Shapefile, KML, GeoJSON y CSV')}
-</div>
-<div class="btns"><button class="btn" data-edit>Editar proyecto</button><button class="btn danger ghost" data-del>Eliminar proyecto</button></div>`,
+    title: dashboard ? 'Inicio' : p.name || 'Proyecto', back: dashboard ? '' : '#/proyectos',
+    html: `<div class="projbar"><div><small>Proyecto activo</small><b>${esc(p.name || 'Sin nombre')}</b>${p.location ? `<small>${esc(p.location)}</small>` : ''}</div><a class="btn" href="#/proyectos">⇄ ${others ? 'Cambiar' : 'Proyectos'}</a></div>
+<div class="kpis summary">${kpi('Área', fmt(area, 1) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂', fmt(co2, 1) + ' t')}${kpi('Alertas', fmt0(crit.length))}${kpi('Nube', session.local ? 'local' : nPend ? '☁︎ ' + fmt0(nPend) : '✓')}</div>
+${crit.length ? `<a class="alertbar" href="#/p/${pid}/consejos">⚠️ ${crit.length} alerta${crit.length > 1 ? 's' : ''}: ${esc(`${crit[0].topic}: ${crit[0].message}`.slice(0, 90))}</a>` : ''}
+${projectBlocks(pid).map((b) => `<section class="block ${b.col}"><h2><span class="bn">${b.n}</span>${b.t}</h2>${tiles(b.items)}</section>`).join('')}
+<div class="btns"><button class="btn" data-edit>✎ Editar proyecto</button><button class="btn danger ghost" data-del>Eliminar</button></div>`,
     mount(root) {
       on(root, '[data-edit]', 'click', () => editDialog('project', p));
-      on(root, '[data-del]', 'click', async () => { if (await confirmBox(`¿Eliminar el proyecto «${p.name}»? Sus registros quedan ocultos.`)) { await remove(p); location.hash = '#/'; } });
+      on(root, '[data-del]', 'click', async () => { if (await confirmBox(`¿Eliminar el proyecto «${p.name}»? Sus registros quedan ocultos.`)) { await remove(p); kv.del('lastProject'); location.hash = '#/proyectos'; } });
     },
   };
 }
