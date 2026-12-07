@@ -29,9 +29,11 @@ const texto = () => page.evaluate(() => (document.querySelector('#main')?.innerT
 const MALO = /no se pudo|error|sin internet|sin pronóstico|failed|conecta tu cuenta|no hubo fechas|sin datos|no hay datos|necesita al menos/i;
 
 /** Abre una pantalla, toca (opcional) y espera datos. `bueno` = regex que demuestra datos reales. */
-async function verificar(nombre, hash, { tocar = [], dentro = '#main', bueno, espera = 60000, despues } = {}) {
+async function verificar(nombre, hash, { tocar = [], dentro = '#main', bueno, espera = 60000, despues, limpiar = false } = {}) {
   jsErr = []; const red0 = red.length;
   if (hash) { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(1500); }
+  // limpiar: vacía el contenedor antes de tocar, así un texto viejo no cuenta como resultado nuevo
+  if (limpiar) await page.evaluate((sel) => document.querySelectorAll(sel).forEach((e) => { e.innerHTML = ''; }), dentro);
   for (const sel of tocar) { await page.click(sel, { timeout: 5000 }).catch((e) => jsErr.push('no se pudo tocar ' + sel)); await page.waitForTimeout(800); }
   const t0 = Date.now(); let t = '';
   const leer = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.innerText).join('\n').replace(/\s+\n/g, '\n').trim(), dentro).catch(() => '');
@@ -88,18 +90,13 @@ console.log(`${tesOK > 3 ? 'OK   ' : 'FALLA'} Mapa base: ${tesOK}/${teselas.leng
 await verificar('Clima del lote (pronóstico y riego)', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="clima"]'], dentro: '[data-w]', bueno: /\d+(,\d+)?\s*°/ });
 await verificar('Lluvia próximas 4 h y grados-día', `#/p/${pid}/clima/${lid}`, { bueno: /\d+(,\d+)?\s*mm/ });
 await verificar('NDVI: serie de 12 meses', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvi]'], dentro: '[data-nd]', bueno: /NDVI más reciente[\s\S]*\d,\d/, espera: 150000 });
-await verificar('NDVI: mapa reciente', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvimg]'], dentro: '[data-nd]', bueno: /\d,\d{2}|\d{4}/, espera: 150000 });
+await verificar('NDVI: mapa reciente', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvimg]'], dentro: '[data-ndm]', bueno: /NDVI medio[\s\S]*\d,\d/, espera: 150000 });
+await verificar('NDVI contrastado (pestaña NDVI del lote)', null, { tocar: ['[data-ndcon]'], dentro: '[data-ndm]', bueno: /NDVI medio[\s\S]*\d,\d/, espera: 150000, limpiar: true });
 await verificar('Satélite: buscar fechas despejadas', `#/p/${pid}/sat/${lid}`, { tocar: ['[data-dates]'], bueno: /(\d{1,2} (de )?[a-zé]{3,}\.?( de)? \d{4})|(20\d\d-\d\d-\d\d)/i, espera: 150000 });
 // abrir la primera fecha y ver el mapa del índice con su media
 await verificar('Satélite: mapa del índice en una fecha', null, { tocar: ['#main [data-d], #main button[data-date], #main .dates button, #main .chips button'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 120000,
   despues: async () => {
-    const guardar = async () => {
-      const b = await page.$('text=/Guardar esta fecha como mapa/');
-      if (!b) return;
-      await b.click().catch(() => {}); await page.waitForTimeout(2500);
-      const ok = await page.$('.modal [data-ok], .modal .btn.primary');
-      if (ok) { await ok.click().catch(() => {}); await page.waitForTimeout(1500); }
-    };
+    const guardar = async () => { await page.click('[data-savedate]', { timeout: 5000 }).catch(() => jsErr.push('no se pudo tocar [data-savedate]')); await page.waitForTimeout(4000); };
     await guardar();
     const chips = await page.$$('#main [data-d]');
     if (chips[1]) {
@@ -109,13 +106,19 @@ await verificar('Satélite: mapa del índice en una fecha', null, { tocar: ['#ma
     }
   } });
 // NDVI contrastado (estiramiento de colores) sobre la misma fecha
-await verificar('Satélite: NDVI contrastado', null, { tocar: ['[data-stretch]'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 90000 });
-await verificar('Satélite: color real', null, { tocar: ['[data-tc]'], dentro: '[data-info]', bueno: /color|real|\d{4}/i, espera: 90000 });
-await verificar('Satélite: comparar dos fechas', null, { tocar: ['[data-cmp]'], dentro: '[data-cmpout]', bueno: /\d,\d/, espera: 150000 });
-await verificar('Satélite: zonas débiles', null, { tocar: ['[data-t="deb"]', '[data-deb]'], dentro: '[data-debout]', bueno: /\d/, espera: 180000 });
-await verificar('Satélite: zonas de productividad', null, { tocar: ['[data-t="zon"]', '[data-zrun]'], dentro: '[data-zout]', bueno: /\d,\d|\d+\s*ha/, espera: 240000 });
-await verificar('Satélite: dosis variable (prescripción)', null, { tocar: ['[data-t="rx"]', '[data-rcalc]'], dentro: '[data-rout]', bueno: /\d/, espera: 60000 });
-await verificar('Satélite: puntos de muestreo por zona', null, { tocar: ['[data-t="mue"]', '[data-mrun]'], dentro: '#main', bueno: /punto/i, espera: 60000 });
+const nMapas = () => page.evaluate(async () => (await import('./js/core.js')).list('zonemap').length).catch(() => -1);
+console.log(`      mapas guardados del lote: ${await nMapas()}`);
+await verificar('Satélite: NDVI contrastado', null, { tocar: ['[data-stretch]'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 90000, limpiar: true });
+await verificar('Satélite: color real', null, { tocar: ['[data-tc]'], dentro: '[data-leg]', bueno: /Color real/i, espera: 90000, limpiar: true });
+await verificar('Satélite: comparar dos fechas', null, { tocar: ['[data-cmp]'], dentro: '[data-cmpout]', bueno: /\d,\d/, espera: 150000, limpiar: true });
+await verificar('Satélite: zonas débiles', null, { tocar: ['[data-t="deb"]', '[data-deb]'], dentro: '[data-debout]', bueno: /\d/, espera: 180000, limpiar: true });
+await verificar('Satélite: zonas de productividad', null, { tocar: ['[data-t="zon"]', '[data-zrun]'], dentro: '[data-zout]', bueno: /\d,\d|\d+\s*ha/, espera: 240000, limpiar: true,
+  despues: async () => { await page.click('[data-zsave]', { timeout: 5000 }).catch(() => jsErr.push('no se pudo tocar [data-zsave]')); await page.waitForTimeout(3000); } });
+console.log(`      mapas guardados del lote: ${await nMapas()}`);
+// la prescripción y el muestreo usan los mapas guardados: se vuelve a abrir la pantalla para que los liste
+await page.evaluate(() => { location.hash = '#/'; }); await page.waitForTimeout(1200);
+await verificar('Satélite: dosis variable (prescripción)', `#/p/${pid}/sat/${lid}`, { tocar: ['[data-t="rx"]', '[data-rcalc]'], dentro: '[data-rout]', bueno: /\d+(,\d+)?\s*ha/, espera: 60000 });
+await verificar('Satélite: puntos de muestreo por zona', null, { tocar: ['[data-t="mue"]', '[data-mrun]'], dentro: '[data-mout]', bueno: /Z\d-\d/, espera: 60000 });
 await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${lid}`, { tocar: ['[data-q]'], dentro: '[data-out]', bueno: /\d+,\d/, espera: 120000 });
 await verificar('Comparar fechas guardadas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d+,\d/, espera: 60000 });
 await verificar('Fecha probable de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d{1,2} (de )?[a-zé]{3,}|20\d\d/i, espera: 60000 });

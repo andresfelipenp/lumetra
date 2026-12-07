@@ -27,7 +27,12 @@ page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resourc
 const res = []; let n = 0;
 const shot = async (name) => { const f = `${String(++n).padStart(2, '0')}-${name.replace(/[^\w-]+/g, '_')}.png`; await page.screenshot({ path: path.join(OUT, 'capturas', f), fullPage: true }).catch(() => {}); return f; };
 const ir = async (h) => { await page.evaluate((h) => { location.hash = h; }, h); await page.waitForTimeout(1500); };
-const reg = async (nombre, ok, detalle) => { const r = { nombre, ok: !!ok && !errs.length, detalle, errores: [...errs], captura: await shot(nombre) }; res.push(r); console.log(`${r.ok ? 'OK   ' : 'FALLA'} ${nombre}: ${detalle}${errs.length ? ' · errores: ' + errs.join(' | ') : ''}`); errs = []; };
+/** Ancho real del contenido al ancho del iPhone: si algo es más ancho que la pantalla, iOS encoge TODA la página. */
+const ancho = () => page.evaluate(() => { const W = innerWidth, sw = document.documentElement.scrollWidth, m = document.querySelector('#main')?.getBoundingClientRect().width || 0;
+  const anchos = [...document.querySelectorAll('#main img, #main canvas, #main video, #main table, #main .panel')].map((e) => e.getBoundingClientRect().width).filter((w) => w > W + 2);
+  return { W, sw, m: Math.round(m), ok: sw <= W + 1 && m >= W * 0.85 && !anchos.length, anchos: anchos.map(Math.round) }; });
+const reg = async (nombre, ok, detalle) => { const a = await ancho().catch(() => ({ ok: true })); if (!a.ok) { ok = false; detalle += ` · DISEÑO ROTO: página ${a.sw} px en pantalla de ${a.W} px, contenido ${a.m} px${a.anchos?.length ? ', elementos de ' + a.anchos.join('/') + ' px' : ''}`; }
+  const r = { nombre, ok: !!ok && !errs.length, detalle, errores: [...errs], captura: await shot(nombre) }; res.push(r); console.log(`${r.ok ? 'OK   ' : 'FALLA'} ${nombre}: ${detalle}${errs.length ? ' · errores: ' + errs.join(' | ') : ''}`); errs = []; };
 
 /** Toca el botón y entrega la foto por el selector de archivos (como al tomarla con la cámara). */
 async function foto(selector, file) {
@@ -42,41 +47,59 @@ await page.click('[data-local]'); await page.waitForTimeout(600);
 await page.click('[data-new]'); await page.fill('.modal input[name="name"]', 'Finca fotos'); await page.click('.modal [data-ok]'); await page.waitForTimeout(1000);
 const pid = (await page.evaluate(() => location.hash)).split('/')[2];
 
+// Fotos como las de la cámara del iPhone (4032×3024): una hoja que llena el cuadro y una foto de noche de un
+// camino con gaviones (como la que tomó Andrés). Las de PlantVillage miden 256 px y no revelaban el desborde.
+const gen = async (tipo) => {
+  const src = tipo === 'hoja' ? 'data:image/jpeg;base64,' + fs.readFileSync(unaHoja).toString('base64') : null;
+  const b64 = await page.evaluate(async ({ tipo, src }) => {
+    const cv = document.createElement('canvas'); cv.width = 4032; cv.height = 3024; const g = cv.getContext('2d');
+    if (tipo === 'hoja') { const im = new Image(); im.src = src; await im.decode(); g.drawImage(im, 0, 0, 4032, 3024); }
+    else { g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, 4032, 3024); for (let i = 0; i < 60000; i++) { const v = 20 + Math.random() * 70; g.fillStyle = `rgb(${v},${v},${v * 0.95})`; g.fillRect(Math.random() * 4032, 1400 + Math.random() * 1624, 14, 10); }
+      g.fillStyle = '#1d2a14'; for (let i = 0; i < 4000; i++) g.fillRect(Math.random() * 4032, 600 + Math.random() * 900, 30, 20); g.fillStyle = '#ffb347'; g.beginPath(); g.arc(3700, 1500, 25, 0, 7); g.fill(); }
+    return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
+  }, { tipo, src });
+  const f = path.join(OUT, `camara-${tipo}.jpg`); fs.writeFileSync(f, Buffer.from(b64, 'base64')); return f;
+};
+const grande = await gen('hoja'), noche = await gen('noche');
+
+for (const [ETQ, FOTO] of [['', unaHoja], [' (foto de cámara 4032 px)', grande]]) {
 // 1. Cultivo y sanidad: foto → cobertura e índices RGB + máscara
 try {
   await ir(`#/p/${pid}/e/crop/nuevo`);
-  await foto('[data-photo]', unaHoja);
+  await foto('[data-photo]', FOTO);
   await page.waitForFunction(() => +(document.querySelector('[name="canopyCoverPct"]')?.value || 0) > 0 && document.querySelectorAll('[data-ph] img').length >= 2, null, { timeout: 20000 });
   const v = await page.evaluate(() => ['canopyCoverPct', 'exg', 'vari', 'gli', 'greenIndexClass'].map((k) => `${k}=${document.querySelector(`[name="${k}"]`)?.value}`).join(' '));
-  await reg('Cultivo y sanidad: foto → índices', true, v);
-} catch (e) { await reg('Cultivo y sanidad: foto → índices', false, e.message.split('\n')[0]); }
+  await reg('Cultivo y sanidad: foto → índices' + ETQ, true, v);
+} catch (e) { await reg('Cultivo y sanidad: foto → índices' + ETQ, false, e.message.split('\n')[0]); }
 
 // 2. Herramienta Índices RGB
 try {
   await ir('#/t/rgb');
-  await foto('[data-p]', unaHoja);
+  await foto('[data-p]', FOTO);
   await page.waitForSelector('[data-r] .kpis', { timeout: 20000 });
-  await reg('Índices RGB', true, (await page.innerText('[data-r]')).replace(/\s+/g, ' ').slice(0, 160));
-} catch (e) { await reg('Índices RGB', false, e.message.split('\n')[0]); }
+  await reg('Índices RGB' + ETQ, true, (await page.innerText('[data-r]')).replace(/\s+/g, ' ').slice(0, 160));
+} catch (e) { await reg('Índices RGB' + ETQ, false, e.message.split('\n')[0]); }
 
 // 3. Foto en un registro cualquiera (árbol)
 try {
   await ir(`#/p/${pid}/e/tree/nuevo`);
   if (await page.$('[data-addphoto]')) {
-    await foto('[data-addphoto]', unaHoja);
+    await foto('[data-addphoto]', FOTO);
     await page.waitForSelector('[data-thumbs] img', { timeout: 20000 });
-    await reg('Foto en registro de árbol', true, 'miniatura visible');
-  } else await reg('Foto en registro de árbol', true, 'este registro no tiene botón de foto (omitido)');
-} catch (e) { await reg('Foto en registro de árbol', false, e.message.split('\n')[0]); }
+    await reg('Foto en registro de árbol' + ETQ, true, 'miniatura visible');
+  } else await reg('Foto en registro de árbol' + ETQ, true, 'este registro no tiene botón de foto (omitido)');
+} catch (e) { await reg('Foto en registro de árbol' + ETQ, false, e.message.split('\n')[0]); }
 
 // 4. Nota de campo con foto
 try {
   await ir(`#/p/${pid}/notas`);
-  await foto('[data-new]', unaHoja);
+  await foto('[data-new]', FOTO);
   await page.waitForFunction(() => /\/nota\//.test(location.hash) && document.querySelectorAll('#main img').length > 0, null, { timeout: 25000 });
   const imgs = await page.evaluate(() => document.querySelectorAll('#main img').length);
-  await reg('Nota de campo con foto', imgs > 0, `${imgs} fotos visibles en la nota, con GPS: ${await page.evaluate(() => /Sin GPS/.test(document.querySelector('#main').innerText) ? 'no' : 'sí')}`);
-} catch (e) { await reg('Nota de campo con foto', false, e.message.split('\n')[0]); }
+  await reg('Nota de campo con foto' + ETQ, imgs > 0, `${imgs} fotos visibles en la nota, con GPS: ${await page.evaluate(() => /Sin GPS/.test(document.querySelector('#main').innerText) ? 'no' : 'sí')}`);
+} catch (e) { await reg('Nota de campo con foto' + ETQ, false, e.message.split('\n')[0]); }
+
+}
 
 // 5. IA de enfermedades: cada foto con su clase real → diagnóstico
 const iaRes = [];
@@ -89,15 +112,29 @@ for (const f of hojas) {
     const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
     if (!cam) throw new Error('no hay botón de foto en IA');
     await cam.setInputFiles(f);
-    await page.waitForFunction(() => /\d+\s*%/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });
+    await page.waitForFunction(() => /\d+\s*%|no apta/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });
     const h = await page.evaluate(() => document.querySelector('.diag h3')?.innerText || document.querySelector('#main p.red')?.innerText);
     iaRes.push(`${path.basename(f)} → ${h}`);
     if (iaRes.length <= 3) await shot('IA ' + path.basename(f));
   } catch (e) { iaRes.push(`${path.basename(f)} → FALLA ${e.message.split('\n')[0]}`); }
 }
-if (hojas.length) await reg('IA de enfermedades (fotos reales)', iaRes.length && !iaRes.some((x) => /FALLA|red/.test(x)), iaRes.join(' || '));
+if (hojas.length) await reg('IA de enfermedades (fotos reales)', iaRes.length && !iaRes.some((x) => /FALLA|red|no apta/.test(x)), iaRes.join(' || '));
 
 fs.writeFileSync(path.join(OUT, 'fotos.json'), JSON.stringify(res, null, 1));
+// 6. IA con fotos de cámara: la hoja grande se diagnostica y el diagnóstico queda a la vista; la foto de
+//    noche de un camino NO se diagnostica (debe decir que no es apta).
+for (const [nombre, f, quiere] of [['IA: hoja en foto de cámara 4032 px', grande, /\d+\s*%/], ['IA: foto de noche de un camino (debe rechazarla)', noche, /no apta/i]]) {
+  try {
+    await ir('#/'); await ir(`#/p/${pid}/ia`);
+    const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
+    await cam.setInputFiles(f);
+    await page.waitForFunction(() => /\d+\s*%|no apta/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });
+    await page.waitForTimeout(900);
+    const h = await page.evaluate(() => { const e = document.querySelector('.diag h3') || document.querySelector('#main p.red'); const r = e.getBoundingClientRect(); return { t: e.innerText, visible: r.top >= 0 && r.bottom <= innerHeight }; });
+    await reg(nombre, quiere.test(h.t) && h.visible, `${h.t}${h.visible ? '' : ' · el resultado NO queda a la vista'}`);
+  } catch (e) { await reg(nombre, false, e.message.split('\n')[0]); }
+}
+
 const malos = res.filter((r) => !r.ok);
 console.log(`\nFOTOS (${MODE}): ${res.length - malos.length}/${res.length} flujos OK`);
 await browser.close();

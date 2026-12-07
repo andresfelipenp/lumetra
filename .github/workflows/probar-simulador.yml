@@ -62,6 +62,7 @@ jobs:
           # la misma prueba con datos reales contra la web PUBLICADA (lo que abre el iPhone)
           node pruebas/web/datos-reales.mjs https://andresfelipenp.github.io/lumetra/ out/datos-publicada web | tee out-datos-publicada.txt; d=${PIPESTATUS[0]}
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-app app | tee out-fotos-app.txt; f=${PIPESTATUS[0]}
+          node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-web web | tee out-fotos-web.txt; f=$((f+PIPESTATUS[0]))
           { echo "## Web en iPhone emulado"; echo '```'; cat out-*.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mv out-*.txt out/
           echo "fallo=$((a+b+c+d+f))" >> "$GITHUB_OUTPUT"
