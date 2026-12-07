@@ -50,7 +50,9 @@ if (MODE === 'app') {
 }
 const page = await ctx.newPage();
 let errs = [];
-page.on('pageerror', (e) => errs.push('JS: ' + e.message));
+// WebKit informa como error de página cada fetch a otro dominio que se corta al navegar o recargar
+// («... due to access control checks»): no es un error de la app, que maneja el fallo de red en pantalla.
+page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) errs.push('JS: ' + e.message); });
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|tile|favicon/i.test(m.text())) errs.push('consola: ' + m.text()); });
 page.on('filechooser', () => {});
 page.on('dialog', (d) => d.dismiss().catch(() => {}));
