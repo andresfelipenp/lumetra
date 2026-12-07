@@ -12,7 +12,8 @@ final class RecorridoUITests: XCTestCase {
     var fallos: [String] = []
     var n = 0
     let capturas = ProcessInfo.processInfo.environment["CAPTURAS"] ?? ""
-    let nav = ["Lotes", "Campo", "Maquinaria", "Satélite", "Análisis"]
+    /// botones de la barra inferior: se leen de la pantalla (así entran los bloques nuevos, ej. «Obra»)
+    var nav = ["Lotes", "Campo", "Maquinaria", "Satélite", "Análisis", "Obra"]
     let arriba = ["Inicio", "Herramientas", "Perfil"]
     let peligro = ["Eliminar", "Borrar", "Salir", "Cerrar sesión", "Restaurar", "Sincronizar", "Ingresar", "Crear cuenta"]
 
@@ -168,6 +169,16 @@ final class RecorridoUITests: XCTestCase {
         } else { falla("no se encontró «＋ Nuevo proyecto»") }
         viva("crear proyecto")
 
+        // barra inferior real
+        let alto = app.windows.firstMatch.frame.height
+        let barra = web.links.allElementsBoundByIndex.filter { $0.frame.midY > alto - 110 && !$0.label.isEmpty }
+            .map { $0.label.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }.joined(separator: " ") }
+        if !barra.isEmpty { nav = barra }
+        nota("barra inferior: \(nav.joined(separator: " · "))")
+        // ningún botón de la barra debe quedar fuera de la pantalla o tapado
+        for e in web.links.allElementsBoundByIndex where e.frame.midY > alto - 110 {
+            if e.frame.maxX > app.windows.firstMatch.frame.width + 1 || e.frame.width < 30 { falla("barra inferior: «\(e.label)» queda cortado (\(Int(e.frame.width)) pt)") }
+        }
         // recorrido: cada pestaña/ícono y, dentro, cada tarjeta, ida y vuelta
         for raiz in nav + arriba {
             guard tocarNav(raiz) else { continue }

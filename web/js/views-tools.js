@@ -59,6 +59,8 @@ export const TOOL_GROUPS = [
     ['#/t/ia', '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja → enfermedad y manejo (sin señal)'],
   ]],
   ['Agua y aplicación', [
+    ['#/t/eto', '☀️', 'ET₀ FAO-56 Penman-Monteith', 'Paso a paso, con clima de la estación o del lote'],
+    ['#/t/disenoriego', '🧮', 'Diseño de riego', 'Goteo, aspersión, uniformidad, tubería y bomba'],
     ['#/t/etc', '☔', 'Riego (ETc)', 'FAO-56: ETc, lámina bruta, volumen y caudal'],
     ['#/t/riego', '💧', 'Riego por goteo', 'Lámina, tiempo de riego y caudal del sistema'],
     ['#/t/canal', '🌊', 'Canal (Manning)', 'Caudal, velocidad, Froude y tirante normal'],
