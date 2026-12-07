@@ -16,18 +16,18 @@
  },
  "prueba": {
   "n": 565,
-  "exactitud": 0.8761,
-  "top2": 0.9841,
+  "exactitud": 0.9027,
+  "top2": 0.9876,
   "por_clase": {
    "mancha_gris": {
     "n": 115,
-    "sensibilidad": 0.8348,
-    "precision": 0.7273
+    "sensibilidad": 0.8522,
+    "precision": 0.7656
    },
    "roya_comun": {
     "n": 150,
-    "sensibilidad": 0.9467,
-    "precision": 0.8875
+    "sensibilidad": 0.96,
+    "precision": 0.929
    },
    "sana": {
     "n": 150,
@@ -36,22 +36,22 @@
    },
    "tizon_foliar": {
     "n": 150,
-    "sensibilidad": 0.7133,
-    "precision": 0.8699
+    "sensibilidad": 0.7867,
+    "precision": 0.8939
    }
   },
   "confusion": [
    [
-    96,
-    6,
+    98,
+    5,
     0,
-    13
+    12
    ],
    [
-    5,
-    142,
+    4,
+    144,
     0,
-    3
+    2
    ],
    [
     0,
@@ -60,25 +60,25 @@
     0
    ],
    [
-    31,
-    12,
+    26,
+    6,
     0,
-    107
+    118
    ]
   ],
-  "umbral": 0.57,
-  "cobertura": 0.9381,
-  "ece": 0.0307
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0222
  },
  "prueba_campo": {
   "n": 23,
   "exactitud": 0.6522,
-  "top2": 0.9565,
+  "top2": 0.8696,
   "por_clase": {
    "mancha_gris": {
     "n": 3,
-    "sensibilidad": 0.6667,
-    "precision": 0.4
+    "sensibilidad": 0.3333,
+    "precision": 0.25
    },
    "roya_comun": {
     "n": 10,
@@ -87,14 +87,14 @@
    },
    "tizon_foliar": {
     "n": 10,
-    "sensibilidad": 0.4,
-    "precision": 0.6667
+    "sensibilidad": 0.5,
+    "precision": 0.7143
    }
   },
   "confusion": [
    [
-    2,
-    0,
+    1,
+    1,
     0,
     1
    ],
@@ -112,18 +112,18 @@
    ],
    [
     3,
-    3,
+    2,
     0,
-    4
+    5
    ]
   ],
-  "umbral": 0.76,
-  "cobertura": 0.5217,
-  "ece": 0.1761
+  "umbral": 0.87,
+  "cobertura": 0.3043,
+  "ece": 0.1865
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 2.5,
+ "minutos": 2.7,
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",

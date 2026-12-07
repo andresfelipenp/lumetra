@@ -1,0 +1,29 @@
+{
+ "cultivo": "Café",
+ "clave": "cafe",
+ "fuentes": [
+  "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)"
+ ],
+ "clases": {
+  "phoma": {
+   "train": 421,
+   "prueba": 105
+  },
+  "sana": {
+   "train": 48,
+   "prueba": 12
+  },
+  "minador": {
+   "train": 526,
+   "prueba": 131
+  },
+  "roya": {
+   "train": 488,
+   "prueba": 122
+  },
+  "mancha_de_hierro": {
+   "train": 241,
+   "prueba": 60
+  }
+ }
+}

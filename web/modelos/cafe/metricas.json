@@ -1,0 +1,98 @@
+{
+ "clave": "cafe",
+ "cultivo": "Café",
+ "clases": [
+  "mancha_de_hierro",
+  "minador",
+  "phoma",
+  "roya",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "mancha_de_hierro": 241,
+  "minador": 526,
+  "phoma": 421,
+  "roya": 488,
+  "sana": 48
+ },
+ "prueba": {
+  "n": 430,
+  "exactitud": 0.986,
+  "top2": 1.0,
+  "por_clase": {
+   "mancha_de_hierro": {
+    "n": 60,
+    "sensibilidad": 1.0,
+    "precision": 0.9836
+   },
+   "minador": {
+    "n": 131,
+    "sensibilidad": 0.9695,
+    "precision": 1.0
+   },
+   "phoma": {
+    "n": 105,
+    "sensibilidad": 0.9905,
+    "precision": 0.963
+   },
+   "roya": {
+    "n": 122,
+    "sensibilidad": 0.9918,
+    "precision": 1.0
+   },
+   "sana": {
+    "n": 12,
+    "sensibilidad": 1.0,
+    "precision": 0.9231
+   }
+  },
+  "confusion": [
+   [
+    60,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    127,
+    3,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    104,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    1,
+    121,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    12
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0195
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 1.6,
+ "fuentes": [
+  "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)"
+ ]
+}
