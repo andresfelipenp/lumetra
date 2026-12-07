@@ -1,0 +1,166 @@
+{
+ "clave": "citricos",
+ "cultivo": "Cítricos",
+ "clases": [
+  "antracnosis",
+  "cancro",
+  "hlb",
+  "mancha_negra",
+  "melanosis",
+  "minador",
+  "sana",
+  "sarna"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "antracnosis": 600,
+  "cancro": 600,
+  "hlb": 600,
+  "mancha_negra": 269,
+  "melanosis": 152,
+  "minador": 600,
+  "sana": 600,
+  "sarna": 12
+ },
+ "prueba": {
+  "n": 857,
+  "exactitud": 0.6698,
+  "top2": 0.8541,
+  "por_clase": {
+   "antracnosis": {
+    "n": 150,
+    "sensibilidad": 0.4933,
+    "precision": 0.6379
+   },
+   "cancro": {
+    "n": 150,
+    "sensibilidad": 0.7667,
+    "precision": 0.5502
+   },
+   "hlb": {
+    "n": 150,
+    "sensibilidad": 0.56,
+    "precision": 0.6667
+   },
+   "mancha_negra": {
+    "n": 67,
+    "sensibilidad": 0.8657,
+    "precision": 0.8657
+   },
+   "melanosis": {
+    "n": 37,
+    "sensibilidad": 0.7838,
+    "precision": 0.3187
+   },
+   "minador": {
+    "n": 150,
+    "sensibilidad": 0.5133,
+    "precision": 0.8556
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.8933,
+    "precision": 0.8645
+   },
+   "sarna": {
+    "n": 3,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   }
+  },
+  "confusion": [
+   [
+    74,
+    51,
+    6,
+    0,
+    12,
+    6,
+    1,
+    0
+   ],
+   [
+    13,
+    115,
+    2,
+    2,
+    11,
+    6,
+    1,
+    0
+   ],
+   [
+    13,
+    11,
+    84,
+    3,
+    24,
+    1,
+    14,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    58,
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    6,
+    0,
+    29,
+    0,
+    1,
+    0
+   ],
+   [
+    15,
+    30,
+    17,
+    4,
+    3,
+    77,
+    4,
+    0
+   ],
+   [
+    1,
+    0,
+    11,
+    0,
+    4,
+    0,
+    134,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3
+   ]
+  ],
+  "umbral": 0.78,
+  "cobertura": 0.3594,
+  "ece": 0.0319
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 13.3,
+ "fuentes": [
+  "BDLemonLeaf (2025)",
+  "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)",
+  "Lemon Leaf Dataset (2025)"
+ ]
+}

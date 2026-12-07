@@ -50,6 +50,7 @@ async function escenario(nombre, { access, uid = 'bbbb', role = 'user', migrado 
     if (p.endsWith('/rpc/admin_update_account') || p.endsWith('/rpc/admin_save_plan')) return j(null);
     if (p.endsWith('/rpc/admin_usage')) return j([{ service: 'sat', month: new Date().toISOString().slice(0, 8) + '01', total: 15, cuentas: 2 }]);
     if (p.endsWith('/functions/v1/servicios/estado')) return j({ sat: true });
+    if (p.includes('/functions/v1/servicios/sat/') && !migrado) return j({ error: 'El servicio satelital del negocio aún no está listo.' }, 503);
     if (p.includes('/functions/v1/servicios/sat/')) {
       if (access?.features?.includes('satelite')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
       return j({ error: 'Esta función no está incluida en tu plan' }, 403);
@@ -57,6 +58,7 @@ async function escenario(nombre, { access, uid = 'bbbb', role = 'user', migrado 
     if (p.includes('/rest/v1/records')) return j([]);
     return j([]);
   });
+  await ctx.route(/planetarycomputer|earth-search|element84/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"type":"FeatureCollection","features":[]}' }));
   await ctx.addInitScript(({ SB, uid, local }) => {
     if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1');
     const s = (k, v) => localStorage.setItem('lm_' + k, JSON.stringify(v));

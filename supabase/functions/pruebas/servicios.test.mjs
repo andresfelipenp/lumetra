@@ -79,3 +79,7 @@ test('estado y preflight', async () => {
   assert.deepEqual(await (await handle(req('estado', { method: 'GET' }), env(), m.f)).json(), { sat: true });
   assert.deepEqual(await (await handle(req('estado', { method: 'GET' }), env({ CDSE_CLIENT_SECRET: '' }), m.f)).json(), { sat: false });
 });
+test('base sin migración de cuentas → 503 (la app usa la fuente gratuita)', async () => {
+  const m = mock({ use: { status: 404, body: { code: 'PGRST202', message: 'Could not find the function public.service_use' } } });
+  assert.equal((await handle(req('sat/process'), env(), m.f)).status, 503);
+});

@@ -55,6 +55,8 @@ async function charge(env: Env, f: typeof fetch, auth: string, svc: string): Pro
   const d = await r.json().catch(() => ({}));
   const msg: string = d.message || d.msg || 'No autorizado';
   if (r.status === 401 || /jwt/i.test(msg)) return json(401, { error: 'Sesión vencida. Vuelve a ingresar.' });
+  // la base aún no tiene migracion_cuentas.sql → el servicio del negocio no está listo (la app usa la fuente gratuita)
+  if (r.status === 404 || d.code === 'PGRST202') return json(503, { error: 'El servicio satelital del negocio aún no está listo.' });
   const code = msg.startsWith('CUPO:') ? 429 : msg.startsWith('PLAN:') || msg.startsWith('ACCESO:') ? 403 : r.status >= 500 ? 502 : 403;
   return json(code, { error: msg.replace(/^(CUPO|PLAN|ACCESO):\s*/, '') });
 }

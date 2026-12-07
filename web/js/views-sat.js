@@ -2,7 +2,8 @@
 // zonas débiles recurrentes, zonas de productividad multianuales, prescripción de dosis variable y muestreo de suelo por zonas.
 import { esc, fmt, fmt0, dateStr, num, toast, list, get, save, saveMany, defaults, kv, toCSV, download, OPERATIONS } from './core.js';
 import { kpi, empty, on, lineChart, card } from './ui.js';
-import { SAT_INDEX, satData, satSeries, satTrueColor, cfg, satAvailable } from './cloud.js';
+import { SAT_INDEX, satData, satSeries, satTrueColor, cfg, useFree, satSourceName } from './cloud.js';
+import { access } from './plans.js';
 import { smooth, classify, zoneStats, zonePolygons, samplePoints, gridImage, vegRamp, divRamp, ZONE_COLORS, ZONE_NAMES, prescribe, vraPotential, vraEconomics, packCls, unpackCls, cellLatLon } from './zones.js';
 import { quantile, linreg } from './calc.js';
 import { geojson, kml, shpPolygons, shpPoints, zip } from './gis.js';
@@ -33,9 +34,9 @@ export async function satHome({ pid }) {
   const lots = list('lot', pid).filter((l) => lotPts(l).length >= 3);
   return {
     title: 'Satélite y zonas', back: `#/p/${pid}`,
-    html: `${satAvailable() ? '' : '<div class="panel"><p class="orange">Las imágenes satelitales necesitan una cuenta de Lumetra (Perfil → Crear cuenta o ingresar). Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p></div>'}
+    html: `<p class="muted">Fuente: ${esc(satSourceName())}.${useFree() && access.has('satelite') ? ' Gratis y sin cuenta.' : ''} Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p>
 <p class="muted">Sentinel‑2 pasa cada ~5 días con píxeles de 10 m: sirve para ver zonas dentro del lote, no plantas individuales. Las nubes y sombras se filtran con la capa de clasificación (SCL).</p>
-<p class="muted"><small>Contiene datos modificados de Copernicus Sentinel ${new Date().getFullYear()}, procesados con Copernicus Data Space Ecosystem.</small></p>
+<p class="muted"><small>Contiene datos modificados de Copernicus Sentinel ${new Date().getFullYear()}.</small></p>
 <div class="cards">${lots.map((l) => card(`#/p/${pid}/sat/${l.id}`, '🛰️', l.name || 'Lote', `${esc(l.crop)} · ${fmt(l.areaHa, 2)} ha · ${zoneMaps(l.id).length} mapas de zonas`)).join('') || empty('Dibuja primero el borde de un lote.')}</div>`,
   };
 }
@@ -54,7 +55,7 @@ export async function satLot({ pid, lid }) {
 <section data-p="img" ${tab === 'img' ? '' : 'hidden'}>
  <div class="toolbar"><select data-idx>${idxOpts}</select><select data-days><option value="120">4 meses</option><option value="365" selected>12 meses</option><option value="730">2 años</option></select><button class="btn primary" data-dates>Buscar fechas despejadas</button></div>
  <p class="muted" data-ihelp></p><div data-series></div>
- <div class="toolbar"><label class="row check"><input type="checkbox" data-stretch checked> <span>Contraste del lote (realza diferencias internas)</span></label><button class="btn" data-tc>Color real</button><button class="btn" data-savedate>💾 Guardar esta fecha como mapa</button><a class="btn" href="#/p/${pid}/historial">📈 Historial</a><a class="btn" href="#/p/${pid}/comparar/${lid}">🗺️ Comparar mapas</a></div>
+ <div class="toolbar"><label class="row check"><input type="checkbox" data-stretch checked> <span>Contrastado (realza diferencias dentro del lote; quítalo para ver el valor absoluto)</span></label><button class="btn" data-tc>Color real</button><button class="btn" data-savedate>💾 Guardar esta fecha como mapa</button><a class="btn" href="#/p/${pid}/historial">📈 Historial</a><a class="btn" href="#/p/${pid}/comparar/${lid}">🗺️ Comparar mapas</a></div>
  <div class="panel"><h3>Comparar dos fechas</h3><div class="toolbar"><select data-da></select><span>→</span><select data-db></select><button class="btn" data-cmp>Comparar</button></div><div data-cmpout></div></div>
 </section>
 <section data-p="deb" ${tab === 'deb' ? '' : 'hidden'}>
@@ -112,7 +113,8 @@ export async function satLot({ pid, lid }) {
 
       // ---- imágenes por fecha ----
       const help = () => ($('[data-ihelp]').textContent = SAT_INDEX[$('[data-idx]').value].help);
-      help(); on(root, '[data-idx]', 'change', help);
+      help(); on(root, '[data-idx]', 'change', () => { help(); $('[data-dates]').click(); });
+      if (tab === 'img') setTimeout(() => $('[data-dates]')?.click(), 300); // carga sola al abrir: el índice se ve sin tocar nada
       let series = [];
       async function getDate(idx, d) {
         const key = idx + d; if (cache.has(key)) return cache.get(key);
@@ -132,7 +134,7 @@ export async function satLot({ pid, lid }) {
         } catch (e) { $('[data-info]').innerHTML = `<span class="red">${esc(e.message)}</span>`; }
       }
       on(root, '[data-dates]', 'click', async () => {
-        const out = $('[data-series]'), idx = $('[data-idx]').value; busy(out, 'Buscando fechas despejadas…');
+        const out = $('[data-series]'), idx = $('[data-idx]').value; busy(out, `Buscando fechas despejadas de ${SAT_INDEX[idx].name} (10–40 s)…`); $('[data-info]').textContent = '⏳ Cargando imagen satelital…';
         try {
           series = (await satSeries(pts, idx, +$('[data-days]').value)).filter((x) => x.validPct >= 60);
           if (series.length) { kv.set(`sat_${idx}_${lid}`, { series, at: Date.now() }); if (idx === 'NDVI') kv.set('ndvi_' + lid, { series, at: Date.now() }); }
@@ -142,7 +144,7 @@ export async function satLot({ pid, lid }) {
           const opts = series.map((x) => `<option value="${x.date}">${dateStr(x.date)}</option>`).join('');
           $('[data-da]').innerHTML = opts; $('[data-db]').innerHTML = opts; $('[data-db]').selectedIndex = series.length - 1; $('[data-da]').selectedIndex = Math.max(0, series.length - 2);
           showDate(series.at(-1).date);
-        } catch (e) { fail(out, e); }
+        } catch (e) { fail(out, e); $('[data-info]').innerHTML = `<span class="red">⚠️ ${esc(e.message)}</span>`; }
       });
       on(root, '[data-d]', 'click', (e, b) => { root.querySelectorAll('[data-d]').forEach((x) => x.classList.toggle('on', x === b)); showDate(b.dataset.d); });
       on(root, '[data-stretch]', 'change', () => { const b = root.querySelector('[data-d].on') || root.querySelector('[data-d]'); if (b) showDate(b.dataset.d); });
@@ -175,7 +177,7 @@ export async function satLot({ pid, lid }) {
       // ---- zonas débiles recurrentes ----
       on(root, '[data-deb]', 'click', async () => {
         const out = $('[data-debout]'), idx = $('[data-didx]').value, N = +$('[data-dn]').value, I = SAT_INDEX[idx];
-        busy(out, 'Buscando fechas despejadas…');
+        busy(out, `Buscando fechas despejadas de ${SAT_INDEX[idx].name} (10–40 s)…`); $('[data-info]').textContent = '⏳ Cargando imagen satelital…';
         try {
           const ser = (await satSeries(pts, idx, 365)).filter((x) => x.validPct >= 70).slice(-N);
           if (ser.length < 3) throw new Error('Se necesitan al menos 3 fechas despejadas en el último año.');
