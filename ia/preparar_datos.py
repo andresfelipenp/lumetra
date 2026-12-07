@@ -150,23 +150,33 @@ def fuente_parquet(f):
         shutil.rmtree(dest, ignore_errors=True)
         dest.mkdir(parents=True)
         nombres = f["etiquetas"]
-        n = 0
+        tope = f.get("max_por_clase", 10**9)
+        n, cuenta = 0, {}
         for url in f["urls"]:
+            if all(cuenta.get(e, 0) >= tope for e in nombres):
+                break
             tmp = dest / "tmp.parquet"
             log("   ↓", url.split("/")[-1])
             descargar(url, tmp)
-            t = pq.read_table(tmp).to_pylist()
-            for fila in t:
-                img = fila.get(f.get("col_imagen", "image")) or {}
-                b = img.get("bytes") if isinstance(img, dict) else img
-                lab = fila.get(f.get("col_etiqueta", "labels"))
-                if not b or lab is None:
-                    continue
-                carpeta = dest / nombres[int(lab)]
-                carpeta.mkdir(exist_ok=True)
-                (carpeta / f"{n}.jpg").write_bytes(b)
-                n += 1
+            pf = pq.ParquetFile(tmp)
+            ci, ce = f.get("col_imagen", "image"), f.get("col_etiqueta", "labels")
+            for lote in pf.iter_batches(batch_size=256, columns=[ci, ce]):  # por partes: no carga 500 MB en memoria
+                for fila in lote.to_pylist():
+                    img = fila.get(ci) or {}
+                    b = img.get("bytes") if isinstance(img, dict) else img
+                    lab = fila.get(ce)
+                    if not b or lab is None:
+                        continue
+                    et = nombres[int(lab)]
+                    if cuenta.get(et, 0) >= tope:
+                        continue
+                    cuenta[et] = cuenta.get(et, 0) + 1
+                    carpeta = dest / et
+                    carpeta.mkdir(exist_ok=True)
+                    (carpeta / f"{n}.jpg").write_bytes(b)
+                    n += 1
             tmp.unlink()
+        log("   por clase:", cuenta)
         reducir_imagenes(dest)
         dest.rename(final)
         dest = final

@@ -7,6 +7,27 @@
    "nombre": "Café",
    "fuentes": [
     {
+     "tipo": "parquet",
+     "urls": [
+      "https://huggingface.co/datasets/Project-AgML/arabica_coffee_leaf_disease_classification/resolve/main/data/train-00000-of-00004.parquet",
+      "https://huggingface.co/datasets/Project-AgML/arabica_coffee_leaf_disease_classification/resolve/main/data/train-00001-of-00004.parquet",
+      "https://huggingface.co/datasets/Project-AgML/arabica_coffee_leaf_disease_classification/resolve/main/data/train-00002-of-00004.parquet",
+      "https://huggingface.co/datasets/Project-AgML/arabica_coffee_leaf_disease_classification/resolve/main/data/train-00003-of-00004.parquet"
+     ],
+     "etiquetas": [
+      "Cerscospora",
+      "Healthy",
+      "Leaf_rust",
+      "Miner",
+      "Phoma"
+     ],
+     "col_etiqueta": "label",
+     "max_por_clase": 900,
+     "nombre": "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
      "tipo": "mendeley",
      "id": "yy2k5y8mxg",
      "version": 1,
@@ -55,7 +76,7 @@
     ],
     [
      "mancha_de_hierro",
-     "cercospora|mancha.?de.?hierro|^4$|predominant_stress=4"
+     "cers?cospora|mancha.?de.?hierro|^4$|predominant_stress=4"
     ],
     [
      "ojo_de_gallo",
