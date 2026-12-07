@@ -221,3 +221,16 @@ h3.sub { margin: 1rem 0 .4rem; color: var(--mut); font-size: .85rem; text-transf
 .hubtabs button { padding: .4rem .2rem; font-size: .85rem; }
 .kpis.summary4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: .7rem; }
 .kpis.summary4 .kpi { padding: .45rem .3rem; text-align: center; min-width: 0; } .kpis.summary4 .kpi b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kpis.summary4 .kpi span { font-size: .66rem; }
+/* fotos de dron */
+.drop.on { outline: 2px dashed var(--accent, #30d158); }
+.photos.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.photos.grid .ph { aspect-ratio: 4/3; background: #1c1c1e center/cover no-repeat; border: 0; border-radius: 8px; color: #fff; position: relative; overflow: hidden; padding: 0; }
+.photos.grid .ph small { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; background: rgba(0,0,0,.55); padding: 1px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcpimg { margin: 8px 0; }
+.gcpimg img { cursor: crosshair; border-radius: 6px; }
+.gm { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #ff375f; border-radius: 50%; pointer-events: none; }
+.gm.est { border-color: #ffd60a; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-style: dashed; }
+.tbl.small td, .tbl.small th { font-size: 12px; word-break: break-word; }
+label.item.check { display: flex !important; flex-direction: row !important; gap: 10px; align-items: flex-start; text-align: left; }
+label.item.check > input { margin-top: 4px; flex: none; }
+label.item.check > span { display: flex; flex-direction: column; min-width: 0; }

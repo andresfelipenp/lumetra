@@ -242,6 +242,7 @@ export function defaults(kind, projectID) {
     case 'note': return { ...b, lotID: '', category: 'plaga', title: '', text: '', severity: 1, status: 'abierta', date: nowISO(), latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]' };
     case 'season': return { ...b, lotID: '', year: new Date().getFullYear(), season: 'A', crop: '', variety: '', sowingDate: '', harvestDate: '', yieldTHa: 0, notes: '' };
     case 'trial': return { ...b, name: '', lotID: '', product: '', unit: 'kg/ha', reps: 3, widthM: 12, heading: 0, treatmentsJSON: '[]', stripsJSON: '[]', resultsJSON: '{}', priceInput: 0, priceCrop: 0, status: 'diseñado', notes: '' };
+    case 'flight': return { ...b, name: '', device: 'dron', make: '', model: '', serial: '', startAt: '', endAt: '', durationS: 0, photoCount: 0, kinds: '', bands: '', areaHa: 0, pathM: 0, altM: 0, gsdCm: 0, overlapFront: null, overlapSide: null, rtkFixPct: null, nadirPct: null, latitude: 0, longitude: 0, hullJSON: '[]', lotID: '', warningsJSON: '[]', photosJSON: '[]', missionJSON: '[]', filesJSON: '{}', gcpMarksJSON: '[]', mosaicFile: '', mosaicBounds: '', variFile: '', variBounds: '', ndviFile: '', ndviBounds: '', thermalFile: '', thermalBounds: '', odmFile: '', odmBounds: '', dsmFile: '', dsmBounds: '', odmFilesJSON: '[]', odmStatus: '', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     default: return b;
   }

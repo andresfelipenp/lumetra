@@ -18,11 +18,11 @@ const HIST = {
   1: ['lot'],
   2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan'],
   3: ['track', 'harvest', 'activity'],
-  4: ['zonemap', 'stone', 'scan'],
+  4: ['flight', 'zonemap', 'stone', 'scan'],
   5: [],
 };
-const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico' };
-const link = (pid, r) => ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
+const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', flight: 'Vuelo / fotos' };
+const link = (pid, r) => ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, flight: `#/p/${pid}/dron/${r.id}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
 const rname = (r) => { try { return KIND_INFO[r.kind]?.name(r) || r.name || KLABEL[r.kind] || r.kind; } catch { return r.name || r.kind; } };
 const rtype = (r) => KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
 
@@ -39,7 +39,7 @@ const EXTRA = (n, pid) => ({
   1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
   2: [[`#/p/${pid}/protocolo`, '📋', 'Protocolo de muestreo'], ['#/t/clino', '📐', 'Clinómetro'], ['#/t/co2', '🧮', 'Calculadora de CO₂'], [`#/p/${pid}/sig`, '🗂️', 'Exportar CSV / SHP']],
   3: [['#/monitor', '📡', 'Monitor en vivo'], ['#/t/calib', '🧴', 'Calibrar aspersora'], ['#/t/riego', '💧', 'Riego por goteo'], [`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento']],
-  4: [['#/perfil', '🔌', 'Conexión Copernicus'], [`#/p/${pid}/vuelo`, '🚁', 'Plan de vuelo'], ['#/visor', '🔭', 'Visor 3D'], [`#/p/${pid}/sig`, '🗂️', 'Exportar prescripción']],
+  4: [[`#/p/${pid}/dron`, '📸', 'Importar fotos de dron'], ['#/perfil', '🔌', 'Conexión Copernicus'], [`#/p/${pid}/vuelo`, '🚁', 'Plan de vuelo'], ['#/visor', '🔭', 'Visor 3D'], [`#/p/${pid}/sig`, '🗂️', 'Exportar prescripción']],
   5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
 }[n]);
 
