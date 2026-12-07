@@ -6,13 +6,13 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "mancha_angular": {
-   "train": 346,
-   "prueba": 86
-  },
   "sana": {
    "train": 342,
    "prueba": 85
+  },
+  "mancha_angular": {
+   "train": 346,
+   "prueba": 86
   },
   "roya": {
    "train": 349,

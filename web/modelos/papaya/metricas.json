@@ -22,12 +22,12 @@
  },
  "prueba": {
   "n": 900,
-  "exactitud": 0.9989,
-  "top2": 1.0,
+  "exactitud": 0.9956,
+  "top2": 0.999,
   "por_clase": {
    "curl": {
     "n": 150,
-    "sensibilidad": 1.0,
+    "sensibilidad": 0.9933,
     "precision": 1.0
    },
    "mealybug": {
@@ -37,18 +37,18 @@
    },
    "mite": {
     "n": 150,
-    "sensibilidad": 1.0,
+    "sensibilidad": 0.9867,
     "precision": 1.0
    },
    "mosaic": {
     "n": 150,
     "sensibilidad": 0.9933,
-    "precision": 1.0
+    "precision": 0.9868
    },
    "no_planta": {
     "n": 128,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9922
    },
    "ring_spot": {
     "n": 150,
@@ -63,27 +63,18 @@
   },
   "confusion": [
    [
-    150,
+    149,
     0,
     0,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    150,
-    0,
-    0,
+    1,
     0,
     0,
     0
    ],
    [
     0,
-    0,
     150,
+    0,
     0,
     0,
     0,
@@ -92,9 +83,18 @@
    [
     0,
     1,
+    148,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
     0,
     149,
-    0,
+    1,
     0,
     0
    ],
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0033
+  "ece": 0.0051
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 34.5,
+ "minutos": 36.6,
  "fuentes": [
   "Hojas de papaya (Project-AgML, Bangladés)",
   "Fotos que no son plantas (DTD, texturas)"

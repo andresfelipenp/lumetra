@@ -20,122 +20,122 @@
  },
  "prueba": {
   "n": 715,
-  "exactitud": 0.9217,
-  "top2": 0.9858,
+  "exactitud": 0.8979,
+  "top2": 0.9822,
   "por_clase": {
    "mancha_gris": {
     "n": 115,
-    "sensibilidad": 0.8696,
-    "precision": 0.8065
+    "sensibilidad": 0.8609,
+    "precision": 0.7388
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9766,
-    "precision": 0.9921
+    "sensibilidad": 0.9922,
+    "precision": 0.9845
    },
    "roya_comun": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.9481
+    "sensibilidad": 0.9467,
+    "precision": 0.9161
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9933,
-    "precision": 0.9613
+    "sensibilidad": 0.9867,
+    "precision": 0.9737
    },
    "tizon_foliar": {
     "n": 150,
-    "sensibilidad": 0.8467,
-    "precision": 0.8819
+    "sensibilidad": 0.7933,
+    "precision": 0.8686
    },
    "virus_rayado": {
     "n": 150,
-    "sensibilidad": 0.9133,
-    "precision": 0.9786
+    "sensibilidad": 0.8933,
+    "precision": 0.9853
    }
   },
   "confusion": [
    [
-    100,
-    0,
-    2,
-    0,
-    12,
-    1
-   ],
-   [
-    0,
-    125,
-    0,
-    0,
-    2,
-    1
-   ],
-   [
-    1,
-    1,
-    146,
-    0,
-    2,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    149,
-    0,
-    1
-   ],
-   [
-    21,
-    0,
-    2,
-    0,
-    127,
-    0
-   ],
-   [
-    2,
+    99,
     0,
     4,
-    6,
+    0,
+    12,
+    0
+   ],
+   [
+    0,
+    127,
+    0,
+    0,
     1,
-    137
+    0
+   ],
+   [
+    5,
+    1,
+    142,
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    148,
+    0,
+    2
+   ],
+   [
+    25,
+    0,
+    6,
+    0,
+    119,
+    0
+   ],
+   [
+    5,
+    1,
+    3,
+    4,
+    3,
+    134
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0268
+  "ece": 0.0127
  },
  "prueba_campo": {
   "n": 23,
-  "exactitud": 0.6087,
-  "top2": 0.913,
+  "exactitud": 0.6957,
+  "top2": 0.9565,
   "por_clase": {
    "mancha_gris": {
     "n": 3,
-    "sensibilidad": 0.3333,
-    "precision": 0.25
+    "sensibilidad": 0.6667,
+    "precision": 0.4
    },
    "roya_comun": {
     "n": 10,
     "sensibilidad": 0.9,
-    "precision": 0.75
+    "precision": 0.8182
    },
    "tizon_foliar": {
     "n": 10,
-    "sensibilidad": 0.4,
-    "precision": 0.5714
+    "sensibilidad": 0.5,
+    "precision": 0.7143
    }
   },
   "confusion": [
    [
-    1,
-    0,
-    0,
-    0,
     2,
+    0,
+    0,
+    0,
+    1,
     0
    ],
    [
@@ -165,9 +165,9 @@
    [
     3,
     0,
-    3,
+    2,
     0,
-    4,
+    5,
     0
    ],
    [
@@ -180,12 +180,12 @@
    ]
   ],
   "umbral": 0.91,
-  "cobertura": 0.5652,
-  "ece": 0.2844
+  "cobertura": 0.4348,
+  "ece": 0.1522
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 18.1,
+ "minutos": 25.7,
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",

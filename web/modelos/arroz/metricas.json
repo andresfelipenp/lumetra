@@ -22,118 +22,118 @@
  },
  "prueba": {
   "n": 900,
-  "exactitud": 0.9422,
-  "top2": 0.9903,
+  "exactitud": 0.95,
+  "top2": 0.9883,
   "por_clase": {
    "anublo_bacteriano": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9427
+    "sensibilidad": 0.9933,
+    "precision": 0.9803
    },
    "anublo_vaina": {
     "n": 150,
-    "sensibilidad": 0.9467,
-    "precision": 0.966
+    "sensibilidad": 0.9933,
+    "precision": 0.9613
    },
    "hoja_blanca": {
     "n": 150,
-    "sensibilidad": 0.9467,
-    "precision": 0.9861
+    "sensibilidad": 0.9267,
+    "precision": 1.0
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.9267,
-    "precision": 0.8854
+    "sensibilidad": 0.92,
+    "precision": 0.8903
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9922,
+    "sensibilidad": 1.0,
     "precision": 1.0
    },
    "piricularia": {
     "n": 150,
-    "sensibilidad": 0.8733,
-    "precision": 0.8851
+    "sensibilidad": 0.88,
+    "precision": 0.9103
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.9865
+    "sensibilidad": 0.9867,
+    "precision": 0.961
    }
   },
   "confusion": [
    [
-    148,
+    149,
     0,
     0,
-    1,
+    0,
     0,
     1,
     0
    ],
    [
     0,
-    142,
+    149,
     0,
-    1,
     0,
-    7,
-    0
+    0,
+    0,
+    1
    ],
    [
     0,
     0,
-    142,
+    139,
+    4,
+    0,
+    6,
+    1
+   ],
+   [
     2,
+    2,
+    0,
+    138,
     0,
     5,
-    1
+    3
    ],
    [
-    4,
-    2,
-    1,
-    139,
-    0,
-    3,
-    1
-   ],
-   [
-    1,
     0,
     0,
     0,
-    127,
+    0,
+    128,
     0,
     0
    ],
    [
-    3,
-    2,
     1,
+    3,
+    0,
     13,
     0,
-    131,
-    0
+    132,
+    1
    ],
    [
-    1,
-    1,
     0,
     1,
     0,
+    0,
+    0,
     1,
-    146
+    148
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0137
+  "ece": 0.0093
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 20.6,
+ "minutos": 22.6,
  "fuentes": [
   "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
   "Dhan-Shomadhan: arroz en campo (Project-AgML)",
