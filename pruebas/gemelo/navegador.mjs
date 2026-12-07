@@ -94,7 +94,7 @@ if (await page.$(`a[href="#/p/${pid}/gemelo/${lid}"]`)) ok('Ficha del lote: «Ge
 
 // ---------- 2. cargar terreno e imagen ----------
 await page.click(`a[href="#/p/${pid}/gemelo/${lid}"]`); await page.waitForTimeout(1200);
-await page.selectOption('[data-k=rad]', '0.75');
+await page.selectOption('[data-k=rad]', process.env.RADIO || '1.5');
 const t0 = Date.now(); await page.click('[data-load]');
 let txt = '';
 for (let i = 0; i < 90; i++) { txt = await page.locator('[data-info]').innerText(); if (/Listo:|Sin imagen satelital|red">|incompleto|error|Sin conexión/i.test(txt)) break; await page.waitForTimeout(1000); }
@@ -117,15 +117,21 @@ if (/cota \d/.test(pk)) ok('Toque en el 3D: ' + pk); else fallo('Tocar el terren
 await page.click('[data-low]'); await page.waitForTimeout(500);
 nota('Punto: ' + await page.locator('[data-seedt]').innerText());
 let res = null;
-for (const hdam of ['6', '10', '15']) {
-  await page.fill('[data-k=hdam]', hdam); await page.click('[data-calc]'); await page.waitForTimeout(1500);
-  const r = await page.locator('[data-resout]').innerText();
-  if (/Volumen embalsado/.test(r)) { res = hdam; break; }
-  nota(`Muro de ${hdam} m: ${r.slice(0, 160)}`);
-}
-if (!res) fallo('Reservorio: con muro automático de 6, 10 y 15 m no hubo resultado');
+await page.fill('[data-k=hdam]', '6'); await page.click('[data-calc]'); await page.waitForTimeout(1500);
+let r0 = await page.locator('[data-resout]').innerText();
+if (/Volumen embalsado/.test(r0)) res = 'salida del lote, muro 6 m'; else nota('Salida del lote con muro de 6 m: ' + r0.slice(0, 160));
+// búsqueda automática del mejor sitio cercano
+await page.click('[data-sites]'); let st = '';
+for (let i = 0; i < 120; i++) { st = await page.locator('[data-sitesout]').innerText(); if (!/Probando/.test(st)) break; await page.waitForTimeout(1000); }
+if (/Mejores sitios/i.test(st)) {
+  ok('Búsqueda de sitios: ' + st.split('\n').filter(Boolean).slice(1, 4).join(' | ').slice(0, 300));
+  await page.click('[data-use="0"]'); await page.waitForTimeout(2000);
+  r0 = await page.locator('[data-resout]').innerText(); if (/Volumen embalsado/.test(r0)) res = 'mejor sitio, muro 6 m'; else fallo('«Usar 1» no calculó: ' + r0.slice(0, 160));
+} else if (!res) fallo('Búsqueda de sitios sin resultado: ' + st.slice(0, 200));
+else nota('Búsqueda de sitios: ' + st.slice(0, 200));
+if (!res) fallo('Reservorio: ni en la salida del lote ni en el mejor sitio hubo resultado');
 else {
-  const k = await kpis(); ok(`Reservorio con muro de ${res} m: ` + Object.entries(k).map(([a, b]) => `${a} ${b}`).join(' · '));
+  const k = await kpis(); ok(`Reservorio (${res}): ` + Object.entries(k).map(([a, b]) => `${a} ${b}`).join(' · '));
   const vFull = nume(k['Volumen embalsado']);
   if (!(vFull > 0)) fallo('Volumen lleno no es > 0');
   if (!/100 %/.test(Object.values(k).join(' '))) fallo('Al calcular, el nivel debe quedar en 100 % del útil');

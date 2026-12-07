@@ -266,3 +266,24 @@ export function hillshade(Z, w, h, dx, dy, ex = 1) {
   }
   return out;
 }
+
+/**
+ * Agrupa los tramos en quebradas: en cada confluencia sigue aguas arriba el tramo de mayor cuenca (cauce principal,
+ * como la ley de Hack); los demás afluentes empiezan quebrada nueva. Cada quebrada se describe por su tramo de salida
+ * (el más bajo): cuenca total, recorrido más largo, Melton. Devuelve [{id, out, links:[ids], lenM}] de mayor a menor cuenca.
+ */
+export function quebradas(net) {
+  const L = net.links, ups = L.map(() => []); for (const l of L) if (l.down >= 0) ups[l.down].push(l.id);
+  const group = new Int32Array(L.length).fill(-1), out = [];
+  const outlets = L.filter((l) => l.down < 0).sort((a, b) => b.areaM2 - a.areaM2);
+  const stack = outlets.map((l) => [l.id, -1]);
+  while (stack.length) {
+    const [id, g0] = stack.pop(); let g = g0;
+    if (g < 0) { g = out.length; out.push({ id: g, out: id, links: [], lenM: 0 }); }
+    group[id] = g; out[g].links.push(id); out[g].lenM += L[id].lenM;
+    const u = ups[id].sort((a, b) => L[b].areaM2 - L[a].areaM2);
+    u.forEach((x, i) => stack.push([x, i === 0 ? g : -1]));
+  }
+  for (const q of out) Object.assign(q, { link: L[q.out], areaM2: L[q.out].areaM2, order: L[q.out].order });
+  return { list: out.sort((a, b) => b.areaM2 - a.areaM2), group };
+}

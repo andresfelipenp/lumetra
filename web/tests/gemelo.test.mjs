@@ -92,3 +92,17 @@ test('malla: celda ↔ coordenadas y sombreado en rango', () => {
   for (let i = 0; i < w; i++) for (let j = 0; j < w; j++) { Zs[i * w + j] = i + j; Zn[i * w + j] = -(i + j); }
   assert.ok(G.hillshade(Zs, w, w, 1, 1)[210] > G.hillshade(Zn, w, w, 1, 1)[210], 'iluminación desde el NO');
 });
+
+test('quebradas: el cauce principal es una sola quebrada y cada afluente otra', () => {
+  // valle principal en j=50 que baja al sur y dos afluentes que entran desde el este y el oeste
+  const w = 101, h = 121, Z = new Float32Array(w * h);
+  for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) {
+    const main = Math.abs(j - 50), tribE = j > 50 ? Math.abs(i - 40) : 99, tribW = j < 50 ? Math.abs(i - 80) : 99;
+    Z[i * w + j] = 0.3 * (h - 1 - i) + 0.4 * Math.min(main, tribE + 0.1 * (j - 50), tribW + 0.1 * (50 - j)) + 0.05 * main;
+  }
+  const net = G.streamNetwork(Z, w, h, 10, 10, 150), q = G.quebradas(net);
+  const all = q.list.flatMap((x) => x.links); assert.equal(new Set(all).size, net.links.length, 'cada tramo en una sola quebrada');
+  assert.ok(q.list.length < net.links.length, `menos quebradas (${q.list.length}) que tramos (${net.links.length})`);
+  const big = q.list[0]; assert.equal(big.areaM2, Math.max(...net.links.map((l) => l.areaM2)), 'la primera quebrada es la de mayor cuenca');
+  assert.ok(big.links.length >= 2, 'el cauce principal junta varios tramos');
+});

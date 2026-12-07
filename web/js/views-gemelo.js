@@ -244,8 +244,8 @@ ${selIn('src', 'Terreno', [['glo30', 'Copernicus 30 m (automático)'], ...raster
 <div class="grid3">${selIn('dam', 'Muro', [['auto', 'Muro automático en el punto'], ['manual', 'Trazar muro (2 toques)'], ['none', 'Sin muro (vaso natural)']], 'auto')}
 ${numIn('hdam', 'Altura del muro', 6, 'm', 'Cota de corona = fondo + altura')}${numIn('fb', 'Borde libre', 0.8, 'm', 'Entre el agua y la corona')}
 ${numIn('crown', 'Ancho de corona', 3, 'm')}${numIn('talud', 'Taludes', 2.5, 'H:1V')}${numIn('etc', 'Riego: demanda', 4, 'mm/día', 'ETc ÷ eficiencia')}</div>
-<div class="toolbar"><button class="btn primary" data-calc>💧 Calcular reservorio</button><button class="btn" data-dam2>✏️ Trazar muro</button></div>
-<div data-resout></div></div>
+<div class="toolbar"><button class="btn primary" data-calc>💧 Calcular reservorio</button><button class="btn" data-dam2>✏️ Trazar muro</button><button class="btn" data-sites>🔎 Buscar el mejor sitio cerca del lote</button></div>
+<div data-sitesout></div><div data-resout></div></div>
 <div data-pane="queb" hidden>
 <div class="grid3">${numIn('thr', 'Área mínima para un cauce', 5, 'ha', 'Menor = más quebradas')}
 ${selIn('cov', 'Cobertura de la cuenca', GM.CN_TABLE.map(([n], i) => [i, n]), 2)}${selIn('hsg', 'Grupo hidrológico del suelo', [[0, 'A · arenoso, infiltra mucho'], [1, 'B · franco'], [2, 'C · franco arcilloso'], [3, 'D · arcilloso o poco profundo']], 1)}
@@ -286,8 +286,8 @@ ${numIn('P', 'Lluvia del evento', 60, 'mm')}${numIn('D', 'Duración', 3, 'h')}</
         if (S.net) {
           const qmax = Math.max(1e-9, ...(S.links || []).map((x) => x.r?.qp || 0));
           for (const x of S.net.links) {
-            const r = S.links?.find((y) => y.id === x.id)?.r, t = r ? r.qp / qmax : 0;
-            g.strokeStyle = x.id === S.sel ? '#ffd60a' : r ? `rgb(${Math.round(60 + 195 * t)},${Math.round(170 - 120 * t)},${Math.round(255 - 200 * t)})` : '#5ac8fa';
+            const r = S.rByLink?.[x.id], t = r ? r.qp / qmax : 0, selG = S.sel >= 0 && S.qgroup && S.qgroup[x.id] === S.qgroup[S.sel];
+            g.strokeStyle = selG ? '#ffd60a' : r ? `rgb(${Math.round(60 + 195 * t)},${Math.round(170 - 120 * t)},${Math.round(255 - 200 * t)})` : '#5ac8fa';
             g.lineWidth = (0.8 + x.order * 0.9) * W / 1000 * 2; g.lineCap = 'round'; g.beginPath();
             const c0 = cellPx(cv, x.cells[0]); g.moveTo(...c0); for (const k of x.cells.slice(1)) g.lineTo(...cellPx(cv, k));
             if (x.next >= 0) g.lineTo(...cellPx(cv, x.next)); g.stroke();
@@ -315,7 +315,7 @@ ${numIn('P', 'Lluvia del evento', 60, 'mm')}${numIn('D', 'Duración', 3, 'h')}</
           // celdas sin dato (borde del mar, huecos): cota mínima para que la malla no se rompa
           root.querySelector('[data-wrap]').hidden = false;
           S.v?.destroy(); S.v = await mount3D(root.querySelector('[data-3d]'), S.G, onPick);
-          S.seed = -1; S.lm = null; S.res = null; S.net = null; S.links = null; S.sel = -1; S.flow = null; S.dam2 = []; resOut.innerHTML = ''; qOut.innerHTML = '';
+          S.seed = -1; S.lm = null; S.res = null; S.net = null; S.links = null; S.rByLink = null; S.qgroup = null; S.sel = -1; S.flow = null; S.dam2 = []; resOut.innerHTML = ''; qOut.innerHTML = '';
           info.textContent = `Terreno ${T.cached ? 'guardado en el teléfono' : 'descargado y guardado'} (${dateStr(T.at)}): ${esc(S.G.fuente)}. Cargando imagen satelital…`;
           S.img = null; S.imgNote = ''; await compose(); legend();
           const key = `gemelo_${l.id}_${radK}_${src}`;
@@ -337,7 +337,7 @@ ${numIn('P', 'Lluvia del evento', 60, 'mm')}${numIn('D', 'Duración', 3, 'h')}</
         pick.textContent = `${la.toFixed(5)}, ${lo.toFixed(5)} · cota ${Number.isFinite(z) ? fmt(z, 1) : '—'} m`;
         if (S.picking === 'dam2') { S.dam2.push(k); if (S.dam2.length >= 2) { S.picking = null; toast('Muro trazado. Ahora toca «Calcular reservorio».'); root.querySelector('[data-k=dam]').value = 'manual'; } compose(); return; }
         if (S.tab === 'res') { S.seed = k; root.querySelector('[data-seedt]').textContent = `Punto: cota ${fmt(z, 1)} m`; compose(); }
-        else if (S.net) { const lk = S.net.linkOf[k] >= 0 ? S.net.linkOf[k] : S.net.basin[k]; if (lk >= 0) { S.sel = lk; compose(); qOut.querySelector(`[data-row="${lk}"]`)?.scrollIntoView({ block: 'nearest' }); } }
+        else if (S.net && S.links) { const lk = S.net.linkOf[k] >= 0 ? S.net.linkOf[k] : S.net.basin[k]; const y = lk >= 0 ? S.links.find((z) => z.g === S.qgroup[lk]) : null; if (y) { S.sel = y.id; compose(); qOut.querySelector(`[data-row="${y.id}"]`)?.scrollIntoView({ block: 'nearest' }); } }
       }
       on(root, '[data-low]', 'click', () => {
         // la celda del lote por donde sale más agua (mayor área aportante): ahí cruza el cauce y ahí va el muro
@@ -356,11 +356,14 @@ ${numIn('P', 'Lluvia del evento', 60, 'mm')}${numIn('D', 'Duración', 3, 'h')}</
         const { w, h, dx, dy, Z } = S.G, { dir, acc } = flow(), i0 = (k / w) | 0, j0 = k - i0 * w;
         const D = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
         const d = dir[k]; if (d < 0) throw new Error('En ese punto el agua sale del área: elige un punto más adentro.');
-        const f = [D[d][0] * dy, D[d][1] * dx], fl = Math.hypot(...f), p = [-f[1] / fl, f[0] / fl]; // perpendicular en metros (fila, col)
-        const walk = (sg) => { let last = [i0, j0]; for (let t = 0; t < 3000; t += Math.min(dx, dy) / 2) { const i = Math.round(i0 + sg * p[0] * t / dy), j = Math.round(j0 + sg * p[1] * t / dx); if (i < 0 || j < 0 || i >= h || j >= w) return null; last = [i, j]; if (Z[i * w + j] >= crest) return last; } return null; };
-        const a = walk(1), b = walk(-1); if (!a || !b) throw new Error('El muro no cierra contra las laderas: baja la altura o elige un punto en un cauce más encajonado.');
-        // vaso: la celda vecina aguas arriba con más área aportante
+        // dirección del cauce promediada 4 celdas aguas arriba y 4 aguas abajo (una sola celda D8 solo da 8 rumbos)
         const upOf = (c) => { const ci = (c / w) | 0, cj = c - ci * w; let up = -1; for (const [di, dj] of D) { const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= h || j >= w) continue; const n = i * w + j, dn = dir[n]; if (dn >= 0 && n + D[dn][0] * w + D[dn][1] === c && (up < 0 || acc[n] > acc[up])) up = n; } return up; };
+        let a0 = k, b0 = k; for (let s = 0; s < 4; s++) { const u = upOf(a0); if (u >= 0) a0 = u; const dn = dir[b0]; if (dn >= 0) { const n = b0 + D[dn][0] * w + D[dn][1]; if (n >= 0 && n < w * h) b0 = n; } }
+        let f = [(((b0 / w) | 0) - ((a0 / w) | 0)) * dy, ((b0 % w) - (a0 % w)) * dx]; if (Math.hypot(...f) < 1e-6) f = [D[d][0] * dy, D[d][1] * dx];
+        const fl = Math.hypot(...f), p = [-f[1] / fl, f[0] / fl]; // perpendicular en metros (fila, col)
+        const walk = (sg) => { let last = [i0, j0]; for (let t = 0; t < 3000; t += Math.min(dx, dy) / 2) { const i = Math.round(i0 + sg * p[0] * t / dy), j = Math.round(j0 + sg * p[1] * t / dx); if (i < 0 || j < 0 || i >= h || j >= w) return null; last = [i, j]; if (Z[i * w + j] >= crest) return last; } return null; };
+        const a = walk(1), b = walk(-1); if (!a || !b) throw new Error('El muro no cierra contra las laderas (ladera abierta o el área termina antes). Usa «Buscar el mejor sitio», baja la altura, amplía el área alrededor del lote o traza el muro a mano.');
+        // vaso: la celda vecina aguas arriba con más área aportante
         const cells = GM.lineCells(w, h, a, b), inDam = new Set(cells);
         let up = upOf(k); while (up >= 0 && inDam.has(up)) up = upOf(up);
         if (up < 0) throw new Error('Ese punto no recibe agua de ningún lado (es una loma): tócalo sobre el cauce.');
@@ -402,6 +405,36 @@ ${lineChart([{ name: 'Área', color: '#34c759', pts: R.curve.map((c) => [c.z, c.
 <p class="muted">${R.mode === 'none' ? 'Vaso natural: el nivel máximo es la cota de rebose.' : `Nivel útil hasta la corona menos el borde libre (${fmt(nv(root, 'fb', 0.8), 1)} m). Si el rebose (${fmt(R.spill, 1)} m) queda bajo la corona, el agua sale por la ladera: ahí va el vertedero o hay que alargar el muro.`} Verificar el muro con un diseño geotécnico (NSR-10 título H) antes de construir.</p>`;
         } else { resOut.querySelector('[data-rk]').innerHTML = kp; resOut.querySelector('[data-lvl]').value = L; }
       }
+      // búsqueda de sitios: en cada cañada cercana se prueba el muro automático y se ordena por agua guardada por m³ de tierra
+      on(root, '[data-sites]', 'click', async () => {
+        const out = root.querySelector('[data-sitesout]'); if (!S.G) return toast('Primero carga el terreno');
+        const { w, h, Z, cellA, dx, dy } = S.G, { acc } = flow(), hd = nv(root, 'hdam', 6), fb = nv(root, 'fb', 0.8), lm = lotCell();
+        let ci = 0, cj = 0, nl = 0; for (let k = 0; k < lm.length; k++) if (lm[k]) { ci += (k / w) | 0; cj += k % w; nl++; }
+        if (nl) { ci /= nl; cj /= nl; } else { ci = h / 2; cj = w / 2; }
+        const maxD = Math.min(1500, Math.min(w * dx, h * dy) * 0.45), cand = [];
+        for (let k = 0; k < w * h; k++) { const a = acc[k] * cellA; if (a < 2e4 || a > 2e7 || !Number.isFinite(Z[k])) continue; const d = Math.hypot(((k / w | 0) - ci) * dy, (k % w - cj) * dx); if (d <= maxD) cand.push([k, d]); }
+        cand.sort((a, b) => a[1] - b[1]); const tryK = cand.filter((_, i) => i % 2 === 0).slice(0, 500), found = [];
+        out.innerHTML = `<p class="muted">Probando ${tryK.length} puntos de cañada a menos de ${fmt0(maxD)} m del lote…</p>`;
+        for (let t = 0; t < tryK.length; t++) {
+          const [k, d] = tryK[t];
+          try {
+            const crest = Z[k] + hd, { cells, poolSeed } = autoDam(k, crest);
+            const e0 = cells.main[0], e1 = cells.main.at(-1), axisM = Math.hypot(((e1 / w | 0) - (e0 / w | 0)) * dy, (e1 % w - e0 % w) * dx) + Math.sqrt(dx * dy);
+            if (axisM > 600) continue;
+            const dam = GM.applyDam(Z, w, cells, crest, { crownM: nv(root, 'crown', 3), sideT: nv(root, 'talud', 2.5), cellLenM: axisM / cells.main.length });
+            const { m, spill } = GM.fillLevels(dam.Z, w, h, poolSeed), top = Math.min(spill, crest - fb), p = GM.poolAt(dam.Z, m, top, cellA);
+            if (p.volM3 < 500 || spill < crest - fb - 0.5) continue; // muy pequeño o el agua se va por un lado antes de llegar
+            found.push({ k, d, V: p.volM3, A: p.areaM2, fill: dam.fillM3, L: dam.lenM, ratio: p.volM3 / Math.max(1, dam.fillM3), basin: acc[k] * cellA });
+          } catch { /* ahí no cierra un muro */ }
+          if (t % 25 === 24) { out.innerHTML = `<p class="muted">Probando sitios: ${t + 1} de ${tryK.length} · ${found.length} sirven…</p>`; await new Promise((r) => setTimeout(r, 0)); }
+        }
+        found.sort((a, b) => b.ratio - a.ratio);
+        const best = []; for (const f of found) if (best.every((b) => Math.hypot(((b.k / w | 0) - (f.k / w | 0)) * dy, (b.k % w - f.k % w) * dx) > 150)) { best.push(f); if (best.length === 5) break; }
+        S.sites = best;
+        out.innerHTML = best.length ? `<h3 class="sub">Mejores sitios para un muro de ${fmt(hd, 1)} m</h3><div class="tblwrap"><table class="tbl"><tr><th></th><th>Agua</th><th>Espejo</th><th>Muro</th><th>Terraplén</th><th>Agua/tierra</th><th>Cuenca</th><th>Distancia</th></tr>${best.map((b, i) => `<tr><td><button class="btn" data-use="${i}">Usar ${i + 1}</button></td><td><b>${hm3(b.V)}</b></td><td>${fmt(b.A / 1e4, 2)} ha</td><td>${fmt0(b.L)} m</td><td>${fmt0(b.fill)} m³</td><td>${fmt(b.ratio, 1)} : 1</td><td>${fmt(b.basin / 1e4, 0)} ha</td><td>${fmt0(b.d)} m</td></tr>`).join('')}</table></div><p class="muted">Agua/tierra = m³ de agua por m³ de terraplén: más alto, más barato el reservorio. Revisa que la cuenca dé el agua para llenarlo (bloque Quebradas y lluvia).</p>`
+          : `<p class="muted">Ninguna cañada cercana cierra con un muro de ${fmt(hd, 1)} m (terreno muy abierto). Prueba otra altura, amplía el área alrededor del lote o traza el muro a mano.</p>`;
+      });
+      on(root, '[data-use]', 'click', (e, t) => { const b = S.sites[+t.dataset.use]; root.querySelector('[data-k=dam]').value = 'auto'; onPick((b.k / S.G.w) | 0, b.k % S.G.w); root.querySelector('[data-calc]').click(); });
       on(root, '[data-calc]', 'click', () => { try { cancelAnimationFrame(S.anim); resOut.innerHTML = ''; calcRes(); root.querySelector('[data-save]').disabled = false; } catch (e) { resOut.innerHTML = `<p class="red">${esc(e.message)}</p>`; } });
       on(root, '[data-lvl]', 'input', (e, t) => { cancelAnimationFrame(S.anim); S.res.level = +t.value; drawRes(); });
       on(root, '[data-fill]', 'click', (e, t) => { cancelAnimationFrame(S.anim); const R = S.res, f = +t.dataset.fill / 100; S.res.level = f <= 0 ? R.zb : GM.curveAt(R.curve, 'volM3', R.full.volM3 * f).z; if (f >= 1) S.res.level = R.top; drawRes(); });
@@ -444,13 +477,16 @@ ${barChart(dd.map(([d, v]) => [d.slice(5), v, '#0a84ff']), { h: 140, fmtV: (v) =
         S.net = GM.streamNetwork(S.G.Z, S.G.w, S.G.h, S.G.dx, S.G.dy, thr); S.sel = -1;
         const rain = await rainOf(); S.rain = rain;
         const CN = GM.CN_TABLE[+val(root, 'cov')][1][+val(root, 'hsg')], lm = lotCell();
-        S.links = S.net.links.map((x) => ({ id: x.id, x, lot: x.cells.some((k) => lm[k]), r: GM.stormResponse({ Pmm: rain.P, Dh: rain.D, CN, areaM2: x.areaM2, lenM: x.lmaxM, sMean: x.sMean }) }))
+        // una quebrada = cauce principal desde su naciente hasta donde entrega a otra mayor (o sale del área)
+        const Q = GM.quebradas(S.net); S.qgroup = Q.group;
+        S.links = Q.list.map((q) => { const x = q.link; return { id: x.id, g: q.id, x, lenM: q.lenM, lot: q.links.some((id) => S.net.links[id].cells.some((k) => lm[k])), r: GM.stormResponse({ Pmm: rain.P, Dh: rain.D, CN, areaM2: x.areaM2, lenM: x.lmaxM, sMean: x.sMean }) }; })
           .sort((a, b) => b.r.qp - a.r.qp || b.x.areaM2 - a.x.areaM2);
+        S.rByLink = new Array(S.net.links.length); { const byG = new Map(S.links.map((y) => [y.g, y.r])); S.net.links.forEach((x) => (S.rByLink[x.id] = byG.get(Q.group[x.id]))); }
         // al lote le llega el agua de los cauces que lo cruzan
         const intoLot = S.links.filter((y) => y.lot), qmax = S.links[0]?.r.qp || 0;
         qOut.innerHTML = `<div class="kpis">${kpi('Quebradas', fmt0(S.links.length), `cauce desde ${fmt(thrHa, 1)} ha`)}${kpi('Lluvia', fmt(rain.P, 1) + ' mm', `${fmt0(rain.D)} h · ${esc(rain.label)}`)}${kpi('Escorrentía', fmt(S.links[0]?.r.Q || 0, 1) + ' mm', `CN ${CN}`)}${kpi('Caudal pico máx.', fmt(qmax, 2) + ' m³/s')}${kpi('Cauces en el lote', fmt0(intoLot.length), intoLot.length ? `Qp ${fmt(Math.max(...intoLot.map((y) => y.r.qp)), 2)} m³/s` : '')}</div>
 <p class="muted">Toca una fila o una quebrada en el 3D para ver su cuenca (amarillo). Color de la quebrada: azul = poco caudal, rojo = mucho.</p>
-<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Orden</th><th>Cuenca</th><th>Long.</th><th>Pend.</th><th>Melton</th><th>Tipo de crecida</th><th>tc</th><th>Qp</th><th>Volumen</th></tr>${S.links.slice(0, 25).map((y, i) => `<tr data-row="${y.id}" style="cursor:pointer"><td>Q${i + 1}${y.lot ? ' 🟩' : ''}</td><td>${y.x.order}</td><td>${fmt(y.x.areaM2 / 1e4, 1)} ha</td><td>${fmt0(y.x.lmaxM)} m</td><td>${fmt(y.x.sMean * 100, 1)} %</td><td>${fmt(y.x.melton, 2)}</td><td>${GM.meltonClass(y.x.melton)}</td><td>${fmt0(y.r.tcMin)} min</td><td><b>${fmt(y.r.qp, 2)}</b> m³/s</td><td>${fmt0(y.r.V)} m³</td></tr>`).join('')}</table></div>
+<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Orden</th><th>Cuenca</th><th>Long.</th><th>Pend.</th><th>Melton</th><th>Tipo de crecida</th><th>tc</th><th>Qp</th><th>Volumen</th></tr>${S.links.slice(0, 25).map((y, i) => `<tr data-row="${y.id}" style="cursor:pointer"><td>Q${i + 1}${y.lot ? ' 🟩' : ''}</td><td>${y.x.order}</td><td>${fmt(y.x.areaM2 / 1e4, 1)} ha</td><td>${fmt0(y.lenM)} m</td><td>${fmt(y.x.sMean * 100, 1)} %</td><td>${fmt(y.x.melton, 2)}</td><td>${GM.meltonClass(y.x.melton)}</td><td>${fmt0(y.r.tcMin)} min</td><td><b>${fmt(y.r.qp, 2)}</b> m³/s</td><td>${fmt0(y.r.V)} m³</td></tr>`).join('')}</table></div>
 <p class="muted">🟩 = cruza el lote. Melton = desnivel de la cuenca ÷ √área (km): ≥ 0,6 la quebrada puede bajar con lodo y piedras (avenida torrencial). Qp con hidrograma SCS: sirve para comparar quebradas y dimensionar pasos y zanjas en prefactibilidad; para obras use la hidrología del bloque Obra civil con la IDF del IDEAM.</p>`;
         root.querySelector('[data-save]').disabled = false;
         await compose();
@@ -472,7 +508,7 @@ ${barChart(dd.map(([d, v]) => [d.slice(5), v, '#0a84ff']), { h: 140, fmtV: (v) =
         } else {
           if (!S.links) return toast('Calcula primero las quebradas');
           r = { ...base, mode: 'quebradas', nLinks: S.links.length, rainMm: S.rain.P, rainH: S.rain.D, qpMax: S.links[0]?.r.qp || 0,
-            linksJSON: JSON.stringify(S.links.slice(0, 15).map((y) => ({ areaHa: +(y.x.areaM2 / 1e4).toFixed(2), lenM: Math.round(y.x.lmaxM), melton: +y.x.melton.toFixed(3), qp: +y.r.qp.toFixed(3), V: Math.round(y.r.V), lot: y.lot }))) };
+            linksJSON: JSON.stringify(S.links.slice(0, 15).map((y) => ({ areaHa: +(y.x.areaM2 / 1e4).toFixed(2), lenM: Math.round(y.lenM), melton: +y.x.melton.toFixed(3), qp: +y.r.qp.toFixed(3), V: Math.round(y.r.V), lot: y.lot }))) };
         }
         await save(r); toast('Guardado. Se sube a la nube cuando haya señal.');
       });
