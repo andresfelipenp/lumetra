@@ -37,7 +37,7 @@ const r = await p.evaluate(async ({ noPlanta, planta }) => {
     const bmp = await cargar(f);
     const ev = F.evaluar(F.medir(bmp), 'maiz');
     if (!ev.ok) { out.plantaRechazadas++; out.motivosPlanta[ev.motivo.slice(0, 30)] = (out.motivosPlanta[ev.motivo.slice(0, 30)] || 0) + 1; }
-    if (mf && f.startsWith('beans_')) {
+    if (mf && f.includes('/beans_')) {
       const dec = IA.decidir(mf, await IA.classify('frijol', bmp, mf));
       out.frijol.n++; if (dec.estado === 'no_planta') out.frijol.noPlanta++; if (dec.estado === 'diagnostico') out.frijol.diagnostico++;
     }
