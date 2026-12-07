@@ -96,7 +96,7 @@ export async function freeSeries(pts, G, inPoly, expr, days = 365, maxScenes = 8
   const sc = perDay(await scenes(pts, from, to, 90, 300)).sort((a, b) => a.cloud - b.cloud).slice(0, maxScenes);
   const small = shrink(G), inS = small === G ? inPoly : polyMask(small, pts);
   const res = await pool(sc, 6, async (s) => {
-    const sb = await sceneBands(s, small, ['B02', 'B04', 'B05', 'B08', 'B11', 'SCL']); const v = indexVals(sb, expr, small.w * small.h);
+    const sb = await sceneBands(s, small, ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL']); const v = indexVals(sb, expr, small.w * small.h);
     let n = 0, sum = 0, sq = 0, mn = Infinity, mx = -Infinity, tot = 0;
     for (let k = 0; k < v.length; k++) { if (!inS[k]) continue; tot++; const x = v[k]; if (!Number.isFinite(x)) continue; n++; sum += x; sq += x * x; if (x < mn) mn = x; if (x > mx) mx = x; }
     if (!n) return null; const mean = sum / n;
@@ -127,7 +127,7 @@ export async function freeData(pts, G, expr, { from, to, mode = 'fecha', p = 0.5
   }
   const sc = perDay(await scenes(pts, from, to, 60, 400)).sort((a, b) => a.cloud - b.cloud).slice(0, 40);
   if (sc.length < 3) throw new Error('Pocas escenas despejadas en el periodo para calcular zonas.');
-  const stacks = (await pool(sc, 6, async (s) => indexVals(await sceneBands(s, G, ['B02', 'B04', 'B05', 'B08', 'B11', 'SCL']), expr, N))).filter((x) => x && !x.error);
+  const stacks = (await pool(sc, 6, async (s) => indexVals(await sceneBands(s, G, ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL']), expr, N))).filter((x) => x && !x.error);
   const vals = new Float32Array(N), tmp = [];
   for (let k = 0; k < N; k++) { tmp.length = 0; for (const v of stacks) if (Number.isFinite(v[k])) tmp.push(v[k]); if (tmp.length < 3) { vals[k] = NaN; continue; } tmp.sort((a, b) => a - b); vals[k] = tmp[Math.min(tmp.length - 1, Math.floor(p * (tmp.length - 1) + 0.5))]; }
   return { vals, scenes: stacks.length };

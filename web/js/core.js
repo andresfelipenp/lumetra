@@ -276,7 +276,7 @@ export function defaults(kind, projectID) {
       code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
       woodDensity: 0.55, rootShoot: 0.334, rsZone: 'tropical-seco', carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, branchDiamCm: 0, agbKg: 0, co2Kg: 0, co2LoKg: 0, co2HiKg: 0, dbhSigmaCm: 0, gpsR95M: 0, gpsMethod: '', crownBaseM: 0, rowNumber: 0,
       fitRmseMm: 0, arcCoverage: 0, pointCount: 0, plotID: '', notes: '' };
-    case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
+    case 'lot': return { ...b, name: '', code: '', group: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
       boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
     case 'activity': return { ...b, lotID: '', type: 'Fertilización', date: nowISO(), crop: '', product: '', dose: 0, unit: 'kg/ha', areaHa: 0, laborHours: 0, costCOP: 0, yieldT: 0, notes: '' };
     case 'soil': return { ...b, lotID: '', sampleCode: '', depthCm: 20, date: nowISO(), latitude: 0, longitude: 0, pH: 0, organicMatterPct: 0, pPpm: 0, kCmol: 0, caCmol: 0, mgCmol: 0, alCmol: 0, cecCmol: 0, ecDsM: 0, texture: '', bulkDensity: 0, moisturePct: 0, lab: '', notes: '' };
