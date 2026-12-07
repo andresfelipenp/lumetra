@@ -4,7 +4,8 @@
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
-  "PlantDoc – prueba en campo"
+  "PlantDoc – prueba en campo",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "mancha_foliar": {
@@ -16,6 +17,10 @@
    "train": 600,
    "prueba": 150,
    "campo": 8
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

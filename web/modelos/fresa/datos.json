@@ -3,7 +3,8 @@
  "clave": "fresa",
  "fuentes": [
   "PlantVillage",
-  "PlantDoc – entrenamiento"
+  "PlantDoc – entrenamiento",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "quemadura_foliar": {
@@ -13,6 +14,10 @@
   "sana": {
    "train": 436,
    "prueba": 108
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

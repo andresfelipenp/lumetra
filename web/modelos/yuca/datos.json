@@ -2,7 +2,8 @@
  "cultivo": "Yuca",
  "clave": "yuca",
  "fuentes": [
-  "iCassava (Makerere AI Lab, fotos de campo)"
+  "iCassava (Makerere AI Lab, fotos de campo)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "sana": {
@@ -24,6 +25,10 @@
   "acaro_verde": {
    "train": 600,
    "prueba": 150
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

@@ -3,72 +3,110 @@
  "cultivo": "Maíz",
  "clases": [
   "mancha_gris",
+  "no_planta",
   "roya_comun",
   "sana",
-  "tizon_foliar"
+  "tizon_foliar",
+  "virus_rayado"
  ],
  "tam": 224,
  "entrenamiento": {
-  "mancha_gris": 462,
-  "roya_comun": 600,
-  "sana": 600,
-  "tizon_foliar": 600
+  "mancha_gris": 564,
+  "no_planta": 516,
+  "roya_comun": 778,
+  "sana": 1714,
+  "tizon_foliar": 904,
+  "virus_rayado": 1800
  },
  "prueba": {
-  "n": 565,
-  "exactitud": 0.8991,
-  "top2": 0.9876,
+  "n": 715,
+  "exactitud": 0.8979,
+  "top2": 0.9822,
   "por_clase": {
    "mancha_gris": {
     "n": 115,
-    "sensibilidad": 0.8696,
-    "precision": 0.7576
+    "sensibilidad": 0.8609,
+    "precision": 0.7388
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9922,
+    "precision": 0.9845
    },
    "roya_comun": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.9182
+    "sensibilidad": 0.9467,
+    "precision": 0.9161
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 1.0,
-    "precision": 1.0
+    "sensibilidad": 0.9867,
+    "precision": 0.9737
    },
    "tizon_foliar": {
     "n": 150,
-    "sensibilidad": 0.7467,
-    "precision": 0.9032
+    "sensibilidad": 0.7933,
+    "precision": 0.8686
+   },
+   "virus_rayado": {
+    "n": 150,
+    "sensibilidad": 0.8933,
+    "precision": 0.9853
    }
   },
   "confusion": [
    [
-    100,
-    5,
+    99,
     0,
-    10
+    4,
+    0,
+    12,
+    0
    ],
    [
+    0,
+    127,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    5,
+    1,
+    142,
+    0,
     2,
-    146,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    148,
     0,
     2
    ],
    [
+    25,
     0,
+    6,
     0,
-    150,
+    119,
     0
    ],
    [
-    30,
-    8,
-    0,
-    112
+    5,
+    1,
+    3,
+    4,
+    3,
+    134
    ]
   ],
-  "umbral": 0.43,
-  "cobertura": 0.9982,
-  "ece": 0.0242
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0127
  },
  "prueba_campo": {
   "n": 23,
@@ -96,15 +134,29 @@
     2,
     0,
     0,
-    1
+    0,
+    1,
+    0
    ],
    [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
     0,
     9,
     0,
-    1
+    1,
+    0
    ],
    [
+    0,
+    0,
     0,
     0,
     0,
@@ -112,21 +164,34 @@
    ],
    [
     3,
+    0,
     2,
     0,
-    5
+    5,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ]
   ],
-  "umbral": 0.94,
-  "cobertura": 0.2609,
-  "ece": 0.179
+  "umbral": 0.91,
+  "cobertura": 0.4348,
+  "ece": 0.1522
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.1,
+ "minutos": 25.7,
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",
-  "PlantDoc – prueba en campo"
+  "PlantDoc – prueba en campo",
+  "Maíz en campo (Project-AgML)",
+  "Hojas de maíz (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
  ]
 }
