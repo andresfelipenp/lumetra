@@ -1,50 +1,8 @@
 [
  {
-  "clave": "citricos",
-  "cultivo": "Cítricos",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "papaya",
-  "cultivo": "Papaya",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "frijol",
-  "cultivo": "Fríjol",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "platano",
-  "cultivo": "Plátano",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "tomate",
-  "cultivo": "Tomate",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
   "clave": "pimenton",
   "cultivo": "Pimentón",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "mango",
-  "cultivo": "Mango",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "cana",
-  "cultivo": "Caña de azúcar y panelera",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "motivo": "en fotos de campo acierta 76.5 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
@@ -54,45 +12,39 @@
   "fecha": "2026-12-07"
  },
  {
-  "clave": "cacao",
-  "cultivo": "Cacao",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "clave": "citricos",
+  "cultivo": "Cítricos",
+  "motivo": "el modelo convertido no coincide con Keras (coincidencia 1.0, exactitud TF.js 0.7867)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "papa",
   "cultivo": "Papa",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "motivo": "en fotos de campo acierta 83.3 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
-  "clave": "arroz",
-  "cultivo": "Arroz",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "fresa",
-  "cultivo": "Fresa",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "cafe",
-  "cultivo": "Café",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "motivo": "el modelo convertido no coincide con Keras (coincidencia 0.9958, exactitud TF.js 0.8688)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "maiz",
   "cultivo": "Maíz",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "motivo": "en fotos de campo acierta 65.2 % (< 90 %)",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "cafe",
+  "cultivo": "Café",
+  "motivo": "exactitud 0.8967 < 0.9",
   "fecha": "2026-12-07"
  },
  {
   "clave": "guayaba",
   "cultivo": "Guayaba",
-  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
+  "motivo": "exactitud 0.8818 < 0.9",
   "fecha": "2026-12-07"
  }
 ]

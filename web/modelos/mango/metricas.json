@@ -22,18 +22,18 @@
  },
  "prueba": {
   "n": 595,
-  "exactitud": 1.0,
+  "exactitud": 0.9983,
   "top2": 1.0,
   "por_clase": {
    "antracnosis": {
     "n": 97,
-    "sensibilidad": 1.0,
+    "sensibilidad": 0.9897,
     "precision": 1.0
    },
    "cancro_bacteriano": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 0.9901
+    "precision": 0.9804
    },
    "fumagina": {
     "n": 100,
@@ -63,8 +63,8 @@
   },
   "confusion": [
    [
-    97,
-    0,
+    96,
+    1,
     0,
     0,
     0,
@@ -128,14 +128,21 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0053
+  "ece": 0.0031
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 4.3,
+ "minutos": 12.8,
  "fuentes": [
   "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9949,
+  "exactitud_tfjs": 0.9949,
+  "no_planta_tfjs": 0.1792
+ }
 }

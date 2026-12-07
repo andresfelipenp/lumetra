@@ -22,13 +22,13 @@
  },
  "prueba": {
   "n": 516,
-  "exactitud": 0.9787,
+  "exactitud": 0.9864,
   "top2": 0.9953,
   "por_clase": {
    "fusarium": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9548
+    "sensibilidad": 0.98,
+    "precision": 0.98
    },
    "moko": {
     "n": 22,
@@ -37,38 +37,38 @@
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9688,
+    "sensibilidad": 0.9766,
     "precision": 1.0
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9867
+    "sensibilidad": 0.9933,
+    "precision": 0.9868
    },
    "sigatoka_amarilla": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 0.9167
+    "precision": 0.9565
    },
    "sigatoka_negra": {
     "n": 150,
-    "sensibilidad": 0.9533,
-    "precision": 1.0
+    "sensibilidad": 0.98,
+    "precision": 0.9932
    },
    "virus_bract": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 0.9565
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    148,
+    147,
     0,
+    0,
+    2,
     0,
     1,
-    1,
-    0,
     0
    ],
    [
@@ -76,24 +76,24 @@
     22,
     0,
     0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    3,
-    124,
-    1,
     0,
     0,
     0
    ],
    [
     2,
+    1,
+    125,
     0,
     0,
-    148,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    149,
     0,
     0,
     0
@@ -108,13 +108,13 @@
     0
    ],
    [
-    5,
     0,
+    2,
     0,
     0,
     1,
-    143,
-    1
+    147,
+    0
    ],
    [
     0,
@@ -127,16 +127,23 @@
    ]
   ],
   "umbral": 0.3,
-  "cobertura": 0.9984,
-  "ece": 0.0144
+  "cobertura": 1.0,
+  "ece": 0.006
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 41.5,
+ "minutos": 18.2,
  "fuentes": [
   "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
   "Enfermedades de banano (as-cle-bert)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9683,
+  "exactitud_tfjs": 0.9683,
+  "no_planta_tfjs": 0.2
+ }
 }
