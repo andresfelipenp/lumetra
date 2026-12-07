@@ -1,0 +1,192 @@
+{
+ "clave": "guayaba",
+ "cultivo": "Guayaba",
+ "clases": [
+  "anthracnose",
+  "canker",
+  "dot",
+  "mummification",
+  "no_planta",
+  "rust",
+  "sana",
+  "scab",
+  "styler_end_root"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "anthracnose": 1800,
+  "canker": 1800,
+  "dot": 1800,
+  "mummification": 201,
+  "no_planta": 516,
+  "rust": 1800,
+  "sana": 1800,
+  "scab": 1800,
+  "styler_end_root": 1800
+ },
+ "prueba": {
+  "n": 1066,
+  "exactitud": 0.8809,
+  "top2": 0.9707,
+  "por_clase": {
+   "anthracnose": {
+    "n": 150,
+    "sensibilidad": 0.8133,
+    "precision": 0.8472
+   },
+   "canker": {
+    "n": 150,
+    "sensibilidad": 0.88,
+    "precision": 0.9103
+   },
+   "dot": {
+    "n": 150,
+    "sensibilidad": 0.7933,
+    "precision": 0.8815
+   },
+   "mummification": {
+    "n": 16,
+    "sensibilidad": 0.4375,
+    "precision": 0.35
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 1.0,
+    "precision": 0.9697
+   },
+   "rust": {
+    "n": 150,
+    "sensibilidad": 0.92,
+    "precision": 0.92
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.92,
+    "precision": 0.8364
+   },
+   "scab": {
+    "n": 150,
+    "sensibilidad": 0.9733,
+    "precision": 0.9125
+   },
+   "styler_end_root": {
+    "n": 150,
+    "sensibilidad": 0.9133,
+    "precision": 0.958
+   }
+  },
+  "confusion": [
+   [
+    122,
+    1,
+    3,
+    0,
+    0,
+    0,
+    18,
+    4,
+    2
+   ],
+   [
+    3,
+    132,
+    3,
+    8,
+    0,
+    3,
+    1,
+    0,
+    0
+   ],
+   [
+    13,
+    4,
+    119,
+    4,
+    0,
+    5,
+    4,
+    0,
+    1
+   ],
+   [
+    0,
+    3,
+    1,
+    7,
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    128,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    5,
+    1,
+    3,
+    138,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    4,
+    0,
+    0,
+    3,
+    138,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    146,
+    2
+   ],
+   [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    7,
+    137
+   ]
+  ],
+  "umbral": 0.42,
+  "cobertura": 0.9908,
+  "ece": 0.0219
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 44.2,
+ "fuentes": [
+  "Guayaba: hojas y frutos (Project-AgML)",
+  "Guayaba de Pakistán (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ]
+}

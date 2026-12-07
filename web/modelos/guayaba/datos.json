@@ -1,0 +1,47 @@
+{
+ "cultivo": "Guayaba",
+ "clave": "guayaba",
+ "fuentes": [
+  "Guayaba: hojas y frutos (Project-AgML)",
+  "Guayaba de Pakistán (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "clases": {
+  "sana": {
+   "train": 600,
+   "prueba": 150
+  },
+  "styler_end_root": {
+   "train": 600,
+   "prueba": 150
+  },
+  "anthracnose": {
+   "train": 600,
+   "prueba": 150
+  },
+  "canker": {
+   "train": 600,
+   "prueba": 150
+  },
+  "dot": {
+   "train": 600,
+   "prueba": 150
+  },
+  "scab": {
+   "train": 600,
+   "prueba": 150
+  },
+  "rust": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mummification": {
+   "train": 67,
+   "prueba": 16
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
+  }
+ }
+}

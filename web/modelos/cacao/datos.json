@@ -1,0 +1,26 @@
+{
+ "cultivo": "Cacao",
+ "clave": "cacao",
+ "fuentes": [
+  "Cacao: monilia, mazorca negra y sanas (Hugging Face Raliuga)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "clases": {
+  "monilia": {
+   "train": 296,
+   "prueba": 73
+  },
+  "sana": {
+   "train": 302,
+   "prueba": 75
+  },
+  "mazorca_negra": {
+   "train": 302,
+   "prueba": 75
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
+  }
+ }
+}

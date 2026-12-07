@@ -2,7 +2,8 @@
  "cultivo": "Fríjol",
  "clave": "frijol",
  "fuentes": [
-  "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)"
+  "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "sana": {
@@ -16,6 +17,10 @@
   "roya": {
    "train": 349,
    "prueba": 87
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

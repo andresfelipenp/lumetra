@@ -2,9 +2,18 @@
  "cultivo": "Mango",
  "clave": "mango",
  "fuentes": [
-  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)"
+  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
+  "muerte_descendente": {
+   "train": 395,
+   "prueba": 98
+  },
+  "sana": {
+   "train": 400,
+   "prueba": 100
+  },
   "oidio": {
    "train": 400,
    "prueba": 100
@@ -13,7 +22,7 @@
    "train": 389,
    "prueba": 97
   },
-  "sana": {
+  "cancro_bacteriano": {
    "train": 400,
    "prueba": 100
   },
@@ -21,13 +30,9 @@
    "train": 400,
    "prueba": 100
   },
-  "muerte_descendente": {
-   "train": 395,
-   "prueba": 98
-  },
-  "cancro_bacteriano": {
-   "train": 400,
-   "prueba": 100
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }
