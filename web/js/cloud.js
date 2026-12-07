@@ -328,7 +328,7 @@ const boxGeom = (pts) => {
 };
 /** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
 export const useFree = () => !(cfg.cdseId && cfg.cdseSecret) && !useServer();
-export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
+export const satSourceName = () => (useFree() ? (FREE.freeProvider() === 'es' ? 'Sentinel-2 L2A · Earth Search (AWS)' : 'Sentinel-2 L2A · Microsoft Planetary Computer') : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
 export async function ndviSeries(pts, days = 365) {
   if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
   let all = await shStatsSeries(pts, SAT_INDEX.NDVI.expr, days, 80, ['B04', 'B08']);
