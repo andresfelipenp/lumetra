@@ -1,1 +1,208 @@
-[]
+[
+ {
+  "clave": "maiz",
+  "cultivo": "Maíz",
+  "clases": [
+   "mancha_gris",
+   "roya_comun",
+   "sana",
+   "tizon_foliar"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mancha_gris": 462,
+   "roya_comun": 600,
+   "sana": 600,
+   "tizon_foliar": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage (Hughes & Salathé 2015)",
+   "PlantDoc (Singh et al. 2020) – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 565,
+   "exactitud": 0.892,
+   "top2": 0.9841,
+   "por_clase": {
+    "mancha_gris": {
+     "n": 115,
+     "sensibilidad": 0.8783,
+     "precision": 0.7214
+    },
+    "roya_comun": {
+     "n": 150,
+     "sensibilidad": 0.96,
+     "precision": 0.9412
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "tizon_foliar": {
+     "n": 150,
+     "sensibilidad": 0.7267,
+     "precision": 0.8934
+    }
+   }
+  },
+  "prueba_campo": {
+   "n": 23,
+   "exactitud": 0.6522,
+   "top2": 0.8696
+  },
+  "bytes": 2333109
+ },
+ {
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "clases": [
+   "acaro",
+   "mancha_bacteriana",
+   "mancha_diana",
+   "moho_foliar",
+   "sana",
+   "septoria",
+   "tizon_tardio",
+   "tizon_temprano",
+   "virus_hoja_amarilla",
+   "virus_mosaico"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "acaro": 600,
+   "mancha_bacteriana": 600,
+   "mancha_diana": 600,
+   "moho_foliar": 600,
+   "sana": 600,
+   "septoria": 600,
+   "tizon_tardio": 600,
+   "tizon_temprano": 600,
+   "virus_hoja_amarilla": 600,
+   "virus_mosaico": 334
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 1433,
+   "exactitud": 0.8165,
+   "top2": 0.9218,
+   "por_clase": {
+    "acaro": {
+     "n": 150,
+     "sensibilidad": 0.7533,
+     "precision": 0.9187
+    },
+    "mancha_bacteriana": {
+     "n": 150,
+     "sensibilidad": 0.68,
+     "precision": 0.8226
+    },
+    "mancha_diana": {
+     "n": 150,
+     "sensibilidad": 0.8,
+     "precision": 0.8276
+    },
+    "moho_foliar": {
+     "n": 150,
+     "sensibilidad": 0.92,
+     "precision": 0.7886
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.9667,
+     "precision": 0.725
+    },
+    "septoria": {
+     "n": 150,
+     "sensibilidad": 0.86,
+     "precision": 0.7088
+    },
+    "tizon_tardio": {
+     "n": 150,
+     "sensibilidad": 0.7133,
+     "precision": 0.8359
+    },
+    "tizon_temprano": {
+     "n": 150,
+     "sensibilidad": 0.74,
+     "precision": 0.7762
+    },
+    "virus_hoja_amarilla": {
+     "n": 150,
+     "sensibilidad": 0.92,
+     "precision": 0.9583
+    },
+    "virus_mosaico": {
+     "n": 83,
+     "sensibilidad": 0.8072,
+     "precision": 0.971
+    }
+   }
+  },
+  "prueba_campo": {
+   "n": 66,
+   "exactitud": 0.3182,
+   "top2": 0.5606
+  },
+  "bytes": 2343327
+ },
+ {
+  "clave": "papa",
+  "cultivo": "Papa",
+  "clases": [
+   "gota_tizon_tardio",
+   "sana",
+   "tizon_temprano"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "gota_tizon_tardio": 600,
+   "sana": 122,
+   "tizon_temprano": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 330,
+   "exactitud": 0.9061,
+   "top2": 1.0,
+   "por_clase": {
+    "gota_tizon_tardio": {
+     "n": 150,
+     "sensibilidad": 0.8733,
+     "precision": 0.9161
+    },
+    "sana": {
+     "n": 30,
+     "sensibilidad": 1.0,
+     "precision": 0.7317
+    },
+    "tizon_temprano": {
+     "n": 150,
+     "sensibilidad": 0.92,
+     "precision": 0.9452
+    }
+   }
+  },
+  "prueba_campo": {
+   "n": 12,
+   "exactitud": 0.75,
+   "top2": 0.9167
+  },
+  "bytes": 2331475
+ }
+]
