@@ -1,0 +1,1243 @@
+{
+ "modo": "app",
+ "arranqueMs": 2169,
+ "pantallas": 154,
+ "fallos": [],
+ "avisos": [],
+ "sinRed": "no aplica",
+ "calculos": {},
+ "lista": [
+  {
+   "hash": "#/",
+   "etiqueta": "#/",
+   "titulo": "Inicio",
+   "ms": 26,
+   "errores": [],
+   "captura": "003-_.png"
+  },
+  {
+   "hash": "#/t",
+   "etiqueta": "#/t",
+   "titulo": "Herramientas",
+   "ms": 13,
+   "errores": [],
+   "captura": "006-_t.png"
+  },
+  {
+   "hash": "#/perfil",
+   "etiqueta": "#/perfil",
+   "titulo": "Perfil",
+   "ms": 36,
+   "errores": [],
+   "captura": "008-_perfil.png"
+  },
+  {
+   "hash": "#/b/1",
+   "etiqueta": "#/b/1",
+   "titulo": "Lotes y mapa",
+   "ms": 127,
+   "errores": [],
+   "captura": "011-_b_1.png"
+  },
+  {
+   "hash": "#/b/2",
+   "etiqueta": "#/b/2",
+   "titulo": "Medir en campo",
+   "ms": 33,
+   "errores": [],
+   "captura": "013-_b_2.png"
+  },
+  {
+   "hash": "#/b/3",
+   "etiqueta": "#/b/3",
+   "titulo": "Maquinaria y cosecha",
+   "ms": 8,
+   "errores": [],
+   "captura": "015-_b_3.png"
+  },
+  {
+   "hash": "#/b/4",
+   "etiqueta": "#/b/4",
+   "titulo": "Satélite y drones",
+   "ms": 8,
+   "errores": [],
+   "captura": "017-_b_4.png"
+  },
+  {
+   "hash": "#/b/6",
+   "etiqueta": "#/b/6",
+   "titulo": "Obra civil",
+   "ms": 9,
+   "errores": [],
+   "captura": "019-_b_6.png"
+  },
+  {
+   "hash": "#/b/5",
+   "etiqueta": "#/b/5",
+   "titulo": "Análisis y entrega",
+   "ms": 8,
+   "errores": [],
+   "captura": "021-_b_5.png"
+  },
+  {
+   "hash": "#/mapa",
+   "etiqueta": "#/mapa",
+   "titulo": "Mapa",
+   "ms": 38,
+   "errores": [],
+   "captura": "023-_mapa.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E",
+   "titulo": "Finca de prueba",
+   "ms": 29,
+   "errores": [],
+   "captura": "025-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E.png"
+  },
+  {
+   "hash": "#/proyectos",
+   "etiqueta": "#/proyectos",
+   "titulo": "Proyectos",
+   "ms": 6,
+   "errores": [],
+   "captura": "028-_proyectos.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/nuevo",
+   "titulo": "Nuevo · Monitoreo de cultivos",
+   "ms": 43,
+   "errores": [],
+   "captura": "031-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_crop_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/nuevo",
+   "titulo": "Nuevo · Árboles y carbono",
+   "ms": 37,
+   "errores": [],
+   "captura": "034-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_tree_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/nuevo",
+   "titulo": "Nuevo · Pesajes de cosecha",
+   "ms": 12,
+   "errores": [],
+   "captura": "038-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_harvest_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/recorrido/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/recorrido/nuevo",
+   "titulo": "Nuevo recorrido",
+   "ms": 12,
+   "errores": [],
+   "captura": "041-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_recorrido_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lotes",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lotes",
+   "titulo": "Lotes",
+   "ms": 45,
+   "errores": [],
+   "captura": "043-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_lotes.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/mapa",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/mapa",
+   "titulo": "Mapa del proyecto",
+   "ms": 13,
+   "errores": [],
+   "captura": "046-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_mapa.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig/mapa",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig/mapa",
+   "titulo": "SIG · Finca de prueba",
+   "ms": 149,
+   "errores": [],
+   "captura": "048-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_sig_mapa.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/rotacion",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/rotacion",
+   "titulo": "🔄 Rotación de cultivos",
+   "ms": 27,
+   "errores": [],
+   "captura": "050-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_rotacion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/balance",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/balance",
+   "titulo": "Balance hídrico y riego",
+   "ms": 14,
+   "errores": [],
+   "captura": "052-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_balance.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/erosion",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/erosion",
+   "titulo": "Erosión y curvas de nivel",
+   "ms": 42,
+   "errores": [],
+   "captura": "054-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_erosion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gemelo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gemelo",
+   "titulo": "Gemelo digital 3D",
+   "ms": 54,
+   "errores": [],
+   "captura": "056-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_gemelo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/entorno",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/entorno",
+   "titulo": "☀️ Sol, viento y entorno",
+   "ms": 49,
+   "errores": [],
+   "captura": "058-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_entorno.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/calendario",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/calendario",
+   "titulo": "📅 Calendario agrícola",
+   "ms": 45,
+   "errores": [],
+   "captura": "060-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_calendario.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/tree",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/tree",
+   "titulo": "Árboles y carbono",
+   "ms": 8,
+   "errores": [],
+   "captura": "062-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_tree.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/arbol",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/arbol",
+   "titulo": "Medir árbol con LiDAR",
+   "ms": 27,
+   "errores": [],
+   "captura": "065-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_nativa_arbol.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/acopio",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/acopio",
+   "titulo": "Acopio con LiDAR",
+   "ms": 12,
+   "errores": [],
+   "captura": "066-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_nativa_acopio.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/seccion",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/seccion",
+   "titulo": "Acopio con LiDAR",
+   "ms": 6,
+   "errores": [],
+   "captura": "067-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_nativa_seccion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/escaner",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/escaner",
+   "titulo": "Escáner 3D (malla PLY)",
+   "ms": 11,
+   "errores": [],
+   "captura": "068-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_nativa_escaner.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ia",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ia",
+   "titulo": "🤖 Diagnóstico con IA",
+   "ms": 26,
+   "errores": [],
+   "captura": "069-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_ia.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/notas",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/notas",
+   "titulo": "📝 Notas de campo",
+   "ms": 53,
+   "errores": [],
+   "captura": "072-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_notas.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/crop",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/crop",
+   "titulo": "Monitoreo de cultivos",
+   "ms": 7,
+   "errores": [],
+   "captura": "075-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_crop.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/soil",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/soil",
+   "titulo": "Suelos",
+   "ms": 14,
+   "errores": [],
+   "captura": "078-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_soil.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/fertil",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/fertil",
+   "titulo": "Fertilización por análisis de suelo",
+   "ms": 47,
+   "errores": [],
+   "captura": "081-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_fertil.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ubicacion",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ubicacion",
+   "titulo": "Ubicación precisa",
+   "ms": 11,
+   "errores": [],
+   "captura": "083-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_ubicacion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/carbono",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/carbono",
+   "titulo": "🌍 Proyecto de carbono",
+   "ms": 29,
+   "errores": [],
+   "captura": "085-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_carbono.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/tareas",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/tareas",
+   "titulo": "✅ Tareas de campo",
+   "ms": 7,
+   "errores": [],
+   "captura": "088-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_tareas.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/voz",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/voz",
+   "titulo": "🎙️ Notas de voz",
+   "ms": 9,
+   "errores": [],
+   "captura": "091-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_voz.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/formularios",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/formularios",
+   "titulo": "🧾 Formularios",
+   "ms": 31,
+   "errores": [],
+   "captura": "094-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_formularios.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/recorridos",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/recorridos",
+   "titulo": "Recorridos del tractor",
+   "ms": 9,
+   "errores": [],
+   "captura": "101-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_recorridos.png"
+  },
+  {
+   "hash": "#/monitor",
+   "etiqueta": "#/monitor",
+   "titulo": "Monitor en vivo",
+   "ms": 39,
+   "errores": [],
+   "captura": "103-_monitor.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/harvest",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/harvest",
+   "titulo": "Pesajes de cosecha",
+   "ms": 9,
+   "errores": [],
+   "captura": "106-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_harvest.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/rendimiento",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/rendimiento",
+   "titulo": "Mapa de rendimiento",
+   "ms": 14,
+   "errores": [],
+   "captura": "109-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_rendimiento.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/activity",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/activity",
+   "titulo": "Labores y costos",
+   "ms": 6,
+   "errores": [],
+   "captura": "111-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_activity.png"
+  },
+  {
+   "hash": "#/t/calib",
+   "etiqueta": "#/t/calib",
+   "titulo": "Calibración de aspersora",
+   "ms": 15,
+   "errores": [],
+   "captura": "114-_t_calib.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/riego",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/riego",
+   "titulo": "Diseño de riego",
+   "ms": 45,
+   "errores": [],
+   "captura": "116-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_riego.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/eto",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/eto",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 14,
+   "errores": [],
+   "captura": "118-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_eto.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/costos",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/costos",
+   "titulo": "Costos por lote",
+   "ms": 19,
+   "errores": [],
+   "captura": "120-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_costos.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cosecha",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cosecha",
+   "titulo": "🌾 Fecha y orden de cosecha",
+   "ms": 14,
+   "errores": [],
+   "captura": "122-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_cosecha.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ensayos",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/ensayos",
+   "titulo": "🧪 Ensayos en franjas",
+   "ms": 41,
+   "errores": [],
+   "captura": "124-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_ensayos.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/maquinaria",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/maquinaria",
+   "titulo": "🚜 Maquinaria y equipos",
+   "ms": 13,
+   "errores": [],
+   "captura": "126-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_maquinaria.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/inventario",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/inventario",
+   "titulo": "📦 Inventario de insumos",
+   "ms": 12,
+   "errores": [],
+   "captura": "129-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_inventario.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sat",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sat",
+   "titulo": "Satélite y zonas",
+   "ms": 16,
+   "errores": [],
+   "captura": "132-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_sat.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/historial",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/historial",
+   "titulo": "📈 Historial y comparación",
+   "ms": 21,
+   "errores": [],
+   "captura": "134-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_historial.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/capas",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/capas",
+   "titulo": "🧪 Capas de suelo y EC → zonas",
+   "ms": 29,
+   "errores": [],
+   "captura": "136-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_capas.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/dron",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/dron",
+   "titulo": "📸 Fotos de dron y cámara",
+   "ms": 35,
+   "errores": [],
+   "captura": "138-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_dron.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/piedras",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/piedras",
+   "titulo": "Inspección térmica",
+   "ms": 33,
+   "errores": [],
+   "captura": "140-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_piedras.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/vuelo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/vuelo",
+   "titulo": "Planificación de vuelo",
+   "ms": 29,
+   "errores": [],
+   "captura": "142-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_vuelo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/indices3",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/indices3",
+   "titulo": "NDVI, NDMI y NDRE",
+   "ms": 57,
+   "errores": [],
+   "captura": "144-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_indices3.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cambios",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cambios",
+   "titulo": "Cambios entre fechas",
+   "ms": 7,
+   "errores": [],
+   "captura": "146-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_cambios.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/resolucion",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/resolucion",
+   "titulo": "¿Qué satélite sirve?",
+   "ms": 13,
+   "errores": [],
+   "captura": "148-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_resolucion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo",
+   "titulo": "🌴 Conteo de plantas",
+   "ms": 34,
+   "errores": [],
+   "captura": "150-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_conteo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/imagen",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/imagen",
+   "titulo": "🔬 Análisis de imagen",
+   "ms": 11,
+   "errores": [],
+   "captura": "152-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_imagen.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/scan",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/scan",
+   "titulo": "Nubes y escaneos 3D",
+   "ms": 8,
+   "errores": [],
+   "captura": "154-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_scan.png"
+  },
+  {
+   "hash": "#/visor",
+   "etiqueta": "#/visor",
+   "titulo": "Visor de nubes",
+   "ms": 6,
+   "errores": [],
+   "captura": "157-_visor.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig/georef",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig/georef",
+   "titulo": "📍 Georreferenciar imagen",
+   "ms": 17,
+   "errores": [],
+   "captura": "159-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_sig_georef.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/informe",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/informe",
+   "titulo": "📋 Informe semanal",
+   "ms": 10,
+   "errores": [],
+   "captura": "161-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_informe.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/consejos",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/consejos",
+   "titulo": "Consejos",
+   "ms": 7,
+   "errores": [],
+   "captura": "163-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_consejos.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/modelos",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/modelos",
+   "titulo": "Estadística y modelos",
+   "ms": 14,
+   "errores": [],
+   "captura": "165-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_modelos.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/protocolo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/protocolo",
+   "titulo": "Protocolo de campo",
+   "ms": 16,
+   "errores": [],
+   "captura": "167-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_protocolo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/gcp",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/l/gcp",
+   "titulo": "Puntos de control (GCP)",
+   "ms": 5,
+   "errores": [],
+   "captura": "169-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_l_gcp.png"
+  },
+  {
+   "hash": "#/t/co2",
+   "etiqueta": "#/t/co2",
+   "titulo": "Biomasa y CO₂",
+   "ms": 28,
+   "errores": [],
+   "captura": "172-_t_co2.png"
+  },
+  {
+   "hash": "#/t/muestra",
+   "etiqueta": "#/t/muestra",
+   "titulo": "Tamaño de muestra",
+   "ms": 7,
+   "errores": [],
+   "captura": "174-_t_muestra.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/importar",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/importar",
+   "titulo": "Importar resultados",
+   "ms": 7,
+   "errores": [],
+   "captura": "176-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_importar.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sig",
+   "titulo": "Exportar a SIG",
+   "ms": 13,
+   "errores": [],
+   "captura": "178-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_sig.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/reporte",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/reporte",
+   "titulo": "📄 Informe PDF",
+   "ms": 116,
+   "errores": [],
+   "captura": "180-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_reporte.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/excel",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/excel",
+   "titulo": "📊 Exportar a Excel",
+   "ms": 10,
+   "errores": [],
+   "captura": "182-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_excel.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/equipo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/equipo",
+   "titulo": "👥 Equipo del proyecto",
+   "ms": 10,
+   "errores": [],
+   "captura": "184-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_equipo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/alertas",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/alertas",
+   "titulo": "🔔 Alertas",
+   "ms": 15,
+   "errores": [],
+   "captura": "186-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_alertas.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/topo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/topo",
+   "titulo": "📐 Topografía y MDT",
+   "ms": 12,
+   "errores": [],
+   "captura": "188-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_topo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/corte",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/corte",
+   "titulo": "🚧 Corte y relleno",
+   "ms": 9,
+   "errores": [],
+   "captura": "190-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_corte.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/via",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/via",
+   "titulo": "🛣️ Vías: rasante y cunetas",
+   "ms": 7,
+   "errores": [],
+   "captura": "192-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_via.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/hidro",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/hidro",
+   "titulo": "🌧️ Hidrología: cuenca y caudal",
+   "ms": 7,
+   "errores": [],
+   "captura": "194-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_hidro.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/bitacora",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/bitacora",
+   "titulo": "📒 Bitácora de obra",
+   "ms": 8,
+   "errores": [],
+   "captura": "196-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_bitacora.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/fisura",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/fisura",
+   "titulo": "🔍 Fisuras con cámara",
+   "ms": 4,
+   "errores": [],
+   "captura": "198-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_fisura.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/agregado",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/agregado",
+   "titulo": "🪨 Agregados y concreto",
+   "ms": 5,
+   "errores": [],
+   "captura": "200-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_agregado.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab",
+   "titulo": "🧪 Laboratorio de suelos",
+   "ms": 5,
+   "errores": [],
+   "captura": "202-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_lab.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/historial",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/historial",
+   "titulo": "📈 Historial y comparación",
+   "ms": 5,
+   "errores": [],
+   "captura": "204-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_historial.png"
+  },
+  {
+   "hash": "#/t/clino",
+   "etiqueta": "#/t/clino",
+   "titulo": "Clinómetro",
+   "ms": 4,
+   "errores": [],
+   "captura": "206-_t_clino.png"
+  },
+  {
+   "hash": "#/t/medir",
+   "etiqueta": "#/t/medir",
+   "titulo": "Medir distancia y área",
+   "ms": 22,
+   "errores": [],
+   "captura": "209-_t_medir.png"
+  },
+  {
+   "hash": "#/t/gps",
+   "etiqueta": "#/t/gps",
+   "titulo": "Ubicación precisa",
+   "ms": 10,
+   "errores": [],
+   "captura": "211-_t_gps.png"
+  },
+  {
+   "hash": "#/t/coords",
+   "etiqueta": "#/t/coords",
+   "titulo": "Coordenadas EPSG 9377",
+   "ms": 8,
+   "errores": [],
+   "captura": "213-_t_coords.png"
+  },
+  {
+   "hash": "#/t/densidad",
+   "etiqueta": "#/t/densidad",
+   "titulo": "Densidad de siembra",
+   "ms": 6,
+   "errores": [],
+   "captura": "215-_t_densidad.png"
+  },
+  {
+   "hash": "#/t/rgb",
+   "etiqueta": "#/t/rgb",
+   "titulo": "Índices RGB",
+   "ms": 5,
+   "errores": [],
+   "captura": "217-_t_rgb.png"
+  },
+  {
+   "hash": "#/t/ia",
+   "etiqueta": "#/t/ia",
+   "titulo": "🤖 Diagnóstico con IA",
+   "ms": 87,
+   "errores": [],
+   "captura": "219-_t_ia.png"
+  },
+  {
+   "hash": "#/t/eto",
+   "etiqueta": "#/t/eto",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 13,
+   "errores": [],
+   "captura": "221-_t_eto.png"
+  },
+  {
+   "hash": "#/t/disenoriego",
+   "etiqueta": "#/t/disenoriego",
+   "titulo": "Diseño de riego",
+   "ms": 27,
+   "errores": [],
+   "captura": "223-_t_disenoriego.png"
+  },
+  {
+   "hash": "#/t/etc",
+   "etiqueta": "#/t/etc",
+   "titulo": "Requerimiento de riego",
+   "ms": 14,
+   "errores": [],
+   "captura": "225-_t_etc.png"
+  },
+  {
+   "hash": "#/t/riego",
+   "etiqueta": "#/t/riego",
+   "titulo": "Riego por goteo",
+   "ms": 36,
+   "errores": [],
+   "captura": "227-_t_riego.png"
+  },
+  {
+   "hash": "#/t/canal",
+   "etiqueta": "#/t/canal",
+   "titulo": "Canal trapezoidal",
+   "ms": 13,
+   "errores": [],
+   "captura": "229-_t_canal.png"
+  },
+  {
+   "hash": "#/t/vuelo",
+   "etiqueta": "#/t/vuelo",
+   "titulo": "Planificación de vuelo",
+   "ms": 14,
+   "errores": [],
+   "captura": "231-_t_vuelo.png"
+  },
+  {
+   "hash": "#/nativa/ajustes",
+   "etiqueta": "#/nativa/ajustes",
+   "titulo": "Ajustes del iPhone",
+   "ms": 9,
+   "errores": [],
+   "captura": "233-_nativa_ajustes.png"
+  },
+  {
+   "hash": "#/dispositivos",
+   "etiqueta": "#/dispositivos",
+   "titulo": "Dispositivos",
+   "ms": 24,
+   "errores": [],
+   "captura": "234-_dispositivos.png"
+  },
+  {
+   "hash": "#/marca",
+   "etiqueta": "#/marca",
+   "titulo": "🏷️ Marca de los informes",
+   "ms": 12,
+   "errores": [],
+   "captura": "237-_marca.png"
+  },
+  {
+   "hash": "#/acerca",
+   "etiqueta": "#/acerca",
+   "titulo": "Acerca de",
+   "ms": 12,
+   "errores": [],
+   "captura": "240-_acerca.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lote/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lote/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Lote 1",
+   "ms": 79,
+   "errores": [],
+   "captura": "242-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_lote_C10C3E17-F07F-4.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lote/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/lote/nuevo",
+   "titulo": "Nuevo lote",
+   "ms": 47,
+   "errores": [],
+   "captura": "244-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_lote_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/soil/114F0AE8-15F9-4B01-8A30-9274CC74B6AB",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/soil/114F0AE8-15F9-4B01-8A30-9274CC74B6AB",
+   "titulo": "S1",
+   "ms": 50,
+   "errores": [],
+   "captura": "246-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_soil_114F0AE8-15F9.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/D01AE588-FA3E-494E-A216-77E8BDF501B3",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/D01AE588-FA3E-494E-A216-77E8BDF501B3",
+   "titulo": "A1",
+   "ms": 25,
+   "errores": [],
+   "captura": "249-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_tree_D01AE588-FA3E.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/entorno/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/entorno/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "☀️ Sol y entorno · Lote 1",
+   "ms": 57,
+   "errores": [],
+   "captura": "253-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_entorno_C10C3E17-F07.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/CC817E33-6646-4137-92BB-A7DE3EA6F692",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/CC817E33-6646-4137-92BB-A7DE3EA6F692",
+   "titulo": "0,0 kg",
+   "ms": 13,
+   "errores": [],
+   "captura": "255-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_harvest_CC817E33-6.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/A659CE36-1D29-4404-AF11-8338554EE17A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/tree/A659CE36-1D29-4404-AF11-8338554EE17A",
+   "titulo": "Árbol",
+   "ms": 29,
+   "errores": [],
+   "captura": "258-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_tree_A659CE36-1D29.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/79BE3122-2377-4086-BD28-DFAE06D852CF",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/79BE3122-2377-4086-BD28-DFAE06D852CF",
+   "titulo": "Café",
+   "ms": 15,
+   "errores": [],
+   "captura": "262-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_crop_79BE3122-2377.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/suelo/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/suelo/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Suelo · Lote 1",
+   "ms": 9,
+   "errores": [],
+   "captura": "265-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_suelo_C10C3E17-F07F-.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gps",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gps",
+   "titulo": "Ubicación precisa",
+   "ms": 15,
+   "errores": [],
+   "captura": "267-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_gps.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/marco",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/marco",
+   "titulo": "Marco de plantación",
+   "ms": 15,
+   "errores": [],
+   "captura": "269-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_marco.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/poligonal",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/poligonal",
+   "titulo": "Pasos y brújula",
+   "ms": 8,
+   "errores": [],
+   "captura": "271-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_poligonal.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/amarre",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/amarre",
+   "titulo": "Amarrar al dron",
+   "ms": 6,
+   "errores": [],
+   "captura": "273-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_amarre.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/control",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/control",
+   "titulo": "Puntos de control",
+   "ms": 5,
+   "errores": [],
+   "captura": "275-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_control.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/costos/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/costos/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Costos por lote",
+   "ms": 30,
+   "errores": [],
+   "captura": "277-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_costos_C10C3E17-F07F.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/activity/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/activity/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Nuevo · Labores y costos",
+   "ms": 16,
+   "errores": [],
+   "captura": "279-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_activity_nuevo_lot.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sat/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/sat/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🛰️ Lote 1",
+   "ms": 29,
+   "errores": [],
+   "captura": "282-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_sat_C10C3E17-F07F-49.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/comparar/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/comparar/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🗺️ Comparar mapas · Lote 1",
+   "ms": 8,
+   "errores": [],
+   "captura": "284-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_comparar_C10C3E17-F0.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/indices3/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/indices3/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🛰️ 3 índices · Lote 1",
+   "ms": 35,
+   "errores": [],
+   "captura": "286-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_indices3_C10C3E17-F0.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cambios/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/cambios/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🔁 Cambios · Lote 1",
+   "ms": 20,
+   "errores": [],
+   "captura": "288-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_cambios_C10C3E17-F07.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/resolucion/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/resolucion/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🔍 Resolución · Lote 1",
+   "ms": 93,
+   "errores": [],
+   "captura": "290-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_resolucion_C10C3E17-.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo/nuevo",
+   "titulo": "🌴 Nuevo conteo",
+   "ms": 54,
+   "errores": [],
+   "captura": "292-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_conteo_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/gcp/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/gcp/nuevo",
+   "titulo": "Nuevo · Puntos de control (GCP)",
+   "ms": 9,
+   "errores": [],
+   "captura": "294-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_gcp_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/topo/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/topo/nuevo",
+   "titulo": "📐 Levantamiento",
+   "ms": 20,
+   "errores": [],
+   "captura": "297-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_topo_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/corte/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/corte/nuevo",
+   "titulo": "🚧 Corte y relleno",
+   "ms": 20,
+   "errores": [],
+   "captura": "300-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_corte_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/via/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/via/nuevo",
+   "titulo": "🛣️ Vía",
+   "ms": 46,
+   "errores": [],
+   "captura": "303-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_via_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/hidro/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/hidro/nuevo",
+   "titulo": "🌧️ Cuenca",
+   "ms": 23,
+   "errores": [],
+   "captura": "307-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_hidro_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/bitacora/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/bitacora/nuevo",
+   "titulo": "📒 Nueva entrada",
+   "ms": 13,
+   "errores": [],
+   "captura": "310-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_bitacora_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/fisura/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/fisura/nuevo",
+   "titulo": "🔍 Fisura",
+   "ms": 10,
+   "errores": [],
+   "captura": "313-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_fisura_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/agregado/nuevo",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/agregado/nuevo",
+   "titulo": "🪨 Agregados",
+   "ms": 21,
+   "errores": [],
+   "captura": "316-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_agregado_nuevo.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=granulometria",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=granulometria",
+   "titulo": "📊 Granulometría INV E-123",
+   "ms": 12,
+   "errores": [],
+   "captura": "319-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_lab_nuevo_t_gr.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=atterberg",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=atterberg",
+   "titulo": "💧 Límites INV E-125/126",
+   "ms": 9,
+   "errores": [],
+   "captura": "322-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_lab_nuevo_t_at.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=proctor",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/civil/lab/nuevo?t=proctor",
+   "titulo": "🔨 Proctor INV E-141/142",
+   "ms": 11,
+   "errores": [],
+   "captura": "325-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_civil_lab_nuevo_t_pr.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/clima/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/clima/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🌦️ Clima · Lote 1",
+   "ms": 9,
+   "errores": [],
+   "captura": "328-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_clima_C10C3E17-F07F-.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/conteo/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "🌴 Nuevo conteo",
+   "ms": 7,
+   "errores": [],
+   "captura": "330-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_conteo_nuevo_lote_C1.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/crop/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Nuevo · Monitoreo de cultivos",
+   "ms": 14,
+   "errores": [],
+   "captura": "332-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_crop_nuevo_lote_C1.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/soil/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/soil/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Nuevo · Suelos",
+   "ms": 18,
+   "errores": [],
+   "captura": "335-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_soil_nuevo_lote_C1.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/e/harvest/nuevo?lote=C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Nuevo · Pesajes de cosecha",
+   "ms": 18,
+   "errores": [],
+   "captura": "338-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_e_harvest_nuevo_lote.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/balance/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/balance/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Balance hídrico y riego",
+   "ms": 19,
+   "errores": [],
+   "captura": "341-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_balance_C10C3E17-F07.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/erosion/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/erosion/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Erosión y curvas de nivel",
+   "ms": 30,
+   "errores": [],
+   "captura": "343-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_erosion_C10C3E17-F07.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gemelo/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/gemelo/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "Gemelo digital 3D",
+   "ms": 85,
+   "errores": [],
+   "captura": "345-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_gemelo_C10C3E17-F07F.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/eto/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/eto/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 20,
+   "errores": [],
+   "captura": "347-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_eto_C10C3E17-F07F-49.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/reporte/lote/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "etiqueta": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/reporte/lote/C10C3E17-F07F-4966-B730-84FFC567ED5A",
+   "titulo": "📄 Informe PDF",
+   "ms": 42,
+   "errores": [],
+   "captura": "349-_p_2DCE09E6-AD04-41F1-88C0-467F2117079E_reporte_lote_C10C3E1.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/arbol",
+   "etiqueta": "nativa-arbol",
+   "titulo": "Medir árbol con LiDAR",
+   "ms": 11,
+   "errores": [],
+   "captura": "351-nativa-arbol.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/acopio",
+   "etiqueta": "nativa-acopio",
+   "titulo": "Acopio con LiDAR",
+   "ms": 7,
+   "errores": [],
+   "captura": "352-nativa-acopio.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/seccion",
+   "etiqueta": "nativa-seccion",
+   "titulo": "Sección de canal con LiDAR",
+   "ms": 6,
+   "errores": [],
+   "captura": "353-nativa-seccion.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/escaner",
+   "etiqueta": "nativa-escaner",
+   "titulo": "Escáner 3D (malla PLY)",
+   "ms": 7,
+   "errores": [],
+   "captura": "354-nativa-escaner.png"
+  },
+  {
+   "hash": "#/p/2DCE09E6-AD04-41F1-88C0-467F2117079E/nativa/ia",
+   "etiqueta": "nativa-ia",
+   "titulo": "Diagnóstico de enfermedades con IA",
+   "ms": 6,
+   "errores": [],
+   "captura": "355-nativa-ia.png"
+  }
+ ]
+}

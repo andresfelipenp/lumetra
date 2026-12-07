@@ -1,0 +1,15 @@
+OK    Telemetría automática con 18 fotos DJI reales: distancia 255.00 m (Haversine 255,57), 124 s, cada 7 s, lote «Playa Brighton», recorrido Inspección
+OK    Pestaña Telemetría del vuelo (gráficas + CSV + GPX): 3 gráficas, CSV 18 filas, GPX 18 puntos
+OK    Conteo de copas sin marco (NEON real, 61 copas a mano): 60 copas detectadas (61 reales; la prueba unitaria mide P 0,73 R 0,72)
+OK    Conteo de palmas tresbolillo 9 m (palmas, por confirmar, huecos): app {"palma":59,"confirmar":4,"hueco":5} · verdad {"palma":59,"confirmar":4,"hueco":5} · Marco encontrado: 9,00 m entre plantas, 10 líneas, rumbo 17°, calce 90 %
+OK    Censo palma a palma: flecha, metros, líneas a cruzar, vibra al llegar, marcar: junto a «Estás junto a Línea 1 · planta 1» · Línea 3 · planta 2 · 48 m al 268° (norte arriba; sin brújula) · cruza 2 líneas · GPS ±2 m (esperado 47.6 m) · vibró 2 · «Llegaste: Línea 3 · planta 2» · grado 3, revisadas 1 · háptica nativa
+OK    Exportar censo (CSV, GeoJSON, KML): 80 filas, 80 puntos GeoJSON, 80 en KML; L3-P2 grado 3
+OK    Análisis de imagen NEON: copa, GVI, copas y segmento: copa 38.1 %, GVI 38.3 %, 47 copas, segmento 5,26 m² al tocar una copa marcada (caja de 5,5 m²), guardado 1
+OK    Georreferenciar con 4 puntos → capa del SIG y GeoTIFF: RMSE 0 m · capa 403×398 EPSG:4326 · GeoTIFF 708447 B
+OK    Plan 3D DJI Mini 4 Pro (GSD, cuadrícula, órbita, KML): GSD 2,15 cm/px (a mano 2,148) · 5 líneas × 9 · órbita 24 fotos en KML
+OK    ¿Qué satélite sirve? (píxeles puros del lote de palma): 7 sensores en la tabla · 
+OK    NDVI, NDMI y NDRE del lote (red real): DIAGNÓSTICO COMBINADO 0,37 ha Normal 37 píxeles 0,04 ha Estrés hídrico 4 píxeles 0,01 ha Clorofila o nitrógeno bajo 1 píxeles 0,04 ha Poco vigor o poca cobertura 4 píxeles 0,02 ha Exceso de humedad 2 píxeles Estrés hídri
+OK    Cambios entre fechas en hectáreas (red real): MATRIZ DE CAMBIO (HA) A \ B Agua Vegetación densa Pasto o vegetación rala Suelo desnudo o construido Agua 0,00 0,00 0,00 0,00 Vegetación densa 0,00 0,11 0,06 0,00 Pasto o vegetación rala 0,00 0,01 0,25 0,01 Suelo desnudo
+OK    Conteo de copas sobre imagen satelital Esri del lote (red real): 362 copas en ~3,5 ha · Imagen: Esri World Imagery z17 (1,2 m/píxel: aquí no hay más detalle, sirve para copas grandes; para plantas pequeñas usa fotos de dron) 
+OK    Sin errores de JavaScript: ninguno
+REELS app/webkit: 14/14 OK

@@ -1,0 +1,1 @@
+Modo web: 152 pantallas, 0 fallos, 0 avisos. Sin red: OK: abre sin red en 220 ms y muestra el proyecto guardado

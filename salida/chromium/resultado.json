@@ -1,0 +1,79 @@
+{
+ "modo": "web",
+ "motor": "chromium",
+ "res": [
+  {
+   "nombre": "Telemetría automática con 18 fotos DJI reales",
+   "ok": {
+    "n": 18,
+    "op": "Inspección"
+   },
+   "detalle": "distancia 255.00 m (Haversine 255,57), 124 s, cada 7 s, lote «Playa Brighton», recorrido Inspección"
+  },
+  {
+   "nombre": "Pestaña Telemetría del vuelo (gráficas + CSV + GPX)",
+   "ok": true,
+   "detalle": "3 gráficas, CSV 18 filas, GPX 18 puntos"
+  },
+  {
+   "nombre": "Conteo de copas sin marco (NEON real, 61 copas a mano)",
+   "ok": true,
+   "detalle": "62 copas detectadas (61 reales; la prueba unitaria mide P 0,73 R 0,72)"
+  },
+  {
+   "nombre": "Conteo de palmas tresbolillo 9 m (palmas, por confirmar, huecos)",
+   "ok": true,
+   "detalle": "app {\"palma\":59,\"confirmar\":4,\"hueco\":5} · verdad {\"palma\":59,\"confirmar\":4,\"hueco\":5} · Marco encontrado: 9,00 m entre plantas, 10 líneas, rumbo 17°, calce 90 %"
+  },
+  {
+   "nombre": "Censo palma a palma: flecha, metros, líneas a cruzar, vibra al llegar, marcar",
+   "ok": true,
+   "detalle": "junto a «Estás junto a Línea 1 · planta 1» · Línea 3 · planta 2 · 48 m al 268° (norte arriba; sin brújula) · cruza 2 líneas · GPS ±2 m (esperado 47.6 m) · vibró 1 · «Llegaste: Línea 3 · planta 2» · grado 3, revisadas 1"
+  },
+  {
+   "nombre": "Exportar censo (CSV, GeoJSON, KML)",
+   "ok": true,
+   "detalle": "80 filas, 80 puntos GeoJSON, 80 en KML; L3-P2 grado 3"
+  },
+  {
+   "nombre": "Análisis de imagen NEON: copa, GVI, copas y segmento",
+   "ok": true,
+   "detalle": "copa 38.9 %, GVI 38.5 %, 47 copas, segmento 4,50 m² al tocar una copa marcada (caja de 5,5 m²), guardado 1"
+  },
+  {
+   "nombre": "Georreferenciar con 4 puntos → capa del SIG y GeoTIFF",
+   "ok": true,
+   "detalle": "RMSE 0 m · capa 403×398 EPSG:4326 · GeoTIFF 637541 B"
+  },
+  {
+   "nombre": "Plan 3D DJI Mini 4 Pro (GSD, cuadrícula, órbita, KML)",
+   "ok": true,
+   "detalle": "GSD 2,15 cm/px (a mano 2,148) · 5 líneas × 9 · órbita 24 fotos en KML"
+  },
+  {
+   "nombre": "¿Qué satélite sirve? (píxeles puros del lote de palma)",
+   "ok": true,
+   "detalle": "7 sensores en la tabla · "
+  },
+  {
+   "nombre": "NDVI, NDMI y NDRE del lote (red real)",
+   "ok": true,
+   "detalle": "DIAGNÓSTICO COMBINADO 0,37 ha Normal 37 píxeles 0,04 ha Estrés hídrico 4 píxeles 0,01 ha Clorofila o nitrógeno bajo 1 píxeles 0,04 ha Poco vigor o poca cobertura 4 píxeles 0,02 ha Exceso de humedad 2 píxeles Estrés hídri"
+  },
+  {
+   "nombre": "Cambios entre fechas en hectáreas (red real)",
+   "ok": true,
+   "detalle": "MATRIZ DE CAMBIO (HA) A \\ B Agua Vegetación densa Pasto o vegetación rala Suelo desnudo o construido Agua 0,00 0,00 0,00 0,00 Vegetación densa 0,00 0,11 0,06 0,00 Pasto o vegetación rala 0,00 0,01 0,25 0,01 Suelo desnudo"
+  },
+  {
+   "nombre": "Conteo de copas sobre imagen satelital Esri del lote (red real)",
+   "ok": true,
+   "detalle": "362 copas en ~3,5 ha · Imagen: Esri World Imagery z17 (1,2 m/píxel: aquí no hay más detalle, sirve para copas grandes; para plantas pequeñas usa fotos de dron) "
+  },
+  {
+   "nombre": "Sin errores de JavaScript",
+   "ok": true,
+   "detalle": "ninguno"
+  }
+ ]
+}

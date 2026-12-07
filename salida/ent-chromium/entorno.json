@@ -1,0 +1,48 @@
+{
+ "motor": "chromium",
+ "modo": "web",
+ "red": true,
+ "res": [
+  {
+   "nombre": "Recorrido del sol (7 dic 2026, Neiva)",
+   "ok": true,
+   "detalle": "amanecer 05:53 · atardecer 17:51 · 11,96 h (mediodía solar 11:52) · mediodía 64,4° por el sur · 9:00 40,8° de altura azimut 124° (ESE) · sombra de 10 m: 11,6 m · 7 trazos en el mapa"
+  },
+  {
+   "nombre": "Sombras del relieve a una hora",
+   "ok": true,
+   "detalle": "6:30 0 % (0 % por montañas · 0 % ladera de espaldas) · 12:00 0 % · capa 1"
+  },
+  {
+   "nombre": "Horas de sol del día en el lote",
+   "ok": true,
+   "detalle": "11,6 h de 11,7 h posibles el 7 de dic de 2026"
+  },
+  {
+   "nombre": "Rosa de vientos de 12 meses",
+   "ok": true,
+   "detalle": "del SSO 21 % de las horas · 203° · calmas 13 % · 8784 h · 43 pétalos · fumigar 7:00, 8:00, 17:00"
+  },
+  {
+   "nombre": "Entorno con OpenStreetMap (vías, agua, poblados) → SIG y GeoJSON",
+   "ok": true,
+   "detalle": "2316 elementos · vía 1 m Calle · agua 437 m Cuerpo de agua · La Toma · poblado 1,1 km Ciudad · Neiva · 217 construcciones · SIG 2316 · GeoJSON 2316"
+  },
+  {
+   "nombre": "Análisis del sitio: junta todo, guarda y descarga",
+   "ok": true,
+   "detalle": "guardado «viento del SSO · 11,6 h de sol · agua a 437 m» · texto 13 líneas · 13 líneas en pantalla"
+  },
+  {
+   "nombre": "Desde el lote y el bloque Lotes",
+   "ok": true,
+   "detalle": "herramienta en el lote true · en el tablero true · selector de lote true"
+  },
+  {
+   "nombre": "Sin errores de JavaScript",
+   "ok": true,
+   "detalle": "ninguno"
+  }
+ ],
+ "anchos": []
+}

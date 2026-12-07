@@ -1,0 +1,9 @@
+OK    Recorrido del sol (7 dic 2026, Neiva): amanecer 05:53 · atardecer 17:51 · 11,96 h (mediodía solar 11:52) · mediodía 64,4° por el sur · 9:00 40,8° de altura azimut 124° (ESE) · sombra de 10 m: 11,6 m · 7 trazos en el mapa
+OK    Sombras del relieve a una hora: 6:30 0 % (0 % por montañas · 0 % ladera de espaldas) · 12:00 0 % · capa 1
+OK    Horas de sol del día en el lote: 11,6 h de 11,7 h posibles el 7 de dic de 2026
+OK    Rosa de vientos de 12 meses: del SSO 21 % de las horas · 203° · calmas 13 % · 8784 h · 43 pétalos · fumigar 7:00, 8:00, 17:00
+OK    Entorno con OpenStreetMap (vías, agua, poblados) → SIG y GeoJSON: 2315 elementos · vía 1 m Calle · agua 437 m Cuerpo de agua · La Toma · poblado 1,1 km Ciudad · Neiva · 217 construcciones · SIG 2315 · GeoJSON 2315
+OK    Análisis del sitio: junta todo, guarda y descarga: guardado «viento del SSO · 11,6 h de sol · agua a 437 m» · texto 13 líneas · 13 líneas en pantalla
+OK    Desde el lote y el bloque Lotes: herramienta en el lote true · en el tablero true · selector de lote true
+OK    Sin errores de JavaScript: ninguno
+ENTORNO app/webkit red: 8/8 OK
