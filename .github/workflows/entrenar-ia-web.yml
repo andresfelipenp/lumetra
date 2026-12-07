@@ -62,8 +62,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ia/cache
-          key: datasets-v2-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
-          restore-keys: datasets-v2-${{ matrix.clave }}-
+          key: datasets-v3-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
+          restore-keys: datasets-v3-${{ matrix.clave }}-
 
       - name: Instalar herramientas
         run: |

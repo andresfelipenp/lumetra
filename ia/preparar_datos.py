@@ -176,50 +176,65 @@ def fuente_parquet(f):
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
     sin_imagenes(dest)
-    if not dest.exists():
-        dest.mkdir(parents=True)
-        if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
-            for v in range(6, 0, -1):
-                try:
-                    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
-                    if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
-                        f["version"] = v
-                        break
-                except Exception:
-                    continue
-            log("   versión", f.get("version", 1))
-        api = f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={f.get('version', 1)}"
-
+    if dest.exists():
+        yield from etiquetas_genericas(dest)
+        return
+    tmp = dest.with_name(dest.name + ".parcial")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
+    if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
+        for v in range(6, 0, -1):
+            try:
+                if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
+                    f["version"] = v
+                    break
+            except Exception:
+                continue
+        log("   versión", f.get("version", 1))
+    ver = f.get("version", 1)
+    completo = False
+    # 1) el zip completo del dataset («Download All»): trae todas las carpetas de una vez
+    try:
+        out = tmp / "todo.zip"
+        log("   ↓ zip completo")
+        descargar(f"https://data.mendeley.com/public-api/zip/{f['id']}/download/{ver}", out)
+        if zipfile.is_zipfile(out):
+            completo = True
+        else:
+            out.unlink()
+    except Exception as e:
+        log("   (sin zip completo)", e)
+    # 2) si no, archivo por archivo, carpeta por carpeta
+    if not completo:
         def listar(url, carpeta):
             items = leer_json(url)
-            if not lista_valida(items):
-                return []
-            for it in items:
+            for it in (items if lista_valida(items) else []):
                 cd = it.get("content_details") or {}
                 link = cd.get("download_url") or it.get("download_url")
                 nombre_arch = it.get("filename", it.get("id", "archivo"))
                 if re.search(r"voc|coco|segment|mask", nombre_arch, re.I):
                     continue  # anotaciones de segmentación: no se necesitan para clasificar
                 if link:
-                    out = carpeta / nombre_arch
-                    log("   ↓", out.name)
-                    descargar(link, out)
-            # subcarpetas
-            fold = f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}"
-            return items
-
-        listar(api, dest)
+                    log("   ↓", nombre_arch)
+                    descargar(link, carpeta / nombre_arch)
         try:
-            carpetas = leer_json(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}")
+            listar(f"{base}/files?folder_id=root&version={ver}", tmp)
+            carpetas = leer_json(f"{base}/folders/{ver}")
             for fo in (carpetas if lista_valida(carpetas) else []):
-                sub = dest / fo.get("name", fo["id"])
+                sub = tmp / fo.get("name", fo["id"])
                 sub.mkdir(exist_ok=True)
-                listar(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id={fo['id']}&version={f.get('version', 1)}", sub)
-        except Exception as e:  # algunas versiones no tienen subcarpetas
-            log("   (sin subcarpetas)", e)
-        extraer_zips(dest)
-        reducir_imagenes(dest)
-    yield from etiquetas_genericas(dest)
+                listar(f"{base}/files?folder_id={fo['id']}&version={ver}", sub)
+            completo = True
+        except Exception as e:
+            log("   ⚠️ descarga incompleta (se reintenta en la próxima corrida):", e)
+    extraer_zips(tmp)
+    reducir_imagenes(tmp)
+    if completo:
+        tmp.rename(dest)
+        yield from etiquetas_genericas(dest)
+    else:
+        yield from etiquetas_genericas(tmp)
 
 
 def reducir_imagenes(carpeta, lado=512):
