@@ -1,14 +1,21 @@
 name: Fotogrametría (OpenDroneMap)
 
-# Alternativa libre a Metashape: ortomosaico, MDS, MDT y nube de puntos a partir de fotos de dron.
-# Sube las fotos (y opcionalmente gcp_list.txt) en un .zip y pega el enlace de descarga directa.
-# Límite práctico del ejecutor gratuito de GitHub: ~300–500 fotos de 20 MP.
+# Procesamiento tipo Metashape, gratis y sin PC: alineación con reporte de calidad, GCP con RMSE, nube densa
+# clasificada (suelo / no suelo), malla 3D con textura, MDS, MDT, curvas de nivel, ortomosaico y
+# reflectancia multiespectral. Entrada: el .zip que arma Lumetra (images/ + geo.txt + gcp_list.txt +
+# lumetra_odm.json) o cualquier .zip de fotos. Salida: un Release «odm-<n>» con todos los productos.
+# Límite práctico del ejecutor gratuito: ~300–500 fotos de 20 MP (6 h, 14 GB de disco).
 on:
   workflow_dispatch:
     inputs:
-      fotos_zip: { description: "Enlace al .zip con las fotos (Drive, Dropbox ?dl=1…)", required: true }
-      resolucion_cm: { description: "Resolución del ortomosaico (cm/píxel)", required: false, default: "3" }
-      calidad: { description: "Calidad de la nube densa: lowest, low, medium, high", required: false, default: "medium" }
+      fotos_zip: { description: "Enlace al .zip (Drive compartido «cualquiera con el enlace», Dropbox ?dl=1…)", required: true }
+      nombre: { description: "Nombre del vuelo o lote", required: false, default: "vuelo" }
+      resolucion_cm: { description: "Resolución del ortomosaico (cm/píxel). Vacío = la del paquete", required: false, default: "" }
+      calidad: { description: "Nube densa: lowest, low, medium, high, ultra. Vacío = la del paquete", required: false, default: "" }
+      malla: { description: "Malla 3D con textura (OBJ): si / no / vacío = la del paquete", required: false, default: "" }
+
+permissions:
+  contents: write
 
 jobs:
   odm:
@@ -17,30 +24,107 @@ jobs:
     steps:
       - name: Liberar espacio en disco
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
-      - name: Descargar fotos
+      - name: Descargar y ordenar fotos
         env: { URL: "${{ github.event.inputs.fotos_zip }}" }
         run: |
           pip install -q gdown
-          mkdir -p proyecto/images
+          mkdir -p proyecto/images crudo
           if echo "$URL" | grep -q "drive.google.com"; then gdown --fuzzy "$URL" -O fotos.zip; else curl -fL "$URL" -o fotos.zip; fi
-          unzip -q -j fotos.zip -d proyecto/images
-          [ -f proyecto/images/gcp_list.txt ] && mv proyecto/images/gcp_list.txt proyecto/
+          unzip -q fotos.zip -d crudo && rm fotos.zip
+          # fotos a images/ (sin carpetas); geo.txt, gcp_list.txt y opciones a la raíz del proyecto
+          find crudo -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.dng' \) -not -path '*/__MACOSX/*' -exec mv -n {} proyecto/images/ \;
+          for f in geo.txt gcp_list.txt lumetra_odm.json; do p=$(find crudo -name "$f" | head -1); [ -n "$p" ] && mv "$p" proyecto/; done
+          rm -rf crudo
           echo "Fotos: $(ls proyecto/images | wc -l)"
+          [ -f proyecto/lumetra_odm.json ] && cat proyecto/lumetra_odm.json || true
+      - name: Opciones
+        id: op
+        env:
+          RES: "${{ github.event.inputs.resolucion_cm }}"
+          Q: "${{ github.event.inputs.calidad }}"
+          MALLA: "${{ github.event.inputs.malla }}"
+        run: |
+          J=proyecto/lumetra_odm.json
+          jv() { [ -f $J ] && python3 -c "import json,sys;d=json.load(open('$J'));v=d.get('$1');print('' if v is None else (str(v).lower() if isinstance(v,bool) else v))" || echo ""; }
+          RES=${RES:-$(jv res)}; RES=${RES:-3}
+          Q=${Q:-$(jv q)}; Q=${Q:-medium}
+          M=${MALLA:-$(jv mesh)}; FAST=$(jv fast); MS=$(jv multiespectral)
+          a="--orthophoto-resolution $RES --pc-quality $Q --feature-quality high --dsm --dtm --smrf-threshold 0.5 --pc-las --pc-classify --dem-resolution $(python3 -c "print(max(float($RES)*2,5))") --orthophoto-cutline --build-overviews --cog"
+          case "$M" in si|true|yes) ;; *) a="$a --skip-3dmodel";; esac
+          [ "$FAST" = "true" ] && a="--fast-orthophoto --orthophoto-resolution $RES --skip-3dmodel --feature-quality high --cog"
+          [ "$MS" = "true" ] && a="$a --radiometric-calibration camera+sun --texturing-skip-global-seam-leveling"
+          [ -f proyecto/geo.txt ] && a="$a --geo /datasets/code/geo.txt"
+          [ -f proyecto/gcp_list.txt ] && a="$a --gcp /datasets/code/gcp_list.txt"
+          echo "args=$a" >> $GITHUB_OUTPUT
+          echo "Opciones ODM: $a"
       - name: Procesar con OpenDroneMap
+        run: docker run --rm -v "$PWD/proyecto:/datasets/code" opendronemap/odm --project-path /datasets ${{ steps.op.outputs.args }}
+      - name: Productos web, curvas de nivel y resumen de calidad
         run: |
-          extra=""
-          [ -f proyecto/gcp_list.txt ] && extra="--gcp /datasets/code/gcp_list.txt"
-          docker run --rm -v "$PWD/proyecto:/datasets/code" opendronemap/odm --project-path /datasets \
-            --orthophoto-resolution ${{ github.event.inputs.resolucion_cm }} --dsm --dtm \
-            --pc-quality ${{ github.event.inputs.calidad }} --feature-quality medium --pc-las $extra
-      - name: Reunir resultados
+          sudo apt-get -qq update && sudo apt-get -qq install -y gdal-bin zip >/dev/null
+          mkdir -p salida && cd proyecto
+          cp odm_orthophoto/odm_orthophoto.tif ../salida/ortomosaico.tif 2>/dev/null || true
+          cp odm_dem/dsm.tif ../salida/MDS.tif 2>/dev/null || true
+          cp odm_dem/dtm.tif ../salida/MDT.tif 2>/dev/null || true
+          cp odm_georeferencing/odm_georeferenced_model.laz ../salida/nube.laz 2>/dev/null || true
+          cp odm_georeferencing/odm_georeferenced_model.las ../salida/nube.las 2>/dev/null || true
+          cp odm_report/report.pdf ../salida/informe_procesamiento.pdf 2>/dev/null || true
+          cp odm_report/stats.json ../salida/calidad.json 2>/dev/null || true
+          [ -d odm_texturing ] && (cd odm_texturing && zip -q -r ../../salida/malla_texturizada_obj.zip . -i '*.obj' '*.mtl' '*.png' '*.jpg') || true
+          cd ../salida
+          # web: PNG en EPSG:4326 (máx. 4096 px) + límites para Lumetra
+          if [ -f ortomosaico.tif ]; then
+            gdalwarp -q -t_srs EPSG:4326 -ts 4096 0 -r bilinear -dstalpha ortomosaico.tif o4326.tif
+            gdal_translate -q -of PNG -b 1 -b 2 -b 3 -b 4 o4326.tif ortomosaico_web.png || gdal_translate -q -of PNG o4326.tif ortomosaico_web.png
+          fi
+          if [ -f MDS.tif ]; then
+            printf "nv 0 0 0 0\n0%% 40 90 160\n25%% 80 170 90\n50%% 240 220 90\n75%% 200 120 60\n100%% 255 255 255\n" > rampa.txt
+            gdalwarp -q -t_srs EPSG:4326 -ts 2048 0 MDS.tif d4326.tif
+            gdaldem color-relief -q -alpha d4326.tif rampa.txt mds_color.tif && gdal_translate -q -of PNG mds_color.tif mds_web.png
+            gdaldem hillshade -q -z 2 MDS.tif sombreado.tif || true
+          fi
+          if [ -f MDT.tif ]; then gdal_contour -q -a elev -i 1 MDT.tif curvas_nivel_1m.gpkg || true; fi
+          python3 - <<'EOF'
+          import json, subprocess, os
+          def b(f):
+              if not os.path.exists(f): return None
+              i = json.loads(subprocess.check_output(['gdalinfo', '-json', f]))
+              c = i['wgs84Extent']['coordinates'][0]; xs=[p[0] for p in c]; ys=[p[1] for p in c]
+              return [[min(ys), min(xs)], [max(ys), max(xs)]]
+          json.dump({'ortomosaico': b('o4326.tif'), 'mds': b('d4326.tif')}, open('limites.json', 'w'))
+          r = ['# Resumen de calidad (tipo informe de Metashape)']
+          try:
+              s = json.load(open('calidad.json'))
+              rs = s.get('reconstruction_statistics', {})
+              ps = s.get('processing_statistics', {}) or s.get('odm_processing_statistics', {})
+              r.append(f"- Fotos alineadas: {rs.get('reconstructed_shots_count')} de {rs.get('initial_shots_count')}")
+              r.append(f"- Puntos de enlace: {rs.get('reconstructed_points_count')}")
+              rp = rs.get('reprojection_error_pixels')
+              if rp is not None: r.append(f"- Error de reproyección medio: {round(rp, 3)} px")
+              def err(name, d):
+                  if not d: return
+                  m = d.get('mean', {}); sd = d.get('std', {}); ae = d.get('average_error')
+                  txt = f"- {name}: error medio {round(ae, 3) if ae is not None else '—'} m"
+                  if sd: txt += f" · desv. X {round(sd.get('x', 0), 3)} Y {round(sd.get('y', 0), 3)} Z {round(sd.get('z', 0), 3)} m"
+                  if d.get('ce90') is not None: txt += f" · CE90 {round(d['ce90'], 3)} m · LE90 {round(d.get('le90', 0), 3)} m"
+                  r.append(txt)
+              err('GCP (puntos de control)', s.get('gcp_errors'))
+              err('GPS de las fotos', s.get('gps_errors'))
+              a = ps.get('area'); g = ps.get('average_gsd') or (s.get('odm_processing_statistics') or {}).get('average_gsd')
+              r.append(f"- Área: {round(a / 10000, 2) if a else '—'} ha · GSD medio: {round(g, 2) if g else '—'} cm")
+          except Exception as e:
+              r.append(f'- No se pudo leer stats.json: {e}')
+          open('RESUMEN.md', 'w').write('\n'.join(r) + '\n')
+          print('\n'.join(r))
+          EOF
+          rm -f o4326.tif d4326.tif mds_color.tif rampa.txt *.aux.xml
+          ls -la
+      - name: Publicar resultados (Release)
+        env: { GH_TOKEN: "${{ github.token }}", NOMBRE: "${{ github.event.inputs.nombre }}" }
         run: |
-          mkdir -p salida
-          cp proyecto/odm_orthophoto/odm_orthophoto.tif salida/ortomosaico.tif 2>/dev/null || true
-          cp proyecto/odm_dem/dsm.tif salida/MDS.tif 2>/dev/null || true
-          cp proyecto/odm_dem/dtm.tif salida/MDT.tif 2>/dev/null || true
-          cp proyecto/odm_georeferencing/odm_georeferenced_model.laz salida/nube.laz 2>/dev/null || true
-          cp proyecto/odm_report/report.pdf salida/informe_odm.pdf 2>/dev/null || true
-          ls -la salida
+          cd salida
+          for f in *; do s=$(stat -c %s "$f"); if [ $s -gt 2000000000 ]; then echo "$f pasa de 2 GB: queda solo en artefactos"; mv "$f" ../; fi; done
+          gh release create "odm-${{ github.run_number }}" * --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Fotogrametría: $NOMBRE (${{ github.run_number }})" --notes-file RESUMEN.md --prerelease
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: resultados-fotogrametria, path: salida, retention-days: 30 }

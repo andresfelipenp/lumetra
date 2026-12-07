@@ -20,6 +20,7 @@ import * as CB from './views-carbon.js';
 import * as OF from './views-office.js';
 import * as INV from './views-inv.js';
 import * as TM from './views-team.js';
+import * as DR from './views-drone.js';
 import * as CV from './views-civil.js'; // civil
 
 const routes = [
@@ -52,6 +53,8 @@ const routes = [
   [/^#\/p\/([^/]+)\/ensayos$/, (m) => AG.trialsView({ pid: m[1] })], [/^#\/p\/([^/]+)\/ensayo\/([^/]+)$/, (m) => AG.trialDetail({ pid: m[1], rid: m[2] })],
   [/^#\/p\/([^/]+)\/informe$/, (m) => AG.reportView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/historial$/, (m) => CM.historyView({ pid: m[1] })], [/^#\/p\/([^/]+)\/comparar\/([^/]+)$/, (m) => CM.mapCompare({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/dron$/, (m) => DR.droneHome({ pid: m[1] })], [/^#\/p\/([^/]+)\/dron\/([^/]+)$/, (m) => DR.droneFlight({ pid: m[1], fid: m[2] })],
+  [/^#\/compartido$/, () => { const p = list('project').find((x) => x.id === kv.get('lastProject'))?.id || list('project')[0]?.id; location.replace(p ? `#/p/${p}/dron` : '#/proyectos'); return { title: 'Compartido', html: '' }; }],
   [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
   [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
@@ -318,7 +321,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/dron|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });

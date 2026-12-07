@@ -146,7 +146,7 @@ export function projectBlocks(pid) {
     { n: 4, t: 'Satélite y drones', col: 'b4', items: [
       [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/historial`, '🗓️', 'Comparar fechas e historial'],
       [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'], [`${P_}/capas`, '🧫', 'Capas suelo/EC → zonas'],
-      [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
+      [`${P_}/dron`, '📸', 'Fotos de dron y cámara', c('flight')], [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
       [`${P_}/l/scan`, '☁️', 'Nubes de puntos', c('scan')], ['#/visor', '🔭', 'Visor 3D'] ] },
     { n: 5, t: 'Análisis y entrega', col: 'b5', items: [
       [`${P_}/sig/mapa`, '🌐', 'SIG tipo ArcGIS', c('gislayer')], [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
