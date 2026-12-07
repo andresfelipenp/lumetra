@@ -34,6 +34,33 @@ export function regionGrow(vals, w, h, i, j, tol = 0.08) {
   return { mask, n, touchesEdge, seed: s };
 }
 
+/**
+ * Crecimiento de región con varias fechas (capas): entra el píxel cuya diferencia RMS con la semilla,
+ * en las fechas con dato, es ≤ tol (necesita dato en al menos la mitad de las fechas).
+ */
+export function regionGrowStack(layers, w, h, i, j, tol = 0.08) {
+  const seed = layers.map((v) => seedValue(v, w, h, i, j)), mask = new Uint8Array(w * h), dist = stackDist(layers, seed);
+  if (!seed.some(Number.isFinite)) return { mask, n: 0, touchesEdge: false, seed, dist };
+  const q = [j * w + i]; mask[q[0]] = 1; let n = 0, touchesEdge = false;
+  while (q.length) {
+    const k = q.pop(); n++;
+    const x = k % w, y = (k - x) / w;
+    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touchesEdge = true;
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const m = ny * w + nx; if (mask[m]) continue;
+      if (dist(m) <= tol) { mask[m] = 1; q.push(m); }
+    }
+  }
+  return { mask, n, touchesEdge, seed, dist };
+}
+
+/** Distancia RMS entre el píxel k y la semilla, en las fechas con dato (∞ si hay dato en menos de la mitad). */
+export function stackDist(layers, seed) {
+  const L = layers.length, need = Math.max(1, Math.ceil(seed.filter(Number.isFinite).length / 2));
+  return (k) => { let sum = 0, c = 0; for (let l = 0; l < L; l++) { const v = layers[l][k], q = seed[l]; if (Number.isFinite(v) && Number.isFinite(q)) { sum += (v - q) ** 2; c++; } } return c >= need ? Math.sqrt(sum / c) : Infinity; };
+}
+
 /** Rellena huecos: todo lo que no se alcanza desde el borde de la imagen sin cruzar la región pasa a la región. */
 export function fillHoles(mask, w, h) {
   const out = new Uint8Array(mask), seen = new Uint8Array(w * h), q = [];
@@ -142,11 +169,13 @@ export const ringArea = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i +
 export function detectBoundary(G, lat, lon, { tol = 0.08, simplify = 0.75, smooth = true } = {}) {
   const [[s, w], [n, e]] = G.bounds;
   const i = Math.min(G.w - 1, Math.max(0, Math.floor((lon - w) / (e - w) * G.w))), j = Math.min(G.h - 1, Math.max(0, Math.floor((n - lat) / (n - s) * G.h)));
+  // varias fechas (G.stack) separan lotes vecinos que hoy tienen el mismo NDVI pero se sembraron en otra época
+  const raw = G.stack?.length ? G.stack : [G.vals];
   // la mediana 3×3 quita el ruido de píxel a píxel dentro del cultivo sin correr los bordes
-  const r = regionGrow(smooth ? median3(G.vals, G.w, G.h) : G.vals, G.w, G.h, i, j, tol);
+  const r = regionGrowStack(smooth ? raw.map((v) => median3(v, G.w, G.h)) : raw, G.w, G.h, i, j, tol);
   if (smooth && r.n) { // la mediana redondea las esquinas: se devuelven los píxeles vecinos que por sí solos sí pasan
-    const add = [];
-    for (let k = 0; k < G.w * G.h; k++) { if (r.mask[k]) continue; const v = G.vals[k]; if (!Number.isFinite(v) || Math.abs(v - r.seed) > tol) continue; const x = k % G.w, y = (k - x) / G.w;
+    const d = stackDist(raw, r.seed), add = [];
+    for (let k = 0; k < G.w * G.h; k++) { if (r.mask[k] || !(d(k) <= tol)) continue; const x = k % G.w, y = (k - x) / G.w;
       if ((x > 0 && r.mask[k - 1]) || (x < G.w - 1 && r.mask[k + 1]) || (y > 0 && r.mask[k - G.w]) || (y < G.h - 1 && r.mask[k + G.w])) add.push(k); }
     add.forEach((k) => (r.mask[k] = 1)); r.n += add.length;
   }
@@ -165,7 +194,7 @@ export function detectBoundary(G, lat, lon, { tol = 0.08, simplify = 0.75, smoot
   const ring = simplifyRing(traceOutline(m, G.w, G.h), simplify);
   if (ring.length < 3) throw new Error('No se pudo trazar el borde.');
   const pts = ring.map(([x, y]) => [+(n - y / G.h * (n - s)).toFixed(7), +(w + x / G.w * (e - w)).toFixed(7)]);
-  return { pts, areaPx: area, touchesEdge: r.touchesEdge, seed: r.seed, mask: m };
+  return { pts, areaPx: area, touchesEdge: r.touchesEdge, seed: r.seed.length === 1 ? r.seed[0] : r.seed, mask: m, dates: raw.length };
 }
 
 /** Filtro de mediana 3×3 (ignora NaN; un píxel sin dato rodeado de datos recibe la mediana de los vecinos). */
@@ -190,4 +219,16 @@ export function asciiMap(G, mask, step = 1) {
 export function boxAround(lat, lon, half = 600) {
   const dLat = half / 110574, dLon = half / (111320 * Math.cos(lat * Math.PI / 180));
   return [{ lat: lat - dLat, lon: lon - dLon }, { lat: lat - dLat, lon: lon + dLon }, { lat: lat + dLat, lon: lon + dLon }, { lat: lat + dLat, lon: lon - dLon }];
+}
+
+/**
+ * Pide el NDVI alrededor del punto en 3 ventanas de 40 días (últimos 120 días) con la función satData de cloud.js.
+ * Devuelve la malla de la fecha más reciente con .stack (las fechas que salieron) y .dates (texto).
+ */
+export async function fetchStack(satData, lat, lon, { half = 600, windows = 3, days = 40 } = {}) {
+  const box = boxAround(lat, lon, half), now = Date.now();
+  const res = await Promise.all(Array.from({ length: windows }, (_, k) => satData(box, { index: 'NDVI', from: new Date(now - (k + 1) * days * 864e5).toISOString(), to: new Date(now - k * days * 864e5).toISOString() }).catch((e) => ({ error: e }))));
+  const ok = res.filter((g) => g && !g.error && g.vals?.some(Number.isFinite));
+  if (!ok.length) throw res.find((g) => g?.error)?.error || new Error('No hay imagen Sentinel-2 despejada en los últimos 120 días.');
+  return { ...ok[0], stack: ok.map((g) => g.vals), dates: ok.map((g) => g.date).filter(Boolean) };
 }

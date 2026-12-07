@@ -22,8 +22,15 @@ const res = await p.evaluate(async () => {
     for (const k of ['NDRE', 'NDMI', 'EVI', 'MSAVI', 'NDWI', 'BSI']) { try { const gi = await C.satData(pts, { index: k, from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' }); const vi = [...gi.vals].filter(Number.isFinite); out[k] = vi.length ? (vi.reduce((a, b) => a + b, 0) / vi.length).toFixed(3) : 'sin píxeles'; } catch (e) { out[k] = 'ERROR ' + e.message; } }
   } catch (e) { out.errMapa = e.message; }
   try { // borde automático desde un punto dentro del lote
-    const B = await import('./js/boundary.js'); const G = await C.satData(B.boxAround(2.9895, -75.303, 600), { index: 'NDVI', from: new Date(Date.now() - 60 * 864e5).toISOString(), to: new Date().toISOString() });
-    const r = B.detectBoundary(G, 2.9895, -75.303); console.log('MAPA NDVI (O = lote detectado, cada 2 px):\n' + B.asciiMap(G, r.mask, 2)); for (const tol of [0.05, 0.12]) { try { const q = B.detectBoundary(G, 2.9895, -75.303, { tol }); out['borde_' + tol] = q.areaPx * (G.resM ** 2) / 1e4; } catch (e) { out['borde_' + tol] = e.message; } } out.borde = { vertices: r.pts.length, pixeles: r.areaPx, ha: r.areaPx * (G.resM ** 2) / 1e4, ndviSemilla: r.seed, tocaBorde: r.touchesEdge, malla: `${G.w}x${G.h}` };
+    const B = await import('./js/boundary.js'); const G = await B.fetchStack(C.satData, 2.9895, -75.303);
+    const r = B.detectBoundary(G, 2.9895, -75.303); out.mapaBorde = B.asciiMap(G, r.mask, 2).split('\n'); out.mapaNdvi = B.asciiMap(G, null, 2).split('\n');
+    for (const tol of [0.05, 0.12]) { try { const q = B.detectBoundary(G, 2.9895, -75.303, { tol }); out['borde_' + tol] = q.areaPx * (G.resM ** 2) / 1e4; } catch (e) { out['borde_' + tol] = e.message; } }
+    try { const q = B.detectBoundary({ ...G, stack: null }, 2.9895, -75.303); out.borde_1fecha = q.areaPx * (G.resM ** 2) / 1e4; } catch (e) { out.borde_1fecha = e.message; }
+    out.borde = { vertices: r.pts.length, pixeles: r.areaPx, ha: r.areaPx * (G.resM ** 2) / 1e4, fechas: G.dates, tocaBorde: r.touchesEdge, malla: `${G.w}x${G.h}` };
+    // pivote central (Kansas, EE. UU.): círculos de riego como referencia de lote conocido
+    const K = await B.fetchStack(C.satData, 37.9466, -100.7905); const kr = B.detectBoundary(K, 37.9466, -100.7905);
+    const perim = kr.pts.reduce((a, p, i) => { const q = kr.pts[(i + 1) % kr.pts.length]; return a + Math.hypot((q[0] - p[0]) * 110574, (q[1] - p[1]) * 111320 * Math.cos(37.95 * Math.PI / 180)); }, 0), areaM = kr.areaPx * K.resM ** 2;
+    out.pivote = { ha: areaM / 1e4, compacidad: 4 * Math.PI * areaM / perim ** 2, vertices: kr.pts.length, fechas: K.dates }; out.mapaPivote = B.asciiMap(K, kr.mask, 2).split('\n');
   } catch (e) { out.errBorde = e.message; }
   try { const im = await C.ndviImage(pts); const img = document.createElement('img'); img.src = URL.createObjectURL(im.blob); img.style = 'width:360px;image-rendering:pixelated;position:fixed;top:0;left:0;z-index:99999;background:#fff'; img.id = 'ndvi'; document.body.append(img); await img.decode(); out.imagen = { fecha: im.date, bytes: im.blob.size }; } catch (e) { out.errImagen = e.message; }
   return out;

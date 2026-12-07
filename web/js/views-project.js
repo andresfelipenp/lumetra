@@ -526,14 +526,14 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
       // Detección automática del borde (tipo OneSoil): NDVI de Sentinel-2 de los últimos 60 días alrededor del punto tocado
       async function autoBoundary(lat, lon) {
         const st = root.querySelector('[data-area]'); autoBusy = true;
-        st.innerHTML = '⏳ Descargando la imagen Sentinel-2 más despejada de los últimos 60 días alrededor del punto (10–40 s)…';
+        st.innerHTML = '⏳ Descargando 3 imágenes Sentinel-2 de los últimos 120 días alrededor del punto (10–60 s)…';
         try {
-          const B = await import('./boundary.js'), box = B.boxAround(lat, lon, 600);
-          const G = await satData(box, { index: 'NDVI', from: new Date(Date.now() - 60 * 864e5).toISOString(), to: new Date().toISOString() });
+          const B = await import('./boundary.js');
+          const G = await B.fetchStack(satData, lat, lon);
           const r = B.detectBoundary(G, lat, lon, { tol: +root.querySelector('[data-autotol]').value });
           if (pts.length >= 3 && !(await confirmBox('¿Reemplazar el borde dibujado por el detectado?', 'Reemplazar'))) { st.innerHTML = areaTxt(); return; }
           pts = r.pts; drawing = false; draw(); map.fitBounds(L.latLngBounds(pts).pad(0.3));
-          st.innerHTML = `${areaTxt()}<br>🪄 Borde detectado con NDVI ${fmt(r.seed, 2)} de Sentinel-2${G.date ? ' del ' + dateStr(G.date) : ''} (píxel de 10 m: el borde puede correrse ±10 m). ${r.touchesEdge ? '<b>La zona llega al límite de la imagen (1,2 km): el lote puede ser más grande; revísalo.</b> ' : ''}Ajusta con «Dibujar tocando» o «Deshacer» y luego <b>Guardar lote</b>. Si tomó lotes vecinos, usa sensibilidad «Estricta»; si quedó corto, «Amplia».`;
+          st.innerHTML = `${areaTxt()}<br>🪄 Borde detectado con el NDVI de Sentinel-2 en ${r.dates} fecha${r.dates === 1 ? '' : 's'}${G.dates?.length ? ' (' + G.dates.map((d) => dateStr(d)).join(', ') + ')' : ''}. Píxel de 10 m: el borde puede correrse ±10 m. ${r.touchesEdge ? '<b>La zona llega al límite de la imagen (1,2 km): el lote puede ser más grande; revísalo.</b> ' : ''}Ajusta con «Dibujar tocando» o «Deshacer» y luego <b>Guardar lote</b>. Si tomó lotes vecinos, usa sensibilidad «Estricta»; si quedó corto, «Amplia».`;
         } catch (e) { st.innerHTML = `<span class="red">⚠️ No se pudo detectar el borde: ${esc(e.message)}</span>`; }
         finally { autoBusy = false; }
       }

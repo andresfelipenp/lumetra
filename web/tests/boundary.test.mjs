@@ -80,3 +80,13 @@ test('con ruido de ±0,1 por píxel la mediana mantiene el lote completo', () =>
   const d = detectBoundary(G, (h - 20.5) * 1e-4, 25.5e-4, { tol: 0.12 });
   assert.ok(d.areaPx > 600 * 0.95 && d.areaPx < 600 * 1.05, String(d.areaPx));
 });
+
+test('dos lotes pegados con el mismo NDVI hoy se separan con la fecha anterior', () => {
+  const w = 40, h = 20, hoy = new Float32Array(w * h).fill(0.3), antes = new Float32Array(w * h).fill(0.3);
+  for (let y = 4; y < 16; y++) for (let x = 4; x < 36; x++) { hoy[y * w + x] = 0.8; antes[y * w + x] = x < 20 ? 0.7 : 0.25; } // el de la derecha se sembró después
+  const G = { w, h, vals: hoy, bounds: [[0, 0], [h * 1e-4, w * 1e-4]] };
+  const solo = detectBoundary(G, (h - 9.5) * 1e-4, 10.5e-4);
+  assert.equal(solo.areaPx, 32 * 12); // con una sola fecha se unen
+  const dos = detectBoundary({ ...G, stack: [hoy, antes] }, (h - 9.5) * 1e-4, 10.5e-4);
+  assert.equal(dos.areaPx, 16 * 12); assert.equal(dos.dates, 2);
+});
