@@ -46,6 +46,8 @@ export async function satLot({ pid, lid }) {
   const tab = kv.get('satTab') || 'img';
   const zms = zoneMaps(lid);
   const idxOpts = Object.entries(SAT_INDEX).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+  // zonas débiles/de manejo: solo índices donde «más alto = mejor cultivo» (NDWI y BSI se leen al revés)
+  const idxOptsV = Object.entries(SAT_INDEX).filter(([, v]) => !v.inv).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
   return {
     title: '🛰️ ' + (lot.name || 'Lote'), back: `#/p/${pid}/sat`,
     html: `<div class="map tall" data-map></div><div class="legend" data-leg></div><p class="muted" data-info>Toca el mapa para ver el valor del píxel.</p>
@@ -58,11 +60,11 @@ export async function satLot({ pid, lid }) {
 </section>
 <section data-p="deb" ${tab === 'deb' ? '' : 'hidden'}>
  <p class="muted">Busca las zonas que salen por debajo del resto del lote en varias fechas despejadas (no en una sola, que puede ser una nube mal filtrada). Una zona que se repite merece visita: drenaje, compactación, plagas, fallas de riego o de fertilización.</p>
- <div class="toolbar"><select data-didx>${idxOpts}</select><select data-dn><option value="4">últimas 4 fechas</option><option value="6" selected>últimas 6 fechas</option><option value="8">últimas 8 fechas</option></select><button class="btn primary" data-deb>Calcular zonas débiles</button></div><div data-debout></div>
+ <div class="toolbar"><select data-didx>${idxOptsV}</select><select data-dn><option value="4">últimas 4 fechas</option><option value="6" selected>últimas 6 fechas</option><option value="8">últimas 8 fechas</option></select><button class="btn primary" data-deb>Calcular zonas débiles</button></div><div data-debout></div>
 </section>
 <section data-p="zon" ${tab === 'zon' ? '' : 'hidden'}>
  <p class="muted">Zonas de productividad estables: percentil del índice por píxel en todas las pasadas despejadas de varios años, suavizado 3×3 y dividido en terciles (baja, media, alta). En cultivos perennes (café, cacao, frutales) usa la mediana; en anuales, el percentil 90 (pico de vigor de cada ciclo).</p>
- <div class="toolbar"><select data-zidx>${idxOpts}</select><select data-zy><option value="1">1 año</option><option value="2">2 años</option><option value="3" selected>3 años</option><option value="5">5 años</option></select><select data-zp><option value="0.5">Mediana</option><option value="0.9">Percentil 90 (pico)</option></select><button class="btn primary" data-zrun>Calcular zonas</button></div>
+ <div class="toolbar"><select data-zidx>${idxOptsV}</select><select data-zy><option value="1">1 año</option><option value="2">2 años</option><option value="3" selected>3 años</option><option value="5">5 años</option></select><select data-zp><option value="0.5">Mediana</option><option value="0.9">Percentil 90 (pico)</option></select><button class="btn primary" data-zrun>Calcular zonas</button></div>
  <div data-zout></div>
  <h3>Mapas de zonas guardados</h3><div class="list" data-zlist>${zms.map((z) => `<a class="item" data-zm="${z.id}"><b>${esc(z.label)}</b><small>${z.source} · ${dateStr(z.createdAt)} · ${JSON.parse(z.zonesJSON).map((x) => `${ZONE_NAMES[x.z]} ${fmt(x.ha, 2)} ha`).join(' · ')}</small></a>`).join('') || empty('Aún no hay mapas de zonas. Calcula uno arriba o créalo desde el mapa de rendimiento.')}</div>
 </section>
@@ -92,7 +94,7 @@ export async function satLot({ pid, lid }) {
         overlay?.remove(); overlay = L.imageOverlay(gridImage(g, color), g.bounds, { opacity: 0.85 }).addTo(map); overlay.getElement().style.imageRendering = 'pixelated';
         $('[data-leg]').innerHTML = legend || ''; cur = valsForClick ? { g, vals: valsForClick, fmtV } : null;
       };
-      const vegLegend = (lo, hi, name) => `<span>${fmt(lo, 2)}</span><i style="background:linear-gradient(90deg,${[0, 0.3, 0.5, 0.7, 1].map((f) => `rgb(${vegRamp(f)})`).join(',')})"></i><span>${fmt(hi, 2)} ${esc(name)}</span>`;
+      const vegLegend = (lo, hi, name, inv) => `<span>${fmt(lo, 2)}</span><i style="background:linear-gradient(90deg,${[0, 0.3, 0.5, 0.7, 1].map((f) => `rgb(${vegRamp(inv ? 1 - f : f)})`).join(',')})"></i><span>${fmt(hi, 2)} ${esc(name)}</span>`;
       const zoneLegend = () => ZONE_NAMES.map((n, i) => `<span><i class="sw" style="background:rgb(${ZONE_COLORS[i]})"></i>${n}</span>`).join(' ');
       map.on('click', (e) => {
         if (!cur) return; const v = at(cur.g, cur.vals, e.latlng.lat, e.latlng.lng);
@@ -127,7 +129,7 @@ export async function satLot({ pid, lid }) {
           const g = await getDate(idx, d), v = [...g.vals].filter(Number.isFinite).sort((a, b) => a - b);
           if (!v.length) throw new Error('Esa fecha no tiene píxeles despejados sobre el lote.');
           const st = $('[data-stretch]').checked, lo = st ? quantile(v, 0.02) : I.lo, hi = st ? quantile(v, 0.98) : I.hi;
-          show(g, (k) => (Number.isFinite(g.vals[k]) ? vegRamp((g.vals[k] - lo) / ((hi - lo) || 1)) : null), vegLegend(lo, hi, I.name), g.vals, (x) => `${I.name} ${fmt(x, 3)}`);
+          show(g, (k) => { if (!Number.isFinite(g.vals[k])) return null; const f = (g.vals[k] - lo) / ((hi - lo) || 1); return vegRamp(I.inv ? 1 - f : f); }, vegLegend(lo, hi, I.name, I.inv), g.vals, (x) => `${I.name} ${fmt(x, 3)}`);
           $('[data-info]').innerHTML = `${I.name} · ${dateStr(d)} · media ${fmt(v.reduce((a, b) => a + b, 0) / v.length, 3)} · ${fmt0(v.length)} píxeles de ${fmt0(g.resM)} m. Toca el mapa para ver un valor o dejar una nota.`;
         } catch (e) { $('[data-info]').innerHTML = `<span class="red">${esc(e.message)}</span>`; }
       }

@@ -19,8 +19,12 @@ const res = await p.evaluate(async () => {
     const s = (await C.satSeries(pts, 'NDVI', 120)).filter((x) => x.validPct >= 60).at(-1);
     const d = s.date.slice(0, 10); const g = await C.satData(pts, { index: 'NDVI', from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' });
     const v = [...g.vals].filter(Number.isFinite); out.mapa = { fecha: d, w: g.w, h: g.h, pixeles: v.length, media: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v) };
-    for (const k of ['NDRE', 'NDMI', 'EVI']) { try { const gi = await C.satData(pts, { index: k, from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' }); const vi = [...gi.vals].filter(Number.isFinite); out[k] = vi.length ? (vi.reduce((a, b) => a + b, 0) / vi.length).toFixed(3) : 'sin píxeles'; } catch (e) { out[k] = 'ERROR ' + e.message; } }
+    for (const k of ['NDRE', 'NDMI', 'EVI', 'MSAVI', 'NDWI', 'BSI']) { try { const gi = await C.satData(pts, { index: k, from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' }); const vi = [...gi.vals].filter(Number.isFinite); out[k] = vi.length ? (vi.reduce((a, b) => a + b, 0) / vi.length).toFixed(3) : 'sin píxeles'; } catch (e) { out[k] = 'ERROR ' + e.message; } }
   } catch (e) { out.errMapa = e.message; }
+  try { // borde automático desde un punto dentro del lote
+    const B = await import('./js/boundary.js'); const G = await C.satData(B.boxAround(2.9895, -75.303, 600), { index: 'NDVI', from: new Date(Date.now() - 60 * 864e5).toISOString(), to: new Date().toISOString() });
+    const r = B.detectBoundary(G, 2.9895, -75.303); out.borde = { vertices: r.pts.length, pixeles: r.areaPx, ha: r.areaPx * (G.resM ** 2) / 1e4, ndviSemilla: r.seed, tocaBorde: r.touchesEdge, malla: `${G.w}x${G.h}` };
+  } catch (e) { out.errBorde = e.message; }
   try { const im = await C.ndviImage(pts); const img = document.createElement('img'); img.src = URL.createObjectURL(im.blob); img.style = 'width:360px;image-rendering:pixelated;position:fixed;top:0;left:0;z-index:99999;background:#fff'; img.id = 'ndvi'; document.body.append(img); await img.decode(); out.imagen = { fecha: im.date, bytes: im.blob.size }; } catch (e) { out.errImagen = e.message; }
   return out;
 });
@@ -49,9 +53,25 @@ ui.fechas = await p.locator('[data-d]').count();
 await p.screenshot({ path: 'satelite.png', fullPage: true });
 await p.selectOption('[data-idx]', 'NDMI');
 try { await p.waitForFunction(() => /NDMI.*media/.test(document.querySelector('[data-info]')?.textContent || ''), null, { timeout: 90000 }); ui.ndmi = await p.textContent('[data-info]'); } catch { ui.ndmi = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')); }
+for (const k of ['MSAVI', 'NDWI', 'BSI']) {
+  await p.selectOption('[data-idx]', k);
+  try { await p.waitForFunction((k) => new RegExp('media').test(document.querySelector('[data-info]')?.textContent || '') && (document.querySelector('[data-info]')?.textContent || '').includes(k === 'BSI' ? 'BSI' : k), k, { timeout: 90000 }); ui[k] = await p.textContent('[data-info]'); } catch { ui[k] = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')); }
+}
+await p.screenshot({ path: 'satelite-bsi.png', fullPage: true });
+// borde automático en la interfaz: botón 🪄, tocar el centro del mapa, aceptar el reemplazo
+await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/lote/${ids.lid}`); await p.waitForTimeout(3000);
+await p.click('[data-auto]'); const bx = await p.locator('[data-map]').boundingBox();
+await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2);
+try {
+  await p.waitForFunction(() => /Reemplazar|Borde detectado|No se pudo/.test(document.body.textContent), null, { timeout: 90000 });
+  const btn = p.getByRole('button', { name: 'Reemplazar' }); if (await btn.count()) await btn.first().click();
+  await p.waitForFunction(() => /Borde detectado|No se pudo/.test(document.querySelector('[data-area]')?.textContent || ''), null, { timeout: 30000 });
+  const t = await p.textContent('[data-area]'); ui.bordeAuto = /Borde detectado/.test(t) ? t.slice(0, 220) : 'FALLA: ' + t;
+} catch { ui.bordeAuto = 'FALLA: ' + (await p.textContent('[data-area]').catch(() => '')); }
+await p.screenshot({ path: 'borde-auto.png', fullPage: true });
 console.log('INTERFAZ', JSON.stringify(ui, null, 1));
 const uiFalla = Object.values(ui).some((v) => String(v).startsWith('FALLA')) || !ui.overlay || !ui.fechas;
 console.log('Red:\n' + [...new Set(net)].slice(0, 40).join('\n'));
 await b.close(); srv.close();
-if (res.errSerie || res.errMapa || res.errImagen || !res.mapa?.pixeles || uiFalla) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
+if (res.errSerie || res.errMapa || res.errImagen || res.errBorde || !res.mapa?.pixeles || uiFalla || ['MSAVI', 'NDWI', 'BSI'].some((k) => String(res[k]).startsWith('ERROR') || res[k] === 'sin píxeles')) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
 console.log('✓ NDVI real OK');

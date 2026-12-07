@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['web/js/sat-free.js', 'web/js/cloud.js', 'pruebas/sat/**', '.github/workflows/probar-satelite.yml']
+    paths: ['web/js/sat-free.js', 'web/js/cloud.js', 'web/js/boundary.js', 'web/js/views-sat.js', 'pruebas/sat/**', '.github/workflows/probar-satelite.yml']
 jobs:
   probar:
     runs-on: ubuntu-latest
