@@ -9,6 +9,7 @@ import * as FV from './views-field.js';
 import * as SV from './views-sat.js';
 import * as ST from './views-stones.js';
 import * as SO from './views-soil.js';
+import * as MV from './views-map.js';
 
 const routes = [
   [/^#\/?$/, home],
@@ -33,6 +34,8 @@ const routes = [
   [/^#\/p\/([^/]+)\/rendimiento$/, (m) => FV.yieldView({ pid: m[1] })],
   [/^#\/monitor$/, () => FV.monitorView({})], [/^#\/monitor\/(\w+)$/, (m) => FV.monitorView({ code: m[1] })],
   [/^#\/p\/([^/]+)\/vuelo$/, (m) => T.flightTool({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
+  [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
   [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
   [/^#\/visor$/, () => T.viewerView({})], [/^#\/visor\/([^/]+)$/, (m) => T.viewerView({ id: m[1] })],
@@ -52,7 +55,7 @@ async function render() {
     if (typeof cleanup === 'function') { try { cleanup(); } catch {} } cleanup = null;
     // contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
     const main = freshMain();
-    $('#title').textContent = view.title || APP.name;
+    $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
     $('#back').hidden = !view.back; $('#back').href = view.back || '#/';
     document.body.classList.toggle('fullview', !!view.full);
     main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
@@ -61,6 +64,24 @@ async function render() {
     updateSyncBadge();
   } catch (e) { console.error(e); $('#main').innerHTML = `<div class="panel"><p class="red">Error: ${esc(e.message)}</p></div>`; }
   finally { rendering = false; if (pendingRender) { pendingRender = false; render(); } }
+}
+
+// ---------- funciones que solo existen en la app nativa ----------
+const NATIVE = {
+  arbol: ['📱', 'Medir árbol con LiDAR', 'Mide DAP y altura con el sensor LiDAR del iPhone.', (pid) => card(`#/p/${pid}/l/tree`, '🌳', 'Registrar el árbol a mano', 'DAP con cinta y altura con el clinómetro')],
+  acopio: ['⛰️', 'Volumen de acopio con LiDAR', 'Escanea el montón con el LiDAR y calcula el volumen.', (pid) => card(`#/p/${pid}/l/stockpile`, '⛰️', 'Calcular el acopio a mano', 'Cono o prisma con radio y altura')],
+  seccion: ['🌊', 'Sección de surco / canal con LiDAR', 'Levanta el perfil del canal con el LiDAR.', (pid) => card(`#/p/${pid}/l/section`, '🌊', 'Registrar la sección a mano', 'Tirante, pendiente y n de Manning')],
+  escaner: ['🧊', 'Escáner 3D (malla PLY)', 'Escanea el entorno con el LiDAR y guarda la malla.', (pid) => card(`#/p/${pid}/l/scan`, '☁️', 'Ver o importar un PLY', 'Del escáner de la app, Polycam o Scaniverse')],
+  ia: ['🤖', 'Diagnóstico de enfermedades con IA', 'Reconoce la enfermedad en la foto con modelos Core ML.', (pid) => (pid ? card(`#/p/${pid}/l/crop`, '🌱', 'Registrar sanidad a mano', 'Foto con índices RGB, incidencia y severidad') : '')],
+  faceid: ['🔒', 'Bloqueo con Face ID', 'Protege la app con Face ID o el código del iPhone.', () => ''],
+};
+async function nativeOnly(key, pid) {
+  const [ic, t, what, alt] = NATIVE[key] || ['📱', 'Función de la app nativa', '', () => ''];
+  const a = alt(pid);
+  return {
+    title: t, back: pid ? `#/p/${pid}` : '#/perfil',
+    html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>No disponible en la versión web</h3><p>${esc(what)}</p><p class="muted">Esta función solo funciona en la app nativa <b>Lumetra LiDAR</b> del iPhone, porque Safari y Chrome no dejan que una página use el sensor LiDAR, Face ID ni modelos Core ML. En la app la encuentras en el mismo sitio.</p></div>${a ? `<h2>Mientras tanto, en la web</h2><div class="cards">${a}</div>` : ''}`,
+  };
 }
 
 // ---------- bienvenida / ingreso ----------
@@ -93,11 +114,10 @@ async function home() {
   const projects = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   const msg = kv.get('globalMsg'); const u = session.user;
   return {
-    title: APP.name,
+    title: 'Proyectos',
     html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
 <div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
-<div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>
-<h2>Herramientas rápidas</h2><div class="cards grid2">${card('#/t/clino', '📐', 'Clinómetro')}${card('#/t/co2', '🌳', 'Biomasa y CO₂')}${card('#/visor', '🛰️', 'Visor de nubes')}${card('#/t/vuelo', '🚁', 'Vuelo')}${card('#/t/canal', '🌊', 'Canal')}${card('#/t', '🧰', 'Todas')}</div>`,
+<div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>`,
     mount(root) {
       on(root, '[data-new]', 'click', () => { const p = defaults('project'); p._new = true; P.editDialog('project', p, (r) => (location.hash = `#/p/${r.id}`)); });
       on(root, '[data-sync]', 'click', doSync);
@@ -117,6 +137,7 @@ ${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresa
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
 <div class="cards">
 ${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
+${card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
@@ -200,6 +221,8 @@ async function aboutView() {
 }
 
 // ---------- arranque ----------
+// Dentro de la app nativa (WKWebView) la web se abre con ?embed=1: sin pestañas propias ni service worker.
+const EMBED = new URLSearchParams(location.search).has('embed');
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
@@ -213,6 +236,7 @@ function updateSyncBadge() {
 async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admin.config(); kv.set('globalMsg', c.mensaje_global || ''); } catch {} }
 
 async function start() {
+  if (EMBED) document.body.classList.add('embed');
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
@@ -226,7 +250,7 @@ async function start() {
   // splash
   setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
   if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
+  if (!EMBED && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });
   }).catch(() => {});
 }

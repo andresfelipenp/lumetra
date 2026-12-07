@@ -43,23 +43,35 @@ export function clinometerDialog(onResult) {
   });
 }
 
-// ---------- índice de herramientas ----------
+// ---------- índice de herramientas (mismo orden y nombres que la app nativa) ----------
+export const TOOL_GROUPS = [
+  ['Medir', [
+    ['#/t/clino', '📐', 'Clinómetro', 'Altura de árboles con la cámara y el sensor de inclinación'],
+    ['#/t/medir', '📏', 'Medir distancia y área en el mapa', 'Toca puntos sobre el mapa satelital'],
+    ['#/t/coords', '🧭', 'Coordenadas EPSG 9377', 'WGS84 → MAGNA-SIRGAS Origen-Nacional'],
+  ]],
+  ['Árboles y cultivo', [
+    ['#/t/co2', '🌳', 'Biomasa y CO₂', 'Chave 2014 o ecuación propia, con fustes múltiples'],
+    ['#/t/densidad', '🌱', 'Densidad de siembra', 'Plantas por hectárea en cuadro o tresbolillo'],
+    ['#/t/rgb', '🍃', 'Índices RGB de una foto', 'Cobertura, ExG, VARI y GLI'],
+    ['#/t/muestra', '🎯', 'Tamaño de muestra', 'Población finita, nivel de confianza y error'],
+  ]],
+  ['Agua y aplicación', [
+    ['#/t/etc', '☔', 'Requerimiento de riego (ETc)', 'FAO-56: ETc, lámina bruta, volumen y caudal'],
+    ['#/t/riego', '💧', 'Riego por goteo', 'Lámina, tiempo de riego y caudal del sistema'],
+    ['#/t/canal', '🌊', 'Canal trapezoidal (Manning)', 'Caudal, velocidad, Froude y tirante normal'],
+    ['#/t/calib', '🧴', 'Calibración de aspersora', 'Volumen por hectárea y producto por tanque'],
+  ]],
+  ['Drones y nubes de puntos', [
+    ['#/t/vuelo', '🚁', 'Planificación de vuelo', 'LiDAR L2, GSD fotogrametría, aspersión tipo Agras'],
+    ['#/visor', '🛰️', 'Visor de nubes de puntos', 'LAS 1.0–1.4 y PLY · color por altura, clase, RGB o intensidad'],
+  ]],
+];
 export async function toolsHome() {
   return {
     title: 'Herramientas',
-    html: `<div class="cards">
-${card('#/monitor', '📡', 'Monitor en vivo del tractor', 'Ve en el mapa, en tiempo real, el celular que va en el tractor')}
-${card('#/t/clino', '📐', 'Clinómetro', 'Altura de árboles con la cámara y el sensor de inclinación')}
-${card('#/t/co2', '🌳', 'Calculadora de biomasa y CO₂', 'Chave 2014 o ecuación propia, con fustes múltiples')}
-${card('#/t/vuelo', '🚁', 'Planificación de vuelo', 'LiDAR L2, GSD fotogrametría, aspersión tipo Agras')}
-${card('#/visor', '🛰️', 'Visor de nubes de puntos', 'LAS 1.0–1.4 y PLY · color por altura, clase, RGB o intensidad')}
-${card('#/t/canal', '🌊', 'Canal trapezoidal (Manning)', 'Caudal, velocidad, Froude y tirante normal')}
-${card('#/t/riego', '💧', 'Riego por goteo', 'Lámina, tiempo de riego y caudal del sistema')}
-${card('#/t/calib', '🧴', 'Calibración de aspersora', 'Volumen por hectárea y producto por tanque')}
-${card('#/t/rgb', '🍃', 'Índices RGB de una foto', 'Cobertura, ExG, VARI y GLI')}
-${card('#/t/muestra', '🎯', 'Tamaño de muestra', 'Población finita, nivel de confianza y error')}
-${card('#/t/coords', '🧭', 'Coordenadas EPSG 9377', 'WGS84 → MAGNA-SIRGAS Origen-Nacional')}
-</div>`,
+    html: `<p class="muted">Calculadoras que no necesitan proyecto. Lo que se guarda (árboles, lotes, recorridos…) está dentro de cada proyecto.</p>
+${TOOL_GROUPS.map(([g, items]) => `<h2>${g}</h2><div class="cards">${items.map(([h, i, t, s]) => card(h, i, t, s)).join('')}</div>`).join('')}`,
   };
 }
 
@@ -159,6 +171,36 @@ export async function dripTool() {
       live(root, (v) => {
         const etc = v.et0 * v.kc * v.kr, bruta = etc / (v.ef / 100), lPlanta = bruta * v.dp * v.dh, t = lPlanta / (v.ng * v.qg), plantas = v.area * 1e4 / (v.dp * v.dh), Qs = plantas * v.ng * v.qg / 3600;
         root.querySelector('[data-r]').innerHTML = `<div class="kpis">${kpi('ETc localizada', fmt(etc, 2) + ' mm/día', 'ET₀·Kc·Kr')}${kpi('Lámina bruta', fmt(bruta, 2) + ' mm/día')}${kpi('Agua por planta', fmt(lPlanta, 1) + ' L/día')}${kpi('Tiempo de riego', `${Math.floor(t)} h ${Math.round((t % 1) * 60)} min`, 'por día')}${kpi('Plantas', fmt0(plantas))}${kpi('Caudal del sistema', fmt(Qs, 2) + ' L/s', 'si riega todo a la vez')}${kpi('Volumen diario', fmt(lPlanta * plantas / 1000, 1) + ' m³')}</div><p class="muted">FAO-56 y Keller (riego localizado). Kr ≈ fracción de suelo sombreada (máx. 1).</p>`;
+      });
+    },
+  };
+}
+
+// ---------- requerimiento de riego (ETc), igual que la app nativa ----------
+export async function etcTool() {
+  const { CROPS } = await import('./core.js');
+  return {
+    title: 'Requerimiento de riego', back: '#/t',
+    html: `<div class="panel grid3"><label class="fld"><span>Cultivo</span><select data-crop>${CROPS.map((c) => `<option value="${c.kc}">${esc(c.name)} (Kc ${c.kc})</option>`).join('')}</select></label>${numIn('et0', 'ET₀', 4, 'mm/día')}${numIn('kc', 'Kc', CROPS[0].kc)}${numIn('rain', 'Lluvia', 0, 'mm/día')}${numIn('ef', 'Eficiencia del sistema', 0.9)}${numIn('area', 'Área', 1, 'ha')}${numIn('h', 'Horas de riego por día', 8, 'h')}</div><div class="panel result" data-r></div>`,
+    mount(root) {
+      root.querySelector('[data-crop]').addEventListener('change', (e) => { root.querySelector('[data-k=kc]').value = e.target.value; root.dispatchEvent(new Event('input')); });
+      live(root, (v) => {
+        const etc = v.et0 * v.kc, net = Math.max(0, etc - 0.8 * v.rain), gross = v.ef > 0 ? net / v.ef : 0, vol = gross * v.area * 10;
+        root.querySelector('[data-r]').innerHTML = `<div class="kpis">${kpi('ETc = Kc·ET₀', fmt(etc, 2) + ' mm/día')}${kpi('Lámina neta', fmt(net, 2) + ' mm/día')}${kpi('Lámina bruta', fmt(gross, 2) + ' mm/día')}${kpi('Volumen diario', fmt(vol, 1) + ' m³/día')}${kpi('Caudal requerido', fmt(v.h > 0 ? vol * 1000 / (v.h * 3600) : 0, 2) + ' L/s')}</div><p class="muted">1 mm sobre 1 ha = 10 m³. Lluvia efectiva ≈ 80 % de la lluvia diaria. Kc referencial FAO-56 (Allen et al., 1998); ajústalo por etapa.</p>`;
+      });
+    },
+  };
+}
+
+// ---------- densidad de siembra, igual que la app nativa ----------
+export async function densityTool() {
+  return {
+    title: 'Densidad de siembra', back: '#/t',
+    html: `<div class="panel grid3">${numIn('row', 'Distancia entre surcos', 8, 'm')}${numIn('pl', 'Distancia entre plantas', 8, 'm')}${numIn('area', 'Área', 1, 'ha')}<label class="fld"><span>Arreglo</span><select data-k="tri"><option value="0">Cuadro / rectángulo</option><option value="1">Tresbolillo (triángulo)</option></select></label></div><div class="panel result" data-r></div>`,
+    mount(root) {
+      live(root, (v) => {
+        const tri = v.tri === '1', ha = tri ? (v.pl > 0 ? 1e4 / (0.866025 * v.pl * v.pl) : 0) : (v.row * v.pl > 0 ? 1e4 / (v.row * v.pl) : 0);
+        root.querySelector('[data-r]').innerHTML = `<div class="kpis">${kpi('Plantas por hectárea', fmt0(ha))}${kpi('Plantas en el área', fmt0(ha * v.area))}</div><p class="muted">${tri ? 'Tresbolillo: 10 000 / (0,866·d²); usa solo la distancia entre plantas.' : 'Cuadro: 10 000 / (surcos × plantas).'}</p>`;
       });
     },
   };

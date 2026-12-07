@@ -137,3 +137,17 @@ ol, ul { padding-left: 1.3rem; } li { margin: .25rem 0; }
 .tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: left; padding: .35rem .3rem; border-bottom: 1px solid var(--line); }
 .chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; } .chip { font: inherit; font-size: .85rem; background: var(--card); color: var(--txt, inherit); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .7rem; cursor: pointer; } .chip.on { background: var(--acc2); color: #fff; } .chip small { opacity: .7; }
 .legend span .sw { margin-left: .3rem; }
+
+/* funciones solo de la app nativa */
+.badge.app { background: #2c3e33; color: var(--mut); font-weight: 600; white-space: nowrap; }
+.nativeonly { text-align: center; padding: 1.4rem 1rem; }
+.nativeonly .big { font-size: 3rem; }
+.mapfab { position: fixed; right: 1rem; bottom: calc(4.6rem + var(--safe-b)); z-index: 500; }
+@media (min-width: 900px) { .mapfab { bottom: 1.2rem; } }
+/* dentro de la app nativa (WKWebView): sin barra superior ni pestañas propias */
+body.embed header.top, body.embed .nav, body.embed #splash { display: none !important; }
+body.embed .map.full { height: 100vh; }
+body.embed main { padding-bottom: calc(1.5rem + var(--safe-b)); padding-top: .8rem; }
+body.embed.fullview main { padding: 0; }
+@media (min-width: 900px) { body.embed main, body.embed.fullview main { margin-left: auto; } }
+body.embed .mapfab { bottom: calc(1.2rem + var(--safe-b)); }

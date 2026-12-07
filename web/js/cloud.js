@@ -57,7 +57,10 @@ function store(r) {
   if (!r?.access_token || !r?.user?.id) throw new Error('Respuesta de sesión incompleta.');
   kv.set('sb', { access: r.access_token, refresh: r.refresh_token, exp: Date.now() + ((r.expires_in || 3600) - 60) * 1000, uid: r.user.id });
   const u = { id: r.user.id, email: r.user.email || '', name: r.user.user_metadata?.name || '' };
-  kv.set('user', u); return u;
+  kv.set('user', u);
+  // dentro de la app nativa: devolverle la sesión renovada (Supabase invalida el refresh token anterior)
+  try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'session', access: r.access_token, refresh: r.refresh_token, expiresIn: r.expires_in || 3600, uid: r.user.id }); } catch {}
+  return u;
 }
 
 export async function token() {

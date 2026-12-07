@@ -66,61 +66,69 @@ struct ProjectDetailView: View {
     }
 
     private var co2t: Double { trees.reduce(0) { $0 + $1.co2Kg } / 1000 }
+    private var pendingHere: Int {
+        trees.filter { !$0.synced }.count + crops.filter { !$0.synced }.count + piles.filter { !$0.synced }.count
+            + sections.filter { !$0.synced }.count + lots.filter { !$0.synced }.count + (project.synced ? 0 : 1)
+    }
+
+    /// Herramienta de la versión web abierta dentro de la app (misma ruta que en la web).
+    private func web(_ path: String, _ title: String, _ sub: String, _ icon: String) -> some View {
+        webAbs("#/p/\(project.id.uuidString)/\(path)", title, sub, icon)
+    }
+    private func webAbs(_ route: String, _ title: String, _ sub: String, _ icon: String) -> some View {
+        NavigationLink { WebModuleScreen(route: route, fallbackTitle: title) } label: { MenuRow(title: title, sub: sub, icon: icon) }
+    }
 
     var body: some View {
         List {
             Section {
                 HStack {
-                    Stat(title: "Lotes", value: "\(lots.count)", sub: String(format: "%.2f ha", lots.reduce(0) { $0 + $1.areaHa }))
+                    Stat(title: "Área", value: String(format: "%.2f ha", lots.reduce(0) { $0 + $1.areaHa }), sub: "\(lots.count) lotes")
                     Stat(title: "Árboles", value: "\(trees.count)", sub: String(format: "%.2f t CO₂", co2t))
-                    Stat(title: "Monitoreos", value: "\(crops.count)", sub: "\(crops.filter { $0.severity >= 3 }.count) alertas")
+                    Stat(title: "Alertas", value: "\(crops.filter { $0.severity >= 3 }.count)", sub: "\(crops.count) monitoreos")
+                    Stat(title: "Nube", value: pendingHere == 0 ? "✓" : "\(pendingHere)", sub: pendingHere == 0 ? "respaldado" : "sin respaldar")
                 }
             }
 
-            Section("Campo") {
-                NavigationLink { LotsMapView(project: project) } label: { Label("Lotes y mapa", systemImage: "map") }
-                NavigationLink { CropHealthView(project: project) } label: { Label("Cultivo y sanidad (foto + índices)", systemImage: "leaf") }
+            Section("1 · Lotes y mapa") {
+                NavigationLink { LotsMapView(project: project) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
+                web("mapa", "Mapa del proyecto", "Lotes, árboles, GCP, suelos y medición", "🧭")
             }
 
-            Section("Tesis y análisis de nubes de puntos") {
-                NavigationLink { AdvisorView(project: project) } label: { Label("Consejos", systemImage: "lightbulb") }
-                NavigationLink { FieldProtocolView(project: project) } label: { Label("Protocolo de campo (inventario, muestra, GCP)", systemImage: "list.clipboard") }
-                NavigationLink { FlightPlannerView(project: project) } label: { Label("Planificación de vuelo (LiDAR, foto, aspersión)", systemImage: "airplane") }
-                NavigationLink { ResultsImportView(project: project) } label: { Label("Importar resultados del análisis", systemImage: "square.and.arrow.down") }
-                NavigationLink { PointCloudViewer() } label: { Label("Visor de nubes (LAS/PLY)", systemImage: "cube.transparent.fill") }
-                NavigationLink { MeasureMapView() } label: { Label("Medir distancia y área en el mapa", systemImage: "ruler") }
-                ExportButton(make: { GISExport.shapefilePoints(trees: trees, name: project.name) }) { Label("Exportar Shapefile de árboles (ArcGIS, QGIS)", systemImage: "square.and.arrow.up") }
-                ExportButton(make: { GISExport.shapefileLots(lots: lots, name: project.name) }) { Label("Exportar Shapefile de lotes", systemImage: "square.and.arrow.up") }
-                ExportButton(single: { GISExport.kml(lots: lots, trees: trees, name: project.name) }) { Label("Exportar KML (Google Earth)", systemImage: "square.and.arrow.up") }
+            Section("2 · Medir en campo") {
+                NavigationLink { TreeListView(project: project) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
+                NavigationLink { TreeMeasureView(project: project) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
+                NavigationLink { StockpileView(project: project) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
+                NavigationLink { SectionView(project: project) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
+                NavigationLink { Scanner3DView(project: project) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
+                NavigationLink { CropHealthView(project: project) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
+                web("l/soil", "Muestras de suelo", "Resultados de laboratorio por lote", "🧪")
+                web("l/gcp", "Puntos de control (GCP)", "Control y validación con GNSS", "📍")
             }
 
-            Section("Herramientas LiDAR") {
-                NavigationLink { TreeMeasureView(project: project) } label: { Label("Medir árbol (DAP, altura, CO₂)", systemImage: "tree") }
-                NavigationLink { StockpileView(project: project) } label: { Label("Volumen de acopio", systemImage: "cone") }
-                NavigationLink { SectionView(project: project) } label: { Label("Sección de surco / canal", systemImage: "water.waves") }
-                NavigationLink { Scanner3DView(project: project) } label: { Label("Escáner 3D (malla PLY)", systemImage: "cube.transparent") }
+            Section("3 · Maquinaria y cosecha") {
+                web("recorridos", "Recorridos del tractor", "Cobertura y traslapes", "🚜")
+                webAbs("#/monitor", "Monitor en vivo", "Sigue en el mapa el celular que va en el tractor", "📡")
+                web("l/harvest", "Pesajes de cosecha", "Pesajes con GPS", "⚖️")
+                web("rendimiento", "Mapa de rendimiento", "IDW, zonas de manejo y validación cruzada", "🌽")
+                web("l/activity", "Labores y costos", "Aplicaciones, mano de obra y costos", "🧑‍🌾")
             }
 
-            if !trees.isEmpty {
-                Section {
-                    ForEach(trees) { t in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(t.code.isEmpty ? t.species : t.code).bold()
-                                Text(String(format: "DAP %.1f cm · H %.1f m", t.dbhCm, t.heightM)).font(.caption)
-                            }
-                            Spacer()
-                            Text(String(format: "%.0f kg CO₂", t.co2Kg)).monospacedDigit()
-                        }
-                        .swipeActions { Button(role: .destructive) { t.removed = true; t.touch() } label: { Label("Eliminar", systemImage: "trash") } }
-                    }
-                } header: {
-                    HStack {
-                        Text("Árboles")
-                        Spacer()
-                        ExportButton(single: { CSVExport.trees(trees, project: project.name) }) { Label("CSV", systemImage: "square.and.arrow.up") }
-                    }
-                }
+            Section("4 · Satélite y drones") {
+                web("sat", "Satélite, zonas y dosis variable", "Índices por fecha, zonas, prescripción y muestreo", "🛰️")
+                web("piedras", "Inspección térmica con dron", "Piedras, paneles, fugas de riego y animales", "🌡️")
+                NavigationLink { FlightPlannerView(project: project) } label: { MenuRow(title: "Planificación de vuelo", sub: "L2, fotogrametría, aspersión y KML", icon: "🚁") }
+                NavigationLink { PointCloudViewer() } label: { MenuRow(title: "Nubes de puntos", sub: "\(scans.count) archivos · visor LAS/PLY", icon: "☁️") }
+            }
+
+            Section {
+                NavigationLink { AdvisorView(project: project) } label: { MenuRow(title: "Consejos", sub: "Reglas de la app + análisis en R", icon: "💡") }
+                web("modelos", "Estadística y modelos", "DAP–copa, altura, carbono por lote, validación", "📈")
+                NavigationLink { FieldProtocolView(project: project) } label: { MenuRow(title: "Protocolo de campo (tesis)", sub: "Inventario, muestreo, repetición, GCP y exportación", icon: "📋") }
+                NavigationLink { ResultsImportView(project: project) } label: { MenuRow(title: "Importar resultados", sub: "arboles_app.csv y consejos.csv del análisis", icon: "📥") }
+                NavigationLink { GISExportView(project: project, trees: trees, lots: lots, crops: crops) } label: { MenuRow(title: "Exportar a SIG", sub: "Shapefile, KML, GeoJSON y CSV", icon: "🗂️") }
+            } header: { Text("5 · Análisis y entrega") } footer: {
+                Text("Las herramientas de los bloques 3 y 4 y algunas de los bloques 1, 2 y 5 son las mismas de la versión web, abiertas dentro de la app. Funcionan sin señal; lo que se mide en el teléfono se cruza con ellas al sincronizar.")
             }
 
             if !crops.isEmpty {
@@ -263,5 +271,73 @@ enum CSVExport {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("campo_\(project.replacingOccurrences(of: " ", with: "_")).geojson")
         try? data.write(to: url)
         return url
+    }
+}
+
+// MARK: - Árboles del proyecto (misma ubicación que en la web: bloque 2)
+
+struct TreeListView: View {
+    let project: Project
+    @Query private var trees: [TreeRecord]
+
+    init(project: Project) {
+        self.project = project
+        let pid = project.id
+        _trees = Query(filter: #Predicate<TreeRecord> { $0.projectID == pid && !$0.removed }, sort: \.createdAt, order: .reverse)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                NavigationLink { TreeMeasureView(project: project) } label: { Label("Medir árbol con LiDAR", systemImage: "tree") }
+            } footer: {
+                Text(String(format: "%d árboles · %.2f t CO₂", trees.count, trees.reduce(0) { $0 + $1.co2Kg } / 1000))
+            }
+            if trees.isEmpty {
+                ContentUnavailableView("Sin árboles", systemImage: "tree", description: Text("Mide el primero con el LiDAR o impórtalos desde el análisis."))
+            }
+            ForEach(trees) { t in
+                NavigationLink { FieldMeasureView(tree: t) } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(t.code.isEmpty ? t.species : t.code).bold()
+                            Text(String(format: "DAP %.1f cm · H %.1f m", t.dbhCm, t.heightM)).font(.caption)
+                        }
+                        Spacer()
+                        Text(String(format: "%.0f kg CO₂", t.co2Kg)).monospacedDigit()
+                    }
+                }
+                .swipeActions { Button(role: .destructive) { t.removed = true; t.touch() } label: { Label("Eliminar", systemImage: "trash") } }
+            }
+        }
+        .navigationTitle("Árboles y carbono")
+        .toolbar {
+            ExportButton(single: { CSVExport.trees(trees, project: project.name) }) { Label("CSV", systemImage: "square.and.arrow.up") }
+        }
+    }
+}
+
+// MARK: - Exportar a SIG (bloque 5)
+
+struct GISExportView: View {
+    let project: Project
+    let trees: [TreeRecord]
+    let lots: [Lot]
+    let crops: [CropObservation]
+
+    var body: some View {
+        List {
+            Section {
+                ExportButton(make: { GISExport.shapefilePoints(trees: trees, name: project.name) }) { Label("Shapefile de árboles (ArcGIS, QGIS)", systemImage: "square.and.arrow.up") }
+                ExportButton(make: { GISExport.shapefileLots(lots: lots, name: project.name) }) { Label("Shapefile de lotes", systemImage: "square.and.arrow.up") }
+                ExportButton(single: { GISExport.kml(lots: lots, trees: trees, name: project.name) }) { Label("KML (Google Earth)", systemImage: "square.and.arrow.up") }
+                ExportButton(single: { CSVExport.geojson(lots: lots, trees: trees, crops: crops, project: project.name) }) { Label("GeoJSON (lotes, árboles y monitoreos)", systemImage: "square.and.arrow.up") }
+                ExportButton(single: { CSVExport.trees(trees, project: project.name) }) { Label("CSV de árboles", systemImage: "square.and.arrow.up") }
+                ExportButton(single: { CSVExport.crops(crops, project: project.name) }) { Label("CSV de monitoreos", systemImage: "square.and.arrow.up") }
+            } footer: {
+                Text("Coordenadas WGS84 (EPSG 4326). Recorridos, pesajes, zonas y prescripciones se exportan desde su propia pantalla.")
+            }
+        }
+        .navigationTitle("Exportar a SIG")
     }
 }

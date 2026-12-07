@@ -171,8 +171,8 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             ProjectsView().tabItem { Label("Proyectos", systemImage: "folder") }
-            CalculatorsView().tabItem { Label("Calculadoras", systemImage: "function") }
-            SyncView().tabItem { Label("Nube", systemImage: "icloud") }
+            NavigationStack { WebModuleScreen(route: "#/mapa", fallbackTitle: "Mapa") }.tabItem { Label("Mapa", systemImage: "map") }
+            CalculatorsView().tabItem { Label("Herramientas", systemImage: "wrench.and.screwdriver") }
             SettingsView().tabItem { Label("Perfil", systemImage: "person.crop.circle") }
         }
         .safeAreaInset(edge: .top) {

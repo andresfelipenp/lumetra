@@ -300,6 +300,15 @@ struct LotDetailView: View {
 
             WeatherSection(lot: lot)
 
+            Section("Suelo y satélite") {
+                NavigationLink { WebModuleScreen(route: "#/p/\(project.id.uuidString)/suelo/\(lot.id.uuidString)", fallbackTitle: "Suelo del lote") } label: {
+                    MenuRow(title: "Suelo del lote (SoilGrids)", sub: "Textura, agua útil y carbono 0–30 cm", icon: "🟫")
+                }
+                NavigationLink { WebModuleScreen(route: "#/p/\(project.id.uuidString)/sat/\(lot.id.uuidString)", fallbackTitle: "Satélite del lote") } label: {
+                    MenuRow(title: "Satélite, zonas y dosis variable", sub: "Índices por fecha, zonas y prescripción", icon: "🛰️")
+                }
+            }
+
             Section {
                 ForEach(activities) { a in
                     VStack(alignment: .leading) {
