@@ -48,7 +48,7 @@ const routes = [
   [/^#\/p\/([^/]+)\/informe$/, (m) => AG.reportView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/historial$/, (m) => CM.historyView({ pid: m[1] })], [/^#\/p\/([^/]+)\/comparar\/([^/]+)$/, (m) => CM.mapCompare({ pid: m[1], lid: m[2] })],
   [/^#\/p\/([^/]+)\/dron$/, (m) => DR.droneHome({ pid: m[1] })], [/^#\/p\/([^/]+)\/dron\/([^/]+)$/, (m) => DR.droneFlight({ pid: m[1], fid: m[2] })],
-  [/^#\/compartido$/, () => { const p = kv.get('lastProject') || list('project')[0]?.id; location.replace(p ? `#/p/${p}/dron` : '#/proyectos'); return { title: 'Compartido', html: '' }; }],
+  [/^#\/compartido$/, () => { const p = list('project').find((x) => x.id === kv.get('lastProject'))?.id || list('project')[0]?.id; location.replace(p ? `#/p/${p}/dron` : '#/proyectos'); return { title: 'Compartido', html: '' }; }],
   [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
   [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],

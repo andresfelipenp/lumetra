@@ -29,7 +29,12 @@ export async function takeShared() {
     return files;
   } catch { return []; }
 }
-window.lumetraDroneFiles = (files) => { session.incoming = files; location.hash = `#/p/${kv.get('lastProject')}/dron`; };
+window.lumetraDroneFiles = (files) => {
+  session.incoming = [...files];
+  const ps = list('project'), pid = ps.find((p) => p.id === kv.get('lastProject'))?.id || ps.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0]?.id;
+  if (pid) { const to = `#/p/${pid}/dron`; if (location.hash === to) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = to; }
+  else { toast('Crea o elige un proyecto: las fotos compartidas se importan al abrir «Fotos de dron».', 6000); location.hash = '#/proyectos'; }
+};
 
 const time = (t) => (t ? new Date(t).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : 'sin hora');
 const dur = (s) => (s ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : '—');
