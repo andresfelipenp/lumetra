@@ -153,7 +153,7 @@ export async function satLot({ pid, lid }) {
       on(root, '[data-savedate]', 'click', async () => {
         if (!curDate) return toast('Busca las fechas despejadas y elige una.');
         const idx = $('[data-idx]').value, I = SAT_INDEX[idx], g = await getDate(idx, curDate);
-        const sm = smooth(g, g.vals), cls = classify(g, sm);
+        const sm = smooth(g, g.vals), { cls } = classify(g, sm);
         await saveZoneMap(pid, lid, g, g.vals, cls, { source: 'satélite', index: idx, label: `${I.name} ${dateStr(curDate)}`, lo: I.lo, hi: I.hi, unit: '' });
         toast('Mapa guardado: compáralo en «Comparar mapas»');
       });

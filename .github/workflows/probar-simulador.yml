@@ -37,7 +37,7 @@ jobs:
       - name: Instalar Playwright
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
       - name: "Bajar fotos reales de prueba (PlantVillage, hojas de papa, tomate y maíz)"
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -58,6 +58,9 @@ jobs:
           set +e
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/web web | tee out-web.txt; a=${PIPESTATUS[0]}
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/app app | tee out-app.txt; b=${PIPESTATUS[0]}
+          # el mismo recorrido en WebKit (motor de Safari y de la app del iPhone), llenando formularios
+          MOTOR=webkit LLENAR=1 node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/webkit-app app | tee out-webkit-app.txt; b=$((b+PIPESTATUS[0]))
+          MOTOR=webkit node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-webkit app | tee out-fotos-webkit.txt; b=$((b+PIPESTATUS[0]))
           node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos web | tee out-datos.txt; c=${PIPESTATUS[0]}
           # la misma prueba con datos reales contra la web PUBLICADA (lo que abre el iPhone)
           node pruebas/web/datos-reales.mjs https://andresfelipenp.github.io/lumetra/ out/datos-publicada web | tee out-datos-publicada.txt; d=${PIPESTATUS[0]}

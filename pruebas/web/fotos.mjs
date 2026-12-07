@@ -4,7 +4,9 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const { chromium, webkit, devices } = createRequire(import.meta.url)('playwright');
+// MOTOR=webkit: el mismo motor de Safari y de la app nativa del iPhone (WKWebView)
+const MOTOR = process.env.MOTOR === 'webkit' ? webkit : chromium;
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
 const FOTOS = process.argv[3] || 'fotos';
@@ -16,7 +18,7 @@ const hojas = todas.filter((f) => /___/.test(path.basename(f)));
 const unaHoja = hojas[0] || todas[0];
 if (!unaHoja) { console.log('Sin fotos de prueba'); process.exit(1); }
 
-const browser = await chromium.launch();
+const browser = await MOTOR.launch();
 const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], locale: 'es-CO', timezoneId: 'America/Bogota',
   geolocation: { latitude: 2.9895, longitude: -75.303 }, permissions: ['geolocation'], serviceWorkers: 'block' });
 if (MODE === 'app') await ctx.addInitScript(() => { window.webkit = { messageHandlers: { lumetra: { postMessage: () => {} } } }; });
@@ -126,6 +128,8 @@ fs.writeFileSync(path.join(OUT, 'fotos.json'), JSON.stringify(res, null, 1));
 for (const [nombre, f, quiere] of [['IA: hoja en foto de cámara 4032 px', grande, /\d+\s*%/], ['IA: foto de noche de un camino (debe rechazarla)', noche, /no apta/i]]) {
   try {
     await ir('#/'); await ir(`#/p/${pid}/ia`);
+    const cult = /^Corn/.test(path.basename(unaHoja)) ? 'maiz' : /^Potato/.test(path.basename(unaHoja)) ? 'papa' : /^Tomato/.test(path.basename(unaHoja)) ? 'tomate' : '';
+    const sl = await page.$('#main select'); if (sl && cult) await sl.selectOption(cult).catch(() => {});
     const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
     await cam.setInputFiles(f);
     await page.waitForFunction(() => /\d+\s*%|no apta/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });

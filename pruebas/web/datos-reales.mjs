@@ -4,14 +4,16 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const { chromium, webkit, devices } = createRequire(import.meta.url)('playwright');
+// MOTOR=webkit: el mismo motor de Safari y de la app nativa del iPhone (WKWebView)
+const MOTOR = process.env.MOTOR === 'webkit' ? webkit : chromium;
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
 const OUT = process.argv[3] || 'resultados-datos';
 const MODE = process.argv[4] || 'web';
 fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await MOTOR.launch();
 const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], locale: 'es-CO', timezoneId: 'America/Bogota',
   geolocation: { latitude: 2.9273, longitude: -75.2819 }, permissions: ['geolocation'], serviceWorkers: 'block' });
 if (MODE === 'app') await ctx.addInitScript(() => { window.webkit = { messageHandlers: { lumetra: { postMessage: () => {} } } }; });
@@ -42,7 +44,7 @@ async function verificar(nombre, hash, { tocar = [], dentro = '#main', bueno, es
     if (bueno.test(t) && !/cargando|procesando|generando|consultando|descargando|buscando/i.test(t)) break;
     await page.waitForTimeout(1500);
   }
-  if (despues && bueno.test(t)) { await despues(); t = await leer(); }
+  if (despues && bueno.test(t)) { await despues(); t = (await leer()) || t; }
   const ok = bueno.test(t) && !/^(error|no se pudo)/im.test(t);
   const malo = (t.match(MALO) || [])[0];
   const externas = red.slice(red0).filter((r) => !/arcgisonline|openstreetmap|opentopomap/.test(r.host));
@@ -107,7 +109,7 @@ await verificar('Satélite: mapa del índice en una fecha', null, { tocar: ['#ma
   } });
 // NDVI contrastado (estiramiento de colores) sobre la misma fecha
 const nMapas = () => page.evaluate(async () => (await import('./js/core.js')).list('zonemap').length).catch(() => -1);
-console.log(`      mapas guardados del lote: ${await nMapas()}`);
+{ const n = await nMapas(); resultados.push({ nombre: 'Satélite: guardar 2 fechas como mapa', ok: n >= 2, aviso: n >= 2 ? '' : `solo ${n} mapas guardados`, segundos: 0, extracto: '', red: [], errores: [] }); console.log(`${n >= 2 ? 'OK   ' : 'FALLA'} Satélite: guardar 2 fechas como mapa → ${n} mapas`); }
 await verificar('Satélite: NDVI contrastado', null, { tocar: ['[data-stretch]'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 90000, limpiar: true });
 await verificar('Satélite: color real', null, { tocar: ['[data-tc]'], dentro: '[data-leg]', bueno: /Color real/i, espera: 90000, limpiar: true });
 await verificar('Satélite: comparar dos fechas', null, { tocar: ['[data-cmp]'], dentro: '[data-cmpout]', bueno: /\d,\d/, espera: 150000, limpiar: true });
