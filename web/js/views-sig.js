@@ -64,7 +64,7 @@ export function newRec(pid, name, type, extra = {}) {
   const r = Object.assign(defaults('gislayer', pid), { name, type, geom: 'none', file: '', fileRev: 0, crs: 4326, count: 0, fields: [], style: {}, labels: {}, visible: true, opacity: type === 'raster' ? 0.85 : 1, order: Date.now() / 1e3, bbox: null, source: '' }, extra);
   return r;
 }
-async function storeVector(rec, features, fields) {
+export async function storeVector(rec, features, fields) {
   rec.fileRev = (rec.fileRev || 0) + 1; rec.file = `sig_${rec.id}_${rec.fileRev}.geojson`;
   const blob = new Blob([JSON.stringify(FM.FC(features))], { type: 'application/geo+json' });
   const fl = fields || FM.inferFields(features);

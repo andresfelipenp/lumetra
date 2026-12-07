@@ -126,7 +126,7 @@ export function projectBlocks(pid) {
       [`${P_}/lotes`, '🗺️', 'Lotes y grupos', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
       [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
-      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')], [`${P_}/gemelo`, '🏔️', 'Gemelo 3D: reservorio y quebradas', c('gemelo')],
+      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')], [`${P_}/gemelo`, '🏔️', 'Gemelo 3D: reservorio y quebradas', c('gemelo')], [`${P_}/entorno`, '☀️', 'Sol, viento y entorno del lote', c('entorno')],
       [`${P_}/calendario`, '📅', 'Calendario agrícola'] ] },
     { n: 2, t: 'Medir en campo', col: 'b2', items: [
       [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
@@ -171,7 +171,7 @@ export const lotTools = (pid, lid) => [
   [`#/p/${pid}/comparar/${lid}`, '🗺️', 'Comparar mapas'], [`#/p/${pid}/indices3/${lid}`, '🧪', 'NDVI · NDMI · NDRE'], [`#/p/${pid}/cambios/${lid}`, '🔀', 'Cambios en ha'], [`#/p/${pid}/resolucion/${lid}`, '🔍', 'Píxeles del lote'], [`#/p/${pid}/conteo/nuevo?lote=${lid}`, '🌴', 'Contar plantas'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Sanidad con foto'],
   [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
   [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
-  [`#/p/${pid}/balance/${lid}`, '💧', '¿Cuándo regar?'], [`#/p/${pid}/erosion/${lid}`, '⛰️', 'Erosión y curvas'], [`#/p/${pid}/gemelo/${lid}`, '🏔️', 'Gemelo 3D: agua y quebradas'], [`#/p/${pid}/costos/${lid}`, '💰', 'Costos del lote'], [`#/p/${pid}/eto/${lid}`, '☀️', 'ET₀ del lote'],
+  [`#/p/${pid}/balance/${lid}`, '💧', '¿Cuándo regar?'], [`#/p/${pid}/erosion/${lid}`, '⛰️', 'Erosión y curvas'], [`#/p/${pid}/gemelo/${lid}`, '🏔️', 'Gemelo 3D: agua y quebradas'], [`#/p/${pid}/entorno/${lid}`, '🌗', 'Sol, sombras, viento y entorno'], [`#/p/${pid}/costos/${lid}`, '💰', 'Costos del lote'], [`#/p/${pid}/eto/${lid}`, '☀️', 'ET₀ del lote'],
   [`#/p/${pid}/reporte/lote/${lid}`, '📄', 'Informe PDF del lote'], [`#/p/${pid}/tareas`, '✅', 'Tareas'],
 ];
 

@@ -69,7 +69,7 @@ async function demFromLayer(rec, G) {
 }
 
 /** Terreno del lote: memoria del teléfono primero; si no hay, se descarga y se guarda. */
-async function loadTerrain(l, radKm, src, { refresh = false } = {}) {
+export async function loadTerrain(l, radKm, src, { refresh = false } = {}) {
   const key = `gemelo_${l.id}_${radKm}_${src}`, meta = kv.get(key);
   if (meta && !refresh) {
     const b = await getFile(key + '.z').catch(() => null);

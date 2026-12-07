@@ -1,12 +1,12 @@
 name: Probar herramientas de los reels con red real
 # Telemetría con 18 fotos DJI reales, conteo de copas NEON y de palmas + censo con flecha, análisis de imagen,
 # georreferenciación, plan 3D, y satélite (3 índices, cambios, Esri) con red real, en un iPhone emulado
-# (Chromium y WebKit, web y app). Además, recorrido completo en WebKit. Resultados en la rama resultados/reels.
+# (Chromium y WebKit, web y app). Sol, sombras, viento y OpenStreetMap del lote con red real. Además, recorrido completo en WebKit. Resultados en la rama resultados/reels.
 on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['web/js/imagen.js', 'web/js/views-imagen.js', 'web/js/telemetria.js', 'web/js/teledet.js', 'web/js/views-teledet.js', 'pruebas/web/reels.mjs', '.github/workflows/probar-reels.yml']
+    paths: ['web/js/imagen.js', 'web/js/views-imagen.js', 'web/js/telemetria.js', 'web/js/teledet.js', 'web/js/views-teledet.js', 'pruebas/web/reels.mjs', 'web/js/solar.js', 'web/js/views-entorno.js', 'pruebas/web/entorno.mjs', '.github/workflows/probar-reels.yml']
 concurrency:
   group: probar-reels-${{ github.ref }}
   cancel-in-progress: true
@@ -50,6 +50,16 @@ jobs:
         env: { RED: '1', MOTOR: webkit }
         run: node pruebas/web/reels.mjs http://127.0.0.1:8080/ salida/webkit-web web /tmp/brighton 2>&1 | tee salida-webkit-web.txt; exit ${PIPESTATUS[0]}
         shell: bash
+      - name: Sol, sombras, viento y entorno con red real (Chromium web, WebKit app y web)
+        id: entorno
+        continue-on-error: true
+        env: { RED: '1' }
+        shell: bash
+        run: |
+          node pruebas/web/entorno.mjs http://127.0.0.1:8080/ salida/ent-chromium web > salida-ent-chromium.txt 2>&1; a=$?
+          MOTOR=webkit node pruebas/web/entorno.mjs http://127.0.0.1:8080/ salida/ent-webkit app > salida-ent-webkit.txt 2>&1; b=$?
+          MOTOR=webkit node pruebas/web/entorno.mjs http://127.0.0.1:8080/ salida/ent-webkit-web web > salida-ent-webkit-web.txt 2>&1; c=$?
+          grep -hE "^(OK|FALLA|ENTORNO|ANCHO)" salida-ent-*.txt; exit $((a + b + c))
       - name: Recorrido completo en WebKit (web y app)
         id: recorrido
         continue-on-error: true
@@ -68,17 +78,17 @@ jobs:
       - name: Resumen en anotaciones
         if: always()
         run: |
-          for f in salida-*.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLA|FALLO|REELS|Modo|ANCHO)' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
+          for f in salida-*.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLA|FALLO|REELS|ENTORNO|Modo|ANCHO)' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
       - name: Guardar resultados en la rama resultados/reels
         if: always()
         run: |
           D=$(mktemp -d); mkdir -p "$D/salida"; cp salida-*.txt "$D/" 2>/dev/null || true
-          for d in salida/*; do [ -d "$d" ] || continue; mkdir -p "$D/$d"; cp "$d"/resultado.json "$D/$d/" 2>/dev/null || true; cp -r "$d/capturas" "$D/$d/" 2>/dev/null || true; done
+          for d in salida/*; do [ -d "$d" ] || continue; mkdir -p "$D/$d"; cp "$d"/*.json "$D/$d/" 2>/dev/null || true; cp -r "$d/capturas" "$D/$d/" 2>/dev/null || true; done
           cd "$D" && git init -q && git checkout -q -b r
           git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
           echo "${{ github.sha }}" > commit.txt
           git add -A && git commit -qm "Resultados ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/reels
       - name: Resultado
-        if: steps.chromium.outcome == 'failure' || steps.webkit.outcome == 'failure' || steps.webkitweb.outcome == 'failure' || steps.recorrido.outcome == 'failure' || steps.sig.outcome == 'failure'
+        if: steps.chromium.outcome == 'failure' || steps.webkit.outcome == 'failure' || steps.webkitweb.outcome == 'failure' || steps.entorno.outcome == 'failure' || steps.recorrido.outcome == 'failure' || steps.sig.outcome == 'failure'
         run: exit 1
