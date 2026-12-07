@@ -184,8 +184,11 @@ export async function iaView({ pid } = {}) {
   return {
     title: '🤖 Diagnóstico con IA', back: pid ? `#/p/${pid}` : '#/t',
     html: cat.length ? `<p class="muted">Toma la foto de <b>una hoja</b> (o fruto) llenando el cuadro, de día y sin sombra fuerte. La app funciona sin señal una vez descargado el modelo.</p>
-<div class="frm"><label class="fld"><span>Cultivo</span><select data-crop>${cat.map((c) => `<option value="${c.clave}" ${c.clave === lastCrop ? 'selected' : ''}>${esc(c.cultivo)}</option>`).join('')}</select></label></div>
+<h3 class="sec">1. Elige el cultivo (${cat.length} disponibles)</h3>
+<div class="chips" data-chips>${cat.map((c) => `<button class="chip ${c.clave === lastCrop ? 'on' : ''}" data-cc="${c.clave}">${esc(c.cultivo)}</button>`).join('')}${pend.map((k) => `<button class="chip" disabled title="Aún sin modelo validado" style="opacity:.45">${esc(CROP_NAME[k])} · pronto</button>`).join('')}</div>
+<div class="frm" hidden><label class="fld"><span>Cultivo</span><select data-crop>${cat.map((c) => `<option value="${c.clave}" ${c.clave === lastCrop ? 'selected' : ''}>${esc(c.cultivo)}</option>`).join('')}</select></label></div>
 <div data-meta></div>
+<h3 class="sec">2. Toma o sube la foto de una hoja o fruto</h3>
 ${cameraButtons()}
 <div data-out></div>
 <details class="panel"><summary>¿Qué tan confiable es?</summary><p class="muted">Cada modelo es una red MobileNetV2 entrenada con fotos públicas (BRACOL, RoCoLe, PlantVillage, PlantDoc, MangoLeafBD, bancos de cacao, banano y arroz de Mendeley Data) y con tus fotos confirmadas en campo. La <b>exactitud en prueba</b> se mide con fotos que el modelo no vio; la <b>exactitud en campo</b>, con fotos tomadas en finca, que es la cifra realista. Es una ayuda para priorizar, no reemplaza la confirmación de un agrónomo ni el análisis de laboratorio. Marca «Confirmado en campo» y tus fotos entran al reentrenamiento mensual.</p>${pend.length ? `<p class="muted">Sin modelo todavía (no hay fotos públicas accesibles; se entrena con tus fotos confirmadas): ${pend.map((k) => CROP_NAME[k]).join(', ')}.</p>` : ''}</details>`
@@ -205,6 +208,7 @@ ${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<
         getModel(m.clave).catch(() => {}); // se descarga de una vez para usarlo sin señal
       };
       sel.addEventListener('change', showMeta); showMeta();
+      on(root, '[data-cc]', 'click', (e, b) => { sel.value = b.dataset.cc; root.querySelectorAll('[data-cc]').forEach((x) => x.classList.toggle('on', x === b)); showMeta(); out.innerHTML = ''; });
       let gps = null; getGPS(20000).then((g) => (gps = g)).catch(() => {});
       root.addEventListener('lumetra-photo', async (ev) => {
         const file = ev.detail; const m = meta(); out.innerHTML = '<p class="muted">Analizando la foto…</p>';
