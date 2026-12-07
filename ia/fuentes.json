@@ -118,12 +118,40 @@
           "uso": "campo"
         },
         {
+          "tipo": "hf",
+          "dataset": "Project-AgML/maize_disease_classification",
+          "nombre": "Maíz en campo (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/corn_leaf_disease_classification",
+          "nombre": "Hojas de maíz (Project-AgML)",
+          "uso": "train",
+          "campo_real": false,
+          "max_por_clase": 700
+        },
+        {
+          "tipo": "hf",
+          "dataset": "daiv05/corn-leaf-diseases-pests-and-deficiencies",
+          "nombre": "Maíz: enfermedades, plagas y deficiencias (daiv05)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
+        },
+        {
           "tipo": "propias",
           "nombre": "Fotos confirmadas en campo (Lumetra)",
           "uso": "train"
         }
       ],
       "reglas": [
+        [
+          "sana",
+          "(?<!un)healthy|sana|^health$"
+        ],
         [
           "sana",
           "(?<!un)healthy|sana"
@@ -139,6 +167,18 @@
         [
           "mancha_gris",
           "gray.?leaf.?spot|cercospora|mancha.?gris"
+        ],
+        [
+          "tizon_foliar",
+          "northern|nlb|turcicum"
+        ],
+        [
+          "mancha_gris",
+          "gls"
+        ],
+        [
+          "virus_rayado",
+          "streak|msv|mln|necrosis|lethal"
         ]
       ]
     },
@@ -170,6 +210,14 @@
           "filtro": "^Tomato",
           "nombre": "PlantDoc – prueba en campo",
           "uso": "campo"
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/tomato_leaf_disease",
+          "nombre": "Hojas de tomate (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
         },
         {
           "tipo": "propias",
@@ -248,6 +296,14 @@
           "filtro": "^Potato",
           "nombre": "PlantDoc – prueba en campo",
           "uso": "campo"
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/potato_leaf_disease_classification",
+          "nombre": "Hojas de papa (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
         },
         {
           "tipo": "propias",
@@ -474,6 +530,30 @@
           "campo_real": true
         },
         {
+          "tipo": "hf",
+          "dataset": "Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+          "nombre": "Dhan-Shomadhan: arroz en campo (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/rice_leaf_disease_classification",
+          "nombre": "Hojas de arroz (Project-AgML)",
+          "uso": "train",
+          "campo_real": false,
+          "max_por_clase": 700
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/rice_leaf_disease_classification_india",
+          "nombre": "Arroz de India (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
+        },
+        {
           "tipo": "propias",
           "nombre": "Fotos confirmadas en campo (Lumetra)",
           "uso": "train"
@@ -503,6 +583,18 @@
         [
           "hoja_blanca",
           "hoja blanca|tungro"
+        ],
+        [
+          "piricularia",
+          "^leaf blast|neck blast"
+        ],
+        [
+          "mancha_estrecha",
+          "narrow.?brown"
+        ],
+        [
+          "falso_carbon",
+          "false.?smut"
         ]
       ]
     },
@@ -707,6 +799,14 @@
           "nombre": "Sugarcane Leaf Dataset (2024, 11 clases)",
           "uso": "train",
           "campo_real": true
+        },
+        {
+          "tipo": "hf",
+          "dataset": "Project-AgML/sugarcane_leaf_disease_classification",
+          "nombre": "Hojas de caña (Project-AgML)",
+          "uso": "train",
+          "campo_real": true,
+          "max_por_clase": 700
         },
         {
           "tipo": "propias",

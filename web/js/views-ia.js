@@ -23,6 +23,7 @@ export const DIAG = {
     roya_comun: ['Roya común (Puccinia sorghi)', 'Enfermedad', 'Usa híbridos tolerantes. Aplica fungicida (triazol + estrobilurina) solo si aparece antes de la floración y en hojas de la mazorca hacia arriba.'],
     tizon_foliar: ['Tizón foliar (Exserohilum turcicum)', 'Enfermedad', 'Rota con leguminosa y maneja residuos. Fungicida si las lesiones avanzan a la hoja de la mazorca antes del llenado.'],
     mancha_gris: ['Mancha gris (Cercospora zeae-maydis)', 'Enfermedad', 'Se favorece con siembra continua de maíz y residuos en superficie. Rota cultivos y usa híbridos tolerantes.'],
+    virus_rayado: ['Virosis (rayado / necrosis letal)', 'Enfermedad', 'Saca plantas afectadas, controla chicharritas y trips vectores, usa semilla certificada y confírmalo con el ICA.'],
   },
   tomate: {
     sana: ['Sana', 'Ninguno', 'Sin síntomas. Monitorea dos veces por semana en lluvias.'],
@@ -66,6 +67,8 @@ export const DIAG = {
     anublo_bacteriano: ['Lesión bacteriana (Xanthomonas / Burkholderia glumae)', 'Enfermedad', 'Confirma en laboratorio (en Colombia es más común Burkholderia glumae en panícula). Semilla certificada, nitrógeno fraccionado y evita altas temperaturas nocturnas con excesos de N.'],
     anublo_vaina: ['Añublo de la vaina (Rhizoctonia solani)', 'Enfermedad', 'Densidad de siembra adecuada, nitrógeno fraccionado y fungicida si las lesiones suben por la vaina antes de la floración.'],
     hoja_blanca: ['Hoja blanca (virus RHBV)', 'Enfermedad', 'Lo transmite el sogata (Tagosodes orizicolus): variedad tolerante, siembras escalonadas y manejo del insecto vector.'],
+    mancha_estrecha: ['Mancha lineal / estrecha (Cercospora janseana)', 'Enfermedad', 'Variedades tolerantes (Fedearroz) y nutrición balanceada con potasio.'],
+    falso_carbon: ['Falso carbón (Ustilaginoidea virens)', 'Enfermedad', 'Evita exceso de nitrógeno, usa semilla limpia; confirma con Fedearroz antes de aplicar fungicida en embuchamiento.'],
   },
   mango: {
     sana: ['Sana', 'Ninguno', 'Sin síntomas. Vigila antracnosis y oídio desde la floración.'],
