@@ -120,8 +120,15 @@ async function iaFoto(f, cult) {
   return page.evaluate(() => { const e = document.querySelector('.diag h3') || document.querySelector('#main p.red'); const r = e.getBoundingClientRect();
     return { t: e.innerText.replace(/\s+/g, ' '), visible: r.top >= 0 && r.bottom <= innerHeight, ancho: document.documentElement.scrollWidth <= innerWidth + 2 }; });
 }
+// Si no hay ningún cultivo publicado (todos «en entrenamiento»), la pantalla debe decirlo y no ofrecer fotos.
+await ir('#/'); await ir(`#/p/${pid}/ia`);
+const publicados = await page.$$eval('[data-cc]', (bs) => bs.length).catch(() => 0);
+if (!publicados) {
+  const txt = await page.evaluate(() => document.querySelector('#main')?.innerText || '');
+  await reg('IA: sin cultivos publicados (todos en entrenamiento)', /entren/i.test(txt) && !/Error:/.test(txt), 'La pantalla avisa que los modelos se están entrenando; no hay diagnóstico que probar todavía.');
+}
 const iaRes = [];
-for (const f of hojasIA) {
+if (publicados) for (const f of hojasIA) {
   // probabilidades crudas del modelo (para saber si falla el filtro de color o el modelo)
   const probs = await page.evaluate(async ({ b64, c }) => { try { const ia = await import('./js/views-ia.js'); const cat = await ia.models(); const m = cat.find((x) => x.clave === c);
       const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob(); const bmp = await createImageBitmap(blob); const r = await ia.classify(c, bmp, m);
@@ -133,7 +140,7 @@ for (const f of hojasIA) {
 const otra = hojas.find((f) => ['papa', 'tomate', 'maiz'].includes(cultivoDe(f)));
 if (otra) { const c = cultivoDe(otra); await ir(`#/p/${pid}/ia`); const hay = await page.evaluate((c) => !!document.querySelector(`[data-cc="${c}"]`), c).catch(() => false);
   iaRes.push(`${c}: ${hay ? 'SE OFRECE sin llegar al 90 %' : 'en entrenamiento, no se ofrece'}`); }
-await reg('IA de enfermedades (hojas reales de cultivos publicados)', hojasIA.length > 0 && !iaRes.some((x) => /FALLA|no apta|NO a la vista|DESBORDA|SE OFRECE/.test(x)),
+if (publicados) await reg('IA de enfermedades (hojas reales de cultivos publicados)', hojasIA.length > 0 && !iaRes.some((x) => /FALLA|no apta|NO a la vista|DESBORDA|SE OFRECE/.test(x)),
   hojasIA.length ? iaRes.join(' || ') : 'no se pudieron bajar hojas de café/plátano (Hugging Face)');
 
 // La hoja en foto de cámara (4032 px) da resultado a la vista; la foto sintética de noche y las fotos reales de
@@ -142,7 +149,7 @@ const fijas = ['grava_andres.jpg', 'noche_andres.jpg'].map((n) => path.join(path
 const casos = [['IA: hoja en foto de cámara 4032 px', grande, /\d+\s*%|No seguro/i], ['IA: foto de noche sintética (debe rechazarla)', noche, /no apta/i],
   ...fijas.map((f) => [`IA: foto real de Andrés ${path.basename(f)} (debe rechazarla)`, f, /no apta/i])];
 const cultIA = hojasIA.length ? cultivoDe(unaHoja) : (await page.evaluate(() => document.querySelector('[data-cc]')?.dataset.cc).catch(() => '')) || '';
-for (const [nombre, f, quiere] of casos) {
+if (publicados) for (const [nombre, f, quiere] of casos) {
   try { const h = await iaFoto(f, cultIA); await reg(nombre, !h.sin && quiere.test(h.t) && h.visible && h.ancho, `${cultIA}: ${h.t}${h.visible ? '' : ' · el resultado NO queda a la vista'}${h.ancho ? '' : ' · la página DESBORDA'}`); }
   catch (e) { await reg(nombre, false, e.message.split('\n')[0]); }
 }
