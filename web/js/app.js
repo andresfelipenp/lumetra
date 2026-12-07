@@ -1,6 +1,6 @@
 // Lumetra web · arranque, navegación, inicio, perfil y administración.
 import { APP, inApp, callNative, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
-import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile, refreshAccess, useServer } from './cloud.js';
+import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile, refreshAccess, useServer, push } from './cloud.js';
 import { access, allowed, featureFor, FEATURES, FEATURE_KEYS } from './plans.js';
 import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
 import { evaluate } from './advisor.js';
@@ -156,7 +156,7 @@ function lockedView(f) {
   const F = FEATURES[f] || { name: 'Esta función', ic: '🔒' };
   return {
     title: F.name, back: '#/',
-    html: `<div class="panel nativeonly"><div class="big">🔒</div><h3>${esc(F.name)}</h3><p>Esta función no está incluida en tu plan${access.info?.plan_name ? ` (<b>${esc(access.info.plan_name)}</b>)` : session.local ? ' sin cuenta' : ''}.</p>
+    html: `<div class="panel nativeonly"><div class="big">🔒</div><h3>${esc(F.name)}</h3><p>${access.info?.plan === 'pendiente' ? 'Tu cuenta está <b>pendiente de aprobación</b>: el administrador de Lumetra te asigna el plan y las funciones.' : `Esta función no está incluida en tu plan${access.info?.plan_name ? ` (<b>${esc(access.info.plan_name)}</b>)` : session.local ? ' sin cuenta' : ''}.`}</p>
 <p class="muted">${session.local ? 'Crea una cuenta para ver los planes disponibles.' : 'Pídele al administrador de Lumetra que la active en tu cuenta.'} Tus datos siguen guardados en este dispositivo.</p>
 ${session.local ? '<button class="btn primary wide" data-login>Crear cuenta o ingresar</button>' : '<button class="btn wide" data-chk>Ya me la activaron: actualizar</button>'}</div>`,
     mount(root) {
@@ -209,8 +209,31 @@ async function dashboard() {
   const last = kv.get('lastProject'), p = ps.find((x) => x.id === last) || ps[0];
   const v = await P.projectHome({ pid: p.id, dashboard: true });
   const msg = kv.get('globalMsg'), u = session.user;
-  v.html = `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>` + v.html;
+  v.html = `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}${statusBanners()}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>` + v.html;
   return v;
+}
+
+function statusBanners() {
+  const a = access.info; let h = '';
+  if (a?.plan === 'pendiente' && a.role !== 'admin') h += '<div class="banner">⏳ Tu cuenta está pendiente de aprobación. Puedes registrar datos; el administrador de Lumetra activa tu plan.</div>';
+  const d = access.daysLeft(); if (d !== null && d > 0 && d <= 5) h += `<div class="banner">⏳ Tu acceso vence en ${d} día${d === 1 ? '' : 's'}.</div>`;
+  const n = session.isAdmin ? kv.get('pendingAccounts') || 0 : 0;
+  if (n) h += `<a class="banner" href="#/admin">🛡️ ${n} cuenta${n === 1 ? '' : 's'} nueva${n === 1 ? '' : 's'} por aprobar →</a>`;
+  return h;
+}
+/** Cuentas por aprobar (solo admin). Si aparecen nuevas con la app abierta, avisa con notificación del sistema. */
+async function countPending() {
+  if (!session.isAdmin || !navigator.onLine) return;
+  try {
+    const pend = (await admin.accounts()).filter((u) => u.role !== 'admin' && u.plan === 'pendiente');
+    const seen = new Set(kv.get('pendingSeen', [])), fresh = pend.filter((u) => !seen.has(u.id));
+    kv.set('pendingAccounts', pend.length); kv.set('pendingSeen', pend.map((u) => u.id));
+    if (!fresh.length) return;
+    const body = `${fresh.map((u) => u.name || u.email).slice(0, 3).join(', ')}${fresh.length > 3 ? ` y ${fresh.length - 3} más` : ''}: ${fresh.length === 1 ? 'cuenta nueva' : 'cuentas nuevas'} por aprobar.`;
+    if (inApp() && callNative({ type: 'notify', title: 'Lumetra', body })) return;
+    if (window.Notification?.permission === 'granted') { navigator.serviceWorker?.ready.then((r) => r.showNotification('Lumetra', { body, icon: 'icons/icon-192.png', tag: 'lumetra-cuentas', data: { url: './#/admin' } })).catch(() => new Notification('Lumetra', { body })); return; }
+    toast('🛡️ ' + body, 6000);
+  } catch {}
 }
 
 // ---------- lista de proyectos ----------
@@ -219,7 +242,7 @@ async function home() {
   const msg = kv.get('globalMsg'); const u = session.user;
   return {
     title: 'Proyectos', back: projects.length ? '#/' : '',
-    html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
+    html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}${statusBanners()}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
 <div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
 <div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>`,
     mount(root) {
@@ -245,7 +268,7 @@ async function profile() {
 ${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresar</button>' : ''}${planInfo()}</div>
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
 <div class="cards menu">
-${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Planes, funciones, acceso temporal, restringir o eliminar') : ''}
+${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Planes, funciones, acceso temporal, restringir o eliminar', kv.get('pendingAccounts') ? String(kv.get('pendingAccounts')) : '') : ''}
 ${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bloqueo, valores por defecto de árboles y modelos de IA') : card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 ${card('#/dispositivos', '🛰️', 'Dispositivos', 'RTK/GNSS por Bluetooth, NTRIP, balizas, básculas, estaciones y sondas')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Satélite ${cfg.cdseId ? '✅ cuenta propia' : useServer() ? '✅ cuenta de Lumetra' : '✅ fuente gratuita'}</small></span></button>
@@ -289,6 +312,7 @@ function connectionsDialog(after) {
 
 // ---------- administración ----------
 // Solo el dueño (primera cuenta). El servidor vuelve a verificarlo en cada función admin_*.
+const b64rand = () => { const a = crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const isoDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 async function adminView() {
   if (!session.isAdmin) return { title: 'Administración', back: '#/perfil', html: empty('Solo el administrador puede ver esta sección.') };
@@ -301,7 +325,9 @@ async function adminView() {
 <button class="btn" data-savecfg>Guardar configuración</button>
 <label class="fld"><span>Mensaje para todos los usuarios (vacío = ninguno)</span><textarea rows="2" data-msg></textarea></label><button class="btn" data-pub>Publicar mensaje</button></div>
 <div class="panel"><h3>Servicios del negocio</h3><div data-svc><p class="muted">Cargando…</p></div></div>
+<div class="panel"><h3>🔔 Avisos de cuentas nuevas</h3><div data-push><p class="muted">Cargando…</p></div></div>
 <div class="panel"><h3>Planes</h3><div data-plans><p class="muted">Cargando…</p></div><button class="btn" data-newp>＋ Nuevo plan</button></div>
+<div class="panel" data-pendp hidden><h3>⏳ Cuentas nuevas por aprobar</h3><p class="muted">Ninguna cuenta nueva recibe plan sola: elige el plan de cada una (luego puedes ajustar funciones y vencimiento).</p><div data-pend></div></div>
 <div class="panel"><h3>Cuentas</h3><input type="search" placeholder="Buscar por nombre o correo" data-q><div data-users><p class="muted">Cargando…</p></div></div>`,
     async mount(root) {
       let cfgv = {}, plans = [], accts = [], modern = true;
@@ -361,7 +387,14 @@ async function adminView() {
 ${modern && u.role !== 'admin' ? `<small>Plan <b>${esc(pl?.name || u.plan_efectivo || u.plan || '—')}</b>${u.plan_efectivo !== u.plan ? ' (prueba)' : ''} · ${(u.features || []).length} funciones${(u.features_add || []).length ? ' · +' + u.features_add.length : ''}${(u.features_del || []).length ? ' · −' + u.features_del.length : ''} · acceso ${exp ? (vencida ? 'venció ' : 'hasta ') + dateTimeStr(u.expires_at) : 'sin vencimiento'} · satélite ${fmt0(u.sat_usado || 0)}/mes</small>` : ''}
 ${u.id !== me && u.role !== 'admin' ? `<div class="btns">${modern ? `<button class="btn" data-ed="${u.id}">Plan y funciones</button>` : ''}<button class="btn" data-st="${u.id}" data-s="${u.status === 'suspended' ? 0 : 1}">${u.status === 'suspended' ? 'Reactivar' : 'Restringir'}</button><button class="btn danger ghost" data-del="${u.id}" data-em="${esc(u.email)}">Eliminar</button></div>` : ''}</div>`;
       };
-      const paint = () => { const q = ($r('[data-q]').value || '').toLowerCase(); $r('[data-users]').innerHTML = accts.filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q)).map(row).join('') || empty('Sin cuentas'); };
+      const paintPending = () => {
+        const pend = modern ? accts.filter((u) => u.role !== 'admin' && u.plan === 'pendiente') : [];
+        kv.set('pendingAccounts', pend.length);
+        $r('[data-pendp]').hidden = !pend.length;
+        $r('[data-pend]').innerHTML = pend.map((u) => `<div class="acct"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · creada ${dateTimeStr(u.created_at)}</small><div class="btns">${plans.filter((p) => p.id !== 'pendiente').map((p) => `<button class="btn" data-ap="${u.id}" data-plan="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button class="btn ghost" data-ed="${u.id}">Más opciones</button></div></div>`).join('');
+      };
+      on(root, '[data-ap]', 'click', async (e, t) => { try { await admin.updateAccount(t.dataset.ap, { new_plan: t.dataset.plan }); toast('Plan asignado'); loadAccounts(); } catch (err) { toast(err.message); } });
+      const paint = () => { paintPending(); const q = ($r('[data-q]').value || '').toLowerCase(); $r('[data-users]').innerHTML = accts.filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q)).map(row).join('') || empty('Sin cuentas'); };
       const loadAccounts = async () => {
         try { accts = modern ? await admin.accounts() : await admin.users(); }
         catch (e) { if (modern) { modern = false; return loadAccounts(); } $r('[data-users]').innerHTML = `<p class="red">${esc(e.message)}</p>`; return; }
@@ -404,7 +437,24 @@ ${u.id !== me && u.role !== 'admin' ? `<div class="btns">${modern ? `<button cla
       });
       on(root, '[data-st]', 'click', async (e, t) => { try { await admin.setStatus(t.dataset.st, t.dataset.s === '1'); toast('Listo'); loadAccounts(); } catch (err) { toast(err.message); } });
       on(root, '[data-del]', 'click', async (e, t) => { if (!(await confirmBox(`¿Eliminar la cuenta ${t.dataset.em} con todos sus datos y archivos? No se puede deshacer.`))) return; try { await admin.remove(t.dataset.del); toast('Cuenta eliminada'); loadAccounts(); } catch (err) { toast(err.message); } });
-      await loadPlans(); services(); loadAccounts();
+      const pushPanel = async () => {
+        const el = $r('[data-push]'), on_ = push.supported() ? await push.active() : false;
+        el.innerHTML = `<p class="muted">Con la app abierta te avisa cada 10 minutos. Para que te llegue aunque la app esté cerrada, activa los avisos en el teléfono donde tengas Lumetra instalada desde Safari («Agregar a inicio») o en el PC.</p>
+${cfgv.vapid_public ? '' : '<p class="orange">Falta configurar las claves de avisos (una sola vez).</p><button class="btn" data-genk>Generar claves de avisos</button>'}
+${push.supported() ? `<button class="btn ${on_ ? '' : 'primary'}" data-pushon="${on_ ? 0 : 1}">${on_ ? 'Desactivar avisos en este dispositivo' : 'Activar avisos en este dispositivo'}</button>` : `<p class="muted">${inApp() ? 'Dentro de la app nativa los avisos llegan al abrirla (Apple solo permite avisos con la app cerrada a apps de pago en la App Store). Actívalos en la versión instalada desde Safari.' : 'Este navegador no admite avisos push.'}</p>`}`;
+      };
+      on(root, '[data-pushon]', 'click', async (e, t) => { try { if (t.dataset.pushon === '1') { await push.enable(); toast('Avisos activados en este dispositivo'); } else { await push.disable(); toast('Avisos desactivados'); } pushPanel(); } catch (err) { toast(err.message, 6000); } });
+      on(root, '[data-genk]', 'click', async () => {
+        try {
+          const k = await push.generateKeys(), sec = b64rand();
+          await admin.setConfig('vapid_public', k.publicKey); cfgv.vapid_public = k.publicKey;
+          modal(`<h2>Claves de avisos</h2><p>Cópialas <b>ahora</b> en Supabase → Edge Functions → Secrets (no se vuelven a mostrar y no se guardan en ningún otro lado):</p>
+<label class="fld"><span>VAPID_PUBLIC_KEY</span><input readonly value="${k.publicKey}"></label><label class="fld"><span>VAPID_PRIVATE_KEY</span><input readonly value="${k.privateKey}"></label><label class="fld"><span>AVISOS_SECRET (también va en la cabecera x-lumetra-aviso del webhook)</span><input readonly value="${sec}"></label>
+<p class="muted">Ninguna de estas claves da acceso a tus datos ni a Copernicus; solo sirven para enviar los avisos.</p>`);
+          pushPanel();
+        } catch (err) { toast(err.message); }
+      });
+      await loadPlans(); services(); loadAccounts(); pushPanel();
     },
   };
 }
@@ -463,11 +513,12 @@ async function start() {
   // alertas: al abrir y cada 30 min con la app abierta (notificación del sistema solo para las nuevas)
   const alertTick = () => { try { const p = HB.activeProject(); if (p) TM.notifyNew(p.id); } catch (e) { console.error(e); } };
   setTimeout(alertTick, 20000); setInterval(alertTick, 30 * 60000);
+  setInterval(() => countPending().then(() => { if (/^#\/?$|^#\/proyectos$/.test(location.hash)) render(); }), 10 * 60000);
   // splash
   // dura lo mismo que en la app nativa (2,3 s desde que se abrió la página), aunque cargue al instante
   const wait = Math.max(0, 2300 - performance.now());
   setTimeout(() => $('#splash')?.classList.add('out'), wait); setTimeout(() => $('#splash')?.remove(), wait + 600);
-  if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
+  if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().then(countPending).catch(() => {}); }
   if (!EMBED && !APPMODE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });
   }).catch(() => {});

@@ -286,3 +286,4 @@ label.item.check > span { display: flex; flex-direction: column; min-width: 0; }
 .feats input[type=checkbox] { width: auto; flex: none; margin: 0; }
 .acct .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; }
 .tile.locked { opacity: .5; }
+a.banner { display: block; text-decoration: none; color: inherit; }

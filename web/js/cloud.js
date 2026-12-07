@@ -223,6 +223,34 @@ export const admin = {
   serviceStatus: () => authed('/functions/v1/servicios/estado'),
 };
 
+// ---------- avisos push al administrador (cuenta nueva por aprobar) ----------
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+export const push = {
+  /** ¿Este dispositivo puede recibir avisos con la app cerrada? (PWA instalada o navegador de PC; no dentro de la app nativa) */
+  supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !window.webkit?.messageHandlers?.lumetra,
+  async active() { try { const r = await navigator.serviceWorker.getRegistration(); return !!(await r?.pushManager.getSubscription()); } catch { return false; } },
+  async enable() {
+    const c = await admin.config(), key = c.vapid_public;
+    if (!key) throw new Error('Primero genera las claves de avisos (abajo) y guárdalas en Supabase.');
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permiso de notificaciones negado. Actívalo en los ajustes del navegador.');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(key) });
+    const j = sub.toJSON();
+    await authed('/rest/v1/rpc/push_subscribe', { method: 'POST', json: { ep: j.endpoint, k: j.keys.p256dh, a: j.keys.auth } });
+  },
+  async disable() {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = await reg?.pushManager.getSubscription();
+    if (!sub) return; await authed('/rest/v1/rpc/push_unsubscribe', { method: 'POST', json: { ep: sub.endpoint } }).catch(() => {}); await sub.unsubscribe();
+  },
+  /** Par de claves VAPID generado EN ESTE DISPOSITIVO (P-256). La pública se publica en app_config; la privada solo se muestra para guardarla en Supabase. */
+  async generateKeys() {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey)), jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    return { publicKey: pub, privateKey: jwk.d };
+  },
+};
+
 // ---------- Copernicus (NDVI Sentinel-2) ----------
 // Por defecto las imágenes salen con la cuenta GENERAL del negocio a través de la Edge Function «servicios»
 // (las claves viven en el servidor). Si el usuario pone sus propias claves en Conexiones, se usan esas directo.

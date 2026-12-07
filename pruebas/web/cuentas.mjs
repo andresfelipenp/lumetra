@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
+// Ejecutar con: node --experimental-strip-types pruebas/web/cuentas.mjs …
+const { checkRequest } = await import('../../supabase/functions/servicios/index.ts');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8090/';
 const OUT = process.argv[3] || '/tmp/cuentas';
@@ -14,19 +16,22 @@ const fallos = [], oks = [];
 const ok = (c, m) => { (c ? oks : fallos).push(m); console.log((c ? 'OK   ' : 'FALLO') + ' ' + m); };
 
 const PLANS = [
+  { id: 'pendiente', name: 'Pendiente de aprobación', features: [], quotas: { sat_mes: 0 }, sort: 0 },
   { id: 'gratis', name: 'Gratis', features: ['agricola', 'informes'], quotas: { sat_mes: 0 }, sort: 1 },
   { id: 'pro', name: 'Pro', features: ['agricola', 'informes', 'satelite', 'maquinaria', 'ia', 'sig', 'gps', 'inventario', 'equipo', 'dron'], quotas: { sat_mes: 300 }, sort: 2 },
   { id: 'completo', name: 'Completo', features: ['agricola', 'informes', 'satelite', 'maquinaria', 'ia', 'sig', 'gps', 'inventario', 'equipo', 'dron', 'lidar', 'carbono', 'civil'], quotas: { sat_mes: 1000 }, sort: 3 },
 ];
 const ACCESS = {
   gratis: { role: 'user', status: 'active', plan: 'gratis', plan_name: 'Gratis', features: ['agricola', 'informes'], expires_at: new Date(Date.now() + 10 * 864e5).toISOString(), active: true, sat_mes: 0, sat_usado: 0 },
-  pro: { role: 'user', status: 'active', plan: 'pro', plan_name: 'Pro', features: PLANS[1].features, expires_at: null, active: true, sat_mes: 300, sat_usado: 12 },
-  vencida: { role: 'user', status: 'active', plan: 'pro', plan_name: 'Pro', features: PLANS[1].features, expires_at: new Date(Date.now() - 864e5).toISOString(), active: false, sat_mes: 300, sat_usado: 0 },
+  pro: { role: 'user', status: 'active', plan: 'pro', plan_name: 'Pro', features: PLANS[2].features, expires_at: null, active: true, sat_mes: 300, sat_usado: 12 },
+  vencida: { role: 'user', status: 'active', plan: 'pro', plan_name: 'Pro', features: PLANS[2].features, expires_at: new Date(Date.now() - 864e5).toISOString(), active: false, sat_mes: 300, sat_usado: 0 },
+  pendiente: { role: 'user', status: 'active', plan: 'pendiente', plan_name: 'Pendiente de aprobación', features: [], expires_at: null, active: true, sat_mes: 0, sat_usado: 0 },
   admin: { role: 'admin', status: 'active', plan: 'gratis', plan_name: 'Gratis', features: Object.keys({}), expires_at: null, active: true, sat_mes: 1e9, sat_usado: 0 },
 };
 const ACCOUNTS = [
   { id: 'aaaa', email: 'dueno@x.co', name: 'Andrés', role: 'admin', status: 'active', plan: 'gratis', plan_efectivo: 'gratis', features: [], features_add: [], features_del: [], quotas: {}, expires_at: null, notes: '', created_at: '2026-12-06T00:00:00Z', last_seen: '2026-12-07T00:00:00Z', registros: 50, sat_usado: 3 },
-  { id: 'bbbb', email: 'cliente@finca.co', name: 'Cliente Finca', role: 'user', status: 'active', plan: 'pro', plan_efectivo: 'pro', features: PLANS[1].features, features_add: [], features_del: [], quotas: {}, expires_at: null, notes: '', created_at: '2026-12-06T00:00:00Z', last_seen: null, registros: 4, sat_usado: 12 },
+  { id: 'bbbb', email: 'cliente@finca.co', name: 'Cliente Finca', role: 'user', status: 'active', plan: 'pro', plan_efectivo: 'pro', features: PLANS[2].features, features_add: [], features_del: [], quotas: {}, expires_at: null, notes: '', created_at: '2026-12-06T00:00:00Z', last_seen: null, registros: 4, sat_usado: 12 },
+  { id: 'cccc', email: 'nuevo@x.co', name: 'Nuevo', role: 'user', status: 'active', plan: 'pendiente', plan_efectivo: 'pendiente', features: [], features_add: [], features_del: [], quotas: {}, expires_at: null, notes: '', created_at: '2026-12-07T06:00:00Z', last_seen: null, registros: 0, sat_usado: 0 },
 ];
 
 const browser = await chromium.launch();
@@ -114,6 +119,15 @@ await escenario('pro', { access: ACCESS.pro }, async ({ page, go, llamadas }) =>
   const c = llamadas.find((x) => x.p.includes('/functions/v1/servicios/sat/statistics'));
   ok(!!c && c.auth === 'Bearer h.p.s', 'pro: el proxy recibe el token del usuario, no claves de Copernicus');
   ok(!llamadas.some((x) => /client_secret/.test(x.body || '')), 'pro: ninguna clave de Copernicus sale del teléfono');
+  // las peticiones reales de la app cumplen los límites del servidor (5 años de zonas incluidos)
+  await page.evaluate(async () => {
+    const c = await import('./js/cloud.js'); const P = [{ lat: 2.93, lon: -75.28 }, { lat: 2.931, lon: -75.28 }, { lat: 2.931, lon: -75.279 }, { lat: 2.93, lon: -75.279 }];
+    const to = new Date().toISOString(), from = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString();
+    for (const f of [() => c.satData(P, { index: 'NDVI', from, to, mode: 'pct', p: 0.5 }), () => c.satData(P, { index: 'EVI', from: '2026-11-01T00:00:00Z', to }), () => c.satTrueColor(P, '2026-11-01T00:00:00Z', to), () => c.satSeries(P, 'NDRE', 730), () => c.ndviImage(P)]) { try { await f(); } catch {} }
+  });
+  const reqs = llamadas.filter((x) => x.p.includes('/functions/v1/servicios/sat/'));
+  const malos = reqs.map((x) => [x.p.split('/').pop(), checkRequest(x.p.split('/').pop(), JSON.parse(x.body))]).filter(([, e]) => e);
+  ok(reqs.length >= 6 && malos.length === 0, `pro: ${reqs.length} peticiones reales de la app pasan la validación del servidor ${JSON.stringify(malos)}`);
   t = await go('#/perfil');
   ok(/12 de 300/.test(t.replace(/\s/g, ' ')), 'pro: perfil muestra uso satelital 12 de 300');
 });
@@ -148,6 +162,16 @@ await escenario('sin-cuenta', { access: null, local: true }, async ({ page, go }
   ok(/no está incluida/.test(t) && /Crear cuenta/.test(t), 'sin cuenta: solo plan gratis, invita a crear cuenta');
 });
 
+await escenario('pendiente', { access: ACCESS.pendiente }, async ({ page, go }) => {
+  const { pid } = await seedProject(page);
+  let t = await go('#/');
+  ok(/pendiente de aprobación/.test(t), 'pendiente: aviso en el inicio');
+  t = await go(`#/p/${pid}/riego`);
+  ok(/pendiente de aprobación/.test(t), 'pendiente: funciones bloqueadas con el motivo');
+  t = await go(`#/p/${pid}/l/tree`);
+  ok(!/pendiente de aprobación/.test(t), 'pendiente: puede registrar datos básicos');
+});
+
 await escenario('admin', { access: ACCESS.admin, uid: 'aaaa', role: 'admin' }, async ({ page, go, llamadas, shot }) => {
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('lm_profile') || '{}'); p.role = 'admin'; localStorage.setItem('lm_profile', JSON.stringify(p)); });
   let t = await go('#/admin');
@@ -155,6 +179,13 @@ await escenario('admin', { access: ACCESS.admin, uid: 'aaaa', role: 'admin' }, a
   ok(/Planes/.test(t) && /Cliente Finca/.test(t) && /configurado en el servidor/.test(t), 'admin: panel con planes, cuentas y estado del servicio');
   ok(/15/.test(t), 'admin: uso satelital del mes');
   await shot('admin');
+  ok(/por aprobar/.test(t) && /nuevo@x\.co/.test(t), 'admin: sección de cuentas por aprobar');
+  await page.click('[data-ap="cccc"][data-plan="pro"]'); await page.waitForTimeout(500);
+  const ap = JSON.parse(llamadas.filter((x) => x.p.endsWith('/rpc/admin_update_account')).at(-1).body);
+  ok(ap.target === 'cccc' && ap.new_plan === 'pro', 'admin: aprueba con un toque (Pro)');
+  const home = await go('#/');
+  ok(/1 cuenta nueva por aprobar/.test(home) || /por aprobar/.test(home), 'admin: aviso en el inicio');
+  await go('#/admin'); await page.waitForTimeout(800);
   await page.click('[data-ed="bbbb"]'); await page.waitForTimeout(400); await page.locator('.modal [data-fb]').scrollIntoViewIfNeeded();
   await shot('admin-editar');
   // quitar IA, agregar carbono, cupo propio 50, acceso +30 días
@@ -179,6 +210,14 @@ await escenario('admin', { access: ACCESS.admin, uid: 'aaaa', role: 'admin' }, a
   const sp = llamadas.filter((x) => x.p.endsWith('/rpc/admin_save_plan')).at(-1);
   const pb = sp && JSON.parse(sp.body);
   ok(pb && pb.pid === 'gratis' && pb.pfeatures.includes('satelite') && pb.pquotas.sat_mes === 20, 'admin: edita plan');
+  // avisos: generar claves en el dispositivo publica solo la pública
+  await go('#/admin'); await page.waitForTimeout(900);
+  await page.click('[data-genk]'); await page.waitForTimeout(600);
+  const vp = llamadas.filter((x) => x.p.endsWith('/app_config') && /vapid_public/.test(x.p + (x.body || ''))).at(-1) || llamadas.filter((x) => x.p.endsWith('/app_config') && x.body).at(-1);
+  const vb = vp && JSON.parse(vp.body);
+  ok(vb && typeof vb.value === 'string' && vb.value.length === 87, 'admin: clave pública de avisos publicada');
+  const shown = await page.locator('.modal input[readonly]').evaluateAll((els) => els.map((e) => e.value));
+  ok(shown.length === 3 && shown[1].length === 43 && !llamadas.some((x) => (x.body || '').includes(shown[1])), 'admin: la clave privada solo se muestra, nunca se envía');
   t = await go('#/perfil');
   ok(/Administración de cuentas/.test(t), 'admin: ve la entrada al panel');
   const t2 = await go('#/b/6');

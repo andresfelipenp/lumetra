@@ -32,7 +32,7 @@ jobs:
       - name: Pruebas de cálculos
         run: node --test web/tests/*.test.mjs
       - name: Pruebas del servicio del negocio (proxy satelital)
-        run: node --experimental-strip-types --no-warnings --test supabase/functions/pruebas/servicios.test.mjs
+        run: node --experimental-strip-types --no-warnings --test supabase/functions/pruebas/*.test.mjs
 
       - name: Insertar configuración (secretos del repositorio)
         env:

@@ -21,9 +21,16 @@ begin if not cond then raise exception 'FALLO: %', msg; end if; raise notice 'OK
 select pg_temp.check((select plan from public.profiles where id = :'V') = 'completo', 'cuenta existente pasa a completo');
 select pg_temp.check((select count(*) from public.records where user_id = :'V') = 1, 'datos previos intactos');
 
--- Cuenta nueva después de migrar → plan por defecto (gratis)
+-- Cuenta nueva después de migrar → pendiente de aprobación, sin funciones extra
 insert into auth.users (id, email) values (:'N', 'n@x.co'), (:'E', 'e@x.co');
-select pg_temp.check((select plan from public.profiles where id = :'N') = 'gratis', 'cuenta nueva queda en gratis');
+select pg_temp.check((select plan from public.profiles where id = :'N') = 'pendiente', 'cuenta nueva queda pendiente de aprobación');
+select pg_temp.as_user(:'N', 'n@x.co'); set role authenticated;
+select pg_temp.check(coalesce(array_length(public.account_features(auth.uid()), 1), 0) = 0 and not public.has_feature('agricola'), 'pendiente sin funciones');
+reset role;
+-- Andrés le asigna Gratis (así siguen las pruebas)
+select pg_temp.as_user(:'A', 'a@x.co'); set role authenticated;
+select public.admin_update_account(:'N', 'gratis');
+reset role;
 
 -- N: su acceso, sin satélite, no puede usar el servicio
 select pg_temp.as_user(:'N', 'n@x.co'); set role authenticated;
@@ -97,7 +104,20 @@ select pg_temp.check((public.my_access()->>'plan') = 'completo' and public.has_f
 reset role;
 update public.profiles set trial_until = now() - interval '1 minute' where id = '00000000-0000-0000-0000-0000000000e1';
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1', 't@x.co'); set role authenticated;
-select pg_temp.check((public.my_access()->>'plan') = 'gratis' and not public.has_feature('lidar'), 'prueba terminada: vuelve a gratis');
+select pg_temp.check((public.my_access()->>'plan') = 'pendiente' and not public.has_feature('lidar'), 'prueba terminada: vuelve a pendiente');
+reset role;
+
+-- Ráfagas: más de N por minuto se rechaza (aunque quede cupo del mes)
+select pg_temp.as_user(:'A', 'a@x.co'); set role authenticated;
+select public.admin_update_account(:'N', new_quotas => '{"sat_mes": 1000}'::jsonb);
+reset role;
+update public.app_config set value = '4'::jsonb where key = 'max_sat_minuto';
+delete from public.service_rate;
+select pg_temp.as_user(:'N', 'n@x.co'); set role authenticated;
+select public.service_use('sat', 2); select public.service_use('sat', 2);
+select pg_temp.debe_fallar($$select public.service_use('sat')$$, 'ráfaga: 5.ª solicitud en el mismo minuto');
+select pg_temp.debe_fallar($$select * from public.service_rate$$, 'cliente no lee ni toca la tabla de ráfagas');
+select pg_temp.debe_fallar($$select public.service_use('sat', 100)$$, 'unidades fuera de rango');
 reset role;
 
 -- Tope global del negocio
@@ -114,4 +134,14 @@ select pg_temp.check((select count(*) from public.admin_list_accounts()) = 4, 'E
 select public.admin_save_plan('agro', 'Agro básico', array['satelite','agricola'], '{"sat_mes": 50}'::jsonb, 5);
 select pg_temp.check((select count(*) from public.admin_usage()) >= 1, 'admin ve uso');
 reset role;
+-- Suscripción push: cada uno la suya; nadie lee las de otros
+select pg_temp.as_user(:'A', 'a@x.co'); set role authenticated;
+select public.push_subscribe('https://web.push.apple.com/abc', 'k', 'a');
+select pg_temp.debe_fallar($$select public.push_subscribe('http://malo', 'k', 'a')$$, 'endpoint no https');
+reset role;
+select pg_temp.as_user(:'N', 'n@x.co'); set role authenticated;
+select pg_temp.debe_fallar($$select * from public.push_subs$$, 'cliente lee suscripciones');
+select public.push_unsubscribe('https://web.push.apple.com/abc');
+reset role;
+select pg_temp.check((select count(*) from public.push_subs) = 1, 'otro no borra la suscripción del admin');
 select 'TODAS LAS PRUEBAS DE CUENTAS PASARON' as resultado;

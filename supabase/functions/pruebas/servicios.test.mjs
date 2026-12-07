@@ -1,7 +1,15 @@
 // node --experimental-strip-types --test supabase/functions/pruebas/servicios.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, _resetCache } from '../servicios/index.ts';
+import { handle, _resetCache, checkRequest, unitsOf } from '../servicios/index.ts';
+
+// Peticiones como las que arma la app (web/js/cloud.js)
+const RING = [[-75.28, 2.93], [-75.279, 2.93], [-75.279, 2.931], [-75.28, 2.931], [-75.28, 2.93]];
+const bounds = (ring = RING) => ({ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { crs: 'http://www.opengis.net/def/crs/OGC/1.3/CRS84' } });
+const PROCESS = { input: { bounds: bounds(), data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from: '2026-10-01T00:00:00Z', to: '2026-11-15T00:00:00Z' } } }] }, output: { width: 64, height: 64 }, evalscript: '//VERSION=3' };
+const STATS = { input: { bounds: bounds(), data: [{ type: 'sentinel-2-l2a' }] }, aggregation: { timeRange: { from: '2025-12-01T00:00:00Z', to: '2026-12-01T00:00:00Z' }, aggregationInterval: { of: 'P1D' }, evalscript: '//VERSION=3', resx: 0.0001, resy: 0.0001 } };
+const CATALOG = { collections: ['sentinel-2-l2a'], bbox: [-75.28, 2.93, -75.279, 2.931], datetime: 'a/b', limit: 5 };
+const BODY = { process: PROCESS, statistics: STATS, catalog: CATALOG };
 
 const JWT = 'Bearer aaa.bbb.ccc';
 const env = (o = {}) => ({ get: (k) => ({ SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', CDSE_CLIENT_ID: 'id', CDSE_CLIENT_SECRET: 'sec', ...o })[k] });
@@ -15,7 +23,7 @@ function mock({ use = { status: 200, body: { ok: true } }, token = 200, sh = 200
   };
   return { f, calls };
 }
-const req = (path, { auth = JWT, body = '{"a":1}', method = 'POST' } = {}) =>
+const req = (path, { auth = JWT, body = JSON.stringify(BODY[path.split('/')[1]] || PROCESS), method = 'POST' } = {}) =>
   new Request('https://x.supabase.co/functions/v1/servicios/' + path, { method, headers: auth ? { authorization: auth, accept: 'image/png' } : {}, body: method === 'POST' ? body : undefined });
 
 test('reenvía a Copernicus con el token del negocio y cobra con el del usuario', async () => {
@@ -82,4 +90,44 @@ test('estado y preflight', async () => {
 test('base sin migración de cuentas → 503 (la app usa la fuente gratuita)', async () => {
   const m = mock({ use: { status: 404, body: { code: 'PGRST202', message: 'Could not find the function public.service_use' } } });
   assert.equal((await handle(req('sat/process'), env(), m.f)).status, 503);
+});
+test('solo peticiones como las de la app: Sentinel-2, área de lote, imagen pequeña', () => {
+  assert.equal(checkRequest('process', PROCESS), null);
+  assert.equal(checkRequest('statistics', STATS), null);
+  assert.equal(checkRequest('catalog', CATALOG), null);
+  const big = [[-76, 2], [-75, 2], [-75, 3], [-76, 3], [-76, 2]];
+  assert.match(checkRequest('process', { ...PROCESS, input: { ...PROCESS.input, bounds: bounds(big) } }), /Área/);
+  assert.match(checkRequest('process', { ...PROCESS, output: { width: 5000, height: 5000 } }), /grande/);
+  assert.match(checkRequest('process', { ...PROCESS, input: { ...PROCESS.input, data: [{ type: 'landsat-ot-l2' }] } }), /Colección/);
+  assert.match(checkRequest('process', { ...PROCESS, input: { ...PROCESS.input, bounds: { bbox: [-76, 2, -75, 3] } } }), /Área/);
+  assert.match(checkRequest('statistics', { ...STATS, aggregation: { ...STATS.aggregation, resx: 0.000001 } }), /Resolución/);
+  assert.match(checkRequest('statistics', { ...STATS, aggregation: { ...STATS.aggregation, timeRange: { from: '2015-01-01T00:00:00Z', to: '2026-01-01T00:00:00Z' } } }), /largo/);
+  assert.match(checkRequest('catalog', { ...CATALOG, collections: ['sentinel-1-grd'] }), /Colección/);
+});
+test('gasta 1 unidad por año de imágenes', () => {
+  assert.equal(unitsOf('process', PROCESS), 1);
+  assert.equal(unitsOf('statistics', STATS), 1);
+  const five = { ...PROCESS, input: { ...PROCESS.input, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from: '2021-12-01T00:00:00Z', to: '2026-12-01T00:00:00Z' } } }] } };
+  assert.equal(unitsOf('process', five), 5);
+});
+test('petición fuera de lo permitido → 400 y no cobra ni llama a Copernicus', async () => {
+  const m = mock();
+  const r = await handle(req('sat/process', { body: JSON.stringify({ ...PROCESS, output: { width: 4000, height: 4000 } }) }), env(), m.f);
+  assert.equal(r.status, 400); assert.equal(m.calls.length, 0);
+});
+test('errores del proveedor no se reenvían tal cual', async () => {
+  _resetCache(); const m = mock({ sh: 403 });
+  const r = await handle(req('sat/process'), env(), m.f);
+  const t = await r.text();
+  assert.equal(r.status, 400); assert.ok(!/account|email|@/.test(t));
+});
+test('ninguna respuesta lleva el correo ni el client id del negocio', async () => {
+  _resetCache(); const m = mock();
+  for (const p of ['sat/process', 'sat/statistics', 'sat/catalog']) {
+    const r = await handle(req(p), env({ CDSE_CLIENT_ID: 'sh-negocio-123' }), m.f);
+    const all = JSON.stringify([...r.headers]) + await r.text();
+    assert.ok(!all.includes('sh-negocio-123') && !all.includes('sec'), p);
+  }
+  const e = await (await handle(req('estado', { method: 'GET' }), env({ CDSE_CLIENT_ID: 'sh-negocio-123' }), m.f)).text();
+  assert.ok(!e.includes('sh-negocio-123'));
 });

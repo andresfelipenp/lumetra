@@ -27,6 +27,7 @@ create table if not exists public.app_plans (
 );
 alter table public.app_plans enable row level security;
 insert into public.app_plans (id, name, features, quotas, sort) values
+  ('pendiente', 'Pendiente de aprobación', '{}', '{"sat_mes": 0}', 0),
   ('gratis',   'Gratis',   array['agricola','informes'], '{"sat_mes": 0}', 1),
   ('pro',      'Pro',      array['agricola','informes','satelite','maquinaria','ia','sig','gps','inventario','equipo','dron'], '{"sat_mes": 300}', 2),
   ('completo', 'Completo', array['agricola','informes','satelite','maquinaria','ia','sig','gps','inventario','equipo','dron','lidar','carbono','civil'], '{"sat_mes": 1000}', 3)
@@ -35,14 +36,14 @@ on conflict (id) do nothing;
 -- Catálogo de funciones (lo usa el panel; la app tiene la misma lista en js/plans.js)
 insert into public.app_config (key, value) values
   ('funciones', '["satelite","maquinaria","ia","lidar","dron","sig","gps","agricola","civil","carbono","informes","equipo","inventario"]'::jsonb),
-  ('plan_nuevas_cuentas', '"gratis"'::jsonb),
+  ('plan_nuevas_cuentas', '"pendiente"'::jsonb),  -- Andrés asigna el plan a cada cuenta nueva
   ('dias_prueba', '0'::jsonb),                 -- días con el plan «completo» al registrarse (0 = sin prueba)
   ('modo_sin_cuenta', 'true'::jsonb),          -- false = obliga a crear cuenta
   ('tope_sat_mes_negocio', '9000'::jsonb)      -- tope global (la cuenta gratis de Copernicus da 10 000 solicitudes/mes)
 on conflict (key) do nothing;
 
 -- 2. Columnas nuevas del perfil (todas con valor por defecto: no cambian cuentas existentes)
-alter table public.profiles add column if not exists plan        text not null default 'gratis';
+alter table public.profiles add column if not exists plan        text not null default 'pendiente';
 alter table public.profiles add column if not exists features_add text[] not null default '{}';
 alter table public.profiles add column if not exists features_del text[] not null default '{}';
 alter table public.profiles add column if not exists quotas      jsonb not null default '{}'::jsonb;
@@ -70,6 +71,17 @@ alter table public.service_usage enable row level security;
 drop policy if exists usage_select on public.service_usage;
 create policy usage_select on public.service_usage for select to authenticated using (user_id = auth.uid() or public.is_admin());
 grant select on public.service_usage to authenticated;
+
+-- Ráfagas: máximo de solicitudes por minuto y por cuenta (evita que un script gaste el cupo del negocio)
+create table if not exists public.service_rate (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  service text not null,
+  minute  timestamptz not null,
+  n       int not null default 0,
+  primary key (user_id, service, minute)
+);
+alter table public.service_rate enable row level security;   -- sin políticas: solo la usa service_use()
+insert into public.app_config (key, value) values ('max_sat_minuto', '20'::jsonb) on conflict (key) do nothing;
 
 -- 4. Acceso vigente: activa y sin vencer (el administrador nunca vence)
 create or replace function public.is_active() returns boolean
@@ -116,7 +128,7 @@ language plpgsql security definer set search_path = public as $$
 declare d int; pl text;
 begin
   if new.role = 'admin' then return new; end if;
-  pl := coalesce((select value #>> '{}' from public.app_config where key = 'plan_nuevas_cuentas'), 'gratis');
+  pl := coalesce((select value #>> '{}' from public.app_config where key = 'plan_nuevas_cuentas'), 'pendiente');
   d  := coalesce((select (value #>> '{}')::int from public.app_config where key = 'dias_prueba'), 0);
   new.plan := pl;
   if d > 0 then new.trial_plan := 'completo'; new.trial_until := now() + make_interval(days => d); end if;
@@ -170,6 +182,16 @@ begin
   perform pg_advisory_xact_lock(hashtext('service_use_' || svc));
   select coalesce(sum(n), 0) into total from public.service_usage where service = svc and month = m;
   if total + units > tope then raise exception 'CUPO: Se alcanzó el cupo mensual del servicio. Vuelve a intentarlo el próximo mes'; end if;
+  -- ráfagas por minuto (el administrador no tiene límite)
+  if not public.is_admin() then
+    delete from public.service_rate where user_id = uid and minute < now() - interval '1 hour';
+    insert into public.service_rate (user_id, service, minute, n) values (uid, svc, date_trunc('minute', now()), units)
+    on conflict (user_id, service, minute) do update set n = public.service_rate.n + excluded.n
+    returning n into used;
+    if used > coalesce((select (value #>> '{}')::int from public.app_config where key = 'max_' || svc || '_minuto'), 20) then
+      raise exception 'CUPO: Demasiadas solicitudes seguidas. Espera un minuto';
+    end if;
+  end if;
   insert into public.service_usage (user_id, service, month, n) values (uid, svc, m, 0)
   on conflict (user_id, service, month) do nothing;
   select n into used from public.service_usage where user_id = uid and service = svc and month = m for update;
@@ -258,3 +280,31 @@ grant execute on function public.admin_list_accounts(), public.admin_update_acco
 
 -- 9. Cuentas vencidas o restringidas tampoco suben/ven archivos (is_active ya incluye el vencimiento;
 --    las políticas de records y storage existentes lo usan, así que no hace falta recrearlas).
+
+-- 10. Avisos push al administrador (cuenta nueva por aprobar)
+--     La app del administrador guarda aquí su suscripción Web Push; la Edge Function «avisos»
+--     (llamada por un Database Webhook al insertar en profiles) le manda la notificación.
+create table if not exists public.push_subs (
+  endpoint   text primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;   -- sin políticas: solo por funciones
+
+create or replace function public.push_subscribe(ep text, k text, a text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Sin sesión'; end if;
+  if ep !~ '^https://' or length(ep) > 1000 then raise exception 'Suscripción inválida'; end if;
+  insert into public.push_subs (endpoint, user_id, p256dh, auth) values (ep, auth.uid(), k, a)
+  on conflict (endpoint) do update set user_id = auth.uid(), p256dh = excluded.p256dh, auth = excluded.auth;
+end $$;
+create or replace function public.push_unsubscribe(ep text) returns void
+language sql security definer set search_path = public as $$
+  delete from public.push_subs where endpoint = ep and user_id = auth.uid()
+$$;
+revoke all on function public.push_subscribe(text, text, text), public.push_unsubscribe(text) from public, anon;
+grant execute on function public.push_subscribe(text, text, text), public.push_unsubscribe(text) to authenticated;
+insert into public.app_config (key, value) values ('vapid_public', '""'::jsonb) on conflict (key) do nothing;

@@ -33,3 +33,17 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(cacheName).then((c) => c.match(e.request).then((hit) => (hit && !(hit.type === 'opaque' && e.request.mode === 'cors') ? hit : null) || fetch(e.request).then((r) => { if (r.ok || r.type === 'opaque') { c.put(e.request, r.clone()); if (tiles && ++puts % 50 === 0) trim(c); } return r; }))));
   }
 });
+
+// Avisos push (cuenta nueva por aprobar, para el administrador). Los manda la Edge Function «avisos».
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Lumetra', { body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'lumetra', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope)) { c.navigate(url).catch(() => {}); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});
