@@ -22,12 +22,12 @@
  },
  "prueba": {
   "n": 900,
-  "exactitud": 0.9956,
-  "top2": 0.999,
+  "exactitud": 1.0,
+  "top2": 1.0,
   "por_clase": {
    "curl": {
     "n": 150,
-    "sensibilidad": 0.9733,
+    "sensibilidad": 1.0,
     "precision": 1.0
    },
    "mealybug": {
@@ -38,12 +38,12 @@
    "mite": {
     "n": 150,
     "sensibilidad": 1.0,
-    "precision": 0.9804
+    "precision": 1.0
    },
    "mosaic": {
     "n": 150,
     "sensibilidad": 1.0,
-    "precision": 0.9934
+    "precision": 1.0
    },
    "no_planta": {
     "n": 128,
@@ -63,10 +63,10 @@
   },
   "confusion": [
    [
-    146,
+    150,
     0,
-    3,
-    1,
+    0,
+    0,
     0,
     0,
     0
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0038
+  "ece": 0.0028
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 31.3,
+ "minutos": 33.5,
  "fuentes": [
   "Hojas de papaya (Project-AgML, Bangladés)",
   "Fotos que no son plantas (DTD, texturas)"
