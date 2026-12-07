@@ -278,7 +278,7 @@ export async function checkSatServer() {
   catch { kv.set('satSrv', { ok: false, at: Date.now() }); }
 }
 /** POST a Sentinel Hub (process | statistics | catalog). Devuelve la Response. */
-export async function shFetch(kind, body, accept = 'application/json') {
+export async function shFetch(kind, body, accept = kind === 'catalog' ? 'application/geo+json' : 'application/json') {
   const payload = typeof body === 'string' ? body : JSON.stringify(body);
   if (cfg.cdseId && cfg.cdseSecret) {
     return fetch('https://sh.dataspace.copernicus.eu/api/v1/' + SH_PATH[kind], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await cdseToken() }, body: payload });
@@ -351,26 +351,30 @@ async function freeFallback(pts, index, days, diag) {
  * dato o todo sale nublado se sabe cuál de las dos cosas pasó (out.diag), en vez de «no hubo fechas».
  */
 export async function shStatsSeries(pts, expr, days = 365, maxCloud = 90, bands = ['B02', 'B03', 'B04', 'B05', 'B08', 'B11']) {
-  const script = `//VERSION=3
-function setup(){return{input:[{bands:${JSON.stringify([...bands, 'SCL', 'dataMask'])}}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"clear",bands:1,sampleType:"FLOAT32"},{id:"lo",bands:1,sampleType:"FLOAT32"},{id:"hi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
-function evaluatePixel(s){var x=${expr};var ok=isFinite(x);var c=(ok&&${BAD_SCL}.indexOf(s.SCL)<0)?1:0;return{v:[c?x:0],clear:[c],lo:[c?x:9],hi:[c?x:-9],dataMask:[s.dataMask]};}`;
+  const script = (mk) => `//VERSION=3
+function setup(){return{input:[{bands:${JSON.stringify([...bands, ...MASKS[mk].bands, 'dataMask'])}}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"clear",bands:1,sampleType:"FLOAT32"},{id:"lo",bands:1,sampleType:"FLOAT32"},{id:"hi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
+function evaluatePixel(s){var x=${expr};var ok=isFinite(x);var c=(ok&&!(${MASKS[mk].bad}))?1:0;return{v:[c?x:0],clear:[c],lo:[c?x:9],hi:[c?x:-9],dataMask:[s.dataMask]};}`;
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
-  const ask = async (g) => {
+  const ask = async (g, mk) => {
     const body = { input: { bounds: { geometry: g, properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: maxCloud } }] },
-      aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
+      aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script(mk), resx: 0.0001, resy: 0.0001 } };
     let r;
     try { r = await shFetch('statistics', body, 'application/json'); }
     catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
-    return parseStats(d);
+    const o = parseStats(d); o.diag.mask = mk; return o;
   };
-  const out = await ask(geom(pts));
-  if (!allNoData(out)) return out;
+  const tag = (a, extra) => { Object.defineProperty(a, 'diag', { value: { ...a.diag, ...extra }, enumerable: false, configurable: true }); return a; };
+  let first = null;
+  for (const mk of maskOrder()) { // máscara de nubes que sí trae dato (ver MASKS)
+    const out = await ask(geom(pts), mk); first ??= out;
+    if (!out.diag.fechas) return out; // no hay imágenes en el periodo: cambiar de máscara no ayuda
+    if (!allNoData(out)) { rememberMask(mk); return out; }
+  }
   // ningún píxel con dato dentro del polígono: se prueba con el rectángulo del lote (dice si el problema es el polígono)
-  const box = await ask(boxGeom(pts));
-  if (!allNoData(box)) Object.defineProperty(box, 'diag', { value: { ...box.diag, via: 'caja' }, enumerable: false, configurable: true });
-  return allNoData(box) ? out : box;
+  const box = await ask(boxGeom(pts), 'none');
+  return allNoData(box) ? first : tag(box, { via: 'caja' });
 }
 /** Convierte la respuesta de la API estadística (salidas v, clear, dataMask) en la serie del lote despejado. */
 export function parseStats(d) {
@@ -430,9 +434,9 @@ export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
     return { blob: await new Promise((res) => cv.toBlob(res, 'image/png')), bounds: G.bounds, date: best.r.date, lo, hi, mean, min: fin[0], max: fin.at(-1), n: fin.length, contrast };
   }
   const script = `//VERSION=3
-function setup(){return{input:["B04","B08","SCL","dataMask"],output:{bands:4}};}
+function setup(){return{input:${JSON.stringify(['B04', 'B08', ...MASKS[cdseMask()].bands, 'dataMask'])},output:{bands:4}};}
 var ramp=[[-0.2,0xA0522D],[0.1,0xD2B48C],[0.25,0xF4E04D],[0.4,0xA6D96A],[0.6,0x4CAF50],[0.8,0x1B5E20]];var viz=new ColorRampVisualizer(ramp);
-function evaluatePixel(s){var bad=[0,1,3,8,9,10].indexOf(s.SCL)>=0;if(s.dataMask===0)return[0,0,0,0];if(bad)return[0.85,0.85,0.85,1];var c=viz.process((s.B08-s.B04)/(s.B08+s.B04));return[c[0],c[1],c[2],1];}`;
+function evaluatePixel(s){var bad=${MASKS[cdseMask()].bad};if(s.dataMask===0)return[0,0,0,0];if(bad)return[0.85,0.85,0.85,1];var c=viz.process((s.B08-s.B04)/(s.B08+s.B04));return[c[0],c[1],c[2],1];}`;
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
   const hM = (Math.max(...lats) - Math.min(...lats)) * 111320, wM = (Math.max(...lons) - Math.min(...lons)) * 111320 * Math.cos(lats[0] * Math.PI / 180);
   const pxW = Math.max(1, wM / 10), pxH = Math.max(1, hM / 10), f = Math.min(6, 512 / Math.max(pxW, pxH));
@@ -459,6 +463,24 @@ export const SAT_INDEX = {
 };
 // SCL 11 («nieve») no se descarta: en lotes de Colombia es siempre un suelo muy claro (minas, arena, cal) mal clasificado
 const BAD_SCL = '[0,1,3,8,9,10]';
+/**
+ * Máscara de nubes para Copernicus. Con la cuenta del negocio, en Colombia, toda evalscript que pedía SCL devolvió
+ * dataMask 0 en todas las fechas; la misma ventana sin SCL sí trae dato (diagnóstico v3 en el PC de Andrés, 2026-12-07).
+ * Se prueba SCL → CLM (nubes s2cloudless) → sin máscara, y se recuerda 7 días la primera que trae dato.
+ */
+export const MASKS = {
+  SCL: { bands: ['SCL'], bad: `${BAD_SCL}.indexOf(s.SCL)>=0` },
+  CLM: { bands: ['CLM'], bad: 's.CLM===1' },
+  none: { bands: [], bad: 'false' },
+};
+const MASK_ORDER = ['SCL', 'CLM', 'none'];
+function maskOrder() {
+  const m = kv.get('cdseMask');
+  return m && MASKS[m.mode] && m.t > Date.now() - 7 * 864e5 ? [m.mode, ...MASK_ORDER.filter((x) => x !== m.mode)] : MASK_ORDER;
+}
+const rememberMask = (mode) => kv.set('cdseMask', { mode, t: Date.now() });
+/** Máscara de nubes que se está usando con Copernicus ('SCL', 'CLM' o 'none'). */
+export const cdseMask = () => maskOrder()[0];
 /** Tamaño en píxeles de 10 m (máx. 512 por lado) y caja del lote. */
 export function satGrid(pts) {
   const lats = pts.map((p) => p.lat), lons = pts.map((p) => p.lon);
@@ -479,13 +501,30 @@ export async function satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p
     return { ...G, vals: r.vals, index, date: r.date, source: 'Planetary Computer' };
   }
   const enc = `var LO=${I.lo},HI=${I.hi};function enc(x){if(!isFinite(x))return 0;x=Math.max(LO,Math.min(HI,x));return 1+Math.round((x-LO)/(HI-LO)*254);}`;
+  let vals = null;
+  // si ya se sabe qué máscara sirve, una sola petición (una imagen vacía puede ser una fecha nublada, no la máscara)
+  const known = kv.get('cdseMask')?.t > Date.now() - 7 * 864e5;
+  for (const mk of known ? maskOrder().slice(0, 1) : maskOrder()) {
+    vals = await satDataOnce(pts, G, I, enc, from, to, mode, p, mk);
+    if (vals.some(Number.isFinite)) { rememberMask(mk); break; }
+  }
+  // fuera del polígono del lote = sin dato
+  const [[s, w], [n, e]] = G.bounds;
+  for (let j = 0; j < G.h; j++) for (let i = 0; i < G.w; i++) {
+    const lat = n - (j + 0.5) / G.h * (n - s), lon = w + (i + 0.5) / G.w * (e - w);
+    if (!inside(pts, lat, lon)) vals[j * G.w + i] = NaN;
+  }
+  return { ...G, vals, index };
+}
+async function satDataOnce(pts, G, I, enc, from, to, mode, p, mk) {
+  const M = MASKS[mk], inB = JSON.stringify(['B02', 'B03', 'B04', 'B05', 'B08', 'B11', ...M.bands, 'dataMask']);
   const script = mode === 'pct'
     ? `//VERSION=3
-function setup(){return{input:[{bands:["B02","B03","B04","B05","B08","B11","SCL","dataMask"]}],output:{bands:1,sampleType:"UINT8"},mosaicking:"ORBIT"};}
-${enc}function evaluatePixel(ss){var v=[];for(var i=0;i<ss.length;i++){var s=ss[i];if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)continue;var x=${I.expr};if(isFinite(x))v.push(x);}if(v.length<3)return[0];v.sort(function(a,b){return a-b;});return[enc(v[Math.min(v.length-1,Math.floor(${p}*(v.length-1)+0.5))])];}`
+function setup(){return{input:[{bands:${inB}}],output:{bands:1,sampleType:"UINT8"},mosaicking:"ORBIT"};}
+${enc}function evaluatePixel(ss){var v=[];for(var i=0;i<ss.length;i++){var s=ss[i];if(s.dataMask===0||${M.bad})continue;var x=${I.expr};if(isFinite(x))v.push(x);}if(v.length<3)return[0];v.sort(function(a,b){return a-b;});return[enc(v[Math.min(v.length-1,Math.floor(${p}*(v.length-1)+0.5))])];}`
     : `//VERSION=3
-function setup(){return{input:["B02","B03","B04","B05","B08","B11","SCL","dataMask"],output:{bands:1,sampleType:"UINT8"}};}
-${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)return[0];return[enc(${I.expr})];}`;
+function setup(){return{input:${inB},output:{bands:1,sampleType:"UINT8"}};}
+${enc}function evaluatePixel(s){if(s.dataMask===0||${M.bad})return[0];return[enc(${I.expr})];}`;
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: mode === 'pct' ? 90 : 80, mosaickingOrder: 'leastCC' } }] },
     output: { width: G.w, height: G.h, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
   let r;
@@ -497,13 +536,7 @@ ${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)
   const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, G.w, G.h);
   const px = g.getImageData(0, 0, G.w, G.h).data, vals = new Float32Array(G.w * G.h);
   for (let i = 0; i < vals.length; i++) { const v = px[i * 4]; vals[i] = v === 0 ? NaN : I.lo + (v - 1) / 254 * (I.hi - I.lo); }
-  // fuera del polígono del lote = sin dato
-  const [[s, w], [n, e]] = G.bounds;
-  for (let j = 0; j < G.h; j++) for (let i = 0; i < G.w; i++) {
-    const lat = n - (j + 0.5) / G.h * (n - s), lon = w + (i + 0.5) / G.w * (e - w);
-    if (!inside(pts, lat, lon)) vals[j * G.w + i] = NaN;
-  }
-  return { ...G, vals, index };
+  return vals;
 }
 function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.lat > lat) !== (b.lat > lat) && lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon) c = !c; } return c; }
 /** Fechas despejadas y media del índice (API estadística). */
