@@ -167,7 +167,8 @@ function idb(store, mode, fn) {
     const tx = db.transaction(store, mode);
     const r = fn(tx.objectStore(store));
     tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
-    tx.onerror = () => rej(tx.error);
+    const fail = () => rej(tx.error || new Error('No se pudo guardar en el teléfono (almacenamiento lleno o modo privado).'));
+    tx.onerror = fail; tx.onabort = fail;
   });
 }
 
@@ -186,8 +187,12 @@ export async function openDB() {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 }
 
-export const putFile = (name, blob) => idb('files', 'readwrite', (s) => s.put(blob, name));
-export const getFile = (name) => idb('files', 'readonly', (s) => s.get(name));
+// Safari en modo privado (y WebKit efímero) no guarda Blobs en IndexedDB: se guardan como bytes y se rearman al leer.
+export const putFile = async (name, blob) => {
+  try { return await idb('files', 'readwrite', (s) => s.put(blob, name)); }
+  catch { const buf = await blob.arrayBuffer(); return idb('files', 'readwrite', (s) => s.put({ _bytes: true, type: blob.type || 'application/octet-stream', buf }, name)); }
+};
+export const getFile = (name) => idb('files', 'readonly', (s) => s.get(name)).then((v) => (v && v._bytes ? (v.buf ? new Blob([v.buf], { type: v.type }) : undefined) : v));
 
 const UP = (v) => (typeof v === 'string' ? v.toUpperCase() : v);
 
