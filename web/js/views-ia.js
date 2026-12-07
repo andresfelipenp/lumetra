@@ -175,6 +175,26 @@ export async function classify(clave, bmp, meta) {
   return meta.clases.map((c, i) => ({ clase: c, p: probs[i] })).sort((a, b) => b.p - a.p);
 }
 
+/** ¿La foto sirve para diagnosticar? Luz media y fracción de píxeles con color de planta (verde a amarillo-café,
+ *  con saturación), sobre el mismo recorte central que ve el modelo. Una foto de noche, de un camino o de una
+ *  pared no se diagnostica: el modelo solo conoce hojas y siempre elegiría alguna enfermedad. */
+export function fotoApta(bmp) {
+  const N = 64, s = Math.min(bmp.width, bmp.height), cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N).data; let luz = 0, veg = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), c = mx - mn;
+    luz += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    if (c < 0.06 || mx < 0.12 || c / mx < 0.18) continue;
+    let h = mx === r ? ((gg - b) / c) % 6 : mx === gg ? (b - r) / c + 2 : (r - gg) / c + 4; h *= 60; if (h < 0) h += 360;
+    if (h >= 20 && h <= 170) veg++;
+  }
+  const n = d.length / 4; luz /= n; veg /= n;
+  const motivo = luz < 40 ? 'La foto está muy oscura (de noche o con poca luz). Tómala de día, sin flash ni contraluz.'
+    : veg < 0.12 ? 'No parece una hoja ni una planta: casi no hay color de follaje en el centro de la foto. Acerca la cámara a una sola hoja (o fruto) que llene el cuadro.' : '';
+  return { luz, veg, ok: !motivo, motivo };
+}
+
 const pct = (v) => (v == null ? '—' : fmt(v * 100, 1) + ' %');
 
 export async function iaView({ pid } = {}) {
@@ -211,24 +231,26 @@ ${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<
       on(root, '[data-cc]', 'click', (e, b) => { sel.value = b.dataset.cc; root.querySelectorAll('[data-cc]').forEach((x) => x.classList.toggle('on', x === b)); showMeta(); out.innerHTML = ''; });
       let gps = null; getGPS(20000).then((g) => (gps = g)).catch(() => {});
       root.addEventListener('lumetra-photo', async (ev) => {
-        const file = ev.detail; const m = meta(); out.innerHTML = '<p class="muted">Analizando la foto…</p>';
+        const file = ev.detail; const m = meta(); out.innerHTML = '<div class="panel"><p><span class="spin"></span> Analizando la foto…</p></div>'; out.scrollIntoView({ block: 'start', behavior: 'smooth' });
         try {
           const bmp = await createImageBitmap(file);
           const prev = URL.createObjectURL(file);
           const filtro = evaluar(medir(bmp), m.clave);
           if (!filtro.ok) {
-            out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>🚫 No se puede diagnosticar esta foto</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p></div>`;
-            return;
+            out.innerHTML = `<div class="panel diag"><h3>🚫 No se puede diagnosticar esta foto</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p><img src="${prev}" alt="foto" class="thumb"></div>`;
+            out.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
           }
           const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
           // umbral validado del modelo (≥ 90 % de aciertos por encima); sin validación se exige 85 %. Nunca menos de 70 %.
           const umbral = Math.max(0.7, m.prueba?.umbral ?? 0.85), margen = top.p - (res[1]?.p || 0);
           const low = top.p < umbral || margen < 0.25;
-          out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>${low ? '⚠️ No seguro' : `${esc(name)} <small>${pct(top.p)}</small>`}</h3>
+          out.innerHTML = `<div class="panel diag"><h3>${low ? '⚠️ No seguro' : `${esc(name)} <small>${pct(top.p)}</small>`}</h3>
 ${low ? `<p class="orange">${top.p < umbral ? `La confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'Las dos primeras opciones están muy cerca'}. No se da recomendación de manejo: toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : `<p>${esc(advice)}</p>`}
+<img src="${prev}" alt="foto" class="thumb">
 <div class="tablewrap"><table class="tbl"><tr><th>Diagnóstico</th><th>Probabilidad</th><th>Sensibilidad del modelo</th></tr>${res.slice(0, 3).map((r) => `<tr><td>${esc(diagInfo(m.clave, r.clase)[0])}</td><td>${pct(r.p)}</td><td>${pct(m.prueba?.por_clase?.[r.clase]?.sensibilidad)}</td></tr>`).join('')}</table></div>
 ${low ? '' : pid ? `<label class="row check"><input type="checkbox" data-conf> <span>Confirmado en campo (entra al reentrenamiento)</span></label><div class="btns"><button class="btn primary" data-save>Guardar en «Cultivo y sanidad»</button></div>` : '<p class="muted">Abre esta herramienta desde un proyecto para guardar el diagnóstico con GPS y lote.</p>'}
 <p class="muted">Ficha de manejo basada en ${esc(DIAG_SRC[m.clave] || 'ICA y Agrosavia')}. Orientativo: usa productos con registro ICA y la dosis de la etiqueta.</p></div>`;
+          out.scrollIntoView({ block: 'start', behavior: 'smooth' });
           on(out, '[data-save]', 'click', async () => {
             const r = defaults('crop', pid), g = gps || (await getGPS().catch(() => null));
             const lot = g ? lotAt(pid, g.lat, g.lon) : null;

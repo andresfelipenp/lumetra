@@ -56,9 +56,19 @@ export async function shareOrDownload(files) {
 
 export function pickFiles(accept, multiple = false) {
   return new Promise((res) => {
+    // En iPhone (Safari y la app) un <input> que no está en la página puede no avisar al elegir la foto:
+    // se agrega oculto al documento y se quita al terminar.
     const i = document.createElement('input');
     i.type = 'file'; i.accept = accept; i.multiple = multiple;
-    i.onchange = () => res([...i.files]);
+    i.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+    document.body.appendChild(i);
+    const done = (files) => { i.remove(); res(files); };
+    i.addEventListener('change', () => {
+      const files = [...(i.files || [])];
+      if (files.length && /image/.test(accept)) toast('Procesando foto…', 8000);
+      done(files);
+    }, { once: true });
+    i.addEventListener('cancel', () => done([]), { once: true });
     i.click();
   });
 }
@@ -279,6 +289,7 @@ export function defaults(kind, projectID) {
     case 'note': return { ...b, lotID: '', category: 'plaga', title: '', text: '', severity: 1, status: 'abierta', date: nowISO(), latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]' };
     case 'season': return { ...b, lotID: '', year: new Date().getFullYear(), season: 'A', crop: '', variety: '', sowingDate: '', harvestDate: '', yieldTHa: 0, notes: '' };
     case 'trial': return { ...b, name: '', lotID: '', product: '', unit: 'kg/ha', reps: 3, widthM: 12, heading: 0, treatmentsJSON: '[]', stripsJSON: '[]', resultsJSON: '{}', priceInput: 0, priceCrop: 0, status: 'diseñado', notes: '' };
+    case 'flight': return { ...b, name: '', device: 'dron', make: '', model: '', serial: '', startAt: '', endAt: '', durationS: 0, photoCount: 0, kinds: '', bands: '', areaHa: 0, pathM: 0, altM: 0, gsdCm: 0, overlapFront: null, overlapSide: null, rtkFixPct: null, nadirPct: null, latitude: 0, longitude: 0, hullJSON: '[]', lotID: '', warningsJSON: '[]', photosJSON: '[]', missionJSON: '[]', filesJSON: '{}', gcpMarksJSON: '[]', mosaicFile: '', mosaicBounds: '', variFile: '', variBounds: '', ndviFile: '', ndviBounds: '', thermalFile: '', thermalBounds: '', odmFile: '', odmBounds: '', dsmFile: '', dsmBounds: '', odmFilesJSON: '[]', odmStatus: '', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     // agrícola: balance hídrico, diseño de riego, fertilización, erosión y costos
     case 'waterbal': return { ...b, lotID: '', date: nowISO(), crop: '', texture: '', thFC: 0, thWP: 0, zr: 0, p: 0, drMm: 0, tawMm: 0, rawMm: 0, ksToday: 1, irrNetMm: 0, irrGrossMm: 0, rain30: 0, etc30: 0, notes: '' };
