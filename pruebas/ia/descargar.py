@@ -41,7 +41,9 @@ def guardar(img_bytes, ruta, lado=640):
 # --- no plantas: DTD ---
 nombres = None
 n = 0
-for f in filas("cansa/Describable-Textures-Dataset-DTD", 5640):
+for i, f in enumerate(filas("cansa/Describable-Textures-Dataset-DTD", 5640)):
+    if i % 2 == 0:  # las filas pares entrenan la clase «no_planta» (ia/preparar_datos.py): la prueba usa solo las impares
+        continue
     lab = f.get("label")
     img = (f.get("image") or {}).get("bytes")
     if img is None:
@@ -56,7 +58,7 @@ for f in filas("cansa/Describable-Textures-Dataset-DTD", 5640):
     cat = nombres[lab] if nombres and lab is not None and lab < len(nombres) else str(lab)
     if cat in ("veined",):
         continue
-    if random.random() > 0.06:  # ~320 de 5 520
+    if random.random() > 0.12:  # ~330 de las 2 760 impares
         continue
     im = guardar(img, OUT / "no_planta" / f"dtd_{cat}_{n}.jpg")
     if n % 4 == 0:  # versión de noche

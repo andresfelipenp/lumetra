@@ -153,7 +153,7 @@ def fuente_parquet(f):
         tope = f.get("max_por_clase", 10**9)
         n, cuenta = 0, {}
         for url in f["urls"]:
-            if all(cuenta.get(e, 0) >= tope for e in nombres):
+            if all(cuenta.get(e, 0) >= tope for e in nombres if e != "__fila"):
                 break
             tmp = dest / "tmp.parquet"
             log("   ↓", url.split("/")[-1])
@@ -162,6 +162,10 @@ def fuente_parquet(f):
             ci, ce = f.get("col_imagen", "image"), f.get("col_etiqueta", "labels")
             for lote in pf.iter_batches(batch_size=256, columns=[ci, ce]):  # por partes: no carga 500 MB en memoria
                 for fila in lote.to_pylist():
+                    fila_n = cuenta.setdefault("__fila", -1) + 1
+                    cuenta["__fila"] = fila_n
+                    if f.get("filas_pares") and fila_n % 2:
+                        continue
                     img = fila.get(ci) or {}
                     b = img.get("bytes") if isinstance(img, dict) else img
                     lab = fila.get(ce)
@@ -176,6 +180,7 @@ def fuente_parquet(f):
                     (carpeta / f"{n}.jpg").write_bytes(b)
                     n += 1
             tmp.unlink()
+        cuenta.pop("__fila", None)
         log("   por clase:", cuenta)
         reducir_imagenes(dest)
         dest.rename(final)
@@ -401,7 +406,11 @@ def preparar(c, maximo):
     por_uso = {"train": {}, "campo": {}}
     vistos = set()
     fuentes_ok = []
-    for f in c["fuentes"]:
+    # clase «no_planta» en todos los cultivos: texturas, suelo, grava, telas… (DTD, filas pares; la prueba usa las impares)
+    # así el modelo puede decir «esto no es una hoja» en vez de forzar una enfermedad
+    NO_PLANTA = {"tipo": "hf", "dataset": "cansa/Describable-Textures-Dataset-DTD", "nombre": "Fotos que no son plantas (DTD, texturas)",
+                 "uso": "train", "filas_pares": True, "max_por_clase": 14, "clase_fija": "no_planta", "excluir": ["veined", "leafy"]}
+    for f in c["fuentes"] + ([NO_PLANTA] if c.get("no_planta", True) else []):
         log(" fuente:", f["nombre"])
         try:
             if f["tipo"] == "git":
@@ -422,7 +431,9 @@ def preparar(c, maximo):
                 continue
             n = 0
             for img, etiqueta in gen:
-                cl = clase_de(etiqueta, c["reglas"])
+                if any(x in str(etiqueta).lower() for x in f.get("excluir", [])):
+                    continue
+                cl = f.get("clase_fija") or clase_de(etiqueta, c["reglas"])
                 if not cl:
                     continue
                 hh = huella(img)

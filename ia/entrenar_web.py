@@ -104,7 +104,9 @@ def evaluar(modelo, rutas, etiquetas, clases):
         sel = (conf_max > lo) & (conf_max <= lo + 0.1)
         if sel.any():
             ece += sel.mean() * abs(ok[sel].mean() - conf_max[sel].mean())
-    return {"n": int(len(y)), "exactitud": round(float(ok.mean()), 4), "top2": round(float(top2), 4),
+    # la exactitud que se reporta es solo sobre hojas y frutos: la clase «no_planta» (texturas) es fácil e inflaría la cifra
+    planta = y != idx["no_planta"] if "no_planta" in idx else np.ones(len(y), bool)
+    return {"n": int(planta.sum()), "exactitud": round(float(ok[planta].mean()), 4) if planta.any() else 0.0, "top2": round(float(top2), 4),
             "por_clase": por_clase, "confusion": conf.tolist(), "umbral": round(umbral, 2), "cobertura": round(cobertura, 4), "ece": round(float(ece), 4)}
 
 
