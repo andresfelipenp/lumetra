@@ -221,6 +221,10 @@ h3.sub { margin: 1rem 0 .4rem; color: var(--mut); font-size: .85rem; text-transf
 .hubtabs button { padding: .4rem .2rem; font-size: .85rem; }
 .kpis.summary4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: .7rem; }
 .kpis.summary4 .kpi { padding: .45rem .3rem; text-align: center; min-width: 0; } .kpis.summary4 .kpi b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kpis.summary4 .kpi span { font-size: .66rem; }
+/* ingeniería agrícola */
+.tblwrap { overflow-x: auto; max-width: 100%; } .tblwrap .tbl { display: table; }
+.tbl.wrap td, .tbl.wrap th { white-space: normal; }
+.banner.warn { background: #ff9f0a22; border-color: #ff9f0a88; }
 
 /* obra civil */
 .tbl td input { width: 100%; min-width: 4.5rem; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: .3rem; text-align: right; }

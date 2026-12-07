@@ -117,18 +117,20 @@ export function projectBlocks(pid) {
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
       [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
-      [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')] ] },
+      [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
+      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')] ] },
     { n: 2, t: 'Medir en campo', col: 'b2', items: [
       [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
       [`${P_}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', c('stockpile'), 1], [`${P_}/nativa/seccion`, '🌊', 'Canal con LiDAR', c('section'), 1],
       [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/ia`, '🤖', 'IA de enfermedades'],
       [`${P_}/notas`, '📝', 'Notas de campo', list('note', pid).filter((n) => n.status === 'abierta').length],
-      [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')] ] },
+      [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')],
+      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')] ] },
     { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
       [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
       [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
       [`${P_}/l/activity`, '🧑‍🌾', 'Labores y costos', c('activity')], ['#/t/calib', '🧴', 'Calibrar aspersora'],
-      ['#/t/riego', '💧', 'Riego por goteo'], ['#/t/etc', '☔', 'Riego (ETc)'],
+      [`${P_}/riego`, '💧', 'Diseño de riego', c('irrdesign')], [`${P_}/eto`, '☀️', 'ET₀ FAO-56'], [`${P_}/costos`, '💰', 'Costos por lote', c('costplan')],
       [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')] ] },
     { n: 4, t: 'Satélite y drones', col: 'b4', items: [
       [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/historial`, '🗓️', 'Comparar fechas e historial'],
@@ -153,6 +155,7 @@ export const lotTools = (pid, lid) => [
   [`#/p/${pid}/comparar/${lid}`, '🗺️', 'Comparar mapas'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Sanidad con foto'],
   [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
   [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
+  [`#/p/${pid}/balance/${lid}`, '💧', '¿Cuándo regar?'], [`#/p/${pid}/erosion/${lid}`, '⛰️', 'Erosión y curvas'], [`#/p/${pid}/costos/${lid}`, '💰', 'Costos del lote'], [`#/p/${pid}/eto/${lid}`, '☀️', 'ET₀ del lote'],
 ];
 
 /** Acciones frecuentes a un toque (barra del tablero). */
