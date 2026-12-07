@@ -1,0 +1,64 @@
+{
+ "clave": "cafe",
+ "cultivo": "Café",
+ "clases": [
+  "arana_roja",
+  "roya",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "arana_roja": 133,
+  "roya": 456,
+  "sana": 600
+ },
+ "prueba": {
+  "n": 296,
+  "exactitud": 0.6486,
+  "top2": 0.9358,
+  "por_clase": {
+   "arana_roja": {
+    "n": 33,
+    "sensibilidad": 0.4848,
+    "precision": 0.3404
+   },
+   "roya": {
+    "n": 113,
+    "sensibilidad": 0.646,
+    "precision": 0.5703
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.6867,
+    "precision": 0.8512
+   }
+  },
+  "confusion": [
+   [
+    16,
+    15,
+    2
+   ],
+   [
+    24,
+    73,
+    16
+   ],
+   [
+    7,
+    40,
+    103
+   ]
+  ],
+  "umbral": 0.84,
+  "cobertura": 0.1014,
+  "ece": 0.0478
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 1.5,
+ "fuentes": [
+  "RoCoLe (Parraga-Alava et al. 2019)"
+ ]
+}

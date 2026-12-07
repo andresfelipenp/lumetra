@@ -12,18 +12,18 @@
  },
  "prueba": {
   "n": 300,
-  "exactitud": 0.9533,
+  "exactitud": 0.9567,
   "top2": 1.0,
   "por_clase": {
    "mancha_foliar": {
     "n": 150,
     "sensibilidad": 0.98,
-    "precision": 0.9304
+    "precision": 0.9363
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9267,
-    "precision": 0.9789
+    "sensibilidad": 0.9333,
+    "precision": 0.979
    }
   },
   "confusion": [
@@ -32,28 +32,28 @@
     3
    ],
    [
-    11,
-    139
+    10,
+    140
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0298
+  "ece": 0.0309
  },
  "prueba_campo": {
   "n": 17,
-  "exactitud": 0.8235,
+  "exactitud": 0.7647,
   "top2": 1.0,
   "por_clase": {
    "mancha_foliar": {
     "n": 9,
     "sensibilidad": 0.8889,
-    "precision": 0.8
+    "precision": 0.7273
    },
    "sana": {
     "n": 8,
-    "sensibilidad": 0.75,
-    "precision": 0.8571
+    "sensibilidad": 0.625,
+    "precision": 0.8333
    }
   },
   "confusion": [
@@ -62,17 +62,17 @@
     1
    ],
    [
-    2,
-    6
+    3,
+    5
    ]
   ],
-  "umbral": 0.67,
-  "cobertura": 0.7647,
-  "ece": 0.1047
+  "umbral": 0.66,
+  "cobertura": 0.6471,
+  "ece": 0.0953
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 2.5,
+ "minutos": 2.3,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",

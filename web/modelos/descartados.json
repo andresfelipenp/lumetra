@@ -2,13 +2,19 @@
  {
   "clave": "yuca",
   "cultivo": "Yuca",
-  "motivo": "exactitud 0.6525 < 0.7",
+  "motivo": "exactitud 0.5915 < 0.7",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "cafe",
+  "cultivo": "Café",
+  "motivo": "exactitud 0.6486 < 0.7",
   "fecha": "2026-12-07"
  },
  {
   "clave": "citricos",
   "cultivo": "Cítricos",
-  "motivo": "exactitud 0.6698 < 0.7",
+  "motivo": "exactitud 0.6441 < 0.7",
   "fecha": "2026-12-07"
  }
 ]

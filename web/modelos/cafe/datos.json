@@ -1,0 +1,21 @@
+{
+ "cultivo": "Café",
+ "clave": "cafe",
+ "fuentes": [
+  "RoCoLe (Parraga-Alava et al. 2019)"
+ ],
+ "clases": {
+  "sana": {
+   "train": 600,
+   "prueba": 150
+  },
+  "roya": {
+   "train": 456,
+   "prueba": 113
+  },
+  "arana_roja": {
+   "train": 133,
+   "prueba": 33
+  }
+ }
+}

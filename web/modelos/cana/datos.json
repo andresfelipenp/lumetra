@@ -9,17 +9,21 @@
    "train": 600,
    "prueba": 150
   },
+  "sana": {
+   "train": 344,
+   "prueba": 86
+  },
   "pokkah_boeng": {
    "train": 238,
    "prueba": 59
   },
-  "hoja_amarilla": {
-   "train": 600,
-   "prueba": 150
-  },
   "carbon": {
    "train": 165,
    "prueba": 41
+  },
+  "hoja_amarilla": {
+   "train": 600,
+   "prueba": 150
   }
  }
 }

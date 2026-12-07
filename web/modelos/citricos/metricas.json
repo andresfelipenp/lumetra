@@ -24,43 +24,43 @@
  },
  "prueba": {
   "n": 857,
-  "exactitud": 0.6698,
-  "top2": 0.8541,
+  "exactitud": 0.6441,
+  "top2": 0.8238,
   "por_clase": {
    "antracnosis": {
     "n": 150,
-    "sensibilidad": 0.4933,
-    "precision": 0.6379
+    "sensibilidad": 0.6467,
+    "precision": 0.485
    },
    "cancro": {
     "n": 150,
-    "sensibilidad": 0.7667,
-    "precision": 0.5502
+    "sensibilidad": 0.66,
+    "precision": 0.569
    },
    "hlb": {
     "n": 150,
-    "sensibilidad": 0.56,
-    "precision": 0.6667
+    "sensibilidad": 0.3933,
+    "precision": 0.6705
    },
    "mancha_negra": {
     "n": 67,
-    "sensibilidad": 0.8657,
-    "precision": 0.8657
+    "sensibilidad": 0.806,
+    "precision": 0.9
    },
    "melanosis": {
     "n": 37,
-    "sensibilidad": 0.7838,
-    "precision": 0.3187
+    "sensibilidad": 0.8378,
+    "precision": 0.3229
    },
    "minador": {
     "n": 150,
-    "sensibilidad": 0.5133,
-    "precision": 0.8556
+    "sensibilidad": 0.5,
+    "precision": 0.7979
    },
    "sana": {
     "n": 150,
     "sensibilidad": 0.8933,
-    "precision": 0.8645
+    "precision": 0.9437
    },
    "sarna": {
     "n": 3,
@@ -70,71 +70,71 @@
   },
   "confusion": [
    [
-    74,
-    51,
-    6,
-    0,
-    12,
-    6,
-    1,
-    0
-   ],
-   [
-    13,
-    115,
-    2,
-    2,
-    11,
-    6,
-    1,
-    0
-   ],
-   [
-    13,
-    11,
-    84,
-    3,
-    24,
-    1,
-    14,
-    0
-   ],
-   [
-    0,
-    1,
-    0,
-    58,
-    8,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    1,
-    6,
-    0,
-    29,
-    0,
-    1,
-    0
-   ],
-   [
-    15,
+    97,
     30,
-    17,
-    4,
+    6,
+    2,
+    12,
     3,
-    77,
-    4,
+    0,
+    0
+   ],
+   [
+    34,
+    99,
+    3,
+    0,
+    11,
+    3,
+    0,
+    0
+   ],
+   [
+    31,
+    13,
+    59,
+    2,
+    24,
+    13,
+    8,
+    0
+   ],
+   [
+    1,
+    1,
+    1,
+    54,
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    2,
+    1,
+    31,
+    0,
+    0,
+    0
+   ],
+   [
+    36,
+    28,
+    7,
+    1,
+    3,
+    75,
+    0,
     0
    ],
    [
     1,
     0,
-    11,
+    10,
     0,
-    4,
+    5,
     0,
     134,
     0
@@ -150,14 +150,14 @@
     3
    ]
   ],
-  "umbral": 0.78,
-  "cobertura": 0.3594,
-  "ece": 0.0319
+  "umbral": 0.77,
+  "cobertura": 0.3349,
+  "ece": 0.0338
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 13.3,
+ "minutos": 5.5,
  "fuentes": [
   "BDLemonLeaf (2025)",
   "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)",
