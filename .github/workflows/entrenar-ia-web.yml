@@ -1,0 +1,74 @@
+name: Entrenar IA (web y app híbrida)
+
+# Entrena un modelo de diagnóstico por cultivo (café primero) con fotos públicas y las fotos confirmadas
+# en campo, mide la exactitud con imágenes no vistas y guarda el modelo TF.js en web/modelos/.
+# Al guardarlo en main, «Publicar app web» lo publica y la app híbrida lo descarga sola.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cultivos:
+        description: "Claves separadas por coma (vacío = todos: cafe, maiz, tomate, papa, pimenton…)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "ia/entrenar_web.py"
+      - "ia/fuentes.json"
+      - ".github/workflows/entrenar-ia-web.yml"
+  schedule:
+    - cron: "41 7 1 * *"   # el día 1 de cada mes: reentrena con las fotos confirmadas en campo
+
+permissions:
+  contents: write
+
+concurrency:
+  group: entrenar-ia-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entrenar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/cache@v4
+        with:
+          path: ia/cache
+          key: datasets-web-${{ hashFiles('ia/fuentes.json') }}
+          restore-keys: datasets-web-
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq unar p7zip-full >/dev/null
+          pip install -q tensorflow-cpu==2.15.1 tensorflowjs==4.17.0 pillow openpyxl
+
+      - name: Preparar datos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python ia/preparar_datos.py --solo "${{ github.event.inputs.cultivos }}"
+
+      - name: Entrenar (café primero, luego el resto)
+        run: |
+          while read -r clave; do
+            [ -z "$clave" ] && continue
+            nombre=$(python -c "import json;print(next(c['nombre'] for c in json.load(open('ia/fuentes.json'))['cultivos'] if c['clave']=='$clave'))")
+            python ia/entrenar_web.py "$clave" "ia/datos/$clave" "web/modelos/$clave" "$nombre" || echo "::warning::falló $clave"
+          done < ia/datos/listos.txt
+          python ia/combinar_web.py
+
+      - name: Guardar modelos en el repositorio
+        run: |
+          git config user.name "Lumetra bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/modelos
+          git diff --cached --quiet && echo "sin cambios" && exit 0
+          git commit -m "IA web: modelos de diagnóstico actualizados"
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*10)); done
+          exit 1
