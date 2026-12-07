@@ -281,10 +281,17 @@ export async function checkSatServer() {
 export async function shFetch(kind, body, accept = 'application/json') {
   const payload = typeof body === 'string' ? body : JSON.stringify(body);
   if (cfg.cdseId && cfg.cdseSecret) {
-    return fetch('https://sh.dataspace.copernicus.eu/api/v1/' + SH_PATH[kind], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await cdseToken() }, body: payload });
+    const tk = await cdseToken(); let r;
+    try { r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/' + SH_PATH[kind], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + tk }, body: payload, signal: AbortSignal.timeout?.(60000) }); }
+    catch { throw cdseDown('Copernicus no respondió desde este teléfono'); }
+    if (r.status >= 500) throw cdseDown('Copernicus respondió con error ' + r.status);
+    return r;
   }
   if (!satViaServer()) throw new Error('Las imágenes satelitales necesitan una cuenta de Lumetra: crea una o ingresa (Perfil).');
-  const r = await fetch(cfg.url + '/functions/v1/servicios/sat/' + kind, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await token() }, body: payload });
+  let r; const tk = await token();
+  try { r = await fetch(cfg.url + '/functions/v1/servicios/sat/' + kind, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + tk }, body: payload, signal: AbortSignal.timeout?.(60000) }); }
+  catch { throw cdseDown('El servicio satelital de Lumetra no respondió'); }
+  if (r.status >= 500 && r.status !== 503) throw cdseDown('El servicio satelital de Lumetra respondió con error ' + r.status);
   if (r.status === 403 || r.status === 429 || r.status === 503 || r.status === 401) {
     const d = await r.clone().json().catch(() => ({}));
     if (r.status === 429 || r.status === 403) refreshAccess().catch(() => {});
@@ -304,7 +311,7 @@ export async function cdseToken() {
     r = await fetch('https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'client_credentials', client_id: cfg.cdseId, client_secret: cfg.cdseSecret }) });
-  } catch { throw new Error('El navegador no pudo contactar a Copernicus (red o bloqueo del servicio). En la app iOS el NDVI funciona igual.'); }
+  } catch { throw cdseDown('No se pudo iniciar sesión en Copernicus desde este teléfono'); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.access_token) throw new Error('Copernicus rechazó las credenciales (revisa Client ID y secret).');
   cdseTok = { t: d.access_token, exp: Date.now() + ((d.expires_in || 600) - 60) * 1000 };
@@ -327,9 +334,15 @@ const boxGeom = (pts) => {
   return { type: 'Polygon', coordinates: [[[w, so], [e, so], [e, n], [w, n], [w, so]]] };
 };
 /** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
-export const useFree = () => !(cfg.cdseId && cfg.cdseSecret) && !useServer();
+// Si Copernicus (cuenta propia o del negocio) no responde, durante 1 h se usa la fuente gratuita sin preguntar.
+const cdsePaused = () => kv.get('cdsePause') > Date.now();
+function cdseDown(msg) { kv.set('cdsePause', Date.now() + 3600e3); const e = new Error(msg + '. Se usa la fuente gratuita (misma Sentinel-2).'); e.cdseDown = true; console.warn(e.message); return e; }
+/** Corre la versión Copernicus y, si Copernicus no responde, repite con la fuente gratuita. */
+async function conRespaldo(fn) { try { return await fn(); } catch (e) { if (!e.cdseDown) throw e; return fn(); } }
+export const useFree = () => (!(cfg.cdseId && cfg.cdseSecret) && !useServer()) || cdsePaused();
 export const satSourceName = () => (useFree() ? (FREE.freeProvider() === 'es' ? 'Sentinel-2 L2A · Earth Search (AWS)' : 'Sentinel-2 L2A · Microsoft Planetary Computer') : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
-export async function ndviSeries(pts, days = 365) {
+export const ndviSeries = (...a) => conRespaldo(() => _ndviSeries(...a));
+async function _ndviSeries(pts, days = 365) {
   if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
   let all = await shStatsSeries(pts, SAT_INDEX.NDVI.expr, days, 80, ['B04', 'B08']);
   if (allNoData(all)) all = await freeFallback(pts, 'NDVI', days, all.diag);
@@ -406,7 +419,8 @@ export function statsDiagText(diag) {
   return `Copernicus trajo ${diag.fechas} fechas: ${diag.nubladas} nubladas sobre el lote, ${diag.sinDato} sin dato del satélite${diag.errores ? `, ${diag.errores} con error` : ''}. Ninguna tuvo el 60 % del lote despejado.`;
 }
 let lastNdvi = null;
-export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
+export const ndviImage = (...a) => conRespaldo(() => _ndviImage(...a));
+async function _ndviImage(pts, days = 45, { contrast = false } = {}) {
   if (useFree()) {
     const G = satGrid(pts), to = new Date(), from = new Date(Date.now() - days * 864e5), key = JSON.stringify(pts) + days;
     let best = lastNdvi?.key === key ? lastNdvi.best : null;
@@ -471,7 +485,8 @@ export function satGrid(pts) {
  * Descarga el índice del lote como imagen de datos (PNG de 8 bits: 0 = sin dato) y la decodifica a valores.
  * mode 'fecha': mosaico con menos nubes en [from, to]. mode 'pct': percentil p por píxel de todas las pasadas despejadas en [from, to].
  */
-export async function satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p = 0.5 }) {
+export const satData = (...a) => conRespaldo(() => _satData(...a));
+async function _satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p = 0.5 }) {
   const I = SAT_INDEX[index], G = satGrid(pts);
   if (useFree()) {
     const r = await FREE.freeData(pts, G, I.expr, { from, to, mode, p });
@@ -507,14 +522,16 @@ ${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)
 }
 function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.lat > lat) !== (b.lat > lat) && lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon) c = !c; } return c; }
 /** Fechas despejadas y media del índice (API estadística). */
-export async function satSeries(pts, index = 'NDVI', days = 365) {
+export const satSeries = (...a) => conRespaldo(() => _satSeries(...a));
+async function _satSeries(pts, index = 'NDVI', days = 365) {
   const I = SAT_INDEX[index];
   if (useFree()) { const G = satGrid(pts); return FREE.freeSeries(pts, G, FREE.polyMask(G, pts), I.expr, days); }
   const out = await shStatsSeries(pts, I.expr, days, 90);
   return allNoData(out) ? freeFallback(pts, index, days, out.diag) : out;
 }
 /** Color real (B04, B03, B02) de una fecha. */
-export async function satTrueColor(pts, from, to) {
+export const satTrueColor = (...a) => conRespaldo(() => _satTrueColor(...a));
+async function _satTrueColor(pts, from, to) {
   const G = satGrid(pts);
   if (useFree()) return { blob: await FREE.freeTrueColor(pts, { ...G, w: G.w * 2, h: G.h * 2 }, from, to), bounds: G.bounds };
   const script = `//VERSION=3
