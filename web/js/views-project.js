@@ -1,4 +1,5 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
+import { civilItems } from './views-civil.js';
 import { collectFix, treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO } from './carbon.js';
@@ -148,6 +149,8 @@ export function projectBlocks(pid) {
       [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
       ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
       [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'] ] },
+    // civil: bloque 6 (views-civil.js)
+    { n: 6, t: 'Obra civil', col: 'b6', items: civilItems(pid, c) },
   ];
 }
 
