@@ -133,7 +133,7 @@ if (publicados) for (const f of hojasIA) {
   const probs = await page.evaluate(async ({ b64, c }) => { try { const ia = await import('./js/views-ia.js'); const cat = await ia.models(); const m = cat.find((x) => x.clave === c);
       const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob(); const bmp = await createImageBitmap(blob); const r = await ia.classify(c, bmp, m);
       return r.slice(0, 3).map((x) => `${x.clase} ${(x.p * 100).toFixed(1)}%`).join(', '); } catch (e) { return 'sin probs: ' + e.message; } }, { b64: fs.readFileSync(f).toString('base64'), c: cultivoDe(f) }).catch((e) => 'sin probs: ' + e.message);
-  try { const h = await iaFoto(f, cultivoDe(f)); iaRes.push(`${path.basename(f)} [${probs}] → ${h.t}${h.visible ? '' : ' (NO a la vista)'}${h.ancho ? '' : ' (DESBORDA)'}`); if (iaRes.length <= 2) await shot('IA ' + path.basename(f)); }
+  try { const h = await iaFoto(f, cultivoDe(f)); if (h.sin) { iaRes.push(`${path.basename(f)}: ${h.t} (en entrenamiento)`); continue; } iaRes.push(`${path.basename(f)} [${probs}] → ${h.t}${h.visible ? '' : ' (NO a la vista)'}${h.ancho ? '' : ' (DESBORDA)'}`); if (iaRes.length <= 2) await shot('IA ' + path.basename(f)); }
   catch (e) { iaRes.push(`${path.basename(f)} → FALLA ${e.message.split('\n')[0]}`); }
 }
 // Una hoja de un cultivo en entrenamiento: la IA no debe ofrecerlo (chip deshabilitado).
