@@ -33,6 +33,7 @@ const routes = [
   [/^#\/p\/([^/]+)\/consejos$/, (m) => P.advisorView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/importar$/, (m) => P.importView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/sig$/, (m) => P.gisView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/sig\/mapa$/, async (m) => (await import('./views-sig.js')).sigView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/mapa$/, (m) => P.projectMap({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/modelos$/, (m) => P.modelsView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/recorridos$/, (m) => FV.trackList({ pid: m[1] })],
@@ -317,7 +318,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });

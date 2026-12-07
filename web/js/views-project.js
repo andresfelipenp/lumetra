@@ -122,7 +122,7 @@ export function projectBlocks(pid) {
   const lots = list('lot', pid), crit = evaluate(pid).filter((a) => a.priority === 0).length;
   return [
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
-      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'],
+      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
       [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
       [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')],
@@ -149,7 +149,7 @@ export function projectBlocks(pid) {
       [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
       [`${P_}/l/scan`, '☁️', 'Nubes de puntos', c('scan')], ['#/visor', '🔭', 'Visor 3D'] ] },
     { n: 5, t: 'Análisis y entrega', col: 'b5', items: [
-      [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
+      [`${P_}/sig/mapa`, '🌐', 'SIG tipo ArcGIS', c('gislayer')], [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
       [`${P_}/consejos`, '💡', 'Consejos', crit], [`${P_}/modelos`, '📈', 'Estadística'],
       [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
       ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
@@ -680,7 +680,7 @@ export async function gisView({ pid }) {
   const lotProps = (l) => ({ nombre: l.name, codigo: l.code, cultivo: l.crop, variedad: l.variety, area_ha: +l.areaHa.toFixed(4), perim_m: +l.perimeterM.toFixed(1), riego: l.irrigation });
   return {
     title: 'Exportar a SIG', back: `#/p/${pid}`,
-    html: `<div class="kpis">${kpi('Árboles', fmt0(trees.length))}${kpi('Lotes', fmt0(lots.length))}${kpi('GCP', fmt0(gcps.length))}${kpi('Suelos', fmt0(soils.length))}${kpi('Monitoreos', fmt0(crops.length))}</div>
+    html: `<a class="card" href="#/p/${pid}/sig/mapa"><span class="ic">🌐</span><span class="tx"><b>Abrir el SIG</b><small>Capas, importar SHP/KML/GPKG/GeoTIFF, geoprocesos, interpolación, mapas en PDF</small></span><span class="chev">›</span></a><div class="kpis">${kpi('Árboles', fmt0(trees.length))}${kpi('Lotes', fmt0(lots.length))}${kpi('GCP', fmt0(gcps.length))}${kpi('Suelos', fmt0(soils.length))}${kpi('Monitoreos', fmt0(crops.length))}</div>
 <div class="cards"><button class="card" data-x="shp"><span class="ic">🗂️</span><span class="tx"><b>Shapefile (ZIP)</b><small>Árboles, lotes, GCP, suelos y monitoreos · WGS84 · abre en ArcGIS y QGIS</small></span></button>
 <button class="card" data-x="kml"><span class="ic">🌍</span><span class="tx"><b>KML</b><small>Google Earth y DJI Pilot 2 (lotes y árboles)</small></span></button>
 <button class="card" data-x="geojson"><span class="ic">🧩</span><span class="tx"><b>GeoJSON</b><small>QGIS, web y Python</small></span></button>

@@ -40,12 +40,12 @@ function summary(n, pid) {
 }
 
 const EXTRA = (n, pid) => ({
-  1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
+  1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
   2: [[`#/p/${pid}/protocolo`, '📋', 'Protocolo de muestreo'], ['#/t/clino', '📐', 'Clinómetro'], ['#/t/co2', '🧮', 'Calculadora de CO₂'], [`#/p/${pid}/sig`, '🗂️', 'Exportar CSV / SHP']],
   3: [['#/monitor', '📡', 'Monitor en vivo'], ['#/t/calib', '🧴', 'Calibrar aspersora'], ['#/t/riego', '💧', 'Riego por goteo (rápido)'], ['#/t/etc', '☔', 'Riego (ETc) rápido'], [`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento']],
   4: [['#/perfil', '🔌', 'Conexión Copernicus'], [`#/p/${pid}/vuelo`, '🚁', 'Plan de vuelo'], ['#/visor', '🔭', 'Visor 3D'], [`#/p/${pid}/sig`, '🗂️', 'Exportar prescripción']],
   6: [[`#/p/${pid}/civil/historial`, '📈', 'Historial y comparación'], [`#/p/${pid}/civil/lab`, '🧪', 'Laboratorio'], [`#/p/${pid}/civil/topo`, '📥', 'Importar CSV de topografía'], ['#/perfil', '💾', 'Copia de seguridad']],
-  5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
+  5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig/mapa`, '🌐', 'SIG tipo ArcGIS'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
 }[n]);
 
 export async function blockHub({ n }) {
