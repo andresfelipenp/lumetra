@@ -22,7 +22,7 @@ h1, h2, h3 { margin: .6em 0 .4em; line-height: 1.2; } h2 { font-size: 1.1rem; co
 /* barra superior y navegación */
 header.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .5rem; padding: calc(var(--safe-t) + .55rem) 1rem .55rem; background: #0b1a11ee; backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 header.top h1 { flex: 1; font-size: 1.15rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#back { font-size: 2rem; line-height: 1; text-decoration: none; padding: 0 .3rem; margin: -.3rem 0; }
+#back { font-size: 1.05rem; font-weight: 600; line-height: 1; text-decoration: none; padding: .35rem .7rem; margin: -.3rem 0; border: 1px solid var(--line); border-radius: 18px; white-space: nowrap; }
 #syncb { background: var(--card); color: var(--tx); border: 1px solid var(--line); border-radius: 20px; padding: .25rem .7rem; font-size: .85rem; }
 #syncb.warn { border-color: var(--orange); color: var(--orange); }
 .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; background: #0b1a11f2; backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: var(--safe-b); }

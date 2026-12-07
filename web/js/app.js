@@ -56,7 +56,9 @@ async function render() {
     // contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
     const main = freshMain();
     $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
-    $('#back').hidden = !view.back; $('#back').href = view.back || '#/';
+    // botón ‹ Atrás en toda pantalla que no sea una pestaña principal
+    const isTab = /^#\/?$|^#\/(mapa|t|perfil)$/.test(h);
+    $('#back').hidden = isTab; $('#back').href = view.back || (h.match(/^#\/p\/([^/]+)\//) ? `#/p/${h.split('/')[2]}` : h.startsWith('#/t/') ? '#/t' : '#/');
     document.body.classList.toggle('fullview', !!view.full);
     main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
     const c = view.mount?.(main); cleanup = c instanceof Promise ? null : c; if (c instanceof Promise) c.then((f) => (cleanup = f));
