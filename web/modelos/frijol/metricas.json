@@ -16,13 +16,13 @@
  },
  "prueba": {
   "n": 258,
-  "exactitud": 0.9419,
-  "top2": 1.0,
+  "exactitud": 0.9457,
+  "top2": 0.9974,
   "por_clase": {
    "mancha_angular": {
     "n": 86,
-    "sensibilidad": 0.9535,
-    "precision": 0.9011
+    "sensibilidad": 0.8953,
+    "precision": 0.9747
    },
    "no_planta": {
     "n": 128,
@@ -31,20 +31,20 @@
    },
    "roya": {
     "n": 87,
-    "sensibilidad": 0.8966,
-    "precision": 0.9286
+    "sensibilidad": 0.977,
+    "precision": 0.8763
    },
    "sana": {
     "n": 85,
-    "sensibilidad": 0.9765,
+    "sensibilidad": 0.9647,
     "precision": 1.0
    }
   },
   "confusion": [
    [
-    82,
+    77,
     0,
-    4,
+    9,
     0
    ],
    [
@@ -54,26 +54,26 @@
     0
    ],
    [
-    9,
+    2,
     0,
-    78,
+    85,
     0
    ],
    [
     0,
     0,
-    2,
-    83
+    3,
+    82
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0093
+  "ece": 0.0153
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 20.0,
+ "minutos": 10.2,
  "fuentes": [
   "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)",
   "Fotos que no son plantas (DTD, texturas)"
@@ -81,8 +81,8 @@
  "paridad_tfjs": {
   "n": 240,
   "coincidencia": 1.0,
-  "exactitud_keras": 0.9383,
-  "exactitud_tfjs": 0.9383,
+  "exactitud_keras": 0.9568,
+  "exactitud_tfjs": 0.9568,
   "no_planta_tfjs": 0.325
  }
 }

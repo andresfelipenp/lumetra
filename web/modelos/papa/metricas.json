@@ -16,42 +16,42 @@
  },
  "prueba": {
   "n": 370,
-  "exactitud": 0.9108,
-  "top2": 0.988,
+  "exactitud": 0.9324,
+  "top2": 0.992,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 150,
-    "sensibilidad": 0.9267,
-    "precision": 0.8797
+    "sensibilidad": 0.8933,
+    "precision": 0.9571
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9844,
-    "precision": 0.9921
+    "sensibilidad": 1.0,
+    "precision": 0.9922
    },
    "sana": {
     "n": 70,
     "sensibilidad": 1.0,
-    "precision": 0.8974
+    "precision": 0.9091
    },
    "tizon_temprano": {
     "n": 150,
-    "sensibilidad": 0.8533,
-    "precision": 0.9481
+    "sensibilidad": 0.94,
+    "precision": 0.9276
    }
   },
   "confusion": [
    [
-    139,
+    134,
     0,
     5,
-    6
+    11
    ],
    [
     0,
-    126,
-    1,
-    1
+    128,
+    0,
+    0
    ],
    [
     0,
@@ -60,65 +60,65 @@
     0
    ],
    [
-    19,
+    6,
     1,
     2,
-    128
+    141
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0267
+  "ece": 0.0167
  },
  "prueba_campo": {
   "n": 12,
-  "exactitud": 0.5833,
-  "top2": 1.0,
+  "exactitud": 0.8333,
+  "top2": 0.9167,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 5,
     "sensibilidad": 0.8,
-    "precision": 0.5
+    "precision": 0.8
    },
    "tizon_temprano": {
     "n": 7,
-    "sensibilidad": 0.4286,
-    "precision": 1.0
+    "sensibilidad": 0.8571,
+    "precision": 0.8571
    }
   },
   "confusion": [
    [
     4,
     0,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
     1,
-    0
-   ],
-   [
     0,
     0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    4,
-    0,
-    0,
-    3
+    6
    ]
   ],
-  "umbral": 0.99,
-  "cobertura": 0.0,
-  "ece": 0.2664
+  "umbral": 0.74,
+  "cobertura": 0.5833,
+  "ece": 0.2072
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 5.3,
+ "minutos": 8.9,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
@@ -128,9 +128,9 @@
  ],
  "paridad_tfjs": {
   "n": 240,
-  "coincidencia": 0.9917,
-  "exactitud_keras": 0.9111,
-  "exactitud_tfjs": 0.9056,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9389,
+  "exactitud_tfjs": 0.9389,
   "no_planta_tfjs": 0.2458
  }
 }

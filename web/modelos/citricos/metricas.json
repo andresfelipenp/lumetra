@@ -26,48 +26,48 @@
  },
  "prueba": {
   "n": 857,
-  "exactitud": 0.7771,
-  "top2": 0.9371,
+  "exactitud": 0.7981,
+  "top2": 0.9452,
   "por_clase": {
    "antracnosis": {
     "n": 150,
-    "sensibilidad": 0.74,
-    "precision": 0.8102
+    "sensibilidad": 0.7867,
+    "precision": 0.7815
    },
    "cancro": {
     "n": 150,
-    "sensibilidad": 0.8467,
-    "precision": 0.694
+    "sensibilidad": 0.7933,
+    "precision": 0.8207
    },
    "hlb": {
     "n": 150,
-    "sensibilidad": 0.64,
-    "precision": 0.7742
+    "sensibilidad": 0.5867,
+    "precision": 0.8381
    },
    "mancha_negra": {
     "n": 67,
-    "sensibilidad": 0.6567,
-    "precision": 0.8
+    "sensibilidad": 0.8955,
+    "precision": 0.6593
    },
    "melanosis": {
     "n": 37,
-    "sensibilidad": 0.6757,
-    "precision": 0.4464
+    "sensibilidad": 0.7027,
+    "precision": 0.5532
    },
    "minador": {
     "n": 150,
-    "sensibilidad": 0.82,
-    "precision": 0.8483
+    "sensibilidad": 0.8667,
+    "precision": 0.8387
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9844,
-    "precision": 0.9921
+    "sensibilidad": 0.9922,
+    "precision": 0.9922
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9133,
-    "precision": 0.8839
+    "sensibilidad": 0.9333,
+    "precision": 0.875
    },
    "sarna": {
     "n": 3,
@@ -77,91 +77,91 @@
   },
   "confusion": [
    [
-    111,
-    22,
+    118,
+    14,
+    3,
     5,
-    0,
-    4,
-    7,
+    3,
+    6,
     0,
     1,
     0
    ],
    [
+    8,
+    119,
+    3,
+    10,
+    2,
+    5,
+    1,
+    2,
+    0
+   ],
+   [
+    14,
+    1,
+    88,
+    10,
+    11,
+    11,
+    0,
+    15,
+    0
+   ],
+   [
+    0,
+    3,
+    1,
+    60,
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    2,
     4,
+    26,
+    2,
+    0,
+    1,
+    0
+   ],
+   [
+    9,
+    7,
+    2,
+    2,
+    0,
+    130,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     127,
     1,
-    7,
-    4,
-    4,
+    0
+   ],
+   [
     1,
-    2,
-    0
-   ],
-   [
-    11,
-    8,
-    96,
-    3,
-    12,
-    7,
     0,
-    13,
-    0
-   ],
-   [
-    2,
     6,
-    6,
-    44,
-    9,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    3,
-    2,
-    3,
-    1,
-    25,
-    2,
-    0,
-    1,
-    0
-   ],
-   [
-    6,
-    17,
-    4,
-    0,
-    0,
-    123,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    126,
-    1,
-    0
-   ],
-   [
-    0,
-    0,
-    9,
     0,
     2,
-    2,
+    1,
     0,
-    137,
+    140,
     0
    ],
    [
@@ -176,14 +176,14 @@
     3
    ]
   ],
-  "umbral": 0.72,
-  "cobertura": 0.7645,
-  "ece": 0.0518
+  "umbral": 0.66,
+  "cobertura": 0.8223,
+  "ece": 0.0355
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 61.7,
+ "minutos": 34.8,
  "fuentes": [
   "Hojas y frutos de cítricos (Project-AgML)",
   "CitrusUAT (Project-AgML)",
@@ -194,8 +194,8 @@
  "paridad_tfjs": {
   "n": 240,
   "coincidencia": 1.0,
-  "exactitud_keras": 0.7915,
-  "exactitud_tfjs": 0.7915,
+  "exactitud_keras": 0.7867,
+  "exactitud_tfjs": 0.7867,
   "no_planta_tfjs": 0.125
  }
 }
