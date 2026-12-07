@@ -18,80 +18,80 @@
  },
  "prueba": {
   "n": 705,
-  "exactitud": 0.6525,
-  "top2": 0.8482,
+  "exactitud": 0.6312,
+  "top2": 0.8227,
   "por_clase": {
    "acaro_verde": {
     "n": 150,
-    "sensibilidad": 0.6733,
-    "precision": 0.7113
+    "sensibilidad": 0.6,
+    "precision": 0.7317
    },
    "bacteriosis": {
     "n": 150,
-    "sensibilidad": 0.6333,
-    "precision": 0.6129
+    "sensibilidad": 0.5733,
+    "precision": 0.5811
    },
    "estria_marron": {
     "n": 150,
-    "sensibilidad": 0.6333,
-    "precision": 0.5588
+    "sensibilidad": 0.7267,
+    "precision": 0.5117
    },
    "mosaico": {
     "n": 150,
-    "sensibilidad": 0.5467,
-    "precision": 0.8723
+    "sensibilidad": 0.44,
+    "precision": 0.8919
    },
    "sana": {
     "n": 105,
-    "sensibilidad": 0.8286,
-    "precision": 0.6042
+    "sensibilidad": 0.8952,
+    "precision": 0.6395
    }
   },
   "confusion": [
    [
-    101,
-    11,
-    9,
-    8,
-    21
-   ],
-   [
-    10,
-    95,
+    90,
     27,
-    3,
-    15
-   ],
-   [
-    10,
-    32,
-    95,
-    1,
+    14,
+    7,
     12
    ],
    [
-    18,
-    10,
-    31,
-    82,
-    9
+    7,
+    86,
+    41,
+    0,
+    16
    ],
    [
     3,
-    7,
+    23,
+    109,
+    1,
+    14
+   ],
+   [
+    23,
     8,
+    42,
+    66,
+    11
+   ],
+   [
     0,
-    87
+    4,
+    7,
+    0,
+    94
    ]
   ],
-  "umbral": 0.87,
-  "cobertura": 0.2227,
-  "ece": 0.0465
+  "umbral": 0.8,
+  "cobertura": 0.3064,
+  "ece": 0.0432
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 5.2,
+ "minutos": 6.0,
  "fuentes": [
   "iCassava (Makerere AI Lab, fotos de campo)"
  ]
