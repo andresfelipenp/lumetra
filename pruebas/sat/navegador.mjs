@@ -69,6 +69,7 @@ await p.screenshot({ path: 'satelite-bsi.png', fullPage: true });
 await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/lote/${ids.lid}`); await p.waitForTimeout(3000);
 await p.click('[data-auto]'); await p.locator('[data-map]').scrollIntoViewIfNeeded(); const bx = await p.locator('[data-map]').boundingBox();
 await p.locator('[data-map]').click({ position: { x: bx.width / 2, y: bx.height / 2 }, force: true });
+await p.waitForTimeout(800); console.log('DIAG borde tras tocar:', (await p.textContent('[data-area]')).slice(0, 120), '| elemento:', await p.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return (e?.tagName || '') + '.' + String(e?.className?.baseVal ?? e?.className); }, { x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 }), '| bx', JSON.stringify(bx), '| hash', await p.evaluate(() => location.hash));
 try {
   await p.waitForFunction(() => /Reemplazar|Borde detectado|No se pudo/.test(document.body.textContent), null, { timeout: 90000 });
   const btn = p.getByRole('button', { name: 'Reemplazar' }); if (await btn.count()) await btn.first().click();
