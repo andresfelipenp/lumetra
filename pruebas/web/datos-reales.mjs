@@ -121,7 +121,7 @@ console.log(`      mapas guardados del lote: ${await nMapas()}`);
 await page.evaluate(() => { location.hash = '#/'; }); await page.waitForTimeout(1200);
 await verificar('Satélite: dosis variable (prescripción)', `#/p/${pid}/sat/${lid}`, { tocar: ['[data-t="rx"]', '[data-rcalc]'], dentro: '[data-rout]', bueno: /\d+(,\d+)?\s*ha/, espera: 60000 });
 await verificar('Satélite: puntos de muestreo por zona', null, { tocar: ['[data-t="mue"]', '[data-mrun]'], dentro: '[data-mout]', bueno: /Z\d-\d/, espera: 60000 });
-await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${lid}`, { tocar: ['[data-q]'], dentro: '[data-out]', bueno: /\d+,\d/, espera: 120000 });
+await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${lid}`, { tocar: ['[data-q]'], dentro: '[data-out]', bueno: /\d+,\d/, espera: 240000 });
 await verificar('Comparar fechas guardadas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d+,\d/, espera: 60000 });
 await verificar('Fecha probable de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d{1,2} (de )?[a-zé]{3,}|20\d\d/i, espera: 60000 });
 
