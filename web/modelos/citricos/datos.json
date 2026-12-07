@@ -9,25 +9,25 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "cancro": {
+  "sana": {
    "train": 600,
    "prueba": 150
+  },
+  "mancha_negra": {
+   "train": 269,
+   "prueba": 67
   },
   "hlb": {
    "train": 600,
    "prueba": 150
   },
-  "sana": {
+  "cancro": {
    "train": 600,
    "prueba": 150
   },
   "melanosis": {
    "train": 152,
    "prueba": 37
-  },
-  "mancha_negra": {
-   "train": 269,
-   "prueba": 67
   },
   "sarna": {
    "train": 12,

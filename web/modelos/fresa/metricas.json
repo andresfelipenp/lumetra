@@ -15,17 +15,17 @@
  "prueba": {
   "n": 258,
   "exactitud": 1.0,
-  "top2": 0.9974,
+  "top2": 1.0,
   "por_clase": {
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9766,
+    "sensibilidad": 0.9844,
     "precision": 1.0
    },
    "quemadura_foliar": {
     "n": 150,
     "sensibilidad": 1.0,
-    "precision": 0.9804
+    "precision": 0.9868
    },
    "sana": {
     "n": 108,
@@ -35,8 +35,8 @@
   },
   "confusion": [
    [
-    125,
-    3,
+    126,
+    2,
     0
    ],
    [
@@ -52,12 +52,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0052
+  "ece": 0.0073
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 1.9,
+ "minutos": 4.5,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
@@ -68,6 +68,6 @@
   "coincidencia": 1.0,
   "exactitud_keras": 1.0,
   "exactitud_tfjs": 1.0,
-  "no_planta_tfjs": 0.325
+  "no_planta_tfjs": 0.3292
  }
 }

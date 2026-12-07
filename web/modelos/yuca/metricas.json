@@ -20,100 +20,107 @@
  },
  "prueba": {
   "n": 705,
-  "exactitud": 0.7674,
-  "top2": 0.9316,
+  "exactitud": 0.7929,
+  "top2": 0.94,
   "por_clase": {
    "acaro_verde": {
     "n": 150,
-    "sensibilidad": 0.7467,
-    "precision": 0.8058
+    "sensibilidad": 0.8,
+    "precision": 0.7895
    },
    "bacteriosis": {
     "n": 150,
-    "sensibilidad": 0.8667,
-    "precision": 0.6341
+    "sensibilidad": 0.8533,
+    "precision": 0.6702
    },
    "estria_marron": {
     "n": 150,
-    "sensibilidad": 0.62,
-    "precision": 0.823
+    "sensibilidad": 0.66,
+    "precision": 0.8115
    },
    "mosaico": {
     "n": 150,
-    "sensibilidad": 0.76,
-    "precision": 0.8769
+    "sensibilidad": 0.8333,
+    "precision": 0.8929
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9844,
+    "sensibilidad": 0.9688,
     "precision": 1.0
    },
    "sana": {
     "n": 105,
-    "sensibilidad": 0.8762,
-    "precision": 0.7667
+    "sensibilidad": 0.8286,
+    "precision": 0.8365
    }
   },
   "confusion": [
    [
-    112,
-    20,
-    2,
-    8,
+    120,
+    15,
+    4,
+    7,
     0,
-    8
+    4
    ],
    [
-    5,
-    130,
-    7,
+    6,
+    128,
+    9,
     3,
     0,
-    5
+    4
    ],
    [
-    5,
-    40,
-    93,
+    7,
+    36,
+    99,
     4,
     0,
-    8
+    4
    ],
    [
-    14,
-    7,
-    8,
-    114,
-    0,
-    7
-   ],
-   [
-    1,
-    1,
-    0,
-    0,
-    126,
-    0
-   ],
-   [
+    15,
     2,
-    7,
+    4,
+    125,
+    0,
+    4
+   ],
+   [
+    1,
+    2,
+    0,
+    0,
+    124,
+    1
+   ],
+   [
     3,
+    8,
+    6,
     1,
     0,
-    92
+    87
    ]
   ],
-  "umbral": 0.75,
-  "cobertura": 0.7575,
-  "ece": 0.0661
+  "umbral": 0.71,
+  "cobertura": 0.7815,
+  "ece": 0.0342
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 53.1,
+ "minutos": 50.9,
  "fuentes": [
   "iCassava (Makerere AI Lab, fotos de campo)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.8058,
+  "exactitud_tfjs": 0.8058,
+  "no_planta_tfjs": 0.1333
+ }
 }
