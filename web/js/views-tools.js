@@ -49,6 +49,7 @@ export const TOOL_GROUPS = [
   ['Medir', [
     ['#/t/clino', '📐', 'Clinómetro', 'Altura de árboles con la cámara y el sensor de inclinación'],
     ['#/t/medir', '📏', 'Medir distancia y área', 'Toca puntos sobre el mapa satelital'],
+    ['#/t/gps', '📡', 'Ubicación precisa', 'Promedia el GPS (o usa el RTK conectado) con el error al 95 %'],
     ['#/t/coords', '🧭', 'Coordenadas 9377', 'WGS84 → MAGNA-SIRGAS Origen-Nacional'],
     ['#/mapa', '🗺️', 'Mapa de todo', 'Todos los proyectos en un mapa'],
   ]],

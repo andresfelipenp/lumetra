@@ -28,7 +28,7 @@ export function averageFixes(fixes, { maxAcc = 20 } = {}) {
   const dist = en.map(([e, n]) => Math.hypot(e, n)), mad = 1.4826 * median(dist) || 1;
   const keep = dist.map((d) => d <= Math.max(3 * mad, 1));
   use = use.filter((_, i) => keep[i]); en = en.filter((_, i) => keep[i]);
-  const w = use.map((f) => 1 / Math.max(0.5, f.acc || 5) ** 2), W = w.reduce((a, b) => a + b, 0);
+  const w = use.map((f) => 1 / Math.max(0.005, f.acc || 5) ** 2), W = w.reduce((a, b) => a + b, 0);
   const me = en.reduce((a, p, i) => a + w[i] * p[0], 0) / W, mn = en.reduce((a, p, i) => a + w[i] * p[1], 0) / W;
   const alts = use.map((f) => f.alt).filter(Number.isFinite);
   // autocorrelación de orden 1 de los residuos (eje E y N)

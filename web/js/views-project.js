@@ -1,8 +1,9 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
-import { treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
+import { collectFix, treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO } from './carbon.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
+import { accuracyLabel } from './gnss.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
 import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session } from './cloud.js';
@@ -15,14 +16,16 @@ const SPECIES = ['Mangifera indica', 'Coffea arabica', 'Theobroma cacao', 'Perse
 export const SCHEMA = {
   project: [{ k: 'name', l: 'Nombre' }, { k: 'location', l: 'Ubicación (finca, vereda, municipio)' }, { k: 'notes', l: 'Notas', t: 'area' }],
   tree: [
-    { k: 'code', l: 'Código', h: 'El análisis en R empareja por código (ej. M001).' }, { k: 'treeNumber', l: 'Número de inventario', t: 'int' },
+    { k: 'code', l: 'Código', h: 'El análisis en R empareja por código (ej. M001).' }, { k: 'treeNumber', l: 'Número de inventario (árbol en la hilera)', t: 'int' },
+    { k: 'rowNumber', l: 'Hilera', t: 'int', h: 'Con hilera y número, Ubicación precisa → Marco de plantación da la coordenada (≈1,8 m bajo dosel).' },
     { k: 'species', l: 'Especie', list: SPECIES }, { k: 'variety', l: 'Variedad' }, { k: 'lotID', l: 'Lote', t: 'lot' },
     { k: 'source', l: 'Fuente', t: 'sel', o: ['campo', 'iPhone LiDAR', 'UAV-LiDAR'] },
     { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' },
+    { k: 'gpsR95M', l: 'Error de posición (95 %)', t: 'num', u: 'm', ro: true }, { k: 'gpsMethod', l: 'Método de posición', ro: true },
     { sec: 'Mediciones de campo' },
     { k: 'dbhCm', l: 'DAP', t: 'num', u: 'cm', h: 'Si escribes fustes arriba, se calcula solo (√Σd²).' }, { k: 'dbhTapeCm', l: 'DAP con cinta (referencia)', t: 'num', u: 'cm' },
     { k: 'measureHeightM', l: 'Altura de medición del DAP', t: 'num', u: 'm' },
-    { k: 'heightClinoM', l: 'Altura con clinómetro', t: 'num', u: 'm' }, { k: 'heightM', l: 'Altura (LiDAR u otra)', t: 'num', u: 'm' },
+    { k: 'heightClinoM', l: 'Altura con clinómetro', t: 'num', u: 'm', h: 'Con el clinómetro se corrige el sesgo de copa ancha (mango): mide la base de copa.' }, { k: 'crownBaseM', l: 'Altura de la base de la copa', t: 'num', u: 'm' }, { k: 'heightM', l: 'Altura (LiDAR u otra)', t: 'num', u: 'm' },
     { k: 'crownAxisMajorM', l: 'Copa: eje mayor', t: 'num', u: 'm' }, { k: 'crownAxisMinorM', l: 'Copa: eje menor', t: 'num', u: 'm' }, { k: 'crownDiameterM', l: 'Diámetro de copa (directo)', t: 'num', u: 'm' },
     { sec: 'Muestreo y repetición (2.º operador)' },
     { k: 'inSample', l: 'En la muestra', t: 'bool' }, { k: 'repeatSelected', l: 'Elegido para la repetición (20 %)', t: 'bool' }, { k: 'quadrant', l: 'Cuadrante', t: 'sel', o: ['', 'NE', 'NO', 'SE', 'SO'] },
@@ -127,7 +130,7 @@ export function projectBlocks(pid) {
       [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/ia`, '🤖', 'IA de enfermedades'],
       [`${P_}/notas`, '📝', 'Notas de campo', list('note', pid).filter((n) => n.status === 'abierta').length],
       [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')],
-      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')] ] },
+      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')], [`${P_}/ubicacion`, '📡', 'Ubicación precisa sin RTK'] ] },
     { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
       [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
       [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
@@ -288,7 +291,16 @@ export async function recordEdit({ pid, kind, rid, lot }) {
       const F = root.querySelector('[data-f]');
       const sync = () => read(F, f, rec);
       const setVal = (k, v) => { const el = F.querySelector(`[name="${k}"]`); if (el) el.value = Number.isFinite(v) ? +v.toFixed(8) : v; };
-      const gps = async () => { toast('Buscando GPS…'); try { const g = await getGPS(); setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', Math.round(g.acc)); rec.accuracyM = Math.round(g.acc); toast(`GPS ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } };
+      // GPS promediado 20 s (o RTK externo si está conectado): queda el error al 95 % en cada registro
+      const gps = async (e, btn) => {
+        const b = btn || root.querySelector('[data-gps]'), txt = b?.textContent;
+        try {
+          const g = await collectFix({ seconds: 20, onUpdate: (a, s) => { if (b) b.textContent = `📡 ${s} s · n ${a.nUsed} · ±${a.r95.toFixed(1)} m`; } });
+          setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', +g.r95.toFixed(2)); setVal('gpsR95M', +g.r95.toFixed(2)); setVal('gpsMethod', g.method);
+          Object.assign(rec, { accuracyM: +g.r95.toFixed(2), gpsR95M: +g.r95.toFixed(2), gpsMethod: g.method });
+          toast(accuracyLabel(g.r95, g.ext ? 'RTK' : 'GPS'), 3500);
+        } catch (err) { toast(err.message, 5000); } finally { if (b) b.textContent = txt; }
+      };
       on(root, '[data-gps]', 'click', gps);
       // fotos de cualquier registro
       const th = root.querySelector('[data-thumbs]');
