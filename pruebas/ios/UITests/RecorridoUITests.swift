@@ -99,6 +99,14 @@ final class RecorridoUITests: XCTestCase {
             app.launch(); sleep(6); permisos()
             return false
         }
+        // Un diálogo DENTRO de la app (p. ej. «"127.0.0.1" would like to use your current location» de WKWebView)
+        // tapa la pantalla: es un fallo, porque Andrés lo vería en el iPhone.
+        let al = app.alerts.firstMatch
+        if al.exists {
+            falla("\(donde): diálogo dentro de la app: \(al.label)")
+            captura("dialogo \(donde)")
+            for b in ["Allow", "Permitir", "OK", "Aceptar", "Cerrar"] where al.buttons[b].exists { al.buttons[b].tap(); sleep(1); break }
+        }
         let t0 = Date()
         _ = try? app.snapshot()
         let dt = Date().timeIntervalSince(t0)

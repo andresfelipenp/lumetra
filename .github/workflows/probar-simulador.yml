@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     # la web es rápida: la corrida nueva reemplaza a la anterior
     concurrency: { group: "probar-web-${{ github.ref }}", cancel-in-progress: true }
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref || github.ref }}" }
@@ -59,10 +59,12 @@ jobs:
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/web web | tee out-web.txt; a=${PIPESTATUS[0]}
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/app app | tee out-app.txt; b=${PIPESTATUS[0]}
           node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos web | tee out-datos.txt; c=${PIPESTATUS[0]}
+          # la misma prueba con datos reales contra la web PUBLICADA (lo que abre el iPhone)
+          node pruebas/web/datos-reales.mjs https://andresfelipenp.github.io/lumetra/ out/datos-publicada web | tee out-datos-publicada.txt; d=${PIPESTATUS[0]}
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-app app | tee out-fotos-app.txt; f=${PIPESTATUS[0]}
           { echo "## Web en iPhone emulado"; echo '```'; cat out-*.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mv out-*.txt out/
-          echo "fallo=$((a+b+c+f))" >> "$GITHUB_OUTPUT"
+          echo "fallo=$((a+b+c+d+f))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()
