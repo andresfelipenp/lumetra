@@ -118,36 +118,36 @@ export async function projectHome({ pid }) {
   const nPend = pending().filter((r) => r.projectID === pid || r.id === pid).length;
   return {
     title: p.name || 'Proyecto', back: '#/',
-    html: `<div class="kpis">${kpi('Área', fmt(area, 2) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂ campo', fmt(co2, 2) + ' t')}${kpi('Alertas', fmt0(crit), `${adv.length} consejos`)}${kpi('Nube', nPend ? fmt0(nPend) : '✓', nPend ? 'sin respaldar' : 'respaldado')}</div>
+    html: `<div class="kpis summary">${kpi('Área', fmt(area, 2) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂ campo', fmt(co2, 2) + ' t')}${kpi('Alertas', fmt0(crit), `${adv.length} consejos`)}${kpi('Nube', nPend ? fmt0(nPend) : '✓', nPend ? 'sin respaldar' : 'respaldado')}</div>
 <p class="muted">${esc(p.location)}</p>
-<h2>1 · Lotes y mapa</h2><div class="cards">
+<h2>1 · Lotes y mapa</h2><div class="cards menu">
 ${card(`#/p/${pid}/lotes`, '🗺️', 'Lotes', `${lots.length} lotes · ${fmt(area, 2)} ha · clima, NDVI y suelo SoilGrids`)}
 ${card(`#/p/${pid}/mapa`, '🧭', 'Mapa del proyecto', 'Lotes, árboles, GCP, suelos y medición')}
 </div>
-<h2>2 · Medir en campo</h2><div class="cards">
+<h2>2 · Medir en campo</h2><div class="cards menu">
 ${card(`#/p/${pid}/l/tree`, '🌳', 'Árboles y carbono', `${trees.length} árboles · DAP, altura con clinómetro, copa y CO₂`)}
 ${card(`#/p/${pid}/nativa/arbol`, '📱', 'Medir árbol con LiDAR', 'DAP y altura con el sensor del iPhone', 'App')}
-${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Volumen de acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
-${card(`#/p/${pid}/nativa/seccion`, '🌊', 'Sección de surco / canal con LiDAR', `${c('section')} secciones`, 'App')}
+${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
+${card(`#/p/${pid}/nativa/seccion`, '🌊', 'Sección de canal con LiDAR', `${c('section')} secciones`, 'App')}
 ${card(`#/p/${pid}/nativa/escaner`, '🧊', 'Escáner 3D (malla PLY)', 'Escaneo LiDAR del entorno', 'App')}
 ${card(`#/p/${pid}/l/crop`, '🌱', 'Cultivo y sanidad', `${c('crop')} registros · foto con índices, incidencia y severidad`)}
 ${card(`#/p/${pid}/l/soil`, '🧪', 'Muestras de suelo', `${c('soil')} muestras`)}
 ${card(`#/p/${pid}/l/gcp`, '📍', 'Puntos de control (GCP)', `${c('gcp')} puntos`)}
 </div>
-<h2>3 · Maquinaria y cosecha</h2><div class="cards">
+<h2>3 · Maquinaria y cosecha</h2><div class="cards menu">
 ${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura y traslapes`)}
 ${card('#/monitor', '📡', 'Monitor en vivo', 'Sigue en el mapa el celular que va en el tractor')}
 ${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
 ${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
 ${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activity')} registros`)}
 </div>
-<h2>4 · Satélite y drones</h2><div class="cards">
+<h2>4 · Satélite y drones</h2><div class="cards menu">
 ${card(`#/p/${pid}/sat`, '🛰️', 'Satélite, zonas y dosis variable', 'Índices por fecha, zonas débiles, productividad, prescripción y muestreo')}
 ${card(`#/p/${pid}/piedras`, '🌡️', 'Inspección térmica con dron', `${c('stone')} hallazgos · piedras, paneles, fugas de riego y animales`)}
 ${card(`#/p/${pid}/vuelo`, '🚁', 'Planificación de vuelo', 'L2, fotogrametría, aspersión y KML')}
 ${card(`#/p/${pid}/l/scan`, '☁️', 'Nubes de puntos', `${c('scan')} archivos · visor LAS/PLY`)}
 </div>
-<h2>5 · Análisis y entrega</h2><div class="cards">
+<h2>5 · Análisis y entrega</h2><div class="cards menu">
 ${card(`#/p/${pid}/consejos`, '💡', 'Consejos', 'Reglas de la app + análisis en R', crit ? `${crit}` : '')}
 ${card(`#/p/${pid}/modelos`, '📈', 'Estadística y modelos', 'DAP–copa, altura, carbono por lote, validación')}
 ${card(`#/p/${pid}/protocolo`, '📋', 'Protocolo de campo (tesis)', 'Inventario, muestreo, repetición, GCP y exportación')}

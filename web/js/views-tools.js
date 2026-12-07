@@ -71,7 +71,7 @@ export async function toolsHome() {
   return {
     title: 'Herramientas',
     html: `<p class="muted">Calculadoras que no necesitan proyecto. Lo que se guarda (árboles, lotes, recorridos…) está dentro de cada proyecto.</p>
-${TOOL_GROUPS.map(([g, items]) => `<h2>${g}</h2><div class="cards">${items.map(([h, i, t, s]) => card(h, i, t, s)).join('')}</div>`).join('')}`,
+${TOOL_GROUPS.map(([g, items]) => `<h2>${g}</h2><div class="cards menu">${items.map(([h, i, t, s]) => card(h, i, t, s)).join('')}</div>`).join('')}`,
   };
 }
 

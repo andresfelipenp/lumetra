@@ -64,7 +64,7 @@ export function confirmBox(msg, okLabel = 'Eliminar') {
 }
 
 export const kpi = (label, value, sub = '') => `<div class="kpi"><b>${value}</b><span>${esc(label)}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-export const card = (href, icon, title, sub = '', badge = '') => `<a class="card" href="${href}"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${badge ? `<span class="badge${badge === 'App' ? ' app' : ''}">${badge === 'App' ? '📱 Solo app' : badge}</span>` : ''}<span class="chev">›</span></a>`;
+export const card = (href, icon, title, sub = '', badge = '') => `<a class="card" href="${href}"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${badge ? `<span class="badge${badge === 'App' ? ' app' : ''}">${badge === 'App' ? '📱 App' : badge}</span>` : ''}<span class="chev">›</span></a>`;
 export const empty = (msg) => `<div class="empty">${msg}</div>`;
 
 /** Gráfico de líneas SVG simple (series: [{name, color, pts:[[x,y]]}]). */

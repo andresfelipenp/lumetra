@@ -151,3 +151,17 @@ body.embed main { padding-bottom: calc(1.5rem + var(--safe-b)); padding-top: .8r
 body.embed.fullview main { padding: 0; }
 @media (min-width: 900px) { body.embed main, body.embed.fullview main { margin-left: auto; } }
 body.embed .mapfab { bottom: calc(1.2rem + var(--safe-b)); }
+/* menús agrupados (igual que las listas de la app nativa): filas compactas en un solo panel */
+.cards.menu { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; grid-template-columns: 1fr; }
+.cards.menu .card { border: 0; border-radius: 0; background: transparent; padding: .62rem .9rem; border-bottom: 1px solid var(--line); }
+.cards.menu .card:last-child { border-bottom: 0; }
+.cards.menu .card:hover { background: #ffffff08; }
+.cards.menu .card .ic { font-size: 1.3rem; width: 1.8rem; }
+.cards.menu .card b { font-size: .97rem; }
+.cards.menu .card small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8rem; }
+/* resumen del proyecto en una sola fila */
+.kpis.summary { grid-template-columns: repeat(5, 1fr); gap: .35rem; }
+.kpis.summary .kpi { padding: .45rem .3rem; text-align: center; }
+.kpis.summary .kpi b { font-size: 1rem; } .kpis.summary .kpi span, .kpis.summary .kpi small { font-size: .68rem; }
+.cards.menu { grid-template-columns: minmax(0, 1fr); } .cards.menu .card { min-width: 0; }
+.kpis.summary .kpi { min-width: 0; } .kpis.summary .kpi b { white-space: nowrap; font-size: .92rem; } .kpis.summary .kpi small { display: none; }

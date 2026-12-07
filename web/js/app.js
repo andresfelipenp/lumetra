@@ -71,8 +71,8 @@ async function render() {
 // ---------- funciones que solo existen en la app nativa ----------
 const NATIVE = {
   arbol: ['📱', 'Medir árbol con LiDAR', 'Mide DAP y altura con el sensor LiDAR del iPhone.', (pid) => card(`#/p/${pid}/l/tree`, '🌳', 'Registrar el árbol a mano', 'DAP con cinta y altura con el clinómetro')],
-  acopio: ['⛰️', 'Volumen de acopio con LiDAR', 'Escanea el montón con el LiDAR y calcula el volumen.', (pid) => card(`#/p/${pid}/l/stockpile`, '⛰️', 'Calcular el acopio a mano', 'Cono o prisma con radio y altura')],
-  seccion: ['🌊', 'Sección de surco / canal con LiDAR', 'Levanta el perfil del canal con el LiDAR.', (pid) => card(`#/p/${pid}/l/section`, '🌊', 'Registrar la sección a mano', 'Tirante, pendiente y n de Manning')],
+  acopio: ['⛰️', 'Acopio con LiDAR', 'Escanea el montón con el LiDAR y calcula el volumen.', (pid) => card(`#/p/${pid}/l/stockpile`, '⛰️', 'Calcular el acopio a mano', 'Cono o prisma con radio y altura')],
+  seccion: ['🌊', 'Sección de canal con LiDAR', 'Levanta el perfil del canal con el LiDAR.', (pid) => card(`#/p/${pid}/l/section`, '🌊', 'Registrar la sección a mano', 'Tirante, pendiente y n de Manning')],
   escaner: ['🧊', 'Escáner 3D (malla PLY)', 'Escanea el entorno con el LiDAR y guarda la malla.', (pid) => card(`#/p/${pid}/l/scan`, '☁️', 'Ver o importar un PLY', 'Del escáner de la app, Polycam o Scaniverse')],
   ia: ['🤖', 'Diagnóstico de enfermedades con IA', 'Reconoce la enfermedad en la foto con modelos Core ML.', (pid) => (pid ? card(`#/p/${pid}/l/crop`, '🌱', 'Registrar sanidad a mano', 'Foto con índices RGB, incidencia y severidad') : '')],
   faceid: ['🔒', 'Bloqueo con Face ID', 'Protege la app con Face ID o el código del iPhone.', () => ''],
@@ -82,7 +82,7 @@ async function nativeOnly(key, pid) {
   const a = alt(pid);
   return {
     title: t, back: pid ? `#/p/${pid}` : '#/perfil',
-    html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>No disponible en la versión web</h3><p>${esc(what)}</p><p class="muted">Esta función solo funciona en la app nativa <b>Lumetra LiDAR</b> del iPhone, porque Safari y Chrome no dejan que una página use el sensor LiDAR, Face ID ni modelos Core ML. En la app la encuentras en el mismo sitio.</p></div>${a ? `<h2>Mientras tanto, en la web</h2><div class="cards">${a}</div>` : ''}`,
+    html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>No disponible en la versión web</h3><p>${esc(what)}</p><p class="muted">Esta función solo funciona en la app nativa <b>Lumetra LiDAR</b> del iPhone, porque Safari y Chrome no dejan que una página use el sensor LiDAR, Face ID ni modelos Core ML. En la app la encuentras en el mismo sitio.</p></div>${a ? `<h2>Mientras tanto, en la web</h2><div class="cards menu">${a}</div>` : ''}`,
   };
 }
 
@@ -137,7 +137,7 @@ async function profile() {
     html: `<div class="panel"><h3>${esc(u?.name || 'Usuario')}</h3><p class="muted">${session.local ? 'Modo sin cuenta: los datos solo están en este dispositivo.' : esc(u?.email)} ${p?.role === 'admin' ? '<span class="tag">Administrador</span>' : ''}</p>
 ${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresar</button>' : ''}</div>
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
-<div class="cards">
+<div class="cards menu">
 ${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
 ${card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>

@@ -95,8 +95,8 @@ struct ProjectDetailView: View {
         Section("2 · Medir en campo") {
             NavigationLink { Lazy(TreeListView(project: project)) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
             NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
-            NavigationLink { Lazy(StockpileView(project: project)) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
-            NavigationLink { Lazy(SectionView(project: project)) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
+            NavigationLink { Lazy(StockpileView(project: project)) } label: { MenuRow(title: "Acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
+            NavigationLink { Lazy(SectionView(project: project)) } label: { MenuRow(title: "Sección de canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
             NavigationLink { Lazy(Scanner3DView(project: project)) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
             NavigationLink { Lazy(CropHealthView(project: project)) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
             web("l/soil", "Muestras de suelo", "Resultados de laboratorio por lote", "🧪")
