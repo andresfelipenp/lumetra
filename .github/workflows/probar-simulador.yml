@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref || github.ref }}" }
+      - name: Pruebas de esta rama sobre el código probado
+        run: git fetch --depth=1 origin ${{ github.sha }} && git checkout FETCH_HEAD -- pruebas
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Instalar Playwright
@@ -105,6 +107,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref || github.ref }}" }
+      - name: Pruebas de esta rama sobre el código probado
+        run: git fetch --depth=1 origin ${{ github.sha }} && git checkout FETCH_HEAD -- pruebas
 
       - name: Insertar configuración (igual que la compilación real)
         env:
