@@ -1,0 +1,126 @@
+{
+ "clave": "maiz",
+ "cultivo": "Maíz",
+ "clases": [
+  "mancha_gris",
+  "roya_comun",
+  "sana",
+  "tizon_foliar"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "mancha_gris": 462,
+  "roya_comun": 600,
+  "sana": 600,
+  "tizon_foliar": 600
+ },
+ "prueba": {
+  "n": 565,
+  "exactitud": 0.8885,
+  "top2": 0.9823,
+  "por_clase": {
+   "mancha_gris": {
+    "n": 115,
+    "sensibilidad": 0.9043,
+    "precision": 0.7376
+   },
+   "roya_comun": {
+    "n": 150,
+    "sensibilidad": 0.94,
+    "precision": 0.9216
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.9933,
+    "precision": 0.9933
+   },
+   "tizon_foliar": {
+    "n": 150,
+    "sensibilidad": 0.72,
+    "precision": 0.8926
+   }
+  },
+  "confusion": [
+   [
+    104,
+    5,
+    0,
+    6
+   ],
+   [
+    2,
+    141,
+    0,
+    7
+   ],
+   [
+    1,
+    0,
+    149,
+    0
+   ],
+   [
+    34,
+    7,
+    1,
+    108
+   ]
+  ]
+ },
+ "prueba_campo": {
+  "n": 23,
+  "exactitud": 0.6522,
+  "top2": 0.8696,
+  "por_clase": {
+   "mancha_gris": {
+    "n": 3,
+    "sensibilidad": 0.6667,
+    "precision": 0.25
+   },
+   "roya_comun": {
+    "n": 10,
+    "sensibilidad": 0.8,
+    "precision": 1.0
+   },
+   "tizon_foliar": {
+    "n": 10,
+    "sensibilidad": 0.5,
+    "precision": 0.7143
+   }
+  },
+  "confusion": [
+   [
+    2,
+    0,
+    0,
+    1
+   ],
+   [
+    1,
+    8,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    5,
+    0,
+    0,
+    5
+   ]
+  ]
+ },
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 2.9,
+ "fuentes": [
+  "PlantVillage (Hughes & Salathé 2015)",
+  "PlantDoc (Singh et al. 2020) – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ]
+}

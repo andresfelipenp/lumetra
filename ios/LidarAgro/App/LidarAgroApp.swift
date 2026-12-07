@@ -97,6 +97,7 @@ struct SplashView: View {
     @State private var pulse = false
     @State private var titleOpacity: Double = 0
     @State private var titleOffset: CGFloat = 18
+    @State private var breathe = false
 
     var body: some View {
         ZStack {
@@ -123,6 +124,7 @@ struct SplashView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
                     .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
                     .scaleEffect(logoScale)
+                    .scaleEffect(breathe ? 1.06 : 1)
                     .rotationEffect(.degrees(logoRotation))
                     .opacity(logoOpacity)
                 VStack(spacing: 4) {
@@ -150,6 +152,8 @@ struct SplashView: View {
             }
             pulse = true
             withAnimation(.easeOut(duration: 0.6).delay(0.45)) { titleOpacity = 1; titleOffset = 0 }
+            // latido del logo, igual que en la web
+            withAnimation(.easeInOut(duration: 0.8).delay(0.9).repeatForever(autoreverses: true)) { breathe = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.3, execute: onFinish)
         }
     }
