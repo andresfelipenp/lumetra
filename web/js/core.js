@@ -243,6 +243,13 @@ export function defaults(kind, projectID) {
     case 'season': return { ...b, lotID: '', year: new Date().getFullYear(), season: 'A', crop: '', variety: '', sowingDate: '', harvestDate: '', yieldTHa: 0, notes: '' };
     case 'trial': return { ...b, name: '', lotID: '', product: '', unit: 'kg/ha', reps: 3, widthM: 12, heading: 0, treatmentsJSON: '[]', stripsJSON: '[]', resultsJSON: '{}', priceInput: 0, priceCrop: 0, status: 'diseñado', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
+    // agrícola: balance hídrico, diseño de riego, fertilización, erosión y costos
+    case 'waterbal': return { ...b, lotID: '', date: nowISO(), crop: '', texture: '', thFC: 0, thWP: 0, zr: 0, p: 0, drMm: 0, tawMm: 0, rawMm: 0, ksToday: 1, irrNetMm: 0, irrGrossMm: 0, rain30: 0, etc30: 0, notes: '' };
+    case 'irrdesign': return { ...b, lotID: '', date: nowISO(), name: '', system: 'goteo', euPct: 0, duPct: 0, dhPct: 0, qSysLs: 0, hoursDay: 0, pumpKw: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
+    case 'fertplan': return { ...b, lotID: '', soilID: '', date: nowISO(), crop: '', yieldT: 0, nKg: 0, p2o5Kg: 0, k2oKg: 0, limeT: 0, ureaKg: 0, dapKg: 0, kclKg: 0, alSatPct: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
+    case 'erosion': return { ...b, lotID: '', date: nowISO(), slopePct: 0, lambdaM: 0, R: 0, K: 0, LS: 0, C: 0, P: 1, aT: 0, cls: '', viM: 0, hiM: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
+    case 'costplan': return { ...b, lotID: '', date: nowISO(), season: '', price: 0, kg: 0, totalCOP: 0, incomeCOP: 0, marginCOP: 0, perHa: 0, marginHa: 0, perKg: 0, bc: 0, itemsJSON: '{}', notes: '' };
+    case 'costitem': return { ...b, lotID: '', date: nowISO(), category: 'Insumos', name: '', costCOP: 0, notes: '' };
     default: return b;
   }
 }
@@ -293,6 +300,7 @@ export const KINDS = {
   track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' }, stone: { label: 'Piedra' }, soilgrid: { label: 'Suelo SoilGrids' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
   note: { label: 'Nota de campo' }, season: { label: 'Temporada' }, trial: { label: 'Ensayo en franjas' },
+  waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' },
 };
 
 export const treeHeight = (t) => (t.heightClinoM > 0 ? t.heightClinoM : t.heightM);
