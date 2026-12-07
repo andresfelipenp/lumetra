@@ -49,11 +49,11 @@ export async function esriImage(ring, { z = 19, maxPx = 4096, pad = 12 } = {}) {
   const x0 = Math.floor(tx(w, z)), x1 = Math.floor(tx(e, z)), y0 = Math.floor(ty(n, z)), y1 = Math.floor(ty(s, z));
   const cv = canvasOf((x1 - x0 + 1) * 256, (y1 - y0 + 1) * 256), ctx = cv.getContext('2d'); let ok = 0, missing = 0;
   const jobs = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) jobs.push([x, y]);
-  // blankTile=false: donde Esri no tiene imagen a ese zoom responde 404 en vez de la tesela gris «Map data not yet available»
+  // donde Esri no tiene imagen a ese zoom manda una tesela gris «Map data not yet available» (blankTile=false daría 404, pero SIN cabecera CORS: el navegador lo ve como error de red)
   for (let i = 0; i < jobs.length; i += 8) await Promise.all(jobs.slice(i, i + 8).map(async ([x, y]) => {
-    try { const r = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`, { mode: 'cors' }); if (r.status === 404) { missing++; return; } if (!r.ok) return; ctx.drawImage(await createImageBitmap(await r.blob()), (x - x0) * 256, (y - y0) * 256); ok++; } catch {}
+    try { const r = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, { mode: 'cors' }); if (!r.ok) return; ctx.drawImage(await createImageBitmap(await r.blob()), (x - x0) * 256, (y - y0) * 256); ok++; } catch {}
   }));
-  // respaldo por si el servicio ignora blankTile: la tesela de relleno es gris claro casi uniforme (98 % de sus píxeles)
+  // la tesela de relleno es gris claro casi uniforme (98 % de sus píxeles, medido en Leticia z19)
   for (const [x, y] of jobs) { const d = ctx.getImageData((x - x0) * 256, (y - y0) * 256, 256, 256).data; let g = 0, n = 0; for (let i = 0; i < d.length; i += 32) { n++; const R = d[i], G = d[i + 1], Bl = d[i + 2]; if (d[i + 3] && Math.abs(R - G) < 4 && Math.abs(G - Bl) < 4 && R > 185 && R < 225) g++; } if (g > n * 0.85) { missing++; ok--; } }
   if (missing > jobs.length * 0.4 && z > 15) return esriImage(ring, { z: z - 1, maxPx, pad });
   if (ok <= 0) throw new Error('No se pudo bajar la imagen satelital (sin señal o servicio caído).');
