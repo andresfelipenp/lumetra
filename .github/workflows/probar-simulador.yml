@@ -15,7 +15,8 @@ on:
         required: false
         default: ""
   push:
-    branches: ["claude/project-thread-lghqmj"]
+    # regresión completa: cada vez que se fusiona algo en main y en la rama de pruebas
+    branches: ["main", "claude/project-thread-lghqmj"]
     paths: ["pruebas/**", "web/**", "ios/**", ".github/workflows/probar-simulador.yml"]
 
 permissions:
@@ -23,7 +24,8 @@ permissions:
 
 concurrency:
   group: probar-simulador-${{ github.ref }}
-  cancel-in-progress: true
+  # no se cancela la corrida en curso (si no, las pruebas largas del simulador nunca terminan)
+  cancel-in-progress: false
 
 jobs:
   web:
@@ -38,6 +40,18 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
+      - name: "Bajar fotos reales de prueba (PlantVillage, hojas de papa, tomate y maíz)"
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p fotos
+          for c in "Potato___Early_blight" "Potato___Late_blight" "Potato___healthy" "Tomato___Late_blight" "Tomato___healthy" "Corn_(maize)___Common_rust_"; do
+            enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$c")
+            gh api "repos/spMohanty/PlantVillage-Dataset/contents/raw/color/$enc" --jq '.[0:3][].download_url' 2>/dev/null | head -3 | nl -w1 -s' ' | while read i u; do
+              curl -sSL -o "fotos/${c}__${i}.jpg" "$u" || true
+            done
+          done
+          ls -la fotos | head -30
+
       - name: Recorrido web (Safari y modo app)
         run: |
           (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &)
@@ -48,9 +62,11 @@ jobs:
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/app app | tee out-app.txt; b=${PIPESTATUS[0]}
           node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos web | tee out-datos.txt; c=${PIPESTATUS[0]}
           node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos-app app | tee out-datos-app.txt; d=${PIPESTATUS[0]}
-          { echo "## Web en iPhone emulado"; echo '```'; cat out-web.txt out-app.txt out-datos.txt out-datos-app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          mv out-web.txt out-app.txt out-datos.txt out-datos-app.txt out/
-          echo "fallo=$((a+b+c+d))" >> "$GITHUB_OUTPUT"
+          node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos web | tee out-fotos.txt; e=${PIPESTATUS[0]}
+          node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-app app | tee out-fotos-app.txt; f=${PIPESTATUS[0]}
+          { echo "## Web en iPhone emulado"; echo '```'; cat out-web.txt out-app.txt out-datos.txt out-datos-app.txt out-fotos.txt out-fotos-app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mv out-*.txt out/
+          echo "fallo=$((a+b+c+d+e+f))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()
@@ -58,7 +74,7 @@ jobs:
         run: |
           cd out && zip -qr ../capturas-web.zip . && cd ..
           gh release delete simulador-web -y --cleanup-tag 2>/dev/null || true
-          gh release create simulador-web capturas-web.zip out/out-web.txt out/out-app.txt out/out-datos.txt out/out-datos-app.txt --prerelease \
+          gh release create simulador-web capturas-web.zip out/out-*.txt --prerelease \
             --title "Prueba web en iPhone emulado ($(git rev-parse --short HEAD))" --notes "Recorrido automático. Commit $(git rev-parse HEAD)" --target "$(git rev-parse HEAD)"
       - name: Resultado
         run: test "${{ steps.rec.outputs.fallo }}" = "0"
