@@ -16,10 +16,26 @@ enum Allometry {
         return a * pow(D, b)
     }
 
-    static func agb(equation: String, dbhCm: Double, heightM: Double, rho: Double, a: Double, b: Double) -> Double {
-        equation == "potencia" ? power(dbhCm: dbhCm, a: a, b: b)
-                               : chave2014(dbhCm: dbhCm, heightM: heightM, rho: rho)
+    /// Dao et al. (2021), mango (Burkina Faso): ln(AGB) = −2,6554 + 2,2630·ln(D). Coeficientes de Kwak et al. (2025), Tabla 4.
+    static func dao2021(dbhCm D: Double) -> Double { D > 0 ? exp(-2.6554 + 2.263 * log(D)) : 0 }
+
+    /// Kuyah et al. (2024), mango injertado: AGB = 0,083·μDPB^2,184 (μDPB = diámetro medio de ramas primarias, cm).
+    static func kuyah2024(branchCm Db: Double) -> Double { Db > 0 ? 0.083 * pow(Db, 2.184) : 0 }
+
+    static func agb(equation: String, dbhCm: Double, heightM: Double, rho: Double, a: Double, b: Double, branchCm: Double = 0) -> Double {
+        switch equation {
+        case "potencia": return power(dbhCm: dbhCm, a: a, b: b)
+        case "dao2021": return dao2021(dbhCm: dbhCm)
+        case "kuyah2024": return kuyah2024(branchCm: branchCm)
+        default: return chave2014(dbhCm: dbhCm, heightM: heightM, rho: rho)
+        }
     }
+
+    /// Relación raíz:tallo por zona ecológica, IPCC (2019) Vol. 4 Cap. 4 Tabla 4.4 (América, natural, AGB ≤ 125 t/ha).
+    static let rootShootZones: [(String, Double)] = [
+        ("Bosque seco tropical (Neiva)", 0.334), ("Tropical húmedo caducifolio", 0.2845),
+        ("Tropical lluvioso", 0.221), ("Montaña tropical", 0.348),
+    ]
 
     /// CO₂[kg] = AGB·(1 + R:S)·FC·44/12
     static func co2(agbKg: Double, rootShoot: Double, carbonFraction: Double) -> Double {
