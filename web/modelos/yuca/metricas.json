@@ -1,0 +1,98 @@
+{
+ "clave": "yuca",
+ "cultivo": "Yuca",
+ "clases": [
+  "acaro_verde",
+  "bacteriosis",
+  "estria_marron",
+  "mosaico",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "acaro_verde": 600,
+  "bacteriosis": 600,
+  "estria_marron": 600,
+  "mosaico": 600,
+  "sana": 422
+ },
+ "prueba": {
+  "n": 705,
+  "exactitud": 0.6652,
+  "top2": 0.8496,
+  "por_clase": {
+   "acaro_verde": {
+    "n": 150,
+    "sensibilidad": 0.64,
+    "precision": 0.7559
+   },
+   "bacteriosis": {
+    "n": 150,
+    "sensibilidad": 0.66,
+    "precision": 0.5964
+   },
+   "estria_marron": {
+    "n": 150,
+    "sensibilidad": 0.5733,
+    "precision": 0.6099
+   },
+   "mosaico": {
+    "n": 150,
+    "sensibilidad": 0.68,
+    "precision": 0.816
+   },
+   "sana": {
+    "n": 105,
+    "sensibilidad": 0.819,
+    "precision": 0.589
+   }
+  },
+  "confusion": [
+   [
+    96,
+    14,
+    6,
+    11,
+    23
+   ],
+   [
+    10,
+    99,
+    21,
+    7,
+    13
+   ],
+   [
+    7,
+    37,
+    86,
+    5,
+    15
+   ],
+   [
+    13,
+    8,
+    18,
+    102,
+    9
+   ],
+   [
+    1,
+    8,
+    10,
+    0,
+    86
+   ]
+  ],
+  "umbral": 0.89,
+  "cobertura": 0.1872,
+  "ece": 0.0485
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 5.3,
+ "fuentes": [
+  "iCassava (Makerere AI Lab, fotos de campo)"
+ ]
+}
