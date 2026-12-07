@@ -302,6 +302,7 @@ export function defaults(kind, projectID) {
     case 'fertplan': return { ...b, lotID: '', soilID: '', date: nowISO(), crop: '', yieldT: 0, nKg: 0, p2o5Kg: 0, k2oKg: 0, limeT: 0, ureaKg: 0, dapKg: 0, kclKg: 0, alSatPct: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
     case 'erosion': return { ...b, lotID: '', date: nowISO(), slopePct: 0, lambdaM: 0, R: 0, K: 0, LS: 0, C: 0, P: 1, aT: 0, cls: '', viM: 0, hiM: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
     case 'costplan': return { ...b, lotID: '', date: nowISO(), season: '', price: 0, kg: 0, totalCOP: 0, incomeCOP: 0, marginCOP: 0, perHa: 0, marginHa: 0, perKg: 0, bc: 0, itemsJSON: '{}', notes: '' };
+    case 'gemelo': return { ...b, lotID: '', date: nowISO(), mode: 'reservorio', radKm: 1.5, source: '', cellM: 0, latitude: 0, longitude: 0, damMode: '', crestZ: 0, spillZ: 0, bottomZ: 0, levelZ: 0, volM3: 0, fullM3: 0, areaHa: 0, depthMax: 0, fillM3: 0, damH: 0, damLenM: 0, curveJSON: '[]', nLinks: 0, rainMm: 0, rainH: 0, qpMax: 0, linksJSON: '[]', notes: '' };
     case 'costitem': return { ...b, lotID: '', date: nowISO(), category: 'Insumos', name: '', costCOP: 0, notes: '' };
     // carbono MRV: proyecto, parcelas permanentes y monitoreos (instantáneas por parcela)
     case 'cproject': return { ...b, name: '', method: 'VM0047', client: '', renareID: '', standardID: '', startDate: nowISO(), creditYears: 30, permanentPlots: true, confidence: 90, allowablePct: 10, bufferPct: 20, pbPct: 0,
@@ -397,7 +398,7 @@ export const KINDS = {
   cproject: { label: 'Proyecto de carbono' }, cplot: { label: 'Parcela permanente' }, cmonitor: { label: 'Monitoreo de carbono' },
   task: { label: 'Tarea' }, voice: { label: 'Nota de voz' }, input: { label: 'Insumo' }, stockmove: { label: 'Movimiento de inventario' },
   machine: { label: 'Máquina' }, machlog: { label: 'Bitácora de máquina' }, formdef: { label: 'Formulario' }, formrec: { label: 'Respuesta de formulario' },
-  waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' },
+  waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' }, gemelo: { label: 'Gemelo 3D (reservorio / quebradas)' },
   // obra civil
   survey: { label: 'Levantamiento' }, earthwork: { label: 'Corte y relleno' }, road: { label: 'Vía' }, hydro: { label: 'Cuenca' }, civlog: { label: 'Bitácora de obra' }, crack: { label: 'Fisura' }, aggregate: { label: 'Agregados' }, lab: { label: 'Ensayo de laboratorio' },
 };

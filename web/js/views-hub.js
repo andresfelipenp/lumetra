@@ -16,16 +16,16 @@ export function activeProject() {
 }
 
 const HIST = {
-  1: ['lot', 'waterbal', 'erosion'],
+  1: ['lot', 'waterbal', 'erosion', 'gemelo'],
   2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan', 'cplot', 'task', 'voice', 'formrec'],
   3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan', 'machine', 'machlog', 'input', 'stockmove'],
   4: ['flight', 'zonemap', 'stone', 'scan'],
   5: ['cmonitor'],
   6: ['survey', 'earthwork', 'road', 'hydro', 'civlog', 'crack', 'aggregate', 'lab'], // civil
 };
-const KLABEL = { lot: 'Lote', flight: 'Vuelo / fotos', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote', cplot: 'Parcela de carbono', cmonitor: 'Monitoreo de carbono', task: 'Tarea', voice: 'Nota de voz', formrec: 'Formulario', machine: 'Máquina', machlog: 'Bitácora de máquina', input: 'Insumo', stockmove: 'Movimiento de inventario' };
+const KLABEL = { lot: 'Lote', flight: 'Vuelo / fotos', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', gemelo: 'Gemelo 3D', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote', cplot: 'Parcela de carbono', cmonitor: 'Monitoreo de carbono', task: 'Tarea', voice: 'Nota de voz', formrec: 'Formulario', machine: 'Máquina', machlog: 'Bitácora de máquina', input: 'Insumo', stockmove: 'Movimiento de inventario' };
 const civ = (r) => CIVIL_INFO[r.kind]; // civil
-const link = (pid, r) => (SEG[r.kind] ? `#/p/${pid}/civil/${SEG[r.kind]}/${r.id}` : null) || ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, flight: `#/p/${pid}/dron/${r.id}`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, cplot: `#/p/${pid}/parcela/${r.id}`, cmonitor: `#/p/${pid}/monitoreo/${r.id}`, task: `#/p/${pid}/tarea/${r.id}`, voice: `#/p/${pid}/voz/${r.id}`, formrec: `#/p/${pid}/respuesta/${r.id}`, machine: `#/p/${pid}/maquina/${r.id}`, machlog: `#/p/${pid}/maquina/${r.machineID}`, input: `#/p/${pid}/insumo/${r.id}`, stockmove: `#/p/${pid}/insumo/${r.inputID}`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
+const link = (pid, r) => (SEG[r.kind] ? `#/p/${pid}/civil/${SEG[r.kind]}/${r.id}` : null) || ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, flight: `#/p/${pid}/dron/${r.id}`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, gemelo: `#/p/${pid}/gemelo/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, cplot: `#/p/${pid}/parcela/${r.id}`, cmonitor: `#/p/${pid}/monitoreo/${r.id}`, task: `#/p/${pid}/tarea/${r.id}`, voice: `#/p/${pid}/voz/${r.id}`, formrec: `#/p/${pid}/respuesta/${r.id}`, machine: `#/p/${pid}/maquina/${r.id}`, machlog: `#/p/${pid}/maquina/${r.machineID}`, input: `#/p/${pid}/insumo/${r.id}`, stockmove: `#/p/${pid}/insumo/${r.inputID}`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
 const rname = (r) => { try { if (civ(r)) return civ(r)[2](r); return KIND_INFO[r.kind]?.name(r) || r.name || r.title || r.code || r.label || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
 const rtype = (r) => civ(r)?.[1] || KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
 
