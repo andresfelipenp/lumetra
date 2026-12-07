@@ -7,6 +7,7 @@ import { kpi, empty, on } from './ui.js';
 import { projectBlocks, tiles, lotTools, KIND_INFO } from './views-project.js';
 import { evaluate } from './advisor.js';
 import { makeMap, locateControl, measureControl } from './maps.js';
+import { CIVIL_INFO, SEG } from './views-civil.js';
 
 /** Proyecto activo: el último abierto o el más reciente. */
 export function activeProject() {
@@ -15,16 +16,18 @@ export function activeProject() {
 }
 
 const HIST = {
-  1: ['lot'],
-  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan'],
-  3: ['track', 'harvest', 'activity'],
+  1: ['lot', 'waterbal', 'erosion'],
+  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan'],
+  3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan'],
   4: ['flight', 'zonemap', 'stone', 'scan'],
   5: [],
+  6: ['survey', 'earthwork', 'road', 'hydro', 'civlog', 'crack', 'aggregate', 'lab'], // civil
 };
-const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', flight: 'Vuelo / fotos' };
-const link = (pid, r) => ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, flight: `#/p/${pid}/dron/${r.id}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
-const rname = (r) => { try { return KIND_INFO[r.kind]?.name(r) || r.name || KLABEL[r.kind] || r.kind; } catch { return r.name || r.kind; } };
-const rtype = (r) => KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
+const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote', flight: 'Vuelo / fotos' };
+const civ = (r) => CIVIL_INFO[r.kind]; // civil
+const link = (pid, r) => (SEG[r.kind] ? `#/p/${pid}/civil/${SEG[r.kind]}/${r.id}` : null) || ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, flight: `#/p/${pid}/dron/${r.id}`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
+const rname = (r) => { try { if (civ(r)) return civ(r)[2](r); return KIND_INFO[r.kind]?.name(r) || r.name || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
+const rtype = (r) => civ(r)?.[1] || KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
 
 function summary(n, pid) {
   const L = (k) => list(k, pid);
@@ -32,21 +35,23 @@ function summary(n, pid) {
   if (n === 2) { const t = L('tree'), c = L('crop'); return [kpi('Árboles', fmt0(t.length)), kpi('CO₂', fmt(t.filter((x) => x.source !== 'UAV-LiDAR').reduce((a, x) => a + (x.co2Kg || 0), 0) / 1000, 2) + ' t'), kpi('Alertas sanidad', fmt0(c.filter((x) => x.severity >= 3).length)), kpi('Altura media', fmt(t.length ? t.reduce((a, x) => a + treeHeight(x), 0) / t.length : 0, 1) + ' m')]; }
   if (n === 3) { const h = L('harvest'), a = L('activity'); return [kpi('Recorridos', fmt0(L('track').length)), kpi('Cosecha pesada', fmt(h.reduce((s, x) => s + (x.kg || 0), 0) / 1000, 2) + ' t'), kpi('Labores', fmt0(a.length)), kpi('Costos', '$' + fmt0(a.reduce((s, x) => s + (x.costCOP || 0), 0)))]; }
   if (n === 4) return [kpi('Mapas de zonas', fmt0(L('zonemap').length)), kpi('Hallazgos térmicos', fmt0(L('stone').length)), kpi('Nubes de puntos', fmt0(L('scan').length)), kpi('Lotes', fmt0(L('lot').length))];
+  if (n === 6) { const ew = L('earthwork'), cr = L('crack'), lg = L('civlog').sort((a, b) => (b.date || '').localeCompare(a.date || '')); return [kpi('Corte', fmt0(ew.reduce((a, e) => a + (e.cut || 0), 0)) + ' m³'), kpi('Relleno', fmt0(ew.reduce((a, e) => a + (e.fill || 0), 0)) + ' m³'), kpi('Fisuras', fmt0(new Set(cr.map((c) => c.code)).size)), kpi('Avance', fmt0(lg[0]?.progressPct || 0) + ' %')]; }
   const adv = evaluate(pid); return [kpi('Consejos', fmt0(adv.length)), kpi('Críticos', fmt0(adv.filter((a) => a.priority === 0).length)), kpi('Árboles en muestra', fmt0(L('tree').filter((t) => t.inSample).length)), kpi('GCP', fmt0(L('gcp').length))];
 }
 
 const EXTRA = (n, pid) => ({
   1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
   2: [[`#/p/${pid}/protocolo`, '📋', 'Protocolo de muestreo'], ['#/t/clino', '📐', 'Clinómetro'], ['#/t/co2', '🧮', 'Calculadora de CO₂'], [`#/p/${pid}/sig`, '🗂️', 'Exportar CSV / SHP']],
-  3: [['#/monitor', '📡', 'Monitor en vivo'], ['#/t/calib', '🧴', 'Calibrar aspersora'], ['#/t/riego', '💧', 'Riego por goteo'], [`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento']],
+  3: [['#/monitor', '📡', 'Monitor en vivo'], ['#/t/calib', '🧴', 'Calibrar aspersora'], ['#/t/riego', '💧', 'Riego por goteo (rápido)'], ['#/t/etc', '☔', 'Riego (ETc) rápido'], [`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento']],
   4: [[`#/p/${pid}/dron`, '📸', 'Importar fotos de dron'], ['#/perfil', '🔌', 'Conexión Copernicus'], [`#/p/${pid}/vuelo`, '🚁', 'Plan de vuelo'], ['#/visor', '🔭', 'Visor 3D'], [`#/p/${pid}/sig`, '🗂️', 'Exportar prescripción']],
+  6: [[`#/p/${pid}/civil/historial`, '📈', 'Historial y comparación'], [`#/p/${pid}/civil/lab`, '🧪', 'Laboratorio'], [`#/p/${pid}/civil/topo`, '📥', 'Importar CSV de topografía'], ['#/perfil', '💾', 'Copia de seguridad']],
   5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
 }[n]);
 
 export async function blockHub({ n }) {
   n = +n;
   const p = activeProject();
-  const names = { 1: 'Lotes y mapa', 2: 'Medir en campo', 3: 'Maquinaria y cosecha', 4: 'Satélite y drones', 5: 'Análisis y entrega' };
+  const names = { 1: 'Lotes y mapa', 2: 'Medir en campo', 3: 'Maquinaria y cosecha', 4: 'Satélite y drones', 5: 'Análisis y entrega', 6: 'Obra civil' };
   if (!p) return { title: names[n], html: `<div class="panel">${empty('Crea un proyecto para empezar.')}<a class="btn primary wide" href="#/proyectos">＋ Crear proyecto</a></div>` };
   const pid = p.id, b = projectBlocks(pid).find((x) => x.n === n);
   const recs = HIST[n].flatMap((k) => list(k, pid)).sort((a, c) => (c.updatedAt || c.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));

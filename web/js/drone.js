@@ -96,7 +96,7 @@ export function parseXmpAll(t) {
   const put = (k, v) => { if (k.startsWith('xmlns') || k.startsWith('rdf:') || k.startsWith('x:') || k in o) return; v = v.trim(); const n = Number(v); o[k] = v !== '' && Number.isFinite(n) && /^[+-]?[\d.]+(e[+-]?\d+)?$/i.test(v) ? n : v; };
   for (const m of t.matchAll(/([A-Za-z][\w-]*:[A-Za-z][\w]*)\s*=\s*"([^"]*)"/g)) put(m[1], m[2]);
   for (const m of t.matchAll(/<([A-Za-z][\w-]*:[A-Za-z][\w]*)>([^<]+)<\/\1>/g)) put(m[1], m[2]);
-  for (const m of t.matchAll(/<([A-Za-z][\w-]*:[A-Za-z][\w]*)>\s*<rdf:(?:Seq|Bag|Alt)>([\s\S]*?)<\/rdf:/g)) { const li = [...m[2].matchAll(/<rdf:li[^>]*>([^<]*)</g)].map((x) => x[1]); if (li.length) put(m[1], li.join(', ')); }
+  for (const m of t.matchAll(/<([A-Za-z][\w-]*:[A-Za-z][\w]*)>\s*<rdf:(?:Seq|Bag|Alt)>([\s\S]*?)<\/rdf:(?:Seq|Bag|Alt)>/g)) { const li = [...m[2].matchAll(/<rdf:li[^>]*>([^<]*)</g)].map((x) => x[1]); if (li.length) put(m[1], li.join(', ')); }
   return o;
 }
 
