@@ -2,11 +2,12 @@
  "cultivo": "Plátano",
  "clave": "platano",
  "fuentes": [
-  "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
-  "Banana Leaf Disease Images (Mendeley rjykr62kdh)"
+  "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
+  "Enfermedades de banano (as-cle-bert)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "cordana": {
+  "sana": {
    "train": 600,
    "prueba": 150
   },
@@ -14,9 +15,25 @@
    "train": 600,
    "prueba": 150
   },
-  "sana": {
-   "train": 558,
-   "prueba": 139
+  "fusarium": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sigatoka_amarilla": {
+   "train": 88,
+   "prueba": 22
+  },
+  "moko": {
+   "train": 88,
+   "prueba": 22
+  },
+  "virus_bract": {
+   "train": 88,
+   "prueba": 22
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

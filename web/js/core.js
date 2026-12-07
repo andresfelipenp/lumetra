@@ -56,9 +56,19 @@ export async function shareOrDownload(files) {
 
 export function pickFiles(accept, multiple = false) {
   return new Promise((res) => {
+    // En iPhone (Safari y la app) un <input> que no está en la página puede no avisar al elegir la foto:
+    // se agrega oculto al documento y se quita al terminar.
     const i = document.createElement('input');
     i.type = 'file'; i.accept = accept; i.multiple = multiple;
-    i.onchange = () => res([...i.files]);
+    i.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+    document.body.appendChild(i);
+    const done = (files) => { i.remove(); res(files); };
+    i.addEventListener('change', () => {
+      const files = [...(i.files || [])];
+      if (files.length && /image/.test(accept)) toast('Procesando foto…', 8000);
+      done(files);
+    }, { once: true });
+    i.addEventListener('cancel', () => done([]), { once: true });
     i.click();
   });
 }
@@ -157,7 +167,8 @@ function idb(store, mode, fn) {
     const tx = db.transaction(store, mode);
     const r = fn(tx.objectStore(store));
     tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
-    tx.onerror = () => rej(tx.error);
+    const fail = () => rej(tx.error || new Error('No se pudo guardar en el teléfono (almacenamiento lleno o modo privado).'));
+    tx.onerror = fail; tx.onabort = fail;
   });
 }
 
@@ -176,8 +187,12 @@ export async function openDB() {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 }
 
-export const putFile = (name, blob) => idb('files', 'readwrite', (s) => s.put(blob, name));
-export const getFile = (name) => idb('files', 'readonly', (s) => s.get(name));
+// Safari en modo privado (y WebKit efímero) no guarda Blobs en IndexedDB: se guardan como bytes y se rearman al leer.
+export const putFile = async (name, blob) => {
+  try { return await idb('files', 'readwrite', (s) => s.put(blob, name)); }
+  catch { const buf = await blob.arrayBuffer(); return idb('files', 'readwrite', (s) => s.put({ _bytes: true, type: blob.type || 'application/octet-stream', buf }, name)); }
+};
+export const getFile = (name) => idb('files', 'readonly', (s) => s.get(name)).then((v) => (v && v._bytes ? (v.buf ? new Blob([v.buf], { type: v.type }) : undefined) : v));
 
 const UP = (v) => (typeof v === 'string' ? v.toUpperCase() : v);
 
@@ -261,7 +276,7 @@ export function defaults(kind, projectID) {
       code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
       woodDensity: 0.55, rootShoot: 0.334, rsZone: 'tropical-seco', carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, branchDiamCm: 0, agbKg: 0, co2Kg: 0, co2LoKg: 0, co2HiKg: 0, dbhSigmaCm: 0, gpsR95M: 0, gpsMethod: '', crownBaseM: 0, rowNumber: 0,
       fitRmseMm: 0, arcCoverage: 0, pointCount: 0, plotID: '', notes: '' };
-    case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
+    case 'lot': return { ...b, name: '', code: '', group: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
       boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
     case 'activity': return { ...b, lotID: '', type: 'Fertilización', date: nowISO(), crop: '', product: '', dose: 0, unit: 'kg/ha', areaHa: 0, laborHours: 0, costCOP: 0, yieldT: 0, notes: '' };
     case 'soil': return { ...b, lotID: '', sampleCode: '', depthCm: 20, date: nowISO(), latitude: 0, longitude: 0, pH: 0, organicMatterPct: 0, pPpm: 0, kCmol: 0, caCmol: 0, mgCmol: 0, alCmol: 0, cecCmol: 0, ecDsM: 0, texture: '', bulkDensity: 0, moisturePct: 0, lab: '', notes: '' };

@@ -8,7 +8,7 @@ import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, s
 import { accuracyLabel } from './gnss.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
-import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session } from './cloud.js';
+import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session, satData } from './cloud.js';
 import { geojson, ptFeature, polyFeature, kml, readPolygons, shpPoints, shpPolygons, zip } from './gis.js';
 import { makeMap, locateControl, measureControl } from './maps.js';
 import { clinometerDialog } from './views-tools.js';
@@ -94,7 +94,7 @@ export const SCHEMA = {
     { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' }, { k: 'accuracyM', l: 'Precisión GPS', t: 'num', u: 'm', ro: true }, { k: 'notes', l: 'Notas', t: 'area' },
   ],
   lot: [
-    { k: 'name', l: 'Nombre' }, { k: 'code', l: 'Código' }, { k: 'crop', l: 'Cultivo', t: 'sel', o: CROPS.map((c) => c.name) }, { k: 'variety', l: 'Variedad' },
+    { k: 'name', l: 'Nombre' }, { k: 'code', l: 'Código' }, { k: 'group', l: 'Grupo de lotes', list: [], h: 'Ej. Finca norte, Arroz 2026-A, Cliente Pérez. Agrupa lotes para verlos y sumarlos juntos.' }, { k: 'crop', l: 'Cultivo', t: 'sel', o: CROPS.map((c) => c.name) }, { k: 'variety', l: 'Variedad' },
     { k: 'plantingDate', l: 'Fecha de siembra', t: 'date' }, { k: 'plantSpacing', l: 'Distancia de siembra', h: 'Ej. 8 x 8 m' },
     { k: 'irrigation', l: 'Riego', t: 'sel', o: ['Ninguno', 'Goteo', 'Aspersión', 'Microaspersión', 'Surcos', 'Gravedad'] }, { k: 'soilType', l: 'Suelo' },
     { k: 'baseTempC', l: 'Temperatura base (grados-día)', t: 'num', u: '°C' }, { k: 'kc', l: 'Kc del cultivo (FAO-56)', t: 'num' }, { k: 'colorHex', l: 'Color en el mapa (hex)' }, { k: 'notes', l: 'Notas', t: 'area' },
@@ -123,7 +123,7 @@ export function projectBlocks(pid) {
   const lots = list('lot', pid), crit = evaluate(pid).filter((a) => a.priority === 0).length;
   return [
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
-      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
+      [`${P_}/lotes`, '🗺️', 'Lotes y grupos', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
       [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
       [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')],
@@ -443,17 +443,35 @@ function profileSVG(p, wl) {
 }
 
 // ---------- lotes ----------
+/** Nombres de grupo de lotes usados en el proyecto (orden alfabético). */
+export const lotGroups = (pid) => [...new Set(list('lot', pid).map((l) => (l.group || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
 export async function lotsList({ pid }) {
   const lots = list('lot', pid).sort((a, b) => a.name.localeCompare(b.name));
+  const groups = lotGroups(pid), SIN = 'Sin grupo';
+  const byG = new Map(); lots.forEach((l) => { const g = (l.group || '').trim() || SIN; if (!byG.has(g)) byG.set(g, []); byG.get(g).push(l); });
+  const order = [...groups, ...(byG.has(SIN) ? [SIN] : [])];
+  const item = (l) => `<a class="item" href="#/p/${pid}/lote/${l.id}"><b><i class="sw" style="background:#${esc(l.colorHex)}"></i>${esc(l.name || 'Lote')}</b><small>${esc(l.crop)} ${esc(l.variety)} · ${fmt(l.areaHa, 3)} ha · perímetro ${fmt0(l.perimeterM)} m</small></a>`;
+  const sum = (ls) => { const ha = ls.reduce((a, l) => a + (+l.areaHa || 0), 0), crops = [...new Set(ls.map((l) => l.crop).filter(Boolean))]; return `${ls.length} lote${ls.length === 1 ? '' : 's'} · ${fmt(ha, 2)} ha${crops.length ? ' · ' + esc(crops.join(', ')) : ''}`; };
+  const body = !lots.length ? empty('Dibuja tu primer lote sobre la imagen satelital o camina su borde con el GPS.')
+    : groups.length ? order.map((g) => `<section class="lotgrp" data-grp="${esc(g)}"><h3>📁 ${esc(g)} <small class="muted">${sum(byG.get(g))}</small></h3><div class="list">${byG.get(g).map(item).join('')}</div></section>`).join('')
+    : `<div class="list">${lots.map(item).join('')}</div><p class="muted">Consejo: en cada lote, escribe un «Grupo de lotes» (finca, temporada o cliente) para verlos y sumarlos juntos.</p>`;
   return {
     title: 'Lotes', back: `#/p/${pid}`,
     html: `<div class="map" data-map style="height:300px"></div><div class="toolbar"><button class="btn primary" data-new>＋ Dibujar lote</button><button class="btn" data-imp>Importar KML/GeoJSON</button></div>
-<div class="list">${lots.length ? lots.map((l) => `<a class="item" href="#/p/${pid}/lote/${l.id}"><b><i class="sw" style="background:#${esc(l.colorHex)}"></i>${esc(l.name || 'Lote')}</b><small>${esc(l.crop)} ${esc(l.variety)} · ${fmt(l.areaHa, 3)} ha · perímetro ${fmt0(l.perimeterM)} m</small></a>`).join('') : empty('Dibuja tu primer lote sobre la imagen satelital o camina su borde con el GPS.')}</div>`,
+${groups.length ? `<div class="chips" data-gf><button class="chip on" data-g="">Todos · ${fmt(lots.reduce((a, l) => a + (+l.areaHa || 0), 0), 2)} ha</button>${order.map((g) => `<button class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
+<div data-lots>${body}</div>`,
     mount(root) {
       const map = makeMap(root.querySelector('[data-map]')); locateControl(map);
-      const g = L.featureGroup().addTo(map);
-      lots.forEach((l) => { const pts = JSON.parse(l.boundaryJSON || '[]'); if (pts.length >= 3) L.polygon(pts, { color: '#' + l.colorHex, weight: 2, fillOpacity: 0.25 }).bindTooltip(l.name, { permanent: true, direction: 'center', className: 'lbl' }).on('click', () => (location.hash = `#/p/${pid}/lote/${l.id}`)).addTo(g); });
+      const g = L.featureGroup().addTo(map), polys = [];
+      lots.forEach((l) => { const pts = JSON.parse(l.boundaryJSON || '[]'); if (pts.length >= 3) { const p = L.polygon(pts, { color: '#' + l.colorHex, weight: 2, fillOpacity: 0.25 }).bindTooltip(l.name, { permanent: true, direction: 'center', className: 'lbl' }).on('click', () => (location.hash = `#/p/${pid}/lote/${l.id}`)).addTo(g); polys.push({ p, grp: (l.group || '').trim() || SIN }); } });
       if (g.getLayers().length) map.fitBounds(g.getBounds().pad(0.2)); else map.locate({ setView: true, maxZoom: 16 });
+      on(root, '[data-g]', 'click', (e, b) => {
+        const sel = b.dataset.g; root.querySelectorAll('[data-g]').forEach((x) => x.classList.toggle('on', x === b));
+        root.querySelectorAll('[data-grp]').forEach((s) => (s.hidden = !!sel && s.dataset.grp !== sel));
+        g.clearLayers(); polys.filter((x) => !sel || x.grp === sel).forEach((x) => x.p.addTo(g));
+        if (g.getLayers().length) map.fitBounds(g.getBounds().pad(0.2));
+      });
       on(root, '[data-new]', 'click', () => (location.hash = `#/p/${pid}/lote/nuevo`));
       on(root, '[data-imp]', 'click', async () => {
         const [f] = await pickFiles('.kml,.geojson,.json'); if (!f) return;
@@ -478,10 +496,11 @@ export async function lotDetail({ pid, rid }) {
     title: isNew ? 'Nuevo lote' : l.name || 'Lote', back: `#/p/${pid}/lotes`,
     html: `<div class="map tall" data-map></div>
 <div class="toolbar"><button class="btn" data-draw>✏️ Dibujar tocando</button><button class="btn" data-walk>🚶 Agregar mi posición</button><button class="btn" data-undo>↶ Deshacer</button><button class="btn" data-clear>Borrar borde</button></div>
+<div class="toolbar"><button class="btn" data-auto>🪄 Detectar borde con satélite</button><select data-autotol title="Sensibilidad"><option value="0.05">Estricta</option><option value="0.08" selected>Normal</option><option value="0.12">Amplia</option></select></div>
 <p class="muted" data-area></p>
 ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(lotTools(pid, l.id))}</section>`}
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
-<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn" data-sharelot>🔗 Compartir lote</button><button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
+<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot.map((f) => (f.k === 'group' ? { ...f, list: lotGroups(pid) } : f)), l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn" data-sharelot>🔗 Compartir lote</button><button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
 <section data-p="clima" hidden>${isNew ? '' : `<div class="toolbar"><a class="btn primary" href="#/p/${pid}/clima/${l.id}">🌦️ Lluvia próximas 4 h, acumulados desde la siembra y grados-día</a></div>`}<div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
 <section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Gratis y sin cuenta (Microsoft Planetary Computer); si conectas Copernicus en Perfil → Conexiones se usa esa. Al abrir esta pestaña se cargan solos el mapa y la serie.</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button><label class="row check"><input type="checkbox" data-ndcon> <span>NDVI contrastado (realza diferencias dentro del lote)</span></label>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-ndm></div><div data-nd></div></section>
 <section data-p="eco" hidden><div class="kpis">${kpi('Costos registrados', '$' + fmt0(cost))}${kpi('Costo por ha', l.areaHa ? '$' + fmt0(cost / l.areaHa) : '—')}${kpi('Producción', fmt(harvest, 2) + ' t', l.areaHa && harvest ? fmt(harvest / l.areaHa, 2) + ' t/ha' : '')}${kpi('Labores', fmt0(acts.length))}</div>
@@ -499,7 +518,26 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
       };
       draw();
       if (pts.length >= 3) map.fitBounds(L.latLngBounds(pts).pad(0.3)); else map.locate({ setView: true, maxZoom: 17 });
-      map.on('click', (e) => { if (!drawing) return; pts.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]); draw(); });
+      let autoMode = false, autoBusy = false;
+      map.on('click', (e) => {
+        if (autoMode) { autoMode = false; root.querySelector('[data-auto]').classList.remove('on'); autoBoundary(e.latlng.lat, e.latlng.lng); return; }
+        if (!drawing) return; pts.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]); draw();
+      });
+      on(root, '[data-auto]', 'click', (e, b) => { if (autoBusy) return; autoMode = !autoMode; b.classList.toggle('on', autoMode); if (autoMode) { drawing = false; draw(); root.querySelector('[data-area]').innerHTML = '🪄 Toca un punto <b>dentro</b> del lote, en una parte representativa del cultivo.'; } else root.querySelector('[data-area]').innerHTML = areaTxt(); });
+      // Detección automática del borde (tipo OneSoil): NDVI de Sentinel-2 de los últimos 60 días alrededor del punto tocado
+      async function autoBoundary(lat, lon) {
+        const st = root.querySelector('[data-area]'); autoBusy = true;
+        st.innerHTML = '⏳ Descargando 3 imágenes Sentinel-2 de los últimos 120 días alrededor del punto (10–60 s)…';
+        try {
+          const B = await import('./boundary.js');
+          const G = await B.fetchStack(satData, lat, lon);
+          const r = B.detectBoundary(G, lat, lon, { tol: +root.querySelector('[data-autotol]').value });
+          if (pts.length >= 3 && !(await confirmBox('¿Reemplazar el borde dibujado por el detectado?', 'Reemplazar'))) { st.innerHTML = areaTxt(); return; }
+          pts = r.pts; drawing = false; draw(); map.fitBounds(L.latLngBounds(pts).pad(0.3));
+          st.innerHTML = `${areaTxt()}<br>🪄 Borde detectado con el NDVI de Sentinel-2 en ${r.dates} fecha${r.dates === 1 ? '' : 's'}${G.dates?.length ? ' (' + G.dates.map((d) => dateStr(d)).join(', ') + ')' : ''}. Píxel de 10 m: el borde puede correrse ±10 m. ${r.touchesEdge ? '<b>La zona llega al límite de la imagen (1,2 km): el lote puede ser más grande; revísalo.</b> ' : ''}Ajusta con «Dibujar tocando» o «Deshacer» y luego <b>Guardar lote</b>. Si tomó lotes vecinos, usa sensibilidad «Estricta»; si quedó corto, «Amplia».`;
+        } catch (e) { st.innerHTML = `<span class="red">⚠️ No se pudo detectar el borde: ${esc(e.message)}</span>`; }
+        finally { autoBusy = false; }
+      }
       on(root, '[data-draw]', 'click', () => { drawing = !drawing; draw(); });
       on(root, '[data-undo]', 'click', () => { pts.pop(); draw(); });
       on(root, '[data-clear]', 'click', async () => { if (await confirmBox('¿Borrar el borde del lote?', 'Borrar')) { pts = []; drawing = true; draw(); } });

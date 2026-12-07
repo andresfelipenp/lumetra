@@ -3,100 +3,134 @@
  "cultivo": "Papa",
  "clases": [
   "gota_tizon_tardio",
+  "no_planta",
   "sana",
   "tizon_temprano"
  ],
  "tam": 224,
  "entrenamiento": {
-  "gota_tizon_tardio": 600,
-  "sana": 122,
-  "tizon_temprano": 600
+  "gota_tizon_tardio": 750,
+  "no_planta": 516,
+  "sana": 594,
+  "tizon_temprano": 772
  },
  "prueba": {
-  "n": 330,
-  "exactitud": 0.9,
-  "top2": 1.0,
+  "n": 370,
+  "exactitud": 0.9324,
+  "top2": 0.992,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 150,
-    "sensibilidad": 0.8333,
-    "precision": 0.9398
+    "sensibilidad": 0.8933,
+    "precision": 0.9571
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 1.0,
+    "precision": 0.9922
    },
    "sana": {
-    "n": 30,
+    "n": 70,
     "sensibilidad": 1.0,
-    "precision": 0.7895
+    "precision": 0.9091
    },
    "tizon_temprano": {
     "n": 150,
-    "sensibilidad": 0.9467,
-    "precision": 0.8931
+    "sensibilidad": 0.94,
+    "precision": 0.9276
    }
   },
   "confusion": [
    [
-    125,
-    8,
-    17
+    134,
+    0,
+    5,
+    11
    ],
    [
     0,
-    30,
+    128,
+    0,
     0
    ],
    [
-    8,
     0,
-    142
+    0,
+    70,
+    0
+   ],
+   [
+    6,
+    1,
+    2,
+    141
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0265
+  "ece": 0.0167
  },
  "prueba_campo": {
   "n": 12,
-  "exactitud": 0.6667,
+  "exactitud": 0.8333,
   "top2": 0.9167,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 5,
-    "sensibilidad": 0.6,
-    "precision": 0.6
+    "sensibilidad": 0.8,
+    "precision": 0.8
    },
    "tizon_temprano": {
     "n": 7,
-    "sensibilidad": 0.7143,
-    "precision": 0.7143
+    "sensibilidad": 0.8571,
+    "precision": 0.8571
    }
   },
   "confusion": [
    [
-    3,
+    4,
     0,
-    2
+    0,
+    1
    ],
    [
+    0,
     0,
     0,
     0
    ],
    [
-    2,
     0,
-    5
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    6
    ]
   ],
-  "umbral": 0.99,
-  "cobertura": 0.0,
-  "ece": 0.1012
+  "umbral": 0.74,
+  "cobertura": 0.5833,
+  "ece": 0.2072
  },
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 2.9,
+ "minutos": 8.9,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
-  "PlantDoc – prueba en campo"
- ]
+  "PlantDoc – prueba en campo",
+  "Hojas de papa (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9389,
+  "exactitud_tfjs": 0.9389,
+  "no_planta_tfjs": 0.2458
+ }
 }

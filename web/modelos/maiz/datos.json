@@ -4,7 +4,10 @@
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",
-  "PlantDoc – prueba en campo"
+  "PlantDoc – prueba en campo",
+  "Maíz en campo (Project-AgML)",
+  "Hojas de maíz (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "mancha_gris": {
@@ -25,6 +28,14 @@
   "sana": {
    "train": 600,
    "prueba": 150
+  },
+  "virus_rayado": {
+   "train": 600,
+   "prueba": 150
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

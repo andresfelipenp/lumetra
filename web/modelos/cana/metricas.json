@@ -5,94 +5,145 @@
   "carbon",
   "hoja_amarilla",
   "mancha_parda",
+  "no_planta",
   "pokkah_boeng",
+  "roya",
   "sana"
  ],
  "tam": 224,
  "entrenamiento": {
-  "carbon": 165,
-  "hoja_amarilla": 600,
-  "mancha_parda": 600,
-  "pokkah_boeng": 238,
-  "sana": 344
+  "carbon": 495,
+  "hoja_amarilla": 1800,
+  "mancha_parda": 1800,
+  "no_planta": 516,
+  "pokkah_boeng": 714,
+  "roya": 684,
+  "sana": 1032
  },
  "prueba": {
-  "n": 486,
-  "exactitud": 0.8601,
-  "top2": 0.9815,
+  "n": 542,
+  "exactitud": 0.9557,
+  "top2": 0.997,
   "por_clase": {
    "carbon": {
     "n": 41,
-    "sensibilidad": 0.8537,
-    "precision": 1.0
+    "sensibilidad": 0.9756,
+    "precision": 0.9756
    },
    "hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.86,
-    "precision": 0.8658
+    "sensibilidad": 0.9667,
+    "precision": 0.9667
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.8,
-    "precision": 0.8219
+    "sensibilidad": 0.8867,
+    "precision": 0.9708
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9922,
+    "precision": 1.0
    },
    "pokkah_boeng": {
     "n": 59,
-    "sensibilidad": 0.9322,
-    "precision": 0.7237
+    "sensibilidad": 1.0,
+    "precision": 0.9077
+   },
+   "roya": {
+    "n": 56,
+    "sensibilidad": 1.0,
+    "precision": 0.8615
    },
    "sana": {
     "n": 86,
-    "sensibilidad": 0.9186,
-    "precision": 0.9875
+    "sensibilidad": 0.9884,
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    35,
-    4,
+    40,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    145,
     2,
     0,
-    0
-   ],
-   [
     0,
-    129,
-    20,
-    1,
-    0
-   ],
-   [
-    0,
-    12,
-    120,
-    17,
-    1
-   ],
-   [
-    0,
-    4,
-    0,
-    55,
-    0
-   ],
-   [
-    0,
-    0,
-    4,
     3,
-    79
+    0
+   ],
+   [
+    0,
+    5,
+    133,
+    0,
+    6,
+    6,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    127,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    59,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    56,
+    0
+   ],
+   [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    85
    ]
   ],
-  "umbral": 0.61,
-  "cobertura": 0.8909,
-  "ece": 0.0415
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.015
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 3.5,
+ "minutos": 20.7,
  "fuentes": [
-  "Sugarcane Leaf Dataset (2024, 11 clases)"
- ]
+  "Sugarcane Leaf Dataset (2024, 11 clases)",
+  "Hojas de caña (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9592,
+  "exactitud_tfjs": 0.9592,
+  "no_planta_tfjs": 0.1833
+ }
 }

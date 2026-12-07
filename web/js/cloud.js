@@ -384,6 +384,9 @@ export const SAT_INDEX = {
   NDMI: { name: 'NDMI (humedad)', expr: '(s.B08-s.B11)/(s.B08+s.B11)', lo: -0.6, hi: 0.7, help: 'Agua en el dosel: valores bajos indican estrés hídrico.' },
   RECI: { name: 'RECI', expr: 's.B08/s.B05-1', lo: 0, hi: 8, help: 'Clorofila en cultivos densos.' },
   EVI: { name: 'EVI', expr: '2.5*(s.B08-s.B04)/(s.B08+6*s.B04-7.5*s.B02+1)', lo: -0.2, hi: 1, help: 'Como el NDVI pero se satura menos en doseles densos.' },
+  MSAVI: { name: 'MSAVI', expr: '(2*s.B08+1-Math.sqrt(Math.max(0,(2*s.B08+1)*(2*s.B08+1)-8*(s.B08-s.B04))))/2', lo: -0.2, hi: 1, help: 'NDVI corregido por suelo (Qi et al. 1994): mejor en cultivo joven o poco cubierto, cuando el suelo desnudo pesa.' },
+  NDWI: { name: 'NDWI (agua)', expr: '(s.B03-s.B08)/(s.B03+s.B08)', lo: -0.8, hi: 0.8, inv: true, help: 'Agua en superficie (McFeeters 1996): > 0 = agua o encharcamiento; vegetación y suelo dan valores negativos.' },
+  BSI: { name: 'Brillo de suelo (BSI)', expr: '((s.B11+s.B04)-(s.B08+s.B02))/((s.B11+s.B04)+(s.B08+s.B02))', lo: -0.6, hi: 0.6, inv: true, help: 'Índice de suelo desnudo: alto = suelo expuesto (preparación, erosión, calvas); bajo = cubierto por vegetación.' },
 };
 const BAD_SCL = '[0,1,3,8,9,10,11]';
 /** Tamaño en píxeles de 10 m (máx. 512 por lado) y caja del lote. */
@@ -408,10 +411,10 @@ export async function satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p
   const enc = `var LO=${I.lo},HI=${I.hi};function enc(x){if(!isFinite(x))return 0;x=Math.max(LO,Math.min(HI,x));return 1+Math.round((x-LO)/(HI-LO)*254);}`;
   const script = mode === 'pct'
     ? `//VERSION=3
-function setup(){return{input:[{bands:["B02","B04","B05","B08","B11","SCL","dataMask"]}],output:{bands:1,sampleType:"UINT8"},mosaicking:"ORBIT"};}
+function setup(){return{input:[{bands:["B02","B03","B04","B05","B08","B11","SCL","dataMask"]}],output:{bands:1,sampleType:"UINT8"},mosaicking:"ORBIT"};}
 ${enc}function evaluatePixel(ss){var v=[];for(var i=0;i<ss.length;i++){var s=ss[i];if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)continue;var x=${I.expr};if(isFinite(x))v.push(x);}if(v.length<3)return[0];v.sort(function(a,b){return a-b;});return[enc(v[Math.min(v.length-1,Math.floor(${p}*(v.length-1)+0.5))])];}`
     : `//VERSION=3
-function setup(){return{input:["B02","B04","B05","B08","B11","SCL","dataMask"],output:{bands:1,sampleType:"UINT8"}};}
+function setup(){return{input:["B02","B03","B04","B05","B08","B11","SCL","dataMask"],output:{bands:1,sampleType:"UINT8"}};}
 ${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)return[0];return[enc(${I.expr})];}`;
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: mode === 'pct' ? 90 : 80, mosaickingOrder: 'leastCC' } }] },
     output: { width: G.w, height: G.h, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
@@ -438,7 +441,7 @@ export async function satSeries(pts, index = 'NDVI', days = 365) {
   const I = SAT_INDEX[index];
   if (useFree()) { const G = satGrid(pts); return FREE.freeSeries(pts, G, FREE.polyMask(G, pts), I.expr, days); }
   const script = `//VERSION=3
-function setup(){return{input:[{bands:["B02","B04","B05","B08","B11","SCL","dataMask"]}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
+function setup(){return{input:[{bands:["B02","B03","B04","B05","B08","B11","SCL","dataMask"]}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
 function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};return{v:[isFinite(x)?x:0],dataMask:[(s.dataMask===1&&!bad&&isFinite(x))?1:0]};}`;
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 90, mosaickingOrder: 'leastCC' } }] },

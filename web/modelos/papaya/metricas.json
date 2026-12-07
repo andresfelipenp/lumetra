@@ -1,0 +1,148 @@
+{
+ "clave": "papaya",
+ "cultivo": "Papaya",
+ "clases": [
+  "curl",
+  "mealybug",
+  "mite",
+  "mosaic",
+  "no_planta",
+  "ring_spot",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "curl": 1800,
+  "mealybug": 1800,
+  "mite": 1800,
+  "mosaic": 1800,
+  "no_planta": 516,
+  "ring_spot": 1800,
+  "sana": 1800
+ },
+ "prueba": {
+  "n": 900,
+  "exactitud": 0.9956,
+  "top2": 0.999,
+  "por_clase": {
+   "curl": {
+    "n": 150,
+    "sensibilidad": 0.9733,
+    "precision": 1.0
+   },
+   "mealybug": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   },
+   "mite": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 0.9804
+   },
+   "mosaic": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 0.9934
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   },
+   "ring_spot": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   }
+  },
+  "confusion": [
+   [
+    146,
+    0,
+    3,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    150,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    150,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    150,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    128,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    150,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    150
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0038
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
+ "fecha": "2026-12-07",
+ "minutos": 31.3,
+ "fuentes": [
+  "Hojas de papaya (Project-AgML, Bangladés)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 1.0,
+  "exactitud_tfjs": 1.0,
+  "no_planta_tfjs": 0.1333
+ }
+}

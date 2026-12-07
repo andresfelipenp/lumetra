@@ -16,7 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # no se publica si la IA diagnostica enfermedades en fotos que no son plantas
+  ia:
+    uses: ./.github/workflows/probar-ia.yml
+
   publicar:
+    needs: ia
     runs-on: ubuntu-latest
     environment:
       name: github-pages

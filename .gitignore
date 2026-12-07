@@ -5,3 +5,4 @@ ios/Payload/
 servidor/.venv/
 servidor/datos/
 __pycache__/
+ia/node_modules/

@@ -558,6 +558,9 @@ function updateSyncBadge() {
 }
 async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admin.config(); kv.set('globalMsg', c.mensaje_global || ''); kv.set('appcfg', c); } catch {} }
 
+// cualquier fallo que no se mostró (por ejemplo al procesar una foto) se ve en pantalla en vez de quedar en silencio
+window.addEventListener('unhandledrejection', (e) => { const m = e.reason?.message || String(e.reason || ''); if (m && !/abort|network|fetch|load failed/i.test(m)) toast('No se pudo completar: ' + m, 6000); });
+
 async function start() {
   if (EMBED) document.body.classList.add('embed');
   if (APPMODE) document.body.classList.add('inapp');

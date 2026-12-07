@@ -3,62 +3,147 @@
  "cultivo": "Café",
  "clases": [
   "arana_roja",
+  "mancha_de_hierro",
+  "minador",
+  "no_planta",
+  "phoma",
   "roya",
   "sana"
  ],
  "tam": 224,
  "entrenamiento": {
-  "arana_roja": 133,
-  "roya": 456,
-  "sana": 600
+  "arana_roja": 399,
+  "mancha_de_hierro": 723,
+  "minador": 1578,
+  "no_planta": 516,
+  "phoma": 1263,
+  "roya": 1800,
+  "sana": 1800
  },
  "prueba": {
-  "n": 296,
-  "exactitud": 0.6486,
-  "top2": 0.9358,
+  "n": 629,
+  "exactitud": 0.8967,
+  "top2": 0.9789,
   "por_clase": {
    "arana_roja": {
     "n": 33,
-    "sensibilidad": 0.4848,
-    "precision": 0.3404
+    "sensibilidad": 0.6667,
+    "precision": 0.5116
+   },
+   "mancha_de_hierro": {
+    "n": 60,
+    "sensibilidad": 1.0,
+    "precision": 0.9836
+   },
+   "minador": {
+    "n": 131,
+    "sensibilidad": 0.9847,
+    "precision": 0.9847
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9766,
+    "precision": 1.0
+   },
+   "phoma": {
+    "n": 105,
+    "sensibilidad": 0.9524,
+    "precision": 0.9804
    },
    "roya": {
-    "n": 113,
-    "sensibilidad": 0.646,
-    "precision": 0.5703
+    "n": 150,
+    "sensibilidad": 0.8,
+    "precision": 0.8276
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.6867,
-    "precision": 0.8512
+    "sensibilidad": 0.8867,
+    "precision": 0.8867
    }
   },
   "confusion": [
    [
-    16,
-    15,
+    22,
+    0,
+    0,
+    0,
+    0,
+    9,
     2
    ],
    [
-    24,
-    73,
-    16
+    0,
+    60,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    [
-    7,
-    40,
-    103
+    0,
+    0,
+    129,
+    0,
+    1,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    125,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    2,
+    0,
+    100,
+    0,
+    0
+   ],
+   [
+    14,
+    1,
+    0,
+    0,
+    0,
+    120,
+    15
+   ],
+   [
+    4,
+    0,
+    0,
+    0,
+    0,
+    13,
+    133
    ]
   ],
-  "umbral": 0.84,
-  "cobertura": 0.1014,
-  "ece": 0.0478
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.022
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 1.5,
+ "minutos": 15.3,
  "fuentes": [
-  "RoCoLe (Parraga-Alava et al. 2019)"
- ]
+  "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)",
+  "RoCoLe (Parraga-Alava et al. 2019)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 0.9958,
+  "exactitud_keras": 0.895,
+  "exactitud_tfjs": 0.9,
+  "no_planta_tfjs": 0.1542
+ }
 }

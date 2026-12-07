@@ -2,50 +2,72 @@
  "clave": "fresa",
  "cultivo": "Fresa",
  "clases": [
+  "no_planta",
   "quemadura_foliar",
   "sana"
  ],
  "tam": 224,
  "entrenamiento": {
+  "no_planta": 516,
   "quemadura_foliar": 600,
-  "sana": 436
+  "sana": 576
  },
  "prueba": {
   "n": 258,
-  "exactitud": 0.9961,
-  "top2": 1.0,
+  "exactitud": 1.0,
+  "top2": 0.9974,
   "por_clase": {
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9766,
+    "precision": 1.0
+   },
    "quemadura_foliar": {
     "n": 150,
     "sensibilidad": 1.0,
-    "precision": 0.9934
+    "precision": 0.9804
    },
    "sana": {
     "n": 108,
-    "sensibilidad": 0.9907,
+    "sensibilidad": 1.0,
     "precision": 1.0
    }
   },
   "confusion": [
    [
+    125,
+    3,
+    0
+   ],
+   [
+    0,
     150,
     0
    ],
    [
-    1,
-    107
+    0,
+    0,
+    108
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0051
+  "ece": 0.0052
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 2.0,
+ "minutos": 1.9,
  "fuentes": [
   "PlantVillage",
-  "PlantDoc – entrenamiento"
- ]
+  "PlantDoc – entrenamiento",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 1.0,
+  "exactitud_tfjs": 1.0,
+  "no_planta_tfjs": 0.325
+ }
 }

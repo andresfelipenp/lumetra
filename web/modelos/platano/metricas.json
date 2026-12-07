@@ -2,64 +2,148 @@
  "clave": "platano",
  "cultivo": "Plátano",
  "clases": [
-  "cordana",
+  "fusarium",
+  "moko",
+  "no_planta",
   "sana",
-  "sigatoka_negra"
+  "sigatoka_amarilla",
+  "sigatoka_negra",
+  "virus_bract"
  ],
  "tam": 224,
  "entrenamiento": {
-  "cordana": 600,
-  "sana": 558,
-  "sigatoka_negra": 600
+  "fusarium": 1800,
+  "moko": 264,
+  "no_planta": 516,
+  "sana": 1800,
+  "sigatoka_amarilla": 264,
+  "sigatoka_negra": 1800,
+  "virus_bract": 264
  },
  "prueba": {
-  "n": 439,
-  "exactitud": 0.9408,
-  "top2": 0.9954,
+  "n": 516,
+  "exactitud": 0.9864,
+  "top2": 0.9953,
   "por_clase": {
-   "cordana": {
+   "fusarium": {
     "n": 150,
-    "sensibilidad": 0.9333,
-    "precision": 0.9211
+    "sensibilidad": 0.98,
+    "precision": 0.98
+   },
+   "moko": {
+    "n": 22,
+    "sensibilidad": 1.0,
+    "precision": 0.88
+   },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9766,
+    "precision": 1.0
    },
    "sana": {
-    "n": 139,
-    "sensibilidad": 0.964,
-    "precision": 0.9504
+    "n": 150,
+    "sensibilidad": 0.9933,
+    "precision": 0.9868
+   },
+   "sigatoka_amarilla": {
+    "n": 22,
+    "sensibilidad": 1.0,
+    "precision": 0.9565
    },
    "sigatoka_negra": {
     "n": 150,
-    "sensibilidad": 0.9267,
-    "precision": 0.9521
+    "sensibilidad": 0.98,
+    "precision": 0.9932
+   },
+   "virus_bract": {
+    "n": 22,
+    "sensibilidad": 1.0,
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    140,
-    4,
-    6
+    147,
+    0,
+    0,
+    2,
+    0,
+    1,
+    0
    ],
    [
-    4,
-    134,
-    1
+    0,
+    22,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    [
-    8,
-    3,
-    139
+    2,
+    1,
+    125,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    149,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    0,
+    0,
+    1,
+    147,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    22
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0162
+  "ece": 0.006
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 6.7,
+ "minutos": 18.2,
  "fuentes": [
-  "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
-  "Banana Leaf Disease Images (Mendeley rjykr62kdh)"
- ]
+  "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
+  "Enfermedades de banano (as-cle-bert)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9683,
+  "exactitud_tfjs": 0.9683,
+  "no_planta_tfjs": 0.2
+ }
 }
