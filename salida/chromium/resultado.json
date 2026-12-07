@@ -1,0 +1,12 @@
+{
+ "modo": "web",
+ "simulado": false,
+ "fallos": [],
+ "notas": [
+  "Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer · celda 13 × 13 m · 260×260 · cota 496–664 m · Imagen Sentinel-2 (menos nubes, últimos 6 meses). Línea blanca: lote.",
+  "Punto: Punto: cota 599,2 m · recibe 7,1 ha",
+  "Salida del lote con muro de 6 m: El muro no cierra contra las laderas (ladera abierta o el área termina antes). Usa «Buscar el mejor sitio», baja la altura, amplía el área alrededor del lote o ",
+  "Volumen a 0/25/50/75/100 %: 0 / 70003 / 140000 / 210040 / 280135",
+  "Red: planetarycomputer.microsoft.com 200, api.open-meteo.com 200"
+ ]
+}

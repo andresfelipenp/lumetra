@@ -1,0 +1,24 @@
+OK     Tablero: «Gemelo 3D» en el bloque 1
+OK     Ficha del lote: «Gemelo 3D» en las herramientas
+OK     Terreno + imagen Sentinel-2 en 4 s
+       Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer · celda 13 × 13 m · 260×260 · cota 496–664 m · Imagen Sentinel-2 (menos nubes, últimos 6 meses). Línea blanca: lote.
+OK     Vista 3D dibujada (327×277 px)
+OK     Exageración vertical 3×
+OK     Toque en el 3D: 2.95377, -75.21401 · cota 590,7 m
+       Punto: Punto: cota 599,2 m · recibe 7,1 ha
+       Salida del lote con muro de 6 m: El muro no cierra contra las laderas (ladera abierta o el área termina antes). Usa «Buscar el mejor sitio», baja la altura, amplía el área alrededor del lote o 
+OK     Búsqueda de sitios: 	Agua	Espejo	Muro	Terraplén	Agua/tierra	Cuenca	Distancia | Usar 1	280.135 m³	8,36 ha	125 m	5.828 m³	48,1 : 1	97 ha	816 m | Usar 2	194.515 m³	6,18 ha	177 m	11.975 m³	16,2 : 1	82 ha	926 m
+OK     Reservorio (mejor sitio, muro 6 m): Volumen embalsado 280.135 m³ 100 % del útil · Cota del agua 538,5 m rebose 539,3 m · Espejo de agua 8,36 ha  · Profundidad máx. 7,9 m media 3,4 m · Muro 6,0 m de alto corona 125 m a cota 539,3 · Terraplén 5.828 m³ agua/tierra 48,1 : 1 · Riego de verano 77,8 ha 90 días a 4,0 mm/día
+       Volumen a 0/25/50/75/100 %: 0 / 70003 / 140000 / 210040 / 280135
+OK     Curva CSV: 41 filas, a cota 539.3 m → 351048 m³
+OK     Simular llenado: 135383 → 280135 m³
+OK     Historial del espejo: 0.03 | 0.06 | 0.08 | 0.11
+OK     Quebradas (lluvia manual 80 mm en 2 h): 70 · Quebradas · cauce desde 5,0 ha · 80,0 mm · Lluvia · 2 h · manual · 10,8 mm · Escorrentía · CN 61 · 6,00 m³/s
+OK     Ranking ordenado por caudal pico (25 filas)
+OK     120 mm da más caudal que 80 mm (6,00 m³/s → 17.1 m³/s)
+OK     Lluvia del pronóstico (Open-Meteo): LLUVIA PRONOSTICADA (16 DÍAS): 42,4 MM · 5
+OK     Análisis guardados: 2
+OK     Sin señal: el gemelo abre con el terreno guardado
+       Red: planetarycomputer.microsoft.com 200, api.open-meteo.com 200
+
+BIEN: 0 fallos (web, red real)
