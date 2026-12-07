@@ -1,6 +1,6 @@
 // Simulación de las mejoras de ubicación sin RTK. Ejecuta: node analisis/simulacion/sim_gnss.mjs
 import { averageFixes, controlTransform, snapToGrid, gridFromCorners, bowditch, matchToDrone, trilaterate, rssiToDistance, toEN, fromEN, nmeaReader, nmeaChecksumOk, ggaFromPosition } from '../../web/js/gnss.js';
-import { rng } from '../../web/js/carbon.js';
+import { rng } from '../../web/js/alometria.js';
 import { writeFileSync } from 'node:fs';
 const R = rng(424242), U = (a, b) => a + (b - a) * R.u(), G = (m, s) => m + s * R.n();
 const REF = { lat: 2.9273, lon: -75.2819 }; // Neiva (referencia de la proyección local)

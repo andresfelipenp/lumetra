@@ -1,8 +1,8 @@
 // Simulación Monte Carlo de la medición de árboles de mango con el LiDAR del iPhone.
 // Ejecuta: node analisis/simulacion/sim_lidar.mjs  → imprime métricas y escribe resultados_lidar.json
-// Usa los MISMOS algoritmos de la app (web/js/lidar.js, web/js/carbon.js).
+// Usa los MISMOS algoritmos de la app (web/js/lidar.js, web/js/alometria.js).
 import { dbhMultiBand, heightTangent, heightCrownCorrected, stemVolume } from '../../web/js/lidar.js';
-import { EQUATIONS, co2FromAgb, treeCarbon } from '../../web/js/carbon.js';
+import { EQUATIONS, co2FromAgb, treeCarbon } from '../../web/js/alometria.js';
 import { writeFileSync } from 'node:fs';
 
 const N = +(process.argv[2] || 300);

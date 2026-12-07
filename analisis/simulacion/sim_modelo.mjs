@@ -1,6 +1,6 @@
 // Modelo de árbol de mango y del escaneo LiDAR del iPhone (para las simulaciones).
 import { fitCircle } from '../../web/js/lidar.js';
-import { rng } from '../../web/js/carbon.js';
+import { rng } from '../../web/js/alometria.js';
 export let R = rng(20261207);
 export const reseed = (s) => { R = rng(s); };
 export const U = (a, b) => a + (b - a) * R.u(), G = (m, s) => m + s * R.n();

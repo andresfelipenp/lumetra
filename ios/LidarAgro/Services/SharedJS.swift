@@ -2,7 +2,7 @@ import Foundation
 import JavaScriptCore
 import simd
 
-/// Ejecuta en el iPhone los MISMOS algoritmos de la web (web/js/lidar.js y web/js/carbon.js), los que se
+/// Ejecuta en el iPhone los MISMOS algoritmos de la web (web/js/lidar.js y web/js/alometria.js), los que se
 /// validaron con la simulación Monte Carlo (analisis/simulacion). Así la nativa y la web dan el mismo resultado.
 final class SharedJS {
     static let shared = SharedJS()
@@ -29,7 +29,7 @@ final class SharedJS {
         if let l = source("lidar") {
             c.evaluateScript("var Lidar = (function(){ \(l)\n return { dbhMultiBand: dbhMultiBand, heightCrownCorrected: heightCrownCorrected }; })();")
         }
-        if let k = source("carbon") {
+        if let k = source("alometria") {
             c.evaluateScript("var Carbon = (function(){ \(k)\n return { treeCarbon: treeCarbon, EQUATIONS: EQUATIONS }; })();")
         }
         return c

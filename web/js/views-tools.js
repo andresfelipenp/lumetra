@@ -5,7 +5,7 @@ import { Allometry, Hydraulics, MANNING_N, flightPlan, sampleSize, rgbIndices, t
 import { parseLAS, parsePLY, mountViewer, CLASS_NAMES } from './viewer.js';
 import { loadFile, uploadFile } from './cloud.js';
 import { kml } from './gis.js';
-import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO, treeCarbon } from './carbon.js';
+import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO, treeCarbon } from './alometria.js';
 
 // ---------- clinómetro con la cámara y el sensor de inclinación ----------
 export function clinometerDialog(onResult) {

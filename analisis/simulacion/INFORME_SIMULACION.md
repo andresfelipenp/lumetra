@@ -1,6 +1,6 @@
 # Validación por simulación: LiDAR del iPhone, carbono y ubicación (Lumetra)
 
-Fecha: 2026-12-07. Scripts: `sim_modelo.mjs`, `sim_lidar.mjs`, `sim_gnss.mjs` (Node 22, semilla fija, N = 300 árboles por escenario). Usan **los mismos archivos de la app** (`web/js/lidar.js`, `web/js/carbon.js`, `web/js/gnss.js`). La app nativa ejecuta esos mismos archivos con JavaScriptCore (`ios/LidarAgro/Services/SharedJS.swift`). Las pruebas automáticas (`web/tests/lidar-gnss.test.mjs`) repiten una versión corta en cada publicación.
+Fecha: 2026-12-07. Scripts: `sim_modelo.mjs`, `sim_lidar.mjs`, `sim_gnss.mjs` (Node 22, semilla fija, N = 300 árboles por escenario). Usan **los mismos archivos de la app** (`web/js/lidar.js`, `web/js/alometria.js`, `web/js/gnss.js`). La app nativa ejecuta esos mismos archivos con JavaScriptCore (`ios/LidarAgro/Services/SharedJS.swift`). Las pruebas automáticas (`web/tests/lidar-gnss.test.mjs`) repiten una versión corta en cada publicación.
 
 Para correrlas: `node analisis/simulacion/sim_lidar.mjs 300` y `node analisis/simulacion/sim_gnss.mjs`.
 
@@ -54,7 +54,7 @@ En altura, con dos visuales lejanas y sin corregir la copa, el RMSE es de 0,68 m
 2. Medir la altura de la base de la copa.
 3. Medir el diámetro de copa.
 
-## 4. Biomasa y CO₂ (`web/js/carbon.js`)
+## 4. Biomasa y CO₂ (`web/js/alometria.js`)
 
 **Ecuaciones disponibles** (cada resultado muestra su fórmula y su fuente):
 

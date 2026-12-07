@@ -260,7 +260,7 @@ export function defaults(kind, projectID) {
       heightClinoM: 0, crownAxisMajorM: 0, crownAxisMinorM: 0, stemsJSON: '[]', rep2HeightM: 0, rep2DbhCm: 0, rep2CrownM: 0,
       code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
       woodDensity: 0.55, rootShoot: 0.334, rsZone: 'tropical-seco', carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, branchDiamCm: 0, agbKg: 0, co2Kg: 0, co2LoKg: 0, co2HiKg: 0, dbhSigmaCm: 0, gpsR95M: 0, gpsMethod: '', crownBaseM: 0, rowNumber: 0,
-      fitRmseMm: 0, arcCoverage: 0, pointCount: 0, notes: '' };
+      fitRmseMm: 0, arcCoverage: 0, pointCount: 0, plotID: '', notes: '' };
     case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
       boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
     case 'activity': return { ...b, lotID: '', type: 'Fertilización', date: nowISO(), crop: '', product: '', dose: 0, unit: 'kg/ha', areaHa: 0, laborHours: 0, costCOP: 0, yieldT: 0, notes: '' };
@@ -287,6 +287,23 @@ export function defaults(kind, projectID) {
     case 'erosion': return { ...b, lotID: '', date: nowISO(), slopePct: 0, lambdaM: 0, R: 0, K: 0, LS: 0, C: 0, P: 1, aT: 0, cls: '', viM: 0, hiM: 0, inputsJSON: '{}', photosJSON: '[]', notes: '' };
     case 'costplan': return { ...b, lotID: '', date: nowISO(), season: '', price: 0, kg: 0, totalCOP: 0, incomeCOP: 0, marginCOP: 0, perHa: 0, marginHa: 0, perKg: 0, bc: 0, itemsJSON: '{}', notes: '' };
     case 'costitem': return { ...b, lotID: '', date: nowISO(), category: 'Insumos', name: '', costCOP: 0, notes: '' };
+    // carbono MRV: proyecto, parcelas permanentes y monitoreos (instantáneas por parcela)
+    case 'cproject': return { ...b, name: '', method: 'VM0047', client: '', renareID: '', standardID: '', startDate: nowISO(), creditYears: 30, permanentPlots: true, confidence: 90, allowablePct: 10, bufferPct: 20, pbPct: 0,
+      baselineT: 0, leakagePct: 0, leakageT: 0, projEmissionsT: 0, priceUSD: 0, strataJSON: '[]', checklistJSON: '{}', notes: '' };
+    case 'cplot': return { ...b, code: '', stratum: '', shape: 'circ', radiusM: 12.62, sideAM: 20, sideBM: 25, latitude: 0, longitude: 0, accuracyM: 0, lotID: '', slopePct: 0, photosJSON: '[]', notes: '' };
+    case 'cmonitor': return { ...b, date: nowISO(), label: '', isBaseline: false, plotsJSON: '[]', resultsJSON: '{}', stockT: 0, dC: 0, uncPct: 0, crNow: 0, issuable: 0, approval: 'pendiente', approvedBy: '', notes: '' };
+    // equipo, tareas y notas de voz
+    case 'task': return { ...b, title: '', type: 'Inspección', lotID: '', startDate: nowISO(), dueDate: nowISO(), assignee: '', priority: 2, status: 'pendiente', repeatDays: 0,
+      doneAt: '', doneBy: '', approvedBy: '', approvedAt: '', reviewNote: '', latitude: 0, longitude: 0, photosJSON: '[]', notes: '' };
+    case 'voice': return { ...b, title: '', lotID: '', date: nowISO(), audioFile: '', mime: '', durationS: 0, transcript: '', latitude: 0, longitude: 0, accuracyM: 0, category: 'general' };
+    // inventario de insumos y maquinaria
+    case 'input': return { ...b, name: '', category: 'Fertilizante', unit: 'kg', minStock: 0, unitCostCOP: 0, supplier: '', ingredient: '', toxCategory: '', registryICA: '', reEntryH: 0, withdrawalDays: 0, batch: '', expiry: '', notes: '' };
+    case 'stockmove': return { ...b, inputID: '', date: nowISO(), type: 'entrada', qty: 0, unitCostCOP: 0, lotID: '', taskID: '', notes: '' };
+    case 'machine': return { ...b, name: '', type: 'Tractor', brand: '', model: '', serial: '', year: 0, hourMeter: 0, fuel: 'ACPM', serviceEveryH: 250, lastServiceH: 0, lastServiceDate: '', costHourCOP: 0, notes: '' };
+    case 'machlog': return { ...b, machineID: '', date: nowISO(), type: 'uso', hours: 0, hourMeter: 0, fuelL: 0, costCOP: 0, lotID: '', operator: '', notes: '' };
+    // formularios personalizables
+    case 'formdef': return { ...b, name: '', icon: '📋', fieldsJSON: '[]', gps: true, photo: true, notes: '' };
+    case 'formrec': return { ...b, formID: '', lotID: '', date: nowISO(), valuesJSON: '{}', latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]', approval: '', approvedBy: '' };
     // ---------- obra civil (views-civil.js) ----------
     case 'survey': return { ...b, name: '', source: 'gps', contourM: 1, maxEdgeM: 0, pointsJSON: '[]', areaM2: 0, zMin: 0, zMax: 0, slopePct: 0, lotID: '', notes: '' };
     case 'earthwork': return { ...b, name: '', mode: 'cuadricula', swell: 1.25, shrink: 0.9, surveyID: '', surveyBID: '', designType: 'plano', z0: 0, sxPct: 0, syPct: 0, cell: 1, polyJSON: '[]', stationsJSON: '[]', cut: 0, fill: 0, net: 0, areaM2: 0, calcAt: '', notes: '' };
@@ -302,7 +319,7 @@ export function defaults(kind, projectID) {
 
 // cálculos que se rehacen al guardar (mismas fórmulas que la app iOS)
 import { Allometry, Hydraulics, GeoMath } from './calc.js';
-import { treeCarbon, EQUATIONS } from './carbon.js';
+import { treeCarbon, EQUATIONS } from './alometria.js';
 import { averageFixes } from './gnss.js';
 /** Incertidumbre de medición por método (σ, 1 desviación). Valores de la simulación Monte Carlo (analisis/simulacion). */
 export function measurementSigma(t) {
@@ -361,6 +378,9 @@ export const KINDS = {
   track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' }, stone: { label: 'Piedra' }, soilgrid: { label: 'Suelo SoilGrids' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
   note: { label: 'Nota de campo' }, season: { label: 'Temporada' }, trial: { label: 'Ensayo en franjas' },
+  cproject: { label: 'Proyecto de carbono' }, cplot: { label: 'Parcela permanente' }, cmonitor: { label: 'Monitoreo de carbono' },
+  task: { label: 'Tarea' }, voice: { label: 'Nota de voz' }, input: { label: 'Insumo' }, stockmove: { label: 'Movimiento de inventario' },
+  machine: { label: 'Máquina' }, machlog: { label: 'Bitácora de máquina' }, formdef: { label: 'Formulario' }, formrec: { label: 'Respuesta de formulario' },
   waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' },
   // obra civil
   survey: { label: 'Levantamiento' }, earthwork: { label: 'Corte y relleno' }, road: { label: 'Vía' }, hydro: { label: 'Cuenca' }, civlog: { label: 'Bitácora de obra' }, crack: { label: 'Fisura' }, aggregate: { label: 'Agregados' }, lab: { label: 'Ensayo de laboratorio' },

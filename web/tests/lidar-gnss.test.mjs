@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dbhMultiBand, heightCrownCorrected } from '../js/lidar.js';
-import { treeCarbon, EQUATIONS, co2FromAgb } from '../js/carbon.js';
+import { treeCarbon, EQUATIONS, co2FromAgb } from '../js/alometria.js';
 import { averageFixes, gridFromCorners, bowditch, nmeaReader, nmeaChecksumOk, ggaFromPosition, toEN, fromEN, matchToDrone } from '../js/gnss.js';
 import { makeTree, scan, tapeD, reseed, U, R } from '../../analisis/simulacion/sim_modelo.mjs';
 
