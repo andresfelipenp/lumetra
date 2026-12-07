@@ -2,6 +2,7 @@
 // Usa las mismas tablas y funciones que la app iOS (supabase/esquema.sql).
 import { kv, ingest, pending, payload, markSynced, emitChange, putFile, getFile } from './core.js';
 import { CONFIG } from './config.js';
+import * as FREE from './sat-free.js';
 
 const clean = (v) => (v && !String(v).startsWith('__') ? String(v).trim() : '');
 export const cfg = {
@@ -221,7 +222,11 @@ const geom = (pts) => { const ring = pts.map((p) => [p.lon, p.lat]); ring.push(r
 const STATS = `//VERSION=3
 function setup(){return{input:[{bands:["B04","B08","SCL","dataMask"]}],output:[{id:"ndvi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
 function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;var den=s.B08+s.B04;var ndvi=den===0?0:(s.B08-s.B04)/den;return{ndvi:[ndvi],dataMask:[(s.dataMask===1&&!bad)?1:0]};}`;
+/** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
+export const useFree = () => !(cfg.cdseId && cfg.cdseSecret);
+export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : 'Sentinel-2 L2A · Copernicus Data Space');
 export async function ndviSeries(pts, days = 365) {
+  if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 80, mosaickingOrder: 'leastCC' } }] },
     aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: STATS, resx: 0.0001, resy: 0.0001 } };
@@ -238,7 +243,30 @@ export async function ndviSeries(pts, days = 365) {
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
-export async function ndviImage(pts, days = 45) {
+let lastNdvi = null;
+export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
+  if (useFree()) {
+    const G = satGrid(pts), to = new Date(), from = new Date(Date.now() - days * 864e5), key = JSON.stringify(pts) + days;
+    let best = lastNdvi?.key === key ? lastNdvi.best : null;
+    if (!best) {
+    const sc = (await FREE.scenes(pts, from, to, 60, 30)).sort((a, b) => a.cloud - b.cloud).slice(0, 4);
+    if (!sc.length) throw new Error('No hay imagen despejada reciente para este lote.');
+    for (const x of sc) { let r; try { r = await satData(pts, { index: 'NDVI', from: x.date.slice(0, 10) + 'T00:00:00Z', to: x.date.slice(0, 10) + 'T23:59:59Z' }); } catch { continue; } const n = r.vals.reduce((a, v) => a + (Number.isFinite(v) ? 1 : 0), 0); if (!best || n > best.n) best = { r, n }; if (n > r.vals.length * 0.5) break; }
+    if (!best) throw new Error('No se pudo descargar ninguna imagen reciente del lote. Revisa la señal e inténtalo de nuevo.');
+    lastNdvi = { key, best };
+    }
+    const fin = [...best.r.vals].filter(Number.isFinite).sort((a, b) => a - b);
+    if (!fin.length) throw new Error('La imagen más despejada no tiene píxeles sin nube sobre el lote.');
+    const q = (f) => fin[Math.min(fin.length - 1, Math.floor(f * (fin.length - 1)))];
+    const lo = contrast ? q(0.02) : -0.2, hi = contrast ? Math.max(q(0.98), lo + 0.01) : 0.8, map = (v) => -0.2 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 1.0;
+    const ramp = [[-0.2, [160, 82, 45]], [0.1, [210, 180, 140]], [0.25, [244, 224, 77]], [0.4, [166, 217, 106]], [0.6, [76, 175, 80]], [0.8, [27, 94, 32]]];
+    const col = (v) => { if (v <= ramp[0][0]) return ramp[0][1]; for (let i = 1; i < ramp.length; i++) if (v <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return ramp.at(-1)[1]; };
+    const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h; const g = cv.getContext('2d'), im = g.createImageData(G.w, G.h);
+    best.r.vals.forEach((v, k) => { const c = Number.isFinite(v) ? col(map(v)) : [217, 217, 217]; im.data.set([c[0], c[1], c[2], Number.isFinite(v) ? 255 : 90], k * 4); });
+    g.putImageData(im, 0, 0);
+    const mean = fin.reduce((a, b) => a + b, 0) / fin.length;
+    return { blob: await new Promise((res) => cv.toBlob(res, 'image/png')), bounds: G.bounds, date: best.r.date, lo, hi, mean, min: fin[0], max: fin.at(-1), n: fin.length, contrast };
+  }
   const script = `//VERSION=3
 function setup(){return{input:["B04","B08","SCL","dataMask"],output:{bands:4}};}
 var ramp=[[-0.2,0xA0522D],[0.1,0xD2B48C],[0.25,0xF4E04D],[0.4,0xA6D96A],[0.6,0x4CAF50],[0.8,0x1B5E20]];var viz=new ColorRampVisualizer(ramp);
@@ -279,6 +307,11 @@ export function satGrid(pts) {
  */
 export async function satData(pts, { index = 'NDVI', from, to, mode = 'fecha', p = 0.5 }) {
   const I = SAT_INDEX[index], G = satGrid(pts);
+  if (useFree()) {
+    const r = await FREE.freeData(pts, G, I.expr, { from, to, mode, p });
+    const m = FREE.polyMask(G, pts); r.vals.forEach((_, k) => { if (!m[k]) r.vals[k] = NaN; });
+    return { ...G, vals: r.vals, index, date: r.date, source: 'Planetary Computer' };
+  }
   const enc = `var LO=${I.lo},HI=${I.hi};function enc(x){if(!isFinite(x))return 0;x=Math.max(LO,Math.min(HI,x));return 1+Math.round((x-LO)/(HI-LO)*254);}`;
   const script = mode === 'pct'
     ? `//VERSION=3
@@ -310,6 +343,7 @@ function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length
 /** Fechas despejadas y media del índice (API estadística). */
 export async function satSeries(pts, index = 'NDVI', days = 365) {
   const I = SAT_INDEX[index];
+  if (useFree()) { const G = satGrid(pts); return FREE.freeSeries(pts, G, FREE.polyMask(G, pts), I.expr, days); }
   const script = `//VERSION=3
 function setup(){return{input:[{bands:["B02","B04","B05","B08","B11","SCL","dataMask"]}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
 function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};return{v:[isFinite(x)?x:0],dataMask:[(s.dataMask===1&&!bad&&isFinite(x))?1:0]};}`;
@@ -332,6 +366,7 @@ function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};r
 /** Color real (B04, B03, B02) de una fecha. */
 export async function satTrueColor(pts, from, to) {
   const G = satGrid(pts);
+  if (useFree()) return { blob: await FREE.freeTrueColor(pts, { ...G, w: G.w * 2, h: G.h * 2 }, from, to), bounds: G.bounds };
   const script = `//VERSION=3
 function setup(){return{input:["B02","B03","B04","dataMask"],output:{bands:4}};}
 function evaluatePixel(s){var g=2.8;return[g*s.B04,g*s.B03,g*s.B02,s.dataMask];}`;

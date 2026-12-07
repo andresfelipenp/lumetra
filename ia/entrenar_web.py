@@ -48,7 +48,15 @@ AUMENTO = tf.keras.Sequential([
     tf.keras.layers.RandomZoom(0.15),
     tf.keras.layers.RandomContrast(0.2),
     tf.keras.layers.RandomBrightness(0.15, value_range=(0, 255)),
+    tf.keras.layers.RandomTranslation(0.1, 0.1),
 ])
+
+
+def color(x):
+    """Variación de tono y saturación: luz de campo, sombras y cámaras distintas."""
+    x = tf.image.random_hue(x / 255.0, 0.04)
+    x = tf.image.random_saturation(x, 0.75, 1.3)
+    return tf.clip_by_value(x, 0, 1) * 255.0
 
 
 def conjunto(rutas, ids, entrenar=False):
@@ -57,7 +65,7 @@ def conjunto(rutas, ids, entrenar=False):
         ds = ds.shuffle(len(rutas), seed=42, reshuffle_each_iteration=True)
     ds = ds.map(lambda r, y: (cargar(r), y), num_parallel_calls=tf.data.AUTOTUNE)
     if entrenar:
-        ds = ds.map(lambda x, y: (tf.clip_by_value(AUMENTO(x, training=True), 0, 255), y), num_parallel_calls=tf.data.AUTOTUNE)
+        ds = ds.map(lambda x, y: (color(tf.clip_by_value(AUMENTO(x, training=True), 0, 255)), y), num_parallel_calls=tf.data.AUTOTUNE)
     return ds.batch(LOTE).prefetch(tf.data.AUTOTUNE)
 
 
@@ -82,8 +90,22 @@ def evaluar(modelo, rutas, etiquetas, clases):
             por_clase[c] = {"n": int(real), "sensibilidad": round(float(tp / real), 4),
                             "precision": round(float(tp / dicho), 4) if dicho else None}
     top2 = np.mean([yy in np.argsort(-pp)[:2] for yy, pp in zip(y, p)])
-    return {"n": int(len(y)), "exactitud": round(float((pred == y).mean()), 4), "top2": round(float(top2), 4),
-            "por_clase": por_clase, "confusion": conf.tolist()}
+    # umbral «no seguro»: la confianza mínima con la que las respuestas aciertan ≥ 90 % (lo demás se marca no seguro)
+    conf_max, ok = p.max(1), (pred == y)
+    umbral, cobertura = 0.99, 0.0
+    for t in np.arange(0.30, 0.995, 0.01):
+        sel = conf_max >= t
+        if sel.sum() >= max(5, 0.05 * len(y)) and ok[sel].mean() >= 0.90:
+            umbral, cobertura = float(t), float(sel.mean())
+            break
+    # calibración (ECE, 10 tramos): diferencia media entre la confianza que da el modelo y su acierto real
+    ece = 0.0
+    for lo in np.arange(0, 1, 0.1):
+        sel = (conf_max > lo) & (conf_max <= lo + 0.1)
+        if sel.any():
+            ece += sel.mean() * abs(ok[sel].mean() - conf_max[sel].mean())
+    return {"n": int(len(y)), "exactitud": round(float(ok.mean()), 4), "top2": round(float(top2), 4),
+            "por_clase": por_clase, "confusion": conf.tolist(), "umbral": round(umbral, 2), "cobertura": round(cobertura, 4), "ece": round(float(ece), 4)}
 
 
 def main():
@@ -125,7 +147,7 @@ def main():
     salida_capa = tf.keras.layers.Dense(len(clases), activation="softmax", name="probabilidades")(x)
     modelo = tf.keras.Model(entrada, salida_capa)
     alto = [tf.keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=3, restore_best_weights=True)]
-    modelo.compile(tf.keras.optimizers.Adam(1e-3), "sparse_categorical_crossentropy", ["accuracy"])
+    modelo.compile(tf.keras.optimizers.Adam(1e-3), "sparse_categorical_crossentropy", ["accuracy"])  # pérdida estándar; la calibración se mide con ECE
     modelo.fit(tr_ds, validation_data=va_ds, epochs=o.epocas, class_weight=pesos, callbacks=alto, verbose=2)
     if o.afinar > 0:
         base.trainable = True

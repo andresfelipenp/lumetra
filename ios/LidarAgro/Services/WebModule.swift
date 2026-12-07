@@ -167,6 +167,12 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             },
         ]
         webView = wv
+        if query.contains("app=1") {
+            // receptores RTK, NTRIP y balizas (Perfil → Dispositivos) entregan sus datos a la web
+            DeviceHub.shared.send = { [weak self] js in
+                Task { @MainActor in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        }
         return wv
     }
 
@@ -226,6 +232,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
         case "sharedTaken":
             IncomingFiles.remove(d["names"] as? [String] ?? [])
+        case "device":
+            DeviceHub.shared.handle(d)
         case "settings":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
         case "print":

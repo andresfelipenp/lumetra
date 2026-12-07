@@ -1,21 +1,44 @@
 #!/usr/bin/env python3
-"""Une las métricas de los modelos web en web/modelos/modelos.json (lo lee la pantalla «Diagnóstico con IA»)."""
+"""Une las métricas de los modelos web en web/modelos/modelos.json (lo lee la pantalla «Diagnóstico con IA»).
+
+Control de calidad: solo se publica un modelo que pasa las pruebas con fotos que no vio al entrenar
+(exactitud ≥ 70 %, al menos 30 fotos de prueba y ninguna clase con sensibilidad < 40 %).
+Los que no pasan quedan en web/modelos/descartados.json con el motivo.
+"""
 import json
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 WEB = RAIZ.parent / "web" / "modelos"
+MIN_EXACTITUD, MIN_N, MIN_SENS = 0.70, 30, 0.40
 orden = [c["clave"] for c in json.loads((RAIZ / "fuentes.json").read_text())["cultivos"]]
-salida = []
+salida, descartados = [], []
 for m in WEB.glob("*/metricas.json"):
-    if (m.parent / "model.json").exists():
-        full = json.loads(m.read_text())
-        salida.append({k: full.get(k) for k in ("clave", "cultivo", "clases", "tam", "entrenamiento", "fecha", "modelo", "fuentes")} |
-                      {"prueba": {k: (full.get("prueba") or {}).get(k) for k in ("n", "exactitud", "top2", "por_clase")} if full.get("prueba") else None,
-                       "prueba_campo": {k: (full.get("prueba_campo") or {}).get(k) for k in ("n", "exactitud", "top2")} if full.get("prueba_campo") else None,
-                       "bytes": sum(f.stat().st_size for f in m.parent.iterdir())})
+    if not (m.parent / "model.json").exists():
+        continue
+    full = json.loads(m.read_text())
+    p = full.get("prueba") or {}
+    motivo = None
+    if (p.get("n") or 0) < MIN_N:
+        motivo = f"solo {p.get('n') or 0} fotos de prueba (mínimo {MIN_N})"
+    elif p.get("exactitud", 0) < MIN_EXACTITUD:
+        motivo = f"exactitud {p.get('exactitud')} < {MIN_EXACTITUD}"
+    else:
+        malas = [c for c, v in (p.get("por_clase") or {}).items() if v.get("sensibilidad", 0) < MIN_SENS]
+        if malas:
+            motivo = f"clases con sensibilidad < {MIN_SENS}: {', '.join(malas)}"
+    if motivo:
+        descartados.append({"clave": full.get("clave"), "cultivo": full.get("cultivo"), "motivo": motivo, "fecha": full.get("fecha")})
+        continue
+    salida.append({k: full.get(k) for k in ("clave", "cultivo", "clases", "tam", "entrenamiento", "fecha", "modelo", "fuentes")} |
+                  {"prueba": {k: p.get(k) for k in ("n", "exactitud", "top2", "por_clase", "confusion", "umbral", "cobertura", "ece")},
+                   "prueba_campo": {k: (full.get("prueba_campo") or {}).get(k) for k in ("n", "exactitud", "top2", "umbral", "cobertura")} if full.get("prueba_campo") else None,
+                   "bytes": sum(f.stat().st_size for f in m.parent.iterdir())})
 salida.sort(key=lambda x: orden.index(x["clave"]) if x["clave"] in orden else 99)
 (WEB / "modelos.json").write_text(json.dumps(salida, ensure_ascii=False, indent=1))
+(WEB / "descartados.json").write_text(json.dumps(descartados, ensure_ascii=False, indent=1))
 for s in salida:
     p, c = s["prueba"], s["prueba_campo"]
-    print(f"{s['cultivo']}: prueba {p and p['exactitud']} · campo {c and c['exactitud']}")
+    print(f"✓ {s['cultivo']}: prueba {p['exactitud']} (umbral {p.get('umbral')}, cobertura {p.get('cobertura')}) · campo {c and c['exactitud']}")
+for d in descartados:
+    print(f"✗ {d['cultivo']}: no se publica — {d['motivo']}")

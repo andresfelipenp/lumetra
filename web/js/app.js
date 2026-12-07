@@ -15,10 +15,12 @@ import * as CM from './views-compare.js';
 import * as IA from './views-ia.js';
 import * as HB from './views-hub.js';
 import * as AGR from './views-agri.js';
+import * as GEO from './views-geo.js';
 import * as CB from './views-carbon.js';
 import * as OF from './views-office.js';
 import * as INV from './views-inv.js';
 import * as TM from './views-team.js';
+import * as DR from './views-drone.js';
 import * as CV from './views-civil.js'; // civil
 
 const routes = [
@@ -32,6 +34,7 @@ const routes = [
   [/^#\/p\/([^/]+)\/consejos$/, (m) => P.advisorView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/importar$/, (m) => P.importView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/sig$/, (m) => P.gisView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/sig\/mapa$/, async (m) => (await import('./views-sig.js')).sigView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/mapa$/, (m) => P.projectMap({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/modelos$/, (m) => P.modelsView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/recorridos$/, (m) => FV.trackList({ pid: m[1] })],
@@ -50,6 +53,8 @@ const routes = [
   [/^#\/p\/([^/]+)\/ensayos$/, (m) => AG.trialsView({ pid: m[1] })], [/^#\/p\/([^/]+)\/ensayo\/([^/]+)$/, (m) => AG.trialDetail({ pid: m[1], rid: m[2] })],
   [/^#\/p\/([^/]+)\/informe$/, (m) => AG.reportView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/historial$/, (m) => CM.historyView({ pid: m[1] })], [/^#\/p\/([^/]+)\/comparar\/([^/]+)$/, (m) => CM.mapCompare({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/dron$/, (m) => DR.droneHome({ pid: m[1] })], [/^#\/p\/([^/]+)\/dron\/([^/]+)$/, (m) => DR.droneFlight({ pid: m[1], fid: m[2] })],
+  [/^#\/compartido$/, () => { const p = list('project').find((x) => x.id === kv.get('lastProject'))?.id || list('project')[0]?.id; location.replace(p ? `#/p/${p}/dron` : '#/proyectos'); return { title: 'Compartido', html: '' }; }],
   [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
   [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
@@ -68,6 +73,10 @@ const routes = [
   [/^#\/p\/([^/]+)\/fertil(?:\/([^/]+))?$/, (m) => AGR.fertView({ pid: m[1], sid: m[2] })],
   [/^#\/p\/([^/]+)\/erosion(?:\/([^/]+))?$/, (m) => AGR.erosionView({ pid: m[1], lid: m[2] })],
   [/^#\/p\/([^/]+)\/costos(?:\/([^/]+))?$/, (m) => AGR.costsView({ pid: m[1], lid: m[2] })],
+  // ubicación precisa y dispositivos
+  [/^#\/t\/gps$/, () => GEO.gpsTool({})], [/^#\/p\/([^/]+)\/gps$/, (m) => GEO.gpsTool({ pid: m[1] })], [/^#\/p\/([^/]+)\/ubicacion$/, (m) => GEO.locationHub({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/marco$/, (m) => GEO.gridView({ pid: m[1] })], [/^#\/p\/([^/]+)\/poligonal$/, (m) => GEO.traverseView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/amarre$/, (m) => GEO.droneTieView({ pid: m[1] })], [/^#\/p\/([^/]+)\/control$/, (m) => GEO.controlView({ pid: m[1] })], [/^#\/dispositivos$/, GEO.devicesView],
   // carbono MRV, informes, Excel, equipo, tareas, calendario, alertas, voz, inventario, maquinaria y formularios
   [/^#\/p\/([^/]+)\/carbono$/, (m) => CB.carbonHome({ pid: m[1] })], [/^#\/p\/([^/]+)\/carbono\/config$/, (m) => CB.carbonConfig({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/parcela\/([^/]+)$/, (m) => CB.plotDetail({ pid: m[1], rid: m[2] })], [/^#\/p\/([^/]+)\/monitoreo\/([^/]+)$/, (m) => CB.monitorDetail({ pid: m[1], rid: m[2] })],
@@ -205,6 +214,7 @@ ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> regist
 <div class="cards menu">
 ${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
 ${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bloqueo, valores por defecto de árboles y modelos de IA') : card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
+${card('#/dispositivos', '🛰️', 'Dispositivos', 'RTK/GNSS por Bluetooth, NTRIP, balizas, básculas, estaciones y sondas')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
@@ -311,7 +321,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\//.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/dron|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });
