@@ -28,361 +28,361 @@
  },
  "prueba": {
   "n": 1433,
-  "exactitud": 0.8158,
-  "top2": 0.9197,
+  "exactitud": 0.8102,
+  "top2": 0.9142,
   "por_clase": {
    "acaro": {
     "n": 150,
-    "sensibilidad": 0.84,
-    "precision": 0.8571
+    "sensibilidad": 0.74,
+    "precision": 0.8952
    },
    "mancha_bacteriana": {
     "n": 150,
-    "sensibilidad": 0.84,
-    "precision": 0.7636
+    "sensibilidad": 0.8867,
+    "precision": 0.6927
    },
    "mancha_diana": {
     "n": 150,
-    "sensibilidad": 0.8133,
-    "precision": 0.7485
+    "sensibilidad": 0.84,
+    "precision": 0.6885
    },
    "moho_foliar": {
     "n": 150,
-    "sensibilidad": 0.8467,
-    "precision": 0.7651
+    "sensibilidad": 0.8333,
+    "precision": 0.8013
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.7935
+    "sensibilidad": 0.98,
+    "precision": 0.7989
    },
    "septoria": {
     "n": 150,
     "sensibilidad": 0.7533,
-    "precision": 0.7386
+    "precision": 0.7687
    },
    "tizon_tardio": {
     "n": 150,
-    "sensibilidad": 0.72,
-    "precision": 0.8504
+    "sensibilidad": 0.66,
+    "precision": 0.8684
    },
    "tizon_temprano": {
     "n": 150,
-    "sensibilidad": 0.6733,
-    "precision": 0.8347
+    "sensibilidad": 0.6533,
+    "precision": 0.8673
    },
    "virus_hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.94,
-    "precision": 0.9527
+    "sensibilidad": 0.9333,
+    "precision": 0.9589
    },
    "virus_mosaico": {
     "n": 83,
-    "sensibilidad": 0.7108,
-    "precision": 1.0
+    "sensibilidad": 0.8313,
+    "precision": 0.9324
    }
   },
   "confusion": [
    [
-    126,
-    0,
+    111,
+    1,
+    20,
+    4,
     13,
-    4,
-    7,
     0,
     0,
     0,
     0,
-    0
-   ],
-   [
-    1,
-    126,
-    2,
-    2,
-    2,
-    10,
-    5,
-    2,
-    0,
-    0
-   ],
-   [
-    5,
-    6,
-    122,
-    0,
-    11,
-    4,
-    0,
-    1,
-    1,
-    0
-   ],
-   [
-    6,
-    6,
-    3,
-    127,
-    2,
-    0,
-    3,
-    2,
-    1,
-    0
+    1
    ],
    [
     0,
-    1,
+    133,
     0,
-    0,
-    146,
-    0,
-    1,
-    1,
-    1,
-    0
-   ],
-   [
-    1,
-    13,
-    10,
-    4,
-    3,
-    113,
     2,
-    4,
-    0,
-    0
-   ],
-   [
-    3,
-    6,
-    3,
-    13,
-    1,
-    7,
-    108,
+    2,
     9,
+    4,
+    0,
     0,
     0
    ],
    [
+    3,
+    6,
+    126,
     0,
-    5,
     10,
-    7,
-    7,
-    13,
-    7,
-    101,
+    3,
+    0,
+    2,
     0,
     0
    ],
    [
-    2,
-    2,
-    0,
-    3,
-    2,
-    0,
-    0,
-    0,
-    141,
-    0
-   ],
-   [
-    3,
-    0,
-    0,
-    6,
-    3,
-    6,
-    1,
-    1,
     4,
-    59
-   ]
-  ],
-  "umbral": 0.6,
-  "cobertura": 0.8137,
-  "ece": 0.0237
- },
- "prueba_campo": {
-  "n": 66,
-  "exactitud": 0.2727,
-  "top2": 0.4697,
-  "por_clase": {
-   "mancha_bacteriana": {
-    "n": 8,
-    "sensibilidad": 0.0,
-    "precision": 0.0
-   },
-   "moho_foliar": {
-    "n": 6,
-    "sensibilidad": 0.3333,
-    "precision": 0.1818
-   },
-   "sana": {
-    "n": 8,
-    "sensibilidad": 0.125,
-    "precision": 0.5
-   },
-   "septoria": {
-    "n": 10,
-    "sensibilidad": 0.2,
-    "precision": 0.5
-   },
-   "tizon_tardio": {
-    "n": 10,
-    "sensibilidad": 0.8,
-    "precision": 0.4211
-   },
-   "tizon_temprano": {
-    "n": 9,
-    "sensibilidad": 0.4444,
-    "precision": 0.2353
-   },
-   "virus_hoja_amarilla": {
-    "n": 5,
-    "sensibilidad": 0.2,
-    "precision": 0.3333
-   },
-   "virus_mosaico": {
-    "n": 10,
-    "sensibilidad": 0.0,
-    "precision": 0.0
-   }
-  },
-  "confusion": [
-   [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
+    6,
+    6,
+    125,
     2,
     0,
-    1,
-    2,
     3,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
     2,
-    0,
-    0,
-    1,
-    3,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    2,
-    1,
-    0,
-    2,
-    2,
-    1,
-    0
-   ],
-   [
-    0,
-    5,
-    0,
-    0,
-    0,
-    2,
-    1,
-    2,
-    0,
-    0
-   ],
-   [
-    0,
-    1,
-    1,
-    0,
-    0,
-    0,
-    8,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    1,
-    0,
-    1,
-    1,
-    0,
-    2,
-    4,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    1,
-    0,
-    1,
-    0,
-    1,
     1,
     1
    ],
    [
     0,
     1,
-    0,
-    3,
-    0,
-    0,
-    3,
-    2,
     1,
+    0,
+    147,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    21,
+    8,
+    2,
+    2,
+    113,
+    1,
+    1,
+    0,
+    1
+   ],
+   [
+    3,
+    9,
+    8,
+    12,
+    1,
+    6,
+    99,
+    9,
+    2,
+    1
+   ],
+   [
+    1,
+    11,
+    13,
+    5,
+    3,
+    13,
+    6,
+    98,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    1,
+    2,
+    0,
+    0,
+    0,
+    140,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    5,
+    2,
+    3,
+    1,
+    0,
+    3,
+    69
+   ]
+  ],
+  "umbral": 0.63,
+  "cobertura": 0.7816,
+  "ece": 0.0143
+ },
+ "prueba_campo": {
+  "n": 66,
+  "exactitud": 0.3182,
+  "top2": 0.5303,
+  "por_clase": {
+   "mancha_bacteriana": {
+    "n": 8,
+    "sensibilidad": 0.25,
+    "precision": 0.1053
+   },
+   "moho_foliar": {
+    "n": 6,
+    "sensibilidad": 0.1667,
+    "precision": 0.1429
+   },
+   "sana": {
+    "n": 8,
+    "sensibilidad": 0.375,
+    "precision": 0.6
+   },
+   "septoria": {
+    "n": 10,
+    "sensibilidad": 0.3,
+    "precision": 0.75
+   },
+   "tizon_tardio": {
+    "n": 10,
+    "sensibilidad": 0.7,
+    "precision": 0.5
+   },
+   "tizon_temprano": {
+    "n": 9,
+    "sensibilidad": 0.3333,
+    "precision": 0.25
+   },
+   "virus_hoja_amarilla": {
+    "n": 5,
+    "sensibilidad": 0.4,
+    "precision": 1.0
+   },
+   "virus_mosaico": {
+    "n": 10,
+    "sensibilidad": 0.0,
+    "precision": 0.0
+   }
+  },
+  "confusion": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    2,
+    3,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    1,
+    3,
+    0,
+    0,
+    2,
+    0,
+    1
+   ],
+   [
+    0,
+    7,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    0,
+    0,
+    1,
+    0,
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    0,
+    0,
+    1,
+    0,
+    2,
+    3,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    2,
+    1
+   ],
+   [
+    0,
+    2,
+    0,
+    4,
+    0,
+    0,
+    3,
+    1,
+    0,
     0
    ]
   ],
   "umbral": 0.99,
   "cobertura": 0.0,
-  "ece": 0.339
+  "ece": 0.2618
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 6.8,
+ "minutos": 20.6,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
