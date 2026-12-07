@@ -125,6 +125,8 @@ await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${li
 await verificar('Comparar fechas guardadas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d+,\d/, espera: 60000 });
 await verificar('Fecha probable de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d{1,2} (de )?[a-zé]{3,}|20\d\d/i, espera: 60000 });
 
+// La versión publicada no tiene este arreglo hasta fusionar: CDSE_CAIDO=0 lo omite allí.
+if (process.env.CDSE_CAIDO !== '0') {
 // Caso de Andrés (13:44): hay claves de Copernicus guardadas pero el teléfono no llega a Copernicus.
 // La app debe pasar sola a la fuente gratuita (misma Sentinel-2) y mostrar el NDVI, no un error.
 await page.evaluate(async () => { const c = await import('./js/core.js'); c.kv.set('cfg_cdseClientID', 'cliente-prueba'); c.kv.set('cfg_cdseClientSecret', 'secreto-prueba'); c.kv.del?.('cdsePause'); c.kv.set('cdsePause', 0); });
@@ -133,10 +135,11 @@ const lid2 = await page.evaluate(async (pid) => { const c = await import('./js/c
   Object.assign(l, { name: 'Lote Neiva 2', crop: 'Maíz', boundaryJSON: JSON.stringify([[2.9925, -75.3040], [2.9925, -75.3020], [2.9908, -75.3020], [2.9908, -75.3040]]) }); await c.save(l); return l.id; }, pid);
 await page.route(/dataspace\.copernicus\.eu/, (r) => r.abort('connectionrefused'));
 await verificar('NDVI con Copernicus caído → fuente gratuita (caso de Andrés)', `#/p/${pid}/lote/${lid2}`, { tocar: ['[data-t="ndvi"]', '[data-ndvi]'], dentro: '[data-nd]', bueno: /NDVI más reciente[\s\S]*\d,\d/, espera: 150000 });
-await verificar('Satélite con Copernicus caído → fechas de la fuente gratuita', `#/p/${pid}/sat/${lid2}`, { tocar: ['[data-dates]'], bueno: /(\d{1,2} (de )?[a-zé]{3,}\.?( de)? \d{4})|(20\d\d-\d\d-\d\d)/i, espera: 150000 });
+await verificar('Satélite con Copernicus caído → fechas de la fuente gratuita', `#/p/${pid}/sat/${lid2}`, { tocar: ['[data-t="img"]', '[data-dates]'], dentro: '[data-series]', bueno: /(\d{1,2} (de )?[a-zé]{3,}\.?( de)? \d{4})|(20\d\d-\d\d-\d\d)/i, espera: 150000 });
 { const t = await page.evaluate(() => document.querySelector('#main').innerText); const ok = !/no pudo contactar a Copernicus/.test(t);
   resultados.push({ nombre: 'Sin el mensaje «no pudo contactar a Copernicus»', ok, extracto: ok ? 'no aparece' : 'aparece' }); console.log(`${ok ? 'OK   ' : 'FALLA'} Sin el mensaje de Copernicus caído`); }
 await page.unroute(/dataspace\.copernicus\.eu/);
+}
 
 const res = { modo: MODE, pid, lid, resultados, red: red.filter((r) => !/arcgisonline|openstreetmap|opentopomap/.test(r.host)) };
 fs.writeFileSync(path.join(OUT, 'datos.json'), JSON.stringify(res, null, 1));
