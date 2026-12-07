@@ -68,7 +68,13 @@ const lid = await page.evaluate(async (pid) => {
   const l = c.defaults('lot', pid);
   const pts = [[2.9905, -75.3040], [2.9905, -75.3020], [2.9885, -75.3020], [2.9885, -75.3040]];
   Object.assign(l, { name: 'Lote Neiva', crop: 'Café', areaHa: 4.9, perimeterM: 888, centerLat: 2.9895, centerLon: -75.3030, boundaryJSON: JSON.stringify(pts), plantingDate: '2026-06-01' });
-  await c.save(l); return l.id;
+  await c.save(l);
+  // segundo lote de ciclo corto (maíz) para que la fecha de cosecha se calcule por siembra + ciclo
+  const m = c.defaults('lot', pid);
+  Object.assign(m, { name: 'Lote maíz', crop: 'Maíz', areaHa: 2.4, centerLat: 2.9870, centerLon: -75.3010, plantingDate: '2026-09-15',
+    boundaryJSON: JSON.stringify([[2.9878, -75.3018], [2.9878, -75.3002], [2.9862, -75.3002], [2.9862, -75.3018]]) });
+  await c.save(m);
+  return l.id;
 }, pid);
 
 // mapas base: deben bajar teselas
