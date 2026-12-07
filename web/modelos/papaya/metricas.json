@@ -27,28 +27,28 @@
   "por_clase": {
    "curl": {
     "n": 150,
-    "sensibilidad": 0.9933,
+    "sensibilidad": 0.9733,
     "precision": 1.0
    },
    "mealybug": {
     "n": 150,
     "sensibilidad": 1.0,
-    "precision": 0.9934
+    "precision": 1.0
    },
    "mite": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 1.0
+    "sensibilidad": 1.0,
+    "precision": 0.9804
    },
    "mosaic": {
     "n": 150,
-    "sensibilidad": 0.9933,
-    "precision": 0.9868
+    "sensibilidad": 1.0,
+    "precision": 0.9934
    },
    "no_planta": {
     "n": 128,
     "sensibilidad": 1.0,
-    "precision": 0.9922
+    "precision": 1.0
    },
    "ring_spot": {
     "n": 150,
@@ -63,9 +63,9 @@
   },
   "confusion": [
    [
-    149,
+    146,
     0,
-    0,
+    3,
     1,
     0,
     0,
@@ -82,9 +82,9 @@
    ],
    [
     0,
-    1,
-    148,
-    1,
+    0,
+    150,
+    0,
     0,
     0,
     0
@@ -93,8 +93,8 @@
     0,
     0,
     0,
-    149,
-    1,
+    150,
+    0,
     0,
     0
    ],
@@ -128,14 +128,21 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0051
+  "ece": 0.0038
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 36.6,
+ "minutos": 31.3,
  "fuentes": [
   "Hojas de papaya (Project-AgML, Bangladés)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 1.0,
+  "exactitud_tfjs": 1.0,
+  "no_planta_tfjs": 0.1333
+ }
 }

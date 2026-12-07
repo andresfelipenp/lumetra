@@ -22,54 +22,54 @@
  },
  "prueba": {
   "n": 629,
-  "exactitud": 0.9189,
-  "top2": 0.9841,
+  "exactitud": 0.8967,
+  "top2": 0.9789,
   "por_clase": {
    "arana_roja": {
     "n": 33,
-    "sensibilidad": 0.7576,
-    "precision": 0.5556
+    "sensibilidad": 0.6667,
+    "precision": 0.5116
    },
    "mancha_de_hierro": {
     "n": 60,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9836
    },
    "minador": {
     "n": 131,
-    "sensibilidad": 1.0,
-    "precision": 0.985
+    "sensibilidad": 0.9847,
+    "precision": 0.9847
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9922,
+    "sensibilidad": 0.9766,
     "precision": 1.0
    },
    "phoma": {
     "n": 105,
-    "sensibilidad": 0.981,
-    "precision": 1.0
+    "sensibilidad": 0.9524,
+    "precision": 0.9804
    },
    "roya": {
     "n": 150,
-    "sensibilidad": 0.8133,
-    "precision": 0.8652
+    "sensibilidad": 0.8,
+    "precision": 0.8276
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9133,
-    "precision": 0.9257
+    "sensibilidad": 0.8867,
+    "precision": 0.8867
    }
   },
   "confusion": [
    [
-    25,
+    22,
     0,
     0,
     0,
     0,
-    7,
-    1
+    9,
+    2
    ],
    [
     0,
@@ -83,60 +83,67 @@
    [
     0,
     0,
-    131,
+    129,
     0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    127,
-    0,
+    1,
     1,
     0
    ],
    [
     0,
     0,
+    0,
+    125,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
     2,
     0,
-    103,
+    100,
     0,
     0
    ],
    [
-    18,
+    14,
+    1,
     0,
     0,
     0,
-    0,
-    122,
-    10
+    120,
+    15
    ],
    [
-    2,
+    4,
     0,
     0,
     0,
     0,
-    11,
-    137
+    13,
+    133
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0167
+  "ece": 0.022
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 26.7,
+ "minutos": 15.3,
  "fuentes": [
   "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)",
   "RoCoLe (Parraga-Alava et al. 2019)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 0.9958,
+  "exactitud_keras": 0.895,
+  "exactitud_tfjs": 0.9,
+  "no_planta_tfjs": 0.1542
+ }
 }

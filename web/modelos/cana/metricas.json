@@ -22,8 +22,8 @@
  },
  "prueba": {
   "n": 542,
-  "exactitud": 0.952,
-  "top2": 0.9955,
+  "exactitud": 0.9557,
+  "top2": 0.997,
   "por_clase": {
    "carbon": {
     "n": 41,
@@ -32,13 +32,13 @@
    },
    "hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.94,
-    "precision": 0.9216
+    "sensibilidad": 0.9667,
+    "precision": 0.9667
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.9133,
-    "precision": 0.9928
+    "sensibilidad": 0.8867,
+    "precision": 0.9708
    },
    "no_planta": {
     "n": 128,
@@ -48,50 +48,50 @@
    "pokkah_boeng": {
     "n": 59,
     "sensibilidad": 1.0,
-    "precision": 0.9672
+    "precision": 0.9077
    },
    "roya": {
     "n": 56,
-    "sensibilidad": 0.9464,
-    "precision": 0.8548
+    "sensibilidad": 1.0,
+    "precision": 0.8615
    },
    "sana": {
     "n": 86,
-    "sensibilidad": 1.0,
-    "precision": 0.9773
+    "sensibilidad": 0.9884,
+    "precision": 1.0
    }
   },
   "confusion": [
    [
     40,
     0,
-    0,
-    0,
     1,
+    0,
+    0,
     0,
     0
    ],
    [
-    1,
-    141,
-    1,
     0,
-    0,
-    7,
-    0
-   ],
-   [
-    0,
-    8,
-    137,
-    0,
-    1,
+    145,
     2,
-    2
+    0,
+    0,
+    3,
+    0
    ],
    [
     0,
+    5,
+    133,
+    0,
+    6,
+    6,
+    0
+   ],
+   [
     1,
+    0,
     0,
     127,
     0,
@@ -109,34 +109,41 @@
    ],
    [
     0,
-    3,
     0,
     0,
     0,
-    53,
+    0,
+    56,
     0
    ],
    [
     0,
     0,
+    1,
     0,
     0,
     0,
-    0,
-    86
+    85
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0139
+  "ece": 0.015
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 34.1,
+ "minutos": 20.7,
  "fuentes": [
   "Sugarcane Leaf Dataset (2024, 11 clases)",
   "Hojas de caña (Project-AgML)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9592,
+  "exactitud_tfjs": 0.9592,
+  "no_planta_tfjs": 0.1833
+ }
 }

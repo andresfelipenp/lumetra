@@ -16,74 +16,74 @@
  },
  "prueba": {
   "n": 370,
-  "exactitud": 0.9595,
-  "top2": 0.996,
+  "exactitud": 0.9324,
+  "top2": 0.992,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 150,
-    "sensibilidad": 0.96,
-    "precision": 0.9412
+    "sensibilidad": 0.8933,
+    "precision": 0.9571
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9766,
-    "precision": 1.0
+    "sensibilidad": 1.0,
+    "precision": 0.9922
    },
    "sana": {
     "n": 70,
-    "sensibilidad": 0.9286,
-    "precision": 1.0
+    "sensibilidad": 1.0,
+    "precision": 0.9091
    },
    "tizon_temprano": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.9419
+    "sensibilidad": 0.94,
+    "precision": 0.9276
    }
   },
   "confusion": [
    [
-    144,
+    134,
     0,
-    0,
-    6
-   ],
-   [
-    0,
-    125,
-    0,
-    3
-   ],
-   [
     5,
+    11
+   ],
+   [
     0,
-    65,
+    128,
+    0,
     0
    ],
    [
-    4,
     0,
     0,
-    146
+    70,
+    0
+   ],
+   [
+    6,
+    1,
+    2,
+    141
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0158
+  "ece": 0.0167
  },
  "prueba_campo": {
   "n": 12,
-  "exactitud": 0.75,
+  "exactitud": 0.8333,
   "top2": 0.9167,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 5,
     "sensibilidad": 0.8,
-    "precision": 0.6667
+    "precision": 0.8
    },
    "tizon_temprano": {
     "n": 7,
-    "sensibilidad": 0.7143,
-    "precision": 0.8333
+    "sensibilidad": 0.8571,
+    "precision": 0.8571
    }
   },
   "confusion": [
@@ -106,24 +106,31 @@
     0
    ],
    [
-    2,
+    1,
     0,
     0,
-    5
+    6
    ]
   ],
-  "umbral": 0.52,
-  "cobertura": 0.8333,
-  "ece": 0.2896
+  "umbral": 0.74,
+  "cobertura": 0.5833,
+  "ece": 0.2072
  },
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 7.6,
+ "minutos": 8.9,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
   "PlantDoc – prueba en campo",
   "Hojas de papa (Project-AgML)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9389,
+  "exactitud_tfjs": 0.9389,
+  "no_planta_tfjs": 0.2458
+ }
 }

@@ -30,9 +30,17 @@ const r = await p.evaluate(async ({ noPlanta, planta }) => {
       if (dec.estado === 'diagnostico' && IA.diagInfo(m.clave, top.clase)[1] !== 'Ninguno') out.diagnosticosFalsos.push(`${m.clave}:${f} → ${top.clase} ${(top.p * 100).toFixed(1)} %`);
     }
   }
+  // contraparte: hojas reales de fríjol (iBeans) con el modelo de fríjol NO deben salir «no es planta»
+  out.frijol = { n: 0, noPlanta: 0, diagnostico: 0 };
+  const mf = cat.find((m) => m.clave === 'frijol');
   for (const f of planta) {
-    const ev = F.evaluar(F.medir(await cargar(f)), 'maiz');
+    const bmp = await cargar(f);
+    const ev = F.evaluar(F.medir(bmp), 'maiz');
     if (!ev.ok) { out.plantaRechazadas++; out.motivosPlanta[ev.motivo.slice(0, 30)] = (out.motivosPlanta[ev.motivo.slice(0, 30)] || 0) + 1; }
+    if (mf && f.includes('/beans_')) {
+      const dec = IA.decidir(mf, await IA.classify('frijol', bmp, mf));
+      out.frijol.n++; if (dec.estado === 'no_planta') out.frijol.noPlanta++; if (dec.estado === 'diagnostico') out.frijol.diagnostico++;
+    }
   }
   return out;
 }, { noPlanta, planta });
@@ -46,6 +54,8 @@ console.log(`Hojas reales: ${r.planta} · pasan el filtro ${(pasan * 100).toFixe
 let ok = true;
 if (r.noPlanta < 200) { console.error('✗ Menos de 200 fotos que no son plantas'); ok = false; }
 if (r.diagnosticosFalsos.length) { console.error('✗ La IA diagnosticó enfermedades en fotos que no son plantas'); ok = false; }
+console.log(`Hojas de fríjol con el modelo de fríjol: ${r.frijol.n} · «no es planta» ${r.frijol.noPlanta} · con diagnóstico ${r.frijol.diagnostico}`);
+if (r.frijol.n && r.frijol.noPlanta / r.frijol.n > 0.2) { console.error('✗ El modelo rechaza hojas reales como «no es planta»'); ok = false; }
 if (pasan < 0.85) { console.error('✗ El filtro rechaza demasiadas hojas reales'); ok = false; }
 if (!ok) process.exit(1);
 console.log('✓ IA segura: 0 diagnósticos en fotos que no son plantas');

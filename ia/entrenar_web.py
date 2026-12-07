@@ -69,6 +69,26 @@ def conjunto(rutas, ids, entrenar=False):
     return ds.batch(LOTE).prefetch(tf.data.AUTOTUNE)
 
 
+def paridad(modelo, salida, rutas, etiquetas, clases, maximo=240):
+    """Compara Keras contra el modelo TF.js convertido en las mismas imágenes de prueba (muestra estratificada)."""
+    idx = {c: i for i, c in enumerate(clases)}
+    pares = [(r, idx[e]) for r, e in zip(rutas, etiquetas) if e in idx]
+    rng = np.random.default_rng(7); rng.shuffle(pares); pares = pares[:maximo]
+    if not pares:
+        return {"n": 0, "coincidencia": 0.0}
+    r, y = zip(*pares)
+    imgs = np.stack([cargar(x).numpy() for x in r]).round().clip(0, 255).astype(np.uint8)
+    pk = modelo.predict(imgs.astype(np.float32), verbose=0)
+    tmpd = Path(tempfile.mkdtemp()); (tmpd / "x.bin").write_bytes(imgs.tobytes())
+    subprocess.run(["node", str(Path(__file__).parent / "paridad.mjs"), str(salida), str(tmpd / "x.bin"), str(len(r)), str(TAM), str(tmpd / "p.json")], check=True)
+    pj = np.array(json.loads((tmpd / "p.json").read_text()))
+    y = np.array(y); planta = y != idx["no_planta"] if "no_planta" in idx else np.ones(len(y), bool)
+    return {"n": int(len(y)), "coincidencia": round(float((pk.argmax(1) == pj.argmax(1)).mean()), 4),
+            "exactitud_keras": round(float((pk.argmax(1) == y)[planta].mean()), 4),
+            "exactitud_tfjs": round(float((pj.argmax(1) == y)[planta].mean()), 4),
+            "no_planta_tfjs": round(float((pj.argmax(1) == idx.get("no_planta", -1)).mean()), 4)}
+
+
 def evaluar(modelo, rutas, etiquetas, clases):
     if not rutas:
         return None
@@ -182,6 +202,19 @@ def main():
     salida.mkdir(parents=True)
     subprocess.run(["tensorflowjs_converter", "--input_format=tf_saved_model", "--output_format=tfjs_graph_model",
                     "--signature_name=serving_default", "--quantize_uint8=*", str(tmp / "sm"), str(salida)], check=True)
+    # PARIDAD: el modelo convertido (el que corre en la app) se evalúa sobre la prueba; si no coincide con Keras,
+    # se prueba sin cuantizar a 8 bits (float16). La exactitud publicada es la de TF.js.
+    for cuant in ("--quantize_uint8=*", "--quantize_float16=*"):
+        if cuant != "--quantize_uint8=*":
+            shutil.rmtree(salida); salida.mkdir(parents=True)
+            subprocess.run(["tensorflowjs_converter", "--input_format=tf_saved_model", "--output_format=tfjs_graph_model",
+                            "--signature_name=serving_default", cuant, str(tmp / "sm"), str(salida)], check=True)
+        par = paridad(modelo, salida, *listar(datos / "prueba"), clases)
+        print(f"   paridad Keras↔TF.js ({cuant}): {par}", flush=True)
+        if par["coincidencia"] >= 0.97:
+            break
+    metricas["paridad_tfjs"] = par
+    metricas["modelo"] = "MobileNetV2 (ImageNet) + capa propia, TF.js " + ("8 bits" if "uint8" in cuant else "16 bits")
     (salida / "metricas.json").write_text(json.dumps(metricas, ensure_ascii=False, indent=1))
     p, c = metricas["prueba"], metricas["prueba_campo"]
     print(f"✓ {o.nombre}: exactitud en prueba {p and round(p['exactitud'] * 100, 1)} % · en campo {c and round(c['exactitud'] * 100, 1)} %"
