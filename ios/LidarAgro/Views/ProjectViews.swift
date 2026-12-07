@@ -18,7 +18,7 @@ struct ProjectsView: View {
                                            description: Text("Crea un proyecto por finca, cliente o estudio (ej. Tesis mango – Finca X)."))
                 }
                 ForEach(projects) { p in
-                    NavigationLink { ProjectDetailView(project: p) } label: {
+                    NavigationLink { Lazy(ProjectDetailView(project: p)) } label: {
                         VStack(alignment: .leading) {
                             Text(p.name).bold()
                             Text(p.location.isEmpty ? p.createdAt.formatted(date: .abbreviated, time: .omitted) : p.location)
@@ -76,7 +76,7 @@ struct ProjectDetailView: View {
         webAbs("#/p/\(project.id.uuidString)/\(path)", title, sub, icon)
     }
     private func webAbs(_ route: String, _ title: String, _ sub: String, _ icon: String) -> some View {
-        NavigationLink { WebModuleScreen(route: route, fallbackTitle: title) } label: { MenuRow(title: title, sub: sub, icon: icon) }
+        NavigationLink { Lazy(WebModuleScreen(route: route, fallbackTitle: title)) } label: { MenuRow(title: title, sub: sub, icon: icon) }
     }
 
     var body: some View {
@@ -91,17 +91,17 @@ struct ProjectDetailView: View {
             }
 
             Section("1 · Lotes y mapa") {
-                NavigationLink { LotsMapView(project: project) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
+                NavigationLink { Lazy(LotsMapView(project: project)) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
                 web("mapa", "Mapa del proyecto", "Lotes, árboles, GCP, suelos y medición", "🧭")
             }
 
             Section("2 · Medir en campo") {
-                NavigationLink { TreeListView(project: project) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
-                NavigationLink { TreeMeasureView(project: project) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
-                NavigationLink { StockpileView(project: project) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
-                NavigationLink { SectionView(project: project) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
-                NavigationLink { Scanner3DView(project: project) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
-                NavigationLink { CropHealthView(project: project) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
+                NavigationLink { Lazy(TreeListView(project: project)) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
+                NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
+                NavigationLink { Lazy(StockpileView(project: project)) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
+                NavigationLink { Lazy(SectionView(project: project)) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
+                NavigationLink { Lazy(Scanner3DView(project: project)) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
+                NavigationLink { Lazy(CropHealthView(project: project)) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
                 web("l/soil", "Muestras de suelo", "Resultados de laboratorio por lote", "🧪")
                 web("l/gcp", "Puntos de control (GCP)", "Control y validación con GNSS", "📍")
             }
@@ -117,16 +117,16 @@ struct ProjectDetailView: View {
             Section("4 · Satélite y drones") {
                 web("sat", "Satélite, zonas y dosis variable", "Índices por fecha, zonas, prescripción y muestreo", "🛰️")
                 web("piedras", "Inspección térmica con dron", "Piedras, paneles, fugas de riego y animales", "🌡️")
-                NavigationLink { FlightPlannerView(project: project) } label: { MenuRow(title: "Planificación de vuelo", sub: "L2, fotogrametría, aspersión y KML", icon: "🚁") }
-                NavigationLink { PointCloudViewer() } label: { MenuRow(title: "Nubes de puntos", sub: "\(scans.count) archivos · visor LAS/PLY", icon: "☁️") }
+                NavigationLink { Lazy(FlightPlannerView(project: project)) } label: { MenuRow(title: "Planificación de vuelo", sub: "L2, fotogrametría, aspersión y KML", icon: "🚁") }
+                NavigationLink { Lazy(PointCloudViewer()) } label: { MenuRow(title: "Nubes de puntos", sub: "\(scans.count) archivos · visor LAS/PLY", icon: "☁️") }
             }
 
             Section {
-                NavigationLink { AdvisorView(project: project) } label: { MenuRow(title: "Consejos", sub: "Reglas de la app + análisis en R", icon: "💡") }
+                NavigationLink { Lazy(AdvisorView(project: project)) } label: { MenuRow(title: "Consejos", sub: "Reglas de la app + análisis en R", icon: "💡") }
                 web("modelos", "Estadística y modelos", "DAP–copa, altura, carbono por lote, validación", "📈")
-                NavigationLink { FieldProtocolView(project: project) } label: { MenuRow(title: "Protocolo de campo (tesis)", sub: "Inventario, muestreo, repetición, GCP y exportación", icon: "📋") }
-                NavigationLink { ResultsImportView(project: project) } label: { MenuRow(title: "Importar resultados", sub: "arboles_app.csv y consejos.csv del análisis", icon: "📥") }
-                NavigationLink { GISExportView(project: project, trees: trees, lots: lots, crops: crops) } label: { MenuRow(title: "Exportar a SIG", sub: "Shapefile, KML, GeoJSON y CSV", icon: "🗂️") }
+                NavigationLink { Lazy(FieldProtocolView(project: project)) } label: { MenuRow(title: "Protocolo de campo (tesis)", sub: "Inventario, muestreo, repetición, GCP y exportación", icon: "📋") }
+                NavigationLink { Lazy(ResultsImportView(project: project)) } label: { MenuRow(title: "Importar resultados", sub: "arboles_app.csv y consejos.csv del análisis", icon: "📥") }
+                NavigationLink { Lazy(GISExportView(project: project, trees: trees, lots: lots, crops: crops)) } label: { MenuRow(title: "Exportar a SIG", sub: "Shapefile, KML, GeoJSON y CSV", icon: "🗂️") }
             } header: { Text("5 · Análisis y entrega") } footer: {
                 Text("Las herramientas de los bloques 3 y 4 y algunas de los bloques 1, 2 y 5 son las mismas de la versión web, abiertas dentro de la app. Funcionan sin señal; lo que se mide en el teléfono se cruza con ellas al sincronizar.")
             }
@@ -289,7 +289,7 @@ struct TreeListView: View {
     var body: some View {
         List {
             Section {
-                NavigationLink { TreeMeasureView(project: project) } label: { Label("Medir árbol con LiDAR", systemImage: "tree") }
+                NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { Label("Medir árbol con LiDAR", systemImage: "tree") }
             } footer: {
                 Text(String(format: "%d árboles · %.2f t CO₂", trees.count, trees.reduce(0) { $0 + $1.co2Kg } / 1000))
             }
@@ -297,7 +297,7 @@ struct TreeListView: View {
                 ContentUnavailableView("Sin árboles", systemImage: "tree", description: Text("Mide el primero con el LiDAR o impórtalos desde el análisis."))
             }
             ForEach(trees) { t in
-                NavigationLink { FieldMeasureView(tree: t) } label: {
+                NavigationLink { Lazy(FieldMeasureView(tree: t)) } label: {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(t.code.isEmpty ? t.species : t.code).bold()
