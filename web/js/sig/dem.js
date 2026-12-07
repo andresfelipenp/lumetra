@@ -23,7 +23,8 @@ export function demGrid([w, s, e, n], cell = 10, max = 700) {
 }
 
 async function jget(url, opt) {
-  let r; try { r = await fetch(url, opt); } catch { throw new Error('Sin conexión con Planetary Computer: el DEM necesita señal (o carga un GeoTIFF).'); }
+  // con señal débil fetch puede quedarse esperando para siempre: 60 s y se avisa
+  let r; try { r = await fetch(url, { ...opt, signal: AbortSignal.timeout?.(60000) }); } catch (e) { throw new Error(e?.name === 'TimeoutError' ? 'El DEM tardó más de 1 min en llegar: revisa la señal y vuelve a intentar.' : 'Sin conexión con Planetary Computer: el DEM necesita señal (o carga un GeoTIFF).'); }
   return r;
 }
 

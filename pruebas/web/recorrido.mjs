@@ -19,6 +19,14 @@ fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 const fallos = [], pantallas = [], avisos = [], calculos = {};
 const lento = 3000;          // ms: pantalla lenta
 const colgado = 10000;       // ms: se considera colgada
+// vigilante: si la página se bloquea (bucle en el hilo principal) page.evaluate no vuelve nunca → cortar con el último paso
+const ultimo = { t: Date.now(), donde: 'arranque' }; const paso = (d) => { ultimo.t = Date.now(); ultimo.donde = d; };
+setInterval(() => {
+  if (Date.now() - ultimo.t < 240000) return;
+  const f = `CUELGUE TOTAL: la página dejó de responder 4 min en «${ultimo.donde}»`; console.log('FALLO  ' + f);
+  try { fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ modo: MODE, cortado: true, fallos: [f], lista: pantallas }, null, 1)); } catch {}
+  console.log(`Modo ${MODE}: ${pantallas.length} pantallas, 1 fallos (corrida cortada).`); process.exit(1);
+}, 15000).unref();
 const PELIGRO = /promediar|conectar|bluetooth|puerto serie|dictar|micr[oó]fono|imprimir|eliminar|borrar|salir|cerrar sesi|restaurar|restablec|subir|sincroniz|ingresar|crear cuenta|actualizar|grabar|iniciar|detener|compartir|enviar|descargar copia/i;
 
 // valores rotos que un usuario vería: NaN, undefined, Infinity, [object Object]
@@ -60,7 +68,7 @@ async function esperarRender(prevMain) {
 }
 
 async function ir(hash, etiqueta) {
-  errs = [];
+  paso(`abrir ${hash}`); errs = [];
   await cerrarModales();
   const old = await page.evaluateHandle(() => document.querySelector('#main'));
   const t0 = Date.now();
@@ -138,7 +146,7 @@ async function probarBotones(hash) {
     const b = (await page.$$('#main button'))[i];
     if (!b || !(await b.isVisible().catch(() => false))) continue;
     const antes = LLENAR ? await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '') : '';
-    await b.click({ timeout: 2000 }).catch(() => {});
+    paso(`${hash} · tocar «${txt}»`); await b.click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(LLENAR ? 1500 : 350);
     if (LLENAR && !(await page.$('.modal'))) {
       const despues = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
