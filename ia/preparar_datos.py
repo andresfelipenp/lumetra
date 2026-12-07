@@ -106,6 +106,7 @@ def fuente_git(f):
 
 def fuente_gdrive(f):
     dest = CACHE / f"gdrive_{f['id']}"
+    sin_imagenes(dest)
     if not dest.exists():
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gdown"], check=True)
         dest.mkdir(parents=True)
@@ -114,9 +115,17 @@ def fuente_gdrive(f):
     yield from etiquetas_genericas(dest)
 
 
+def sin_imagenes(dest):
+    """Una caché que quedó vacía por una descarga fallida se borra para volver a bajarla."""
+    if dest.exists() and not any(p.suffix.lower() in EXT for p in dest.rglob("*")):
+        log("   caché vacía: se descarga de nuevo")
+        shutil.rmtree(dest, ignore_errors=True)
+
+
 def fuente_zip(f):
     """Archivos comprimidos públicos por URL directa (p. ej. los de TensorFlow Datasets)."""
     dest = CACHE / ("zip_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
     if not dest.exists():  # se arma en una carpeta temporal: si falla no queda una caché vacía
         tmp = dest.with_name(dest.name + ".parcial")
         shutil.rmtree(tmp, ignore_errors=True)
@@ -134,6 +143,7 @@ def fuente_zip(f):
 def fuente_parquet(f):
     """Datasets de Hugging Face en parquet (columna de imagen en bytes + etiqueta entera)."""
     dest = CACHE / ("pq_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
     if not dest.exists():
         import pyarrow.parquet as pq
         final, dest = dest, dest.with_name(dest.name + ".parcial")
@@ -165,6 +175,7 @@ def fuente_parquet(f):
 
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
+    sin_imagenes(dest)
     if not dest.exists():
         dest.mkdir(parents=True)
         if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
@@ -223,15 +234,16 @@ def reducir_imagenes(carpeta, lado=512):
         if p.suffix.lower() in EXT:
             try:
                 with Image.open(p) as im:
-                    if max(im.size) > lado:
+                    # TensorFlow solo decodifica JPEG, PNG, GIF y BMP: lo demás (WEBP, TIFF, MPO…) se pasa a JPEG
+                    if max(im.size) > lado or im.format not in ("JPEG", "PNG", "GIF", "BMP") or p.suffix.lower() == ".webp":
                         im = im.convert("RGB")
                         im.thumbnail((lado, lado))
-                        im.save(p.with_suffix(".jpg"), quality=90)
+                        im.save(p.with_suffix(".jpg"), "JPEG", quality=90)
                         if p.suffix.lower() != ".jpg":
                             p.unlink()
                         n += 1
             except Exception:
-                pass
+                p.unlink(missing_ok=True)  # archivo dañado o que no es imagen: rompería el entrenamiento
     log(f"   {n} imágenes reducidas a {lado} px")
 
 
@@ -396,6 +408,7 @@ def preparar(c, maximo):
             for i, (_, _, p) in enumerate(sorted(imgs)[:300]):
                 shutil.copy(p, d / f"{i:05d}{p.suffix.lower()}")
             resumen["clases"][cl]["campo"] = min(len(imgs), 300)
+    reducir_imagenes(salida)  # deja solo imágenes que TensorFlow puede leer (convierte WEBP/TIFF, borra dañadas)
     (salida / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1))
     log("   ✓", json.dumps(resumen["clases"], ensure_ascii=False))
     return resumen

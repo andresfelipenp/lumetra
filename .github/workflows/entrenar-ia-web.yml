@@ -62,8 +62,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ia/cache
-          key: datasets-web-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
-          restore-keys: datasets-web-${{ matrix.clave }}-
+          key: datasets-v2-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
+          restore-keys: datasets-v2-${{ matrix.clave }}-
 
       - name: Instalar herramientas
         run: |
@@ -101,12 +101,17 @@ jobs:
           path: nuevos
       - name: Control de calidad y publicación
         run: |
-          for d in nuevos/modelo-*; do [ -d "$d" ] || continue; c=${d#nuevos/modelo-}; rm -rf "web/modelos/$c"; mkdir -p web/modelos; cp -r "$d" "web/modelos/$c"; done
-          python3 ia/combinar_web.py
           git config user.name "Lumetra bot"
           git config user.email "actions@users.noreply.github.com"
-          git add web/modelos
-          git diff --cached --quiet && echo "sin cambios" && exit 0
-          git commit -m "IA web: modelos de diagnóstico actualizados (solo los que pasan la validación)"
-          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*10)); done
+          # se rehace sobre la punta actual de la rama en cada intento: nunca hay conflicto con otro run
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "${GITHUB_REF_NAME}" && git reset -q --hard FETCH_HEAD
+            for d in nuevos/modelo-*; do [ -d "$d" ] || continue; c=${d#nuevos/modelo-}; rm -rf "web/modelos/$c"; mkdir -p web/modelos; cp -r "$d" "web/modelos/$c"; done
+            python3 ia/combinar_web.py
+            git add web/modelos
+            git diff --cached --quiet && echo "sin cambios" && exit 0
+            git commit -q -m "IA web: modelos de diagnóstico actualizados (solo los que pasan la validación)"
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i*10))
+          done
           exit 1
