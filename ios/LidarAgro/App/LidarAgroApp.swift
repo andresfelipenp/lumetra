@@ -158,7 +158,8 @@ struct SplashView: View {
 struct RootView: View {
     @EnvironmentObject private var auth: AuthService
     var body: some View {
-        if auth.isLoggedIn { MainTabView() } else { LoginView() }
+        // App híbrida: la interfaz (incluido el ingreso) es la web; LiDAR, IA y Face ID son nativos.
+        HybridRootView()
     }
 }
 

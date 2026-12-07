@@ -62,6 +62,11 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
         manager.stopUpdatingLocation()
     }
 
+    /// Solo pide el permiso (sin encender el GPS).
+    func requestPermission() {
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+    }
+
     /// Publica solo cambios útiles (≥ 0,5 m, mejor precisión o cada 2 s). Cada publicación redibuja
     /// todas las pantallas que muestran el GPS; publicar cada lectura trababa la interfaz.
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
