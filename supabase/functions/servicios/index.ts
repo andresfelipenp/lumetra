@@ -128,7 +128,8 @@ export async function handle(req: Request, env: Env, f: typeof fetch = fetch): P
   if (denied) return denied;
   try {
     const tok = await cdseToken(env, f);
-    const accept = req.headers.get('accept') || 'application/json';
+    // el catálogo STAC de CDSE responde 406 a «application/json»: solo acepta GeoJSON
+    const accept = m[1] === 'catalog' ? 'application/geo+json' : req.headers.get('accept') || 'application/json';
     let r = await f(SH + SAT_PATHS[m[1]], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + tok }, body });
     if (r.status === 401) { cdse = null; r = await f(SH + SAT_PATHS[m[1]], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await cdseToken(env, f) }, body }); }
     const h = new Headers(CORS);

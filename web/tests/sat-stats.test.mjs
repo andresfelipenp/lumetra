@@ -63,7 +63,7 @@ test('mina o suelo muy claro (SCL 11 «nieve») cuenta como despejado; nubes no'
   const s = await C.ndviSeries(LOTE);
   assert.equal(s.length, 1); assert.equal(s[0].date.slice(0, 10), '2026-10-01');
   assert.ok(Math.abs(s[0].mean - 0.05 / 0.85) < 1e-6);
-  assert.deepEqual({ ...s.diag }, { fechas: 3, sinDato: 1, nubladas: 1, errores: 0 });
+  assert.deepEqual({ ...s.diag }, { fechas: 3, sinDato: 1, nubladas: 1, errores: 0, mask: 'SCL' });
   assert.match(C.statsDiagText(s.diag), /3 fechas: 1 nubladas.*1 sin dato/);
 });
 
@@ -101,7 +101,7 @@ test('si el polígono sale todo «sin dato», reintenta con el rectángulo del l
   const s = await C.ndviSeries(penta);
   assert.equal(s.length, 1); assert.equal(s.diag.via, 'caja');
   assert.match(C.seriesNote(s), /rectángulo/);
-  assert.equal(captured.length, 2);
+  assert.equal(captured.length, 4, 'SCL, CLM y sin máscara con el polígono; después el rectángulo');
 });
 
 test('si Copernicus no trae dato ni con el rectángulo, no se rompe y explica', async () => {
@@ -110,4 +110,40 @@ test('si Copernicus no trae dato ni con el rectángulo, no se rompe y explica', 
   const s = await C.ndviSeries(LOTE);
   assert.equal(s.length, 0); assert.equal(s.diag.sinDato, 1);
   assert.ok(C.statsDiagText(s.diag).length > 10);
+});
+
+test('Copernicus en Colombia: si pedir SCL deja todo sin dato, usa CLM y lo recuerda', async () => {
+  kv.del('cdseMask');
+  const captured = [];
+  const base = fakeApi([{ date: '2026-11-13', px: px(60, (i) => ({ B04: 0.05, B08: 0.3, SCL: 4, CLM: i < 15 ? 1 : 0, dataMask: 1 })) }], captured);
+  // como la API real con la cuenta del negocio: si la evalscript pide SCL, dataMask = 0 en todo
+  globalThis.fetch = (url, init) => {
+    if (url.includes('token')) return base(url, init);
+    const b = JSON.parse(init.body);
+    if (/"SCL"/.test(b.aggregation.evalscript)) b.aggregation.evalscript = b.aggregation.evalscript.replace('dataMask:[s.dataMask]', 'dataMask:[0]');
+    return base(url, { ...init, body: JSON.stringify(b) });
+  };
+  const s = await C.ndviSeries(LOTE);
+  assert.equal(s.length, 1); assert.equal(s.diag.mask, 'CLM');
+  assert.ok(Math.abs(s[0].mean - 0.25 / 0.35) < 1e-6); assert.ok(Math.abs(s[0].validPct - 75) < 1e-6, 'CLM quita la nube');
+  assert.equal(C.cdseMask(), 'CLM');
+  const n = captured.length; await C.ndviSeries(LOTE);
+  assert.equal(captured.length - n, 1, 'la segunda vez va directo con CLM');
+  if (checkRequest) assert.equal(checkRequest('statistics', captured.at(-1)), null);
+  kv.del('cdseMask');
+});
+
+test('si ni SCL ni CLM traen dato, la serie sale sin máscara de nubes', async () => {
+  kv.del('cdseMask');
+  const captured = [];
+  const base = fakeApi([{ date: '2026-11-13', px: px(60, () => ({ B04: 0.05, B08: 0.3, dataMask: 1 })) }], captured);
+  globalThis.fetch = (url, init) => {
+    if (url.includes('token')) return base(url, init);
+    const b = JSON.parse(init.body);
+    if (/"(SCL|CLM)"/.test(b.aggregation.evalscript)) b.aggregation.evalscript = b.aggregation.evalscript.replace('dataMask:[s.dataMask]', 'dataMask:[0]');
+    return base(url, { ...init, body: JSON.stringify(b) });
+  };
+  const s = await C.ndviSeries(LOTE);
+  assert.equal(s.length, 1); assert.equal(s.diag.mask, 'none'); assert.equal(C.cdseMask(), 'none');
+  kv.del('cdseMask');
 });
