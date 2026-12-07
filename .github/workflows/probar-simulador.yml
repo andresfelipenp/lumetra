@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
           npx playwright install --with-deps chromium webkit >/dev/null
-      - name: "Bajar fotos reales de prueba (PlantVillage, hojas de papa, tomate y maíz)"
+      - name: "Bajar fotos reales de prueba (PlantVillage papa/tomate/maíz; café y plátano de Hugging Face para la IA)"
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p fotos
@@ -50,7 +50,8 @@ jobs:
               curl -sSL -o "fotos/${c}__${i}.jpg" "$u" || true
             done
           done
-          ls -la fotos | head -30
+          python3 pruebas/web/bajar-hojas.py fotos || true
+          ls -la fotos | head -40
 
       - name: Recorrido web (Safari y modo app)
         run: |

@@ -15,7 +15,11 @@ const MODE = process.argv[5] || 'web';
 fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 const todas = fs.readdirSync(FOTOS).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => path.join(FOTOS, f));
 const hojas = todas.filter((f) => /___/.test(path.basename(f)));
-const unaHoja = hojas[0] || todas[0];
+// Cultivos con IA publicada (≥ 90 %): café y plátano bajan de Hugging Face (bajar-hojas.py). Papa, tomate y maíz siguen
+// «en entrenamiento» y la IA no los diagnostica: sus fotos sirven para los demás flujos, no para la IA.
+const cultivoDe = (f) => { const b = path.basename(f); return /^Coffee/.test(b) ? 'cafe' : /^Banana/.test(b) ? 'platano' : /^Potato/.test(b) ? 'papa' : /^Tomato/.test(b) ? 'tomate' : /^Corn/.test(b) ? 'maiz' : ''; };
+const hojasIA = hojas.filter((f) => ['cafe', 'platano'].includes(cultivoDe(f)));
+const unaHoja = hojasIA[0] || hojas[0] || todas[0];
 if (!unaHoja) { console.log('Sin fotos de prueba'); process.exit(1); }
 
 const browser = await MOTOR.launch();
@@ -103,42 +107,43 @@ try {
 
 }
 
-// 5. IA de enfermedades: cada foto con su clase real → diagnóstico
-const iaRes = [];
-for (const f of hojas) {
-  try {
-    await ir(`#/p/${pid}/ia`);
-    const cultivo = /^Potato/.test(path.basename(f)) ? 'papa' : /^Tomato/.test(path.basename(f)) ? 'tomate' : /^Corn/.test(path.basename(f)) ? 'maiz' : /^Coffee|cafe/i.test(path.basename(f)) ? 'cafe' : '';
-    const sel = await page.$('#main select');
-    if (sel && cultivo) { const opts = await sel.evaluate((s) => [...s.options].map((o) => o.value)); if (!opts.includes(cultivo)) { iaRes.push(`${path.basename(f)}: sin modelo de ${cultivo}`); continue; } await sel.selectOption(cultivo); await page.waitForTimeout(600); }
-    const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
-    if (!cam) throw new Error('no hay botón de foto en IA');
-    await cam.setInputFiles(f);
-    await page.waitForFunction(() => /\d+\s*%|no apta/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });
-    const h = await page.evaluate(() => document.querySelector('.diag h3')?.innerText || document.querySelector('#main p.red')?.innerText);
-    iaRes.push(`${path.basename(f)} → ${h}`);
-    if (iaRes.length <= 3) await shot('IA ' + path.basename(f));
-  } catch (e) { iaRes.push(`${path.basename(f)} → FALLA ${e.message.split('\n')[0]}`); }
+// 5 y 6. IA de enfermedades. Elegir el cultivo con su botón (el select está oculto) y subir la foto.
+async function iaFoto(f, cult) {
+  await ir('#/'); await ir(`#/p/${pid}/ia`);
+  const chips = await page.$$eval('[data-cc]', (bs) => bs.map((b) => b.dataset.cc));
+  if (cult) { if (!chips.includes(cult)) return { t: `sin modelo publicado de ${cult}`, sin: true }; await page.click(`[data-cc="${cult}"]`); await page.waitForTimeout(400); }
+  const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
+  if (!cam) throw new Error('no hay botón de foto en IA');
+  await cam.setInputFiles(f);
+  await page.waitForFunction(() => /\d+\s*%|no apta|No seguro/i.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 90000 });
+  await page.waitForTimeout(900);
+  return page.evaluate(() => { const e = document.querySelector('.diag h3') || document.querySelector('#main p.red'); const r = e.getBoundingClientRect();
+    return { t: e.innerText.replace(/\s+/g, ' '), visible: r.top >= 0 && r.bottom <= innerHeight, ancho: document.documentElement.scrollWidth <= innerWidth + 2 }; });
 }
-if (hojas.length) await reg('IA de enfermedades (fotos reales)', iaRes.length && !iaRes.some((x) => /FALLA|red|no apta/.test(x)), iaRes.join(' || '));
+const iaRes = [];
+for (const f of hojasIA) {
+  try { const h = await iaFoto(f, cultivoDe(f)); iaRes.push(`${path.basename(f)} → ${h.t}${h.visible ? '' : ' (NO a la vista)'}${h.ancho ? '' : ' (DESBORDA)'}`); if (iaRes.length <= 2) await shot('IA ' + path.basename(f)); }
+  catch (e) { iaRes.push(`${path.basename(f)} → FALLA ${e.message.split('\n')[0]}`); }
+}
+// Una hoja de un cultivo en entrenamiento: la IA no debe ofrecerlo (chip deshabilitado).
+const otra = hojas.find((f) => ['papa', 'tomate', 'maiz'].includes(cultivoDe(f)));
+if (otra) { const c = cultivoDe(otra); await ir(`#/p/${pid}/ia`); const hay = await page.evaluate((c) => !!document.querySelector(`[data-cc="${c}"]`), c).catch(() => false);
+  iaRes.push(`${c}: ${hay ? 'SE OFRECE sin llegar al 90 %' : 'en entrenamiento, no se ofrece'}`); }
+await reg('IA de enfermedades (hojas reales de cultivos publicados)', hojasIA.length > 0 && !iaRes.some((x) => /FALLA|no apta|NO a la vista|DESBORDA|SE OFRECE/.test(x)),
+  hojasIA.length ? iaRes.join(' || ') : 'no se pudieron bajar hojas de café/plátano (Hugging Face)');
+
+// La hoja en foto de cámara (4032 px) da resultado a la vista; la foto sintética de noche y las fotos reales de
+// Andrés (grava y camino de noche) NO se diagnostican.
+const fijas = ['grava_andres.jpg', 'noche_andres.jpg'].map((n) => path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'ia', 'fijas', n)).filter((f) => fs.existsSync(f));
+const casos = [['IA: hoja en foto de cámara 4032 px', grande, /\d+\s*%|No seguro/i], ['IA: foto de noche sintética (debe rechazarla)', noche, /no apta/i],
+  ...fijas.map((f) => [`IA: foto real de Andrés ${path.basename(f)} (debe rechazarla)`, f, /no apta/i])];
+const cultIA = hojasIA.length ? cultivoDe(unaHoja) : (await page.evaluate(() => document.querySelector('[data-cc]')?.dataset.cc).catch(() => '')) || '';
+for (const [nombre, f, quiere] of casos) {
+  try { const h = await iaFoto(f, cultIA); await reg(nombre, !h.sin && quiere.test(h.t) && h.visible && h.ancho, `${cultIA}: ${h.t}${h.visible ? '' : ' · el resultado NO queda a la vista'}${h.ancho ? '' : ' · la página DESBORDA'}`); }
+  catch (e) { await reg(nombre, false, e.message.split('\n')[0]); }
+}
 
 fs.writeFileSync(path.join(OUT, 'fotos.json'), JSON.stringify(res, null, 1));
-// 6. IA con fotos de cámara: la hoja grande se diagnostica y el diagnóstico queda a la vista; la foto de
-//    noche de un camino NO se diagnostica (debe decir que no es apta).
-for (const [nombre, f, quiere] of [['IA: hoja en foto de cámara 4032 px', grande, /\d+\s*%/], ['IA: foto de noche de un camino (debe rechazarla)', noche, /no apta/i]]) {
-  try {
-    await ir('#/'); await ir(`#/p/${pid}/ia`);
-    const cult = /^Corn/.test(path.basename(unaHoja)) ? 'maiz' : /^Potato/.test(path.basename(unaHoja)) ? 'papa' : /^Tomato/.test(path.basename(unaHoja)) ? 'tomate' : '';
-    const sl = await page.$('#main select'); if (sl && cult) await sl.selectOption(cult).catch(() => {});
-    const cam = await page.$('input[data-cam]:not([capture])') || await page.$('input[data-cam]');
-    await cam.setInputFiles(f);
-    await page.waitForFunction(() => /\d+\s*%|no apta/.test(document.querySelector('.diag h3')?.innerText || '') || document.querySelector('#main p.red'), null, { timeout: 60000 });
-    await page.waitForTimeout(900);
-    const h = await page.evaluate(() => { const e = document.querySelector('.diag h3') || document.querySelector('#main p.red'); const r = e.getBoundingClientRect(); return { t: e.innerText, visible: r.top >= 0 && r.bottom <= innerHeight }; });
-    await reg(nombre, quiere.test(h.t) && h.visible, `${h.t}${h.visible ? '' : ' · el resultado NO queda a la vista'}`);
-  } catch (e) { await reg(nombre, false, e.message.split('\n')[0]); }
-}
-
 const malos = res.filter((r) => !r.ok);
 console.log(`\nFOTOS (${MODE}): ${res.length - malos.length}/${res.length} flujos OK`);
 await browser.close();
