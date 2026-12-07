@@ -5,7 +5,9 @@
 // Visita cada pestaña, cada bloque del proyecto y cada herramienta; vuelve con «‹ Atrás»;
 // toca los botones de cada pantalla; mide tiempos; falla si hay errores JS, pantallas vacías o cuelgues.
 import { createRequire } from 'node:module';
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const { chromium, webkit, devices } = createRequire(import.meta.url)('playwright');
+// MOTOR=webkit: el mismo motor de Safari y de la app nativa del iPhone (WKWebView)
+const MOTOR = process.env.MOTOR === 'webkit' ? webkit : chromium;
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,16 +16,22 @@ const OUT = process.argv[3] || 'resultados-web';
 const MODE = process.argv[4] || 'web';
 fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 
-const fallos = [], pantallas = [], avisos = [];
+const fallos = [], pantallas = [], avisos = [], calculos = {};
 const lento = 3000;          // ms: pantalla lenta
 const colgado = 10000;       // ms: se considera colgada
 const PELIGRO = /promediar|conectar|bluetooth|puerto serie|dictar|micr[oó]fono|imprimir|eliminar|borrar|salir|cerrar sesi|restaurar|restablec|subir|sincroniz|ingresar|crear cuenta|actualizar|grabar|iniciar|detener|compartir|enviar|descargar copia/i;
 
-const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+// valores rotos que un usuario vería: NaN, undefined, Infinity, [object Object]
+const BASURA = /\bNaN\b|\bundefined\b|(?<![\w∞])-?Infinity\b|\[object \w+\]/;
+const revisarPantalla = (hash, txt) => page.evaluate(() => ({ t: document.querySelector('#main')?.innerText || '', w: document.documentElement.scrollWidth > innerWidth + 2 })).then(({ t, w }) => {
+  const m = t.match(BASURA); if (m) fallos.push(`${hash}: al tocar «${txt}» aparece «${m[0]}»`);
+  if (w) fallos.push(`${hash}: al tocar «${txt}» el contenido queda más ancho que la pantalla`);
+}).catch(() => {});
+const browser = await MOTOR.launch(process.env.MOTOR === 'webkit' ? {} : { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const ctx = await browser.newContext({
   ...devices['iPhone 15 Pro'],
   locale: 'es-CO', timezoneId: 'America/Bogota',
-  geolocation: { latitude: 2.9273, longitude: -75.2819 }, permissions: ['geolocation', 'camera'],
+  geolocation: { latitude: 2.9273, longitude: -75.2819 }, permissions: process.env.MOTOR === 'webkit' ? ['geolocation'] : ['geolocation', 'camera'],
   acceptDownloads: true,
   serviceWorkers: MODE === 'web' ? 'allow' : 'block',
 });
@@ -74,7 +82,8 @@ async function ir(hash, etiqueta) {
   if (info.texto.length < 15 && !String(info.hash).includes('/nativa/')) fallos.push(`${hash}: pantalla vacía`);
   if (errs.length) fallos.push(`${hash}: ${errs.join(' | ')}`);
   if (ms > lento) avisos.push(`${hash}: lenta (${ms} ms)`);
-  if (info.desborde) avisos.push(`${hash}: contenido más ancho que la pantalla`);
+  if (info.desborde) fallos.push(`${hash}: DISEÑO ROTO: contenido más ancho que la pantalla (iOS encoge toda la página)`);
+  const basura = info.texto.match(BASURA); if (basura) fallos.push(`${hash}: muestra «${basura[0]}» en pantalla`);
   r.captura = await shot(etiqueta || hash);
   pantallas.push(r);
   return info;
@@ -93,7 +102,23 @@ async function probarAtras(hash) {
 
 const enlaces = () => page.evaluate(() => [...new Set([...document.querySelectorAll('#main a[href^="#/"]')].map((a) => a.getAttribute('href')))]);
 
+// LLENAR=1: antes de tocar los botones llena los campos vacíos como lo haría un usuario (números
+// razonables, texto corto), para que cada herramienta CALCULE de verdad y se vea si da NaN o se rompe.
+const LLENAR = !!process.env.LLENAR;
+async function llenarCampos() {
+  await page.evaluate(() => {
+    const set = (el, v) => { const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    for (const el of document.querySelectorAll('#main input, #main textarea')) {
+      if (el.disabled || el.readOnly || el.offsetParent === null || el.value) continue;
+      const t = (el.type || 'text').toLowerCase(), n = `${el.name} ${el.placeholder} ${el.closest('label')?.innerText || ''}`.toLowerCase();
+      if (t === 'number') { const mn = +el.min || 0, mx = el.max ? +el.max : NaN; let v = /pendiente|%/.test(n) ? 8 : /prof|espesor|di[aá]metro|dap/.test(n) ? 25 : /lat/.test(n) ? 2.93 : /lon/.test(n) ? -75.28 : 12; if (Number.isFinite(mx) && v > mx) v = mx; if (v < mn) v = mn; set(el, String(v)); }
+      else if (t === 'text' || t === 'search' || el.tagName === 'TEXTAREA') set(el, 'Prueba');
+      else if (t === 'date') set(el, '2026-11-20');
+    }
+  }).catch(() => {});
+}
 async function probarBotones(hash) {
+  if (LLENAR) await llenarCampos();
   const total = await page.evaluate(() => document.querySelectorAll('#main button').length);
   for (let i = 0; i < Math.min(total, 25); i++) {
     errs = [];
@@ -101,11 +126,21 @@ async function probarBotones(hash) {
     if (txt === null || PELIGRO.test(txt)) continue;
     const b = (await page.$$('#main button'))[i];
     if (!b || !(await b.isVisible().catch(() => false))) continue;
+    const antes = LLENAR ? await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '') : '';
     await b.click({ timeout: 2000 }).catch(() => {});
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(LLENAR ? 1500 : 350);
+    if (LLENAR && !(await page.$('.modal'))) {
+      const despues = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
+      if (despues !== antes && /\d/.test(despues)) {
+        const nuevo = despues.split('\n').filter((l) => l.trim() && !antes.includes(l)).join(' · ').slice(0, 240);
+        (calculos[hash] ||= []).push({ boton: txt, resultado: nuevo });
+        if (calculos[hash].length === 1) await shot(`${hash}-resultado-${txt}`);
+      }
+    }
     if (!(await responde())) { fallos.push(`${hash}: CUELGUE al tocar «${txt}»`); break; }
     if (await page.$('.modal')) await shot(`${hash}-${txt}`);
     if (errs.length) fallos.push(`${hash}: al tocar «${txt}»: ${errs.join(' | ')}`);
+    await revisarPantalla(hash, txt);
     await cerrarModales();
     const h = await page.evaluate(() => location.hash);
     if (h !== hash) { await ir(hash, hash + ' (vuelta)'); pantallas.pop(); }
@@ -188,8 +223,14 @@ if (MODE === 'web') {
   await ctx.setOffline(false);
 }
 
-const res = { modo: MODE, arranqueMs: tArranque, pantallas: pantallas.length, fallos: [...new Set(fallos)], avisos: [...new Set(avisos)], sinRed, lista: pantallas };
+const res = { modo: MODE, arranqueMs: tArranque, pantallas: pantallas.length, fallos: [...new Set(fallos)], avisos: [...new Set(avisos)], sinRed, calculos, lista: pantallas };
 fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify(res, null, 1));
+if (LLENAR) {
+  const sin = [...new Set(pantallas.map((p) => p.hash.replace(/ \(.*$/, '')))].filter((h) => !calculos[h]);
+  console.log(`Herramientas que mostraron un resultado al llenar y calcular: ${Object.keys(calculos).length}`);
+  for (const [h, c] of Object.entries(calculos)) console.log(`  ✓ ${h}: ${c.map((x) => `«${x.boton}» → ${x.resultado.slice(0, 120)}`).join(' | ')}`);
+  console.log(`Pantallas sin resultado nuevo al tocar sus botones (${sin.length}): ${sin.join(' ')}`);
+}
 console.log(`Modo ${MODE}: ${pantallas.length} pantallas, ${res.fallos.length} fallos, ${res.avisos.length} avisos. Sin red: ${sinRed}`);
 res.fallos.forEach((f) => console.log('FALLO  ' + f));
 res.avisos.forEach((f) => console.log('aviso  ' + f));
