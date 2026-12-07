@@ -8,7 +8,7 @@ import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, s
 import { accuracyLabel } from './gnss.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
-import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session, satData, statsDiagText } from './cloud.js';
+import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session, satData, statsDiagText, seriesNote } from './cloud.js';
 import { geojson, ptFeature, polyFeature, kml, readPolygons, shpPoints, shpPolygons, zip } from './gis.js';
 import { makeMap, locateControl, measureControl } from './maps.js';
 import { clinometerDialog } from './views-tools.js';
@@ -562,7 +562,7 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
         try {
           const s = await ndviSeries(poly2()); if (!s.length) { out.innerHTML = empty(s.diag ? statsDiagText(s.diag) : 'No hubo fechas despejadas en el periodo.'); return; }
           const last = s.at(-1);
-          out.innerHTML = `<div class="kpis">${kpi('NDVI más reciente', fmt(last.mean, 2), dateStr(last.date))}${kpi('Estado', ndviClass(last.mean))}${kpi('Fechas útiles', fmt0(s.length))}</div>${lineChart([{ name: 'media', color: '#30d158', dots: true, pts: s.map((x) => [Date.parse(x.date), x.mean]) }, { name: 'mín', color: '#ff9f0a66', pts: s.map((x) => [Date.parse(x.date), x.min]) }, { name: 'máx', color: '#0a84ff66', pts: s.map((x) => [Date.parse(x.date), x.max]) }], { yLabel: 'NDVI', xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }), yMin: 0, yMax: 1 })}
+          out.innerHTML = `${seriesNote(s) ? `<p class="muted">${esc(seriesNote(s))}</p>` : ''}<div class="kpis">${kpi('NDVI más reciente', fmt(last.mean, 2), dateStr(last.date))}${kpi('Estado', ndviClass(last.mean))}${kpi('Fechas útiles', fmt0(s.length))}</div>${lineChart([{ name: 'media', color: '#30d158', dots: true, pts: s.map((x) => [Date.parse(x.date), x.mean]) }, { name: 'mín', color: '#ff9f0a66', pts: s.map((x) => [Date.parse(x.date), x.min]) }, { name: 'máx', color: '#0a84ff66', pts: s.map((x) => [Date.parse(x.date), x.max]) }], { yLabel: 'NDVI', xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }), yMin: 0, yMax: 1 })}
             <table class="tbl"><tr><th>Fecha</th><th>Media</th><th>Mín</th><th>Máx</th><th>Desv.</th><th>% despejado</th></tr>${s.slice().reverse().map((x) => `<tr><td>${dateStr(x.date)}</td><td>${fmt(x.mean, 3)}</td><td>${fmt(x.min, 2)}</td><td>${fmt(x.max, 2)}</td><td>${fmt(x.std, 3)}</td><td>${fmt0(x.validPct)}</td></tr>`).join('')}</table>`;
         } catch (e) { out.innerHTML = `<p class="red">⚠️ No se pudo cargar la serie NDVI: ${esc(e.message)}</p><button class="btn" data-ndvi>Reintentar</button>`; }
       }
