@@ -31,7 +31,7 @@ export function clinometerDialog(onResult) {
       on(s, '[data-start]', 'click', async () => {
         try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') throw new Error('Permiso de movimiento denegado.'); } } catch (e) { toast(e.message); }
         window.addEventListener('deviceorientation', handler);
-        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); s.querySelector('[data-v]').srcObject = stream; } catch { toast('Sin cámara: apunta por el borde superior del teléfono.'); }
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); s.querySelector('[data-v]').srcObject = stream; } catch (e) { const { permissionHelp } = await import('./core.js'); toast(e?.name === 'NotAllowedError' ? permissionHelp('cámara') : 'Sin cámara: apunta por el borde superior del teléfono.', 6000); }
       });
       on(s, '[data-base]', 'click', () => { if (angle === null) return toast('Activa los sensores primero.'); base = angle; show(); toast(`Base: ${angle.toFixed(1)}°`); });
       on(s, '[data-top]', 'click', () => { if (angle === null) return toast('Activa los sensores primero.'); top = angle; show(); });
@@ -47,32 +47,34 @@ export function clinometerDialog(onResult) {
 export const TOOL_GROUPS = [
   ['Medir', [
     ['#/t/clino', '📐', 'Clinómetro', 'Altura de árboles con la cámara y el sensor de inclinación'],
-    ['#/t/medir', '📏', 'Medir distancia y área en el mapa', 'Toca puntos sobre el mapa satelital'],
-    ['#/t/coords', '🧭', 'Coordenadas EPSG 9377', 'WGS84 → MAGNA-SIRGAS Origen-Nacional'],
+    ['#/t/medir', '📏', 'Medir distancia y área', 'Toca puntos sobre el mapa satelital'],
+    ['#/t/coords', '🧭', 'Coordenadas 9377', 'WGS84 → MAGNA-SIRGAS Origen-Nacional'],
+    ['#/mapa', '🗺️', 'Mapa de todo', 'Todos los proyectos en un mapa'],
   ]],
   ['Árboles y cultivo', [
     ['#/t/co2', '🌳', 'Biomasa y CO₂', 'Chave 2014 o ecuación propia, con fustes múltiples'],
     ['#/t/densidad', '🌱', 'Densidad de siembra', 'Plantas por hectárea en cuadro o tresbolillo'],
-    ['#/t/rgb', '🍃', 'Índices RGB de una foto', 'Cobertura, ExG, VARI y GLI'],
+    ['#/t/rgb', '🍃', 'Índices RGB de foto', 'Cobertura, ExG, VARI y GLI'],
     ['#/t/muestra', '🎯', 'Tamaño de muestra', 'Población finita, nivel de confianza y error'],
     ['#/t/ia', '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja → enfermedad y manejo (sin señal)'],
   ]],
   ['Agua y aplicación', [
-    ['#/t/etc', '☔', 'Requerimiento de riego (ETc)', 'FAO-56: ETc, lámina bruta, volumen y caudal'],
+    ['#/t/etc', '☔', 'Riego (ETc)', 'FAO-56: ETc, lámina bruta, volumen y caudal'],
     ['#/t/riego', '💧', 'Riego por goteo', 'Lámina, tiempo de riego y caudal del sistema'],
-    ['#/t/canal', '🌊', 'Canal trapezoidal (Manning)', 'Caudal, velocidad, Froude y tirante normal'],
-    ['#/t/calib', '🧴', 'Calibración de aspersora', 'Volumen por hectárea y producto por tanque'],
+    ['#/t/canal', '🌊', 'Canal (Manning)', 'Caudal, velocidad, Froude y tirante normal'],
+    ['#/t/calib', '🧴', 'Calibrar aspersora', 'Volumen por hectárea y producto por tanque'],
   ]],
   ['Drones y nubes de puntos', [
-    ['#/t/vuelo', '🚁', 'Planificación de vuelo', 'LiDAR L2, GSD fotogrametría, aspersión tipo Agras'],
-    ['#/visor', '🛰️', 'Visor de nubes de puntos', 'LAS 1.0–1.4 y PLY · color por altura, clase, RGB o intensidad'],
+    ['#/monitor', '📡', 'Monitor en vivo', 'Sigue el tractor en el mapa'],
+    ['#/t/vuelo', '🚁', 'Plan de vuelo', 'LiDAR L2, GSD fotogrametría, aspersión tipo Agras'],
+    ['#/visor', '🛰️', 'Visor de nubes', 'LAS 1.0–1.4 y PLY · color por altura, clase, RGB o intensidad'],
   ]],
 ];
 export async function toolsHome() {
   return {
     title: 'Herramientas',
     html: `<p class="muted">Calculadoras que no necesitan proyecto. Lo que se guarda (árboles, lotes, recorridos…) está dentro de cada proyecto.</p>
-${TOOL_GROUPS.map(([g, items]) => `<h2>${g}</h2><div class="cards menu">${items.map(([h, i, t, s]) => card(h, i, t, s)).join('')}</div>`).join('')}`,
+${TOOL_GROUPS.map(([g, items], k) => `<section class="block b${k + 2} toolsblock"><h2><span class="bn">${k + 1}</span>${g}</h2><div class="tiles">${items.map(([h, i, t]) => `<a class="tile" href="${h}"><span class="ti">${i}</span><span class="tl">${esc(t)}</span></a>`).join('')}</div></section>`).join('')}`,
   };
 }
 

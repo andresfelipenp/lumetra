@@ -1,5 +1,5 @@
 // Lumetra web · arranque, navegación, inicio, perfil y administración.
-import { APP, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
+import { APP, inApp, callNative, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
 import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile } from './cloud.js';
 import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
 import { evaluate } from './advisor.js';
@@ -13,12 +13,13 @@ import * as MV from './views-map.js';
 import * as AG from './views-agro.js';
 import * as CM from './views-compare.js';
 import * as IA from './views-ia.js';
+import * as HB from './views-hub.js';
 
 const routes = [
-  [/^#\/?$/, home],
+  [/^#\/?$/, dashboard], [/^#\/proyectos$/, home],
   [/^#\/p\/([^/]+)$/, (m) => P.projectHome({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/l\/(\w+)$/, (m) => P.recordList({ pid: m[1], kind: m[2] })],
-  [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/]+)$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3] })],
+  [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/?]+)(?:\?lote=([^/]+))?$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3], lot: m[4] })],
   [/^#\/p\/([^/]+)\/lotes$/, (m) => P.lotsList({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/lote\/([^/]+)$/, (m) => P.lotDetail({ pid: m[1], rid: m[2] })],
   [/^#\/p\/([^/]+)\/protocolo$/, (m) => P.fieldProtocol({ pid: m[1] })],
@@ -46,7 +47,7 @@ const routes = [
   [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
   [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
-  [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
+  [/^#\/b\/([1-5])$/, (m) => HB.blockHub({ n: m[1] })], [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
   [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
   [/^#\/visor$/, () => T.viewerView({})], [/^#\/visor\/([^/]+)$/, (m) => T.viewerView({ id: m[1] })],
@@ -68,12 +69,13 @@ async function render() {
     const main = freshMain();
     $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
     // botón ‹ Atrás en toda pantalla que no sea una pestaña principal
-    const isTab = /^#\/?$|^#\/(mapa|t|perfil)$/.test(h);
+    const isTab = !view.back && /^#\/?$|^#\/(mapa|t|perfil|proyectos)$|^#\/b\/\d$/.test(h);
     $('#back').hidden = isTab; $('#back').href = view.back || (h.match(/^#\/p\/([^/]+)\//) ? `#/p/${h.split('/')[2]}` : h.startsWith('#/t/') ? '#/t' : '#/');
     document.body.classList.toggle('fullview', !!view.full);
     main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
     const c = view.mount?.(main); cleanup = c instanceof Promise ? null : c; if (c instanceof Promise) c.then((f) => (cleanup = f));
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', h === a.getAttribute('href') || (a.dataset.match && new RegExp(a.dataset.match).test(h))));
+    document.querySelectorAll('.topicons a').forEach((a) => a.classList.toggle('on', new RegExp(a.dataset.top).test(h)));
     updateSyncBadge();
   } catch (e) { console.error(e); $('#main').innerHTML = `<div class="panel"><p class="red">Error: ${esc(e.message)}</p></div>`; }
   finally { rendering = false; if (pendingRender) { pendingRender = false; render(); } }
@@ -87,10 +89,21 @@ const NATIVE = {
   escaner: ['🧊', 'Escáner 3D (malla PLY)', 'Escanea el entorno con el LiDAR y guarda la malla.', (pid) => card(`#/p/${pid}/l/scan`, '☁️', 'Ver o importar un PLY', 'Del escáner de la app, Polycam o Scaniverse')],
   ia: ['🤖', 'Diagnóstico de enfermedades con IA', 'Reconoce la enfermedad en la foto con modelos Core ML.', (pid) => (pid ? card(`#/p/${pid}/l/crop`, '🌱', 'Registrar sanidad a mano', 'Foto con índices RGB, incidencia y severidad') : '')],
   faceid: ['🔒', 'Bloqueo con Face ID', 'Protege la app con Face ID o el código del iPhone.', () => ''],
+  ajustes: ['📱', 'Ajustes del iPhone', 'Face ID, valores por defecto de árboles y modelos de IA.', () => ''],
 };
 async function nativeOnly(key, pid) {
   const [ic, t, what, alt] = NATIVE[key] || ['📱', 'Función de la app nativa', '', () => ''];
   const a = alt(pid);
+  if (inApp()) {
+    // dentro de la app nativa: se abre la pantalla nativa (LiDAR, IA, Face ID) por el puente
+    const open = () => callNative({ type: 'open', key, pid: pid || '', projectName: pid ? get(pid)?.name || '' : '' });
+    return {
+      title: t, back: pid ? `#/p/${pid}` : '#/perfil',
+      html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>${esc(t)}</h3><p>${esc(what)}</p><button class="btn primary wide" data-open>Abrir</button><p class="muted">Lo que guardes ahí aparece aquí al sincronizar.</p></div>`,
+      // se abre la pantalla nativa y la web vuelve atrás: al cerrarla quedas donde estabas
+      mount(root) { on(root, '[data-open]', 'click', open); if (open()) setTimeout(() => history.back(), 250); },
+    };
+  }
   return {
     title: t, back: pid ? `#/p/${pid}` : '#/perfil',
     html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>No disponible en la versión web</h3><p>${esc(what)}</p><p class="muted">Esta función solo funciona en la app nativa <b>Lumetra LiDAR</b> del iPhone, porque Safari y Chrome no dejan que una página use el sensor LiDAR, Face ID ni modelos Core ML. En la app la encuentras en el mismo sitio.</p></div>${a ? `<h2>Mientras tanto, en la web</h2><div class="cards menu">${a}</div>` : ''}`,
@@ -122,12 +135,23 @@ function renderWelcome() {
   on(root, '[data-conn]', 'click', () => connectionsDialog(() => renderWelcome()));
 }
 
-// ---------- inicio ----------
+// ---------- inicio: tablero del proyecto activo ----------
+async function dashboard() {
+  const ps = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  if (!ps.length) return home();
+  const last = kv.get('lastProject'), p = ps.find((x) => x.id === last) || ps[0];
+  const v = await P.projectHome({ pid: p.id, dashboard: true });
+  const msg = kv.get('globalMsg'), u = session.user;
+  v.html = `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>` + v.html;
+  return v;
+}
+
+// ---------- lista de proyectos ----------
 async function home() {
   const projects = list('project').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   const msg = kv.get('globalMsg'); const u = session.user;
   return {
-    title: 'Proyectos',
+    title: 'Proyectos', back: projects.length ? '#/' : '',
     html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
 <div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
 <div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>`,
@@ -150,11 +174,11 @@ ${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresa
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
 <div class="cards menu">
 ${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
-${card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
+${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bloqueo, valores por defecto de árboles y modelos de IA') : card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
-${card('#/instalar', '📲', 'Instalar en iPhone y PC')}
+${inApp() ? '' : card('#/instalar', '📲', 'Instalar en iPhone y PC')}
 ${card('#/acerca', 'ℹ️', 'Acerca de Lumetra', 'Versión ' + APP.version)}
 </div><button class="btn danger ghost wide" data-out>${session.local ? 'Salir del modo sin cuenta' : 'Cerrar sesión'}</button>`,
     mount(root) {
@@ -236,6 +260,8 @@ async function aboutView() {
 // ---------- arranque ----------
 // Dentro de la app nativa (WKWebView) la web se abre con ?embed=1: sin pestañas propias ni service worker.
 const EMBED = new URLSearchParams(location.search).has('embed');
+const APPMODE = new URLSearchParams(location.search).has('app');
+if (APPMODE) document.body.classList.add('inapp');
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
@@ -250,6 +276,7 @@ async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admi
 
 async function start() {
   if (EMBED) document.body.classList.add('embed');
+  if (APPMODE) document.body.classList.add('inapp');
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
@@ -264,7 +291,7 @@ async function start() {
   // splash
   setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
   if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
-  if (!EMBED && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
+  if (!EMBED && !APPMODE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });
   }).catch(() => {});
 }

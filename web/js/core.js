@@ -16,6 +16,9 @@ export const APP = {
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Dentro de la app nativa Lumetra LiDAR (WKWebView con puente «lumetra»). */
+export const inApp = () => !!window.webkit?.messageHandlers?.lumetra;
+export const callNative = (msg) => { try { window.webkit.messageHandlers.lumetra.postMessage(msg); return true; } catch { return false; } };
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
   const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
 })).toUpperCase();
@@ -79,12 +82,21 @@ export const csvCell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(
 export const toCSV = (rows) => rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 
 // ---------- GPS ----------
+/** Texto para un permiso denegado; dentro de la app abre Ajustes del iPhone. */
+export function permissionHelp(what) {
+  if (inApp()) { callNative({ type: 'settings' }); return `Permiso de ${what} denegado. Actívalo en Ajustes → Lumetra LiDAR → ${what === 'cámara' ? 'Cámara' : 'Ubicación'} (te abrimos Ajustes).`; }
+  return /iPhone|iPad/.test(navigator.userAgent) ? `Permiso de ${what} denegado. Actívalo en Ajustes → Safari → ${what === 'cámara' ? 'Cámara' : 'Ubicación'} → Permitir.` : `Permiso de ${what} denegado. Toca el candado de la barra de direcciones y permite ${what}.`;
+}
+
+/** Abre la cámara del teléfono (en PC: la cámara web o elegir archivo). */
+export const takePhoto = () => pickFiles('image/*');
+
 export function getGPS(timeout = 15000) {
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error('Este navegador no da ubicación.'));
     navigator.geolocation.getCurrentPosition(
       (p) => res({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude }),
-      (e) => rej(new Error(e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en Ajustes → Safari → Ubicación.' : 'No se obtuvo la ubicación GPS.')),
+      (e) => rej(new Error(e.code === 1 ? permissionHelp('ubicación') : 'No se obtuvo la ubicación GPS. Sal a cielo abierto e inténtalo de nuevo.')),
       { enableHighAccuracy: true, timeout, maximumAge: 0 });
   });
 }
