@@ -1,6 +1,7 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
-import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
+import { treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
+import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO } from './carbon.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
@@ -27,7 +28,9 @@ export const SCHEMA = {
     { k: 'inSample', l: 'En la muestra', t: 'bool' }, { k: 'repeatSelected', l: 'Elegido para la repetición (20 %)', t: 'bool' }, { k: 'quadrant', l: 'Cuadrante', t: 'sel', o: ['', 'NE', 'NO', 'SE', 'SO'] },
     { k: 'rep2DbhCm', l: 'DAP 2.º operador', t: 'num', u: 'cm' }, { k: 'rep2HeightM', l: 'Altura 2.º operador', t: 'num', u: 'm' }, { k: 'rep2CrownM', l: 'Copa 2.º operador', t: 'num', u: 'm' },
     { sec: 'Biomasa y carbono' },
-    { k: 'equation', l: 'Ecuación', t: 'sel', o: [['chave2014', 'Chave et al. (2014) pantropical'], ['potencia', 'Potencial propia a·D^b']] },
+    { k: 'equation', l: 'Ecuación', t: 'sel', o: Object.entries(EQUATIONS).map(([k, e]) => [k, e.label]) },
+    { k: 'branchDiamCm', l: 'Diámetro medio de ramas primarias μDPB (solo Kuyah 2024)', t: 'num', u: 'cm' },
+    { k: 'rsZone', l: 'Zona ecológica (R:S, IPCC 2019)', t: 'sel', o: Object.entries(ROOT_SHOOT).map(([k, z]) => [k, `${z.label} · R = ${z.R}`]) },
     { k: 'woodDensity', l: 'Densidad de madera ρ', t: 'num', u: 'g/cm³' }, { k: 'coefA', l: 'Coeficiente a', t: 'num' }, { k: 'coefB', l: 'Coeficiente b', t: 'num' },
     { k: 'rootShoot', l: 'Relación raíz:tallo (R:S)', t: 'num' }, { k: 'carbonFraction', l: 'Fracción de carbono (FC)', t: 'num' },
     { k: 'notes', l: 'Notas', t: 'area' },
@@ -328,13 +331,18 @@ export async function recordEdit({ pid, kind, rid, lot }) {
           if (st.length) { const d = Math.sqrt(st.reduce((a, x) => a + x * x, 0)); root.querySelector('[data-deq]').textContent = `DAP equivalente = √(${st.map((x) => x + '²').join(' + ')}) = ${fmt(d, 1)} cm`; setVal('dbhCm', Math.round(d * 10) / 10); rec.dbhCm = Math.round(d * 10) / 10; }
           const t = { ...rec }; rec.stemsJSON = JSON.stringify(st);
           const H = t.heightM > 0 ? t.heightM : t.heightClinoM;
-          const agb = t.equation === 'potencia' ? (t.dbhCm > 0 ? t.coefA * Math.pow(t.dbhCm, t.coefB) : 0) : (t.dbhCm > 0 && H > 0 && t.woodDensity > 0 ? 0.0673 * Math.pow(t.woodDensity * t.dbhCm ** 2 * H, 0.976) : 0);
-          const co2 = agb * (1 + t.rootShoot) * t.carbonFraction * 44 / 12;
-          root.querySelector('[data-co2]').innerHTML = `<h3>Resultado</h3><div class="kpis">${kpi('Biomasa aérea', fmt(agb, 1) + ' kg')}${kpi('CO₂ equivalente', fmt(co2, 1) + ' kg')}${kpi('Copa de campo', fmt(fieldCrown(t), 2) + ' m', 'media geométrica de ejes')}</div>
-            <p class="muted">${t.equation === 'potencia' ? `AGB = ${t.coefA}·D^${t.coefB}` : `AGB = 0,0673·(ρ·D²·H)^0,976 (Chave et al., 2014) con ρ = ${t.woodDensity}, D = ${fmt(t.dbhCm, 1)} cm, H = ${fmt(H, 2)} m`}. CO₂ = AGB·(1 + R:S)·FC·44/12.</p>`;
+          // R:S según la zona ecológica elegida (IPCC 2019, Tabla 4.4), si el usuario cambia la zona
+          if (zoneChanged && ROOT_SHOOT[t.rsZone]) { setVal('rootShoot', ROOT_SHOOT[t.rsZone].R); rec.rootShoot = t.rootShoot = ROOT_SHOOT[t.rsZone].R; } zoneChanged = false;
+          const c = treeCarbonOf(t), E = EQUATIONS[t.equation] || EQUATIONS.chave2014, sh = c.shares, { sD, sH } = measurementSigma(t);
+          const top = Object.entries(sh).sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 0.02).map(([k, v]) => `${{ D: 'DAP', H: 'altura', rho: 'densidad ρ', modelo: 'ecuación', R: 'R:S', CF: 'FC' }[k]} ${fmt0(v * 100)} %`).join(' · ');
+          root.querySelector('[data-co2]').innerHTML = `<h3>Resultado</h3><div class="kpis">${kpi('Biomasa aérea', fmt(c.agbKg, 1) + ' kg')}${kpi('CO₂ equivalente', fmt(c.co2Kg, 1) + ' kg', c.co2Kg > 0 ? `IC95 % ${fmt(c.lo95, 0)}–${fmt(c.hi95, 0)} kg (±${fmt0(c.relPct)} %)` : '')}${kpi('Copa de campo', fmt(fieldCrown(t), 2) + ' m', 'media geométrica de ejes')}</div>
+            <p class="muted"><b>${esc(E.formula)}</b> con D = ${fmt(t.dbhCm, 1)} ± ${fmt(sD, 1)} cm, H = ${fmt(H, 2)} ± ${fmt(sH, 2)} m${E.needs.includes('rho') ? `, ρ = ${t.woodDensity} g/cm³` : ''}${E.needs.includes('Dbranch') ? `, μDPB = ${fmt(t.branchDiamCm, 1)} cm` : ''}. CO₂ = AGB·(1 + R)·FC·44/12 con R = ${t.rootShoot} y FC = ${t.carbonFraction}.</p>
+            <p class="muted">Fuente: ${esc(E.source)} Error de la ecuación: ${esc(E.sigmaNote)}. R: ${esc(ROOT_SHOOT_SOURCE)} FC: ${esc(CARBON_FRACTION.source)} Densidad: ${esc(MANGO_RHO.source)}</p>
+            ${top ? `<p class="muted">Aporte a la incertidumbre: ${top}. IC por Monte Carlo (IPCC 2006, Vol. 1, Cap. 3, Enfoque 2).</p>` : ''}`;
           const diffs = [['Altura', treeHeight(t), t.rep2HeightM], ['DAP', t.dbhCm, t.rep2DbhCm], ['Copa', fieldCrown(t), t.rep2CrownM]].map(([n, a, b]) => [n, relDiff(a, b)]).filter(([, d]) => d !== null);
           root.querySelector('[data-rep]').innerHTML = diffs.length ? `<div class="panel"><h3>Control de calidad entre operadores (±5 %)</h3>${diffs.map(([n, d]) => `<p>${n}: <b class="${d > 0.05 ? 'red' : 'green'}">${fmt(d * 100, 1)} %</b></p>`).join('')}${repeatFails(t) ? '<p class="red">Diferencia mayor a ±5 %: repite la medición.</p>' : ''}</div>` : '';
         };
+        let zoneChanged = false; on(root, '[name="rsZone"]', 'change', () => { zoneChanged = true; });
         root.addEventListener('input', upd); root.addEventListener('change', upd); upd();
         on(root, '[data-clino]', 'click', () => clinometerDialog((h) => { setVal('heightClinoM', +h.toFixed(2)); upd(); }));
       }

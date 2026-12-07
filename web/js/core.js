@@ -222,7 +222,7 @@ export function defaults(kind, projectID) {
     case 'tree': return { ...b, lotID: '', treeNumber: 0, variety: '', inSample: false, repeatSelected: false, quadrant: '', source: 'campo',
       heightClinoM: 0, crownAxisMajorM: 0, crownAxisMinorM: 0, stemsJSON: '[]', rep2HeightM: 0, rep2DbhCm: 0, rep2CrownM: 0,
       code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
-      woodDensity: 0.55, rootShoot: 0.24, carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, agbKg: 0, co2Kg: 0,
+      woodDensity: 0.55, rootShoot: 0.334, rsZone: 'tropical-seco', carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, branchDiamCm: 0, agbKg: 0, co2Kg: 0, co2LoKg: 0, co2HiKg: 0, dbhSigmaCm: 0, gpsR95M: 0, gpsMethod: '',
       fitRmseMm: 0, arcCoverage: 0, pointCount: 0, notes: '' };
     case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
       boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
@@ -256,6 +256,20 @@ export function defaults(kind, projectID) {
 
 // cálculos que se rehacen al guardar (mismas fórmulas que la app iOS)
 import { Allometry, Hydraulics, GeoMath } from './calc.js';
+import { treeCarbon, EQUATIONS } from './carbon.js';
+/** Incertidumbre de medición por método (σ, 1 desviación). Valores de la simulación Monte Carlo (analisis/simulacion). */
+export function measurementSigma(t) {
+  const D = t.dbhCm || 0, H = t.heightM > 0 ? t.heightM : t.heightClinoM || 0;
+  const sD = t.dbhSigmaCm > 0 ? t.dbhSigmaCm : t.fitRmseMm > 0 ? 1.4 : 0.3 + 0.01 * D; // LiDAR v2: RMSE 1,4 cm · cinta: ±(0,3 cm + 1 %)
+  const sH = t.heightM > 0 ? 0.05 * H + 0.15 : 0.08 * H + 0.2; // LiDAR/clinómetro AR con corrección de copa · clinómetro manual
+  return { sD, sH };
+}
+/** CO₂ del árbol con IC95 % (ecuación, R:S y FC con fuente; ver carbon.js). */
+export function treeCarbonOf(t, n = 600) {
+  const H = t.heightM > 0 ? t.heightM : t.heightClinoM, { sD, sH } = measurementSigma(t);
+  const eq = EQUATIONS[t.equation] ? t.equation : 'chave2014';
+  return treeCarbon({ eq, D: t.dbhCm, sD, H, sH, rho: t.woodDensity, sRho: 0.05, Dbranch: t.branchDiamCm, sDbranch: 0.5 + 0.02 * (t.branchDiamCm || 0), a: t.coefA, b: t.coefB, R: t.rootShoot, sR: 0.04, CF: t.carbonFraction, sCF: 0.0128, n, seed: 11 });
+}
 export const KINDS = {
   project: { label: 'Proyecto' },
   tree: {
@@ -265,8 +279,8 @@ export const KINDS = {
       if (stems.length) t.dbhCm = Math.round(Math.sqrt(stems.reduce((a, d) => a + d * d, 0)) * 10) / 10;
       if (t.source !== 'UAV-LiDAR' || !(t.agbKg > 0)) {
         const H = t.heightM > 0 ? t.heightM : t.heightClinoM;
-        t.agbKg = Allometry.agb(t.equation, t.dbhCm, H, t.woodDensity, t.coefA, t.coefB);
-        t.co2Kg = Allometry.co2(t.agbKg, t.rootShoot, t.carbonFraction);
+        const c = treeCarbonOf(t);
+        t.agbKg = c.agbKg; t.co2Kg = c.co2Kg; t.co2LoKg = c.lo95; t.co2HiKg = c.hi95;
       }
     },
   },

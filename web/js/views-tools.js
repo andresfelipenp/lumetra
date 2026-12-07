@@ -5,6 +5,7 @@ import { Allometry, Hydraulics, MANNING_N, flightPlan, sampleSize, rgbIndices, t
 import { parseLAS, parsePLY, mountViewer, CLASS_NAMES } from './viewer.js';
 import { loadFile, uploadFile } from './cloud.js';
 import { kml } from './gis.js';
+import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO, treeCarbon } from './carbon.js';
 
 // ---------- clinómetro con la cámara y el sensor de inclinación ----------
 export function clinometerDialog(onResult) {
@@ -89,18 +90,23 @@ export async function clinoTool() {
 }
 
 export async function co2Tool() {
+  const zones = Object.entries(ROOT_SHOOT).map(([k, z]) => `<option value="${k}">${esc(z.label)} · R = ${z.R}</option>`).join('');
   return {
     title: 'Biomasa y CO₂', back: '#/t',
-    html: `<div class="panel grid3">${numIn('d', 'DAP (o fustes abajo)', 25, 'cm')}${numIn('h', 'Altura', 6, 'm')}${numIn('rho', 'Densidad de madera ρ', 0.55, 'g/cm³')}${numIn('rs', 'Raíz:tallo R:S', 0.24)}${numIn('fc', 'Fracción de carbono', 0.47)}${numIn('a', 'a (potencial)', 0.1)}${numIn('b', 'b (potencial)', 2.4)}
-<label class="fld"><span>Ecuación</span><select data-k="eq"><option value="chave2014">Chave et al. (2014)</option><option value="potencia">Potencial a·D^b</option></select></label>
+    html: `<div class="panel grid3">${numIn('d', 'DAP (o fustes abajo)', 25, 'cm')}${numIn('sd', '± error del DAP (1σ)', 1.4, 'cm')}${numIn('h', 'Altura', 6, 'm')}${numIn('sh', '± error de la altura (1σ)', 0.45, 'm')}${numIn('rho', 'Densidad de madera ρ', 0.55, 'g/cm³')}${numIn('db', 'μDPB ramas primarias (Kuyah)', 0, 'cm')}${numIn('rs', 'Raíz:tallo R', 0.334)}${numIn('fc', 'Fracción de carbono', 0.47)}${numIn('a', 'a (potencial)', 0.1)}${numIn('b', 'b (potencial)', 2.4)}
+<label class="fld"><span>Ecuación</span><select data-k="eq">${Object.entries(EQUATIONS).map(([k, e]) => `<option value="${k}">${esc(e.label)}</option>`).join('')}</select></label>
+<label class="fld"><span>Zona ecológica (IPCC 2019)</span><select data-zone>${zones}</select></label>
 <label class="fld"><span>Fustes (cm, separados por espacio)</span><input type="text" data-stems placeholder="opcional"></label></div><div class="panel result" data-r></div>`,
     mount(root) {
+      on(root, '[data-zone]', 'change', (e, t) => { const el = root.querySelector('[data-k="rs"]'); el.value = ROOT_SHOOT[t.value].R; });
       live(root, (v) => {
         const st = (root.querySelector('[data-stems]').value.match(/[\d.,]+/g) || []).map(num).filter((x) => x > 0);
         const D = st.length ? Math.sqrt(st.reduce((a, x) => a + x * x, 0)) : v.d;
-        const agb = Allometry.agb(v.eq, D, v.h, v.rho, v.a, v.b), co2 = Allometry.co2(agb, v.rs, v.fc);
-        root.querySelector('[data-r]').innerHTML = `<div class="kpis">${kpi('DAP usado', fmt(D, 1) + ' cm', st.length ? '√Σd²' : '')}${kpi('Biomasa aérea', fmt(agb, 2) + ' kg')}${kpi('Biomasa total', fmt(agb * (1 + v.rs), 2) + ' kg')}${kpi('Carbono', fmt(agb * (1 + v.rs) * v.fc, 2) + ' kg C')}${kpi('CO₂ equivalente', fmt(co2, 2) + ' kg')}</div>
-<p class="muted">${v.eq === 'potencia' ? `AGB = ${v.a}·D^${v.b}` : 'AGB = 0,0673·(ρ·D²·H)^0,976'} · CO₂ = AGB·(1 + R:S)·FC·44/12. Densidad de madera de referencia: Global Wood Density Database (Zanne et al., 2009).</p>`;
+        const c = treeCarbon({ eq: v.eq, D, sD: v.sd, H: v.h, sH: v.sh, rho: v.rho, sRho: 0.05, Dbranch: v.db, sDbranch: 0.5 + 0.02 * v.db, a: v.a, b: v.b, R: v.rs, sR: 0.04, CF: v.fc, sCF: 0.0128, n: 2000 });
+        const E = EQUATIONS[v.eq];
+        root.querySelector('[data-r]').innerHTML = `<div class="kpis">${kpi('DAP usado', fmt(D, 1) + ' cm', st.length ? '√Σd²' : '')}${kpi('Biomasa aérea', fmt(c.agbKg, 2) + ' kg')}${kpi('Biomasa total', fmt(c.agbKg * (1 + v.rs), 2) + ' kg')}${kpi('Carbono', fmt(c.agbKg * (1 + v.rs) * v.fc, 2) + ' kg C')}${kpi('CO₂ equivalente', fmt(c.co2Kg, 2) + ' kg', `IC95 % ${fmt(c.lo95, 1)}–${fmt(c.hi95, 1)} kg`)}</div>
+<p class="muted"><b>${esc(E.formula)}</b> · CO₂ = AGB·(1 + R)·FC·44/12.</p><p class="muted">Fuente: ${esc(E.source)} Error de la ecuación: ${esc(E.sigmaNote)}. R: ${esc(ROOT_SHOOT_SOURCE)} FC: ${esc(CARBON_FRACTION.source)} Densidad: ${esc(MANGO_RHO.source)}</p>
+<p class="muted">Aporte a la incertidumbre: ${Object.entries(c.shares).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${{ D: 'DAP', H: 'altura', rho: 'ρ', modelo: 'ecuación', R: 'R', CF: 'FC' }[k]} ${fmt0(x * 100)} %`).join(' · ')}. Monte Carlo, IPCC (2006) Vol. 1, Cap. 3, Enfoque 2.</p>`;
       });
     },
   };

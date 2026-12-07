@@ -1,0 +1,143 @@
+{
+ "fecha": "2026-12-07T05:05:16.297Z",
+ "out": {
+  "promediado_cielo_abierto": {
+   "una_lectura": {
+    "media": 2.26,
+    "rms": 3.67,
+    "p95": 3.87
+   },
+   "prom_30s": {
+    "media": 1.77,
+    "rms": 2,
+    "p95": 3.55
+   },
+   "prom_120s": {
+    "media": 1.63,
+    "rms": 1.84,
+    "p95": 3.18
+   },
+   "prom_300s": {
+    "media": 1.4,
+    "rms": 1.59,
+    "p95": 2.79
+   },
+   "cobertura_r95_120s_pct": 95.5
+  },
+  "promediado_bajo_dosel": {
+   "una_lectura": {
+    "media": 4.6,
+    "rms": 5.79,
+    "p95": 9.32
+   },
+   "prom_30s": {
+    "media": 3.74,
+    "rms": 4.3,
+    "p95": 8.04
+   },
+   "prom_120s": {
+    "media": 3.29,
+    "rms": 3.73,
+    "p95": 6.48
+   },
+   "prom_300s": {
+    "media": 2.74,
+    "rms": 3.11,
+    "p95": 5.43
+   },
+   "cobertura_r95_120s_pct": 99.5
+  },
+  "puntos_de_control_60s": {
+   "sin_correccion": {
+    "media": 1.67,
+    "rms": 1.89,
+    "p95": 3.33
+   },
+   "con_1_mojon": {
+    "media": 1.89,
+    "rms": 2.14,
+    "p95": 3.65
+   },
+   "con_3_mojones_Helmert": {
+    "media": 1.64,
+    "rms": 1.86,
+    "p95": 3.34
+   }
+  },
+  "cuadricula_siembra_8x8": {
+   "gps_30s_bajo_dosel": {
+    "media": 4.06,
+    "rms": 4.6,
+    "p95": 8.02
+   },
+   "ajuste_automatico_cuadricula": {
+    "media": 4.43,
+    "rms": 5.19,
+    "p95": 9.38
+   },
+   "marco_plantacion_hilera_y_numero": {
+    "media": 1.58,
+    "rms": 1.8,
+    "p95": 3.24
+   },
+   "ajuste_automatico_relativa_correcta_pct": 14.3
+  },
+  "bajo_dosel_poligonal": {
+   "gps_60s_bajo_dosel": {
+    "media": 3.76,
+    "rms": 4.22,
+    "p95": 7.16
+   },
+   "pasos_brujula_sin_cierre": {
+    "media": 2.51,
+    "rms": 2.85,
+    "p95": 4.97
+   },
+   "pasos_brujula_con_cierre_Bowditch": {
+    "media": 1.96,
+    "rms": 2.21,
+    "p95": 3.83
+   }
+  },
+  "amarre_dron": {
+   "campo_por_marco_de_plantacion": {
+    "media": 1.7,
+    "rms": 1.9,
+    "p95": 3.14
+   },
+   "asociacion_correcta_si_solo_GPS_30s_pct": 59.8,
+   "dron_con_RTK": {
+    "media": 0.06,
+    "rms": 0.07,
+    "p95": 0.12
+   },
+   "dron_sin_RTK": {
+    "media": 1.72,
+    "rms": 2.03,
+    "p95": 4.04
+   },
+   "asociacion_correcta_RTK_pct": 100,
+   "asociacion_correcta_sin_RTK_pct": 92.5
+  },
+  "balizas_ble": {
+   "lote_1ha_4_balizas": {
+    "media": 10.37,
+    "rms": 11.99,
+    "p95": 20.94
+   },
+   "vivero_30m_6_balizas": {
+    "media": 2.21,
+    "rms": 2.57,
+    "p95": 4.62
+   }
+  },
+  "nmea": {
+   "checksum_ok": true,
+   "lat": 2.9273,
+   "lon": -75.2819,
+   "calidad": "RTK fijo",
+   "precision_m": 0.01,
+   "gga_para_ntrip_valido": true
+  }
+ }
+}
