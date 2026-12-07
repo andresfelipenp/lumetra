@@ -2,7 +2,8 @@
 // Se usa cuando no hay credenciales de Copernicus. Descarga las bandas del lote (B02, B03, B04, B05, B08, B11, SCL)
 // remuestreadas a la malla del lote y calcula índices, máscara de nubes (SCL) y estadísticas en el teléfono.
 const STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
-const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item/crop';
+const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item';
+let route = null; // 'bbox' (titiler ≥ 0.15), 'crop' (anterior) o 'png' (sin .npy)
 const BANDS = ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL'];
 const BAD = new Set([0, 1, 3, 8, 9, 10, 11]); // sin dato, saturado, sombra de nube, nubes, cirros, nieve
 
@@ -36,19 +37,42 @@ export function parseNpy(buf) {
   return { shape, data };
 }
 
+async function get(url) { let r; try { r = await fetch(url); } catch { throw new Error('Sin conexión con el servicio satelital.'); } return r; }
+
 /** Bandas en reflectancia (0–1) de una escena sobre la malla G; ok[k] = píxel despejado y con dato. */
 export async function sceneBands(sc, G, bands = BANDS) {
-  const [[s, w], [n, e]] = G.bounds;
-  const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: sc.id, resampling: 'nearest' }); bands.forEach((b) => q.append('assets', b));
-  let r; try { r = await fetch(`${DATA}/${w},${s},${e},${n}/${G.w}x${G.h}.npy?${q}`); } catch { throw new Error('Sin conexión con el servicio satelital.'); }
-  if (!r.ok) throw new Error('Servicio satelital: error ' + r.status);
-  const { shape, data } = parseNpy(await r.arrayBuffer()); const N = G.w * G.h;
-  if (shape.at(-1) !== G.w || shape.at(-2) !== G.h) throw new Error('Tamaño de imagen inesperado');
+  const [[s, w], [n, e]] = G.bounds, box = `${w},${s},${e},${n}/${G.w}x${G.h}`, N = G.w * G.h;
   const off = sc.baseline >= 4 ? 1000 : 0; // desde la línea base 04.00 (ene-2022) los niveles digitales llevan +1000
-  const B = {}; bands.forEach((b, i) => { const src = data.subarray(i * N, (i + 1) * N); B[b] = b === 'SCL' ? src : Float32Array.from(src, (v) => (v === 0 ? NaN : (v - off) / 1e4)); });
-  const mask = shape[0] > bands.length ? data.subarray(bands.length * N, (bands.length + 1) * N) : null;
-  const ok = new Uint8Array(N); for (let k = 0; k < N; k++) ok[k] = (!mask || mask[k] > 0) && (!B.SCL || !BAD.has(B.SCL[k])) && Number.isFinite(B.B04?.[k] ?? 0) ? 1 : 0;
+  const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: sc.id, resampling: 'nearest' }); bands.forEach((b) => q.append('assets', b));
+  const B = {}; let mask = null;
+  for (const rt of route ? [route] : ['bbox', 'crop', 'png']) {
+    if (rt === 'png') { await pngBands(sc, G, bands, box, off, B); route = 'png'; break; }
+    const r = await get(`${DATA}/${rt}/${box}.npy?${q}`);
+    if (!r.ok) { if (!route && [404, 405, 415, 422, 500].includes(r.status)) continue; throw new Error('Servicio satelital: error ' + r.status); }
+    const { shape, data } = parseNpy(await r.arrayBuffer());
+    if (shape.at(-1) !== G.w || shape.at(-2) !== G.h) throw new Error('Tamaño de imagen inesperado');
+    bands.forEach((b, i) => { const src = data.subarray(i * N, (i + 1) * N); B[b] = b === 'SCL' ? src : Float32Array.from(src, (v) => (v === 0 ? NaN : (v - off) / 1e4)); });
+    mask = shape[0] > bands.length ? data.subarray(bands.length * N, (bands.length + 1) * N) : null;
+    route = rt; break;
+  }
+  if (!B.B04 && !B.B02) throw new Error('Servicio satelital: sin respuesta válida');
+  const ok = new Uint8Array(N); for (let k = 0; k < N; k++) ok[k] = (!mask || mask[k] > 0) && (!B.SCL || !BAD.has(B.SCL[k])) && Number.isFinite((B.B04 || B.B02)[k]) ? 1 : 0;
   return { B, ok };
+}
+
+/** Respaldo: una banda por PNG de 8 bits (reflectancia 0–0,6 → 0–255, ~0,0024 de paso; SCL sin escalar; alfa = sin dato). */
+async function pngBands(sc, G, bands, box, off, B) {
+  const N = G.w * G.h;
+  await Promise.all(bands.map(async (b) => {
+    const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: sc.id, resampling: 'nearest', assets: b });
+    if (b !== 'SCL') q.set('rescale', `${off},${off + 6000}`);
+    let r = await get(`${DATA}/bbox/${box}.png?${q}`); if (r.status === 404) r = await get(`${DATA}/crop/${box}.png?${q}`);
+    if (!r.ok) throw new Error('Servicio satelital: error ' + r.status);
+    const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, G.w, G.h);
+    const px = g.getImageData(0, 0, G.w, G.h).data;
+    B[b] = b === 'SCL' ? Uint8Array.from({ length: N }, (_, k) => (px[k * 4 + 3] ? px[k * 4] : 0)) : Float32Array.from({ length: N }, (_, k) => (px[k * 4 + 3] ? px[k * 4] / 255 * 0.6 : NaN));
+  }));
 }
 
 const FN = new Map();
