@@ -4,6 +4,7 @@ import { esc, fmt, fmt0, dateStr, dateTimeStr, num, toast, list, get, save, remo
 import { form, read, kpi, empty, confirmBox, on } from './ui.js';
 import { Coverage, localXY, idw, idwLOOCV, quantile, stats, rgbIndices, GeoMath } from './calc.js';
 import { cfg, LiveChannel, liveCode, sync } from './cloud.js';
+import { LocalChannel, Fanout, pairAsTractor, pairAsMonitor } from './local-link.js';
 import { geojson, ptFeature, kml, shpPolygons, shpPoints, zip } from './gis.js';
 import { makeMap, locateControl } from './maps.js';
 
@@ -61,7 +62,7 @@ export async function trackRecorder({ pid }) {
     { k: 'implementWidthM', l: 'Ancho de trabajo del implemento', t: 'num', u: 'm', h: 'Ancho efectivo: rastra, sembradora, barra de aspersión o ancho de cosecha.' },
     { k: 'device', l: 'Nombre de este equipo', h: 'Así aparece en el monitor (Tractor 1, Guadañadora…).' },
     { k: 'sampleEveryM', l: 'Foto con índices RGB cada', t: 'num', u: 'm', h: '0 = sin fotos. Con la cámara mirando al cultivo calcula cobertura, ExG y VARI.' },
-    { k: 'live', l: 'Transmitir en vivo al monitor (necesita la nube conectada)', t: 'bool' },
+    { k: 'live', l: 'Transmitir en vivo al monitor por la nube', t: 'bool', h: 'Sin internet: durante la grabación toca «📶 Monitor sin internet» y enlaza el monitor por el punto de acceso del celular con dos códigos QR.' },
   ];
   return {
     title: resume ? 'Recorrido en curso' : 'Nuevo recorrido', back: `#/p/${pid}/recorridos`, full: true,
@@ -70,7 +71,7 @@ export async function trackRecorder({ pid }) {
 <p class="muted">Deja la pantalla encendida y la app abierta: iPhone y Safari detienen el GPS de las páginas web en segundo plano. Conecta el celular al cargador del tractor.</p></div>
 <div data-run ${resume ? '' : 'hidden'}><div class="map rec" data-map></div>
 <div class="recbar"><div class="kpis k4" data-k></div>
-<div class="btns"><button class="btn big" data-w>⬇ Implemento abajo</button><button class="btn" data-snap hidden>📷 Foto ahora</button><button class="btn" data-follow>🎯 Seguir</button><button class="btn danger" data-end>⏹ Terminar</button></div>
+<div class="btns"><button class="btn big" data-w>⬇ Implemento abajo</button><button class="btn" data-snap hidden>📷 Foto ahora</button><button class="btn" data-follow>🎯 Seguir</button><button class="btn" data-local>📶 Monitor sin internet</button><button class="btn danger" data-end>⏹ Terminar</button></div>
 <div class="evgrid">${TRACK_EVENTS.map(([k, i, l]) => `<button class="btn" data-ev="${k}">${i} ${l}</button>`).join('')}</div>
 <p class="muted" data-st></p><video data-cam playsinline muted hidden></video><canvas data-cv width="320" height="240" hidden></canvas></div></div>`,
     mount(root) {
@@ -162,11 +163,24 @@ export async function trackRecorder({ pid }) {
 
       // ---- en vivo ----
       let liveState = '';
+      // el trazado completo va al monitor cada vez que uno se conecta (nube o enlace local)
+      const sendTrail = (c) => c.emit('trail', { dev: rec.device, id: rec.id, name: rec.name, op: rec.operation, width: rec.implementWidthM, lotID: rec.lotID, start: rec.startedAt, pts: pts.slice(-600), events, s: brief() });
+      function ensureFan() {
+        if (live) return;
+        live = new Fanout();
+        metaT = setInterval(() => live?.emit('meta', { dev: rec.device, id: rec.id, name: rec.name, op: rec.operation, width: rec.implementWidthM, start: rec.startedAt, s: brief() }), 30000);
+      }
       function startLive() {
-        const trail = () => live.emit('trail', { dev: rec.device, id: rec.id, name: rec.name, op: rec.operation, width: rec.implementWidthM, lotID: rec.lotID, start: rec.startedAt, pts: pts.slice(-600), events, s: brief() });
-        live = new LiveChannel(rec.liveCode, (ev) => { if (ev === 'hola') trail(); }, (s) => { liveState = s; render(); });
-        live.onJoin = trail; // el monitor pide el trazado al conectarse («hola»)
-        metaT = setInterval(() => live.emit('meta', { dev: rec.device, id: rec.id, name: rec.name, op: rec.operation, width: rec.implementWidthM, start: rec.startedAt, s: brief() }), 30000);
+        ensureFan();
+        const c = live.add(new LiveChannel(rec.liveCode, (ev) => { if (ev === 'hola') sendTrail(c); }, (s) => { liveState = s; render(); }));
+        c.onJoin = () => sendTrail(c); // el monitor pide el trazado al conectarse («hola»)
+      }
+      async function startLocal() {
+        if (!window.RTCPeerConnection) return toast('Este navegador no permite el enlace directo (WebRTC).');
+        ensureFan();
+        const c = new LocalChannel((ev) => { if (ev === 'hola') sendTrail(c); }, (s) => { liveState = s; render(); });
+        c.onJoin = () => sendTrail(c);
+        if (await pairAsTractor(c)) live.add(c); else c.close();
       }
 
       function stopAll() {
@@ -175,6 +189,7 @@ export async function trackRecorder({ pid }) {
         document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide);
       }
 
+      on(root, '[data-local]', 'click', () => rec && startLocal());
       on(root, '[data-start]', 'click', async () => {
         const o = { ...setup }; read($('[data-f]'), F, o);
         if (!(o.implementWidthM > 0)) return toast('Escribe el ancho de trabajo.');
@@ -258,8 +273,9 @@ export async function monitorView({ code }) {
   return {
     title: 'Monitor en vivo', back: '#/', full: true,
     html: `<div style="padding:0 1rem"><div class="toolbar"><input data-code placeholder="Código del tractor (6 letras)" value="${esc(code || '')}" maxlength="6" style="text-transform:uppercase;flex:1"><button class="btn primary" data-go>Conectar</button></div>
+<div class="toolbar"><button class="btn" data-local>📶 Sin internet: leer QR del tractor</button></div>
 ${recent.length ? `<p class="muted">Recorridos en curso sincronizados: ${recent.map((t) => `<a href="#/monitor/${t.liveCode}">${esc(t.device || t.name)} (${t.liveCode})</a>`).join(' · ')}</p>` : ''}
-${cfg.ok ? '' : '<p class="orange">Conecta la nube (Perfil → Conexiones) para ver en vivo.</p>'}<p class="muted" data-st>El código aparece en el celular del tractor al empezar a grabar.</p></div>
+${cfg.ok ? '' : '<p class="orange">Sin nube: usa «Sin internet» conectando este equipo al punto de acceso del celular del tractor.</p>'}<p class="muted" data-st>El código aparece en el celular del tractor al empezar a grabar.</p></div>
 <div class="map tall" data-map></div><div style="padding:0 1rem"><div data-devs></div><div class="panel"><h3>Últimos eventos</h3><div class="list" data-evs>${empty('Sin eventos aún.')}</div></div></div>`,
     mount(root) {
       const map = makeMap(root.querySelector('[data-map]')); locateControl(map);
@@ -287,7 +303,10 @@ ${cfg.ok ? '' : '<p class="orange">Conecta la nube (Perfil → Conexiones) para 
       function connect(c) {
         ch?.close(); c = String(c || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(c)) return toast('El código tiene 6 letras o números.');
         if (location.hash !== '#/monitor/' + c) history.replaceState(null, '', '#/monitor/' + c);
-        ch = new LiveChannel(c, (ev, p) => {
+        ch = new LiveChannel(c, handle, (s) => st(`Canal ${c}: <b>${esc(s)}</b>${s === 'en vivo' ? ' · esperando posiciones del tractor…' : ''}`));
+        ch.onJoin = () => ch.emit('hola', {});
+      }
+      function handle(ev, p) {
           if (!p) return;
           if (ev === 'pos') { place(p.dev, p); dev(p.dev).s = p.s || {}; }
           else if (ev === 'trail') { const d = dev(p.dev); d.meta = p; d.s = p.s || {}; d.g.clearLayers(); drawRuns(map, p.pts || [], d.g); const a = (p.pts || []).at(-1); if (a) { d.last = null; place(p.dev, { lat: a[1], lon: a[2], v: a[3], acc: a[4], w: a[5], t: Date.now() }); } (p.events || []).forEach((e) => L.marker([e.lat, e.lon], { icon: evIcon(e.type) }).addTo(d.g)); }
@@ -296,13 +315,18 @@ ${cfg.ok ? '' : '<p class="orange">Conecta la nube (Perfil → Conexiones) para 
           else if (ev === 'smp') L.circleMarker([p.lat, p.lon], { radius: 5, color: '#000', weight: 1, fillColor: greenRamp(p.cover / 100), fillOpacity: 1 }).bindPopup(`Cobertura ${p.cover} % · ExG ${p.exg}`).addTo(map);
           else if (ev === 'fin') { toast(`${p.dev} terminó el recorrido`); }
           draw();
-        }, (s) => st(`Canal ${c}: <b>${esc(s)}</b>${s === 'en vivo' ? ' · esperando posiciones del tractor…' : ''}`));
-        ch.onJoin = () => ch.emit('hola', {});
       }
       root.querySelector('[data-go]').addEventListener('click', () => connect(root.querySelector('[data-code]').value));
+      let lc = null;
+      root.querySelector('[data-local]').addEventListener('click', async () => {
+        if (!window.RTCPeerConnection) return toast('Este navegador no permite el enlace directo (WebRTC).');
+        lc?.close(); lc = new LocalChannel(handle, (s) => st(`Enlace local: <b>${esc(s)}</b>`));
+        lc.onJoin = () => lc.emit('hola', {});
+        if (!(await pairAsMonitor(lc))) { lc.close(); lc = null; }
+      });
       const tick = setInterval(draw, 5000);
       if (code) connect(code);
-      return () => { ch?.close(); clearInterval(tick); };
+      return () => { ch?.close(); lc?.close(); clearInterval(tick); };
     },
   };
 }

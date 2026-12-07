@@ -27,9 +27,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  entrenar:
+  lista:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    outputs:
+      cultivos: ${{ steps.l.outputs.cultivos }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          pedidos = [x.strip() for x in "${{ github.event.inputs.cultivos }}".split(",") if x.strip()]
+          todos = [c["clave"] for c in json.load(open("ia/fuentes.json"))["cultivos"]]
+          print("cultivos=" + json.dumps([c for c in todos if not pedidos or c in pedidos]))
+          PY
+
+  # un trabajo por cultivo, en paralelo (cada uno con su propia máquina)
+  entrenar:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        clave: ${{ fromJson(needs.lista.outputs.cultivos) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,35 +62,51 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ia/cache
-          key: datasets-web-${{ hashFiles('ia/fuentes.json') }}
-          restore-keys: datasets-web-
+          key: datasets-web-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
+          restore-keys: datasets-web-${{ matrix.clave }}-
 
       - name: Instalar herramientas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq unar p7zip-full >/dev/null
-          pip install -q tensorflow-cpu==2.15.1 tensorflowjs==4.17.0 pillow openpyxl
+          pip install -q tensorflow-cpu==2.15.1 tensorflowjs==4.17.0 pillow openpyxl "pyarrow==14.0.2"
 
       - name: Preparar datos
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python ia/preparar_datos.py --solo "${{ github.event.inputs.cultivos }}"
+        run: python ia/preparar_datos.py --solo "${{ matrix.clave }}"
 
-      - name: Entrenar (café primero, luego el resto)
+      - name: Entrenar y validar con fotos no vistas
         run: |
-          while read -r clave; do
-            [ -z "$clave" ] && continue
-            nombre=$(python -c "import json;print(next(c['nombre'] for c in json.load(open('ia/fuentes.json'))['cultivos'] if c['clave']=='$clave'))")
-            python ia/entrenar_web.py "$clave" "ia/datos/$clave" "web/modelos/$clave" "$nombre" || echo "::warning::falló $clave"
-          done < ia/datos/listos.txt
-          python ia/combinar_web.py
+          clave="${{ matrix.clave }}"
+          if ! grep -qx "$clave" ia/datos/listos.txt 2>/dev/null; then echo "::notice::$clave sin datos suficientes"; exit 0; fi
+          nombre=$(python -c "import json;print(next(c['nombre'] for c in json.load(open('ia/fuentes.json'))['cultivos'] if c['clave']=='$clave'))")
+          python ia/entrenar_web.py "$clave" "ia/datos/$clave" "web/modelos/$clave" "$nombre"
+          cp ia/datos/$clave/resumen.json web/modelos/$clave/datos.json || true
 
-      - name: Guardar modelos en el repositorio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modelo-${{ matrix.clave }}
+          path: web/modelos/${{ matrix.clave }}
+          if-no-files-found: ignore
+
+  guardar:
+    needs: entrenar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: nuevos
+      - name: Control de calidad y publicación
         run: |
+          for d in nuevos/modelo-*; do [ -d "$d" ] || continue; c=${d#nuevos/modelo-}; rm -rf "web/modelos/$c"; mkdir -p web/modelos; cp -r "$d" "web/modelos/$c"; done
+          python3 ia/combinar_web.py
           git config user.name "Lumetra bot"
           git config user.email "actions@users.noreply.github.com"
           git add web/modelos
           git diff --cached --quiet && echo "sin cambios" && exit 0
-          git commit -m "IA web: modelos de diagnóstico actualizados"
+          git commit -m "IA web: modelos de diagnóstico actualizados (solo los que pasan la validación)"
           for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i*10)); done
           exit 1
