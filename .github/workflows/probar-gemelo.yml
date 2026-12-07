@@ -8,7 +8,9 @@ on:
   push:
     branches: ['claude/**']
     paths: ['web/js/gemelo.js', 'web/js/views-gemelo.js', 'pruebas/gemelo/**', '.github/workflows/probar-gemelo.yml']
-concurrency: { group: probar-gemelo-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: probar-gemelo-${{ github.ref }}
+  cancel-in-progress: true
 permissions: { contents: write }
 jobs:
   probar:
@@ -28,13 +30,16 @@ jobs:
         id: chromium
         continue-on-error: true
         shell: bash
-        env: { LOTE: '${{ github.event.inputs.lote }}' }
+        env:
+          LOTE: ${{ github.event.inputs.lote }}
         run: cd pruebas/gemelo && node navegador.mjs http://127.0.0.1:8080/ ../../salida/chromium web 2>&1 | tee ../../salida-chromium.txt
       - name: Gemelo 3D con red real (WebKit, motor del iPhone y de la app)
         id: webkit
         continue-on-error: true
         shell: bash
-        env: { LOTE: '${{ github.event.inputs.lote }}', MOTOR: webkit }
+        env:
+          LOTE: ${{ github.event.inputs.lote }}
+          MOTOR: webkit
         run: cd pruebas/gemelo && node navegador.mjs http://127.0.0.1:8080/ ../../salida/webkit app 2>&1 | tee ../../salida-webkit.txt
       - name: Resumen en anotaciones
         if: always()
