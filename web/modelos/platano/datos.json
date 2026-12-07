@@ -1,0 +1,22 @@
+{
+ "cultivo": "Plátano",
+ "clave": "platano",
+ "fuentes": [
+  "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
+  "Banana Leaf Disease Images (Mendeley rjykr62kdh)"
+ ],
+ "clases": {
+  "cordana": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sigatoka_negra": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
+   "train": 558,
+   "prueba": 139
+  }
+ }
+}

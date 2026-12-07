@@ -44,8 +44,105 @@ export const DIAG = {
     sana: ['Sana', 'Ninguno', 'Sin síntomas. Monitorea trips y ácaros en floración.'],
     mancha_foliar: ['Mancha bacteriana (Xanthomonas)', 'Enfermedad', 'Semilla y plántulas sanas, evita el riego por aspersión y aplica cúpricos preventivos.'],
   },
+  cacao: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Cosecha cada 8–15 días y revisa mazorcas jóvenes en lluvias.'],
+    monilia: ['Monilia (Moniliophthora roreri)', 'Enfermedad', 'Retira cada semana las mazorcas enfermas ANTES de que esporulen (polvo crema): córtalas, déjalas en el suelo cubiertas con hojarasca o entiérralas. Poda para airear, regula la sombra y cosecha a tiempo. Es la base del manejo; los fungicidas solos no la controlan.'],
+    escoba_de_bruja: ['Escoba de bruja (Moniliophthora perniciosa)', 'Enfermedad', 'Poda sanitaria de escobas y cojines afectados en época seca, sácalas del lote o entiérralas, y repite cada 3–4 meses.'],
+    mazorca_negra: ['Mazorca negra (Phytophthora spp.)', 'Enfermedad', 'Retira mazorcas afectadas, mejora el drenaje y la aireación, y aplica cúpricos preventivos en lluvias intensas.'],
+    monalonion: ['Monalonion (chinche)', 'Plaga', 'Revisa brotes y mazorcas jóvenes; poda y regulación de sombra; control dirigido solo en focos.'],
+  },
+  platano: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Haz deshoje sanitario y revisa la hoja más joven manchada cada semana.'],
+    sigatoka_negra: ['Sigatoka negra (Pseudocercospora fijiensis)', 'Enfermedad', 'Deshoje y despunte sanitario semanal, drenaje y nutrición. Si el lote es comercial, alterna fungicidas protectantes y sistémicos según el plan técnico y registra cada aplicación (exigencia ICA).'],
+    cordana: ['Cordana (Neocordana musae)', 'Enfermedad', 'Suele acompañar a la sigatoka en hojas viejas: deshoje sanitario y fertilización equilibrada.'],
+    moko: ['Moko (Ralstonia solanacearum)', 'Enfermedad', 'Enfermedad de control oficial: reporta el foco al ICA, erradica la planta y las vecinas según protocolo, desinfecta herramientas entre plantas y no saques colinos del lote.'],
+    fusarium: ['Marchitez por Fusarium (Foc R4T)', 'Enfermedad', 'Plaga cuarentenaria: reporta de inmediato al ICA, no muevas suelo, plantas ni herramientas fuera del lote y desinfecta calzado y vehículos.'],
+  },
+  arroz: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Revisa en máximo macollamiento y embuchamiento, los momentos críticos.'],
+    piricularia: ['Piricularia / quemazón (Pyricularia oryzae)', 'Enfermedad', 'Variedad tolerante, sin exceso de nitrógeno y lámina de agua estable. Si avanza en hoja antes del embuchamiento, aplica fungicida específico en los momentos críticos (guías Fedearroz).'],
+    mancha_parda: ['Mancha parda (Bipolaris oryzae)', 'Enfermedad', 'Indica estrés nutricional (potasio, silicio) o suelos pobres: corrige la fertilización según análisis y usa semilla sana.'],
+    anublo_bacteriano: ['Lesión bacteriana (Xanthomonas / Burkholderia glumae)', 'Enfermedad', 'Confirma en laboratorio (en Colombia es más común Burkholderia glumae en panícula). Semilla certificada, nitrógeno fraccionado y evita altas temperaturas nocturnas con excesos de N.'],
+    anublo_vaina: ['Añublo de la vaina (Rhizoctonia solani)', 'Enfermedad', 'Densidad de siembra adecuada, nitrógeno fraccionado y fungicida si las lesiones suben por la vaina antes de la floración.'],
+    hoja_blanca: ['Hoja blanca (virus RHBV)', 'Enfermedad', 'Lo transmite el sogata (Tagosodes orizicolus): variedad tolerante, siembras escalonadas y manejo del insecto vector.'],
+  },
+  mango: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Vigila antracnosis y oídio desde la floración.'],
+    antracnosis: ['Antracnosis (Colletotrichum)', 'Enfermedad', 'Poda de aireación, retira ramas y frutos enfermos y protege la floración y el cuajado con fungicida si llueve. En poscosecha, tratamiento hidrotérmico.'],
+    oidio: ['Oídio (Pseudoidium anacardii)', 'Enfermedad', 'Ataca la flor en clima seco y fresco: azufre o fungicida específico en floración.'],
+    muerte_descendente: ['Muerte descendente (Lasiodiplodia)', 'Enfermedad', 'Poda 15–20 cm por debajo del tejido dañado, sella los cortes y desinfecta la herramienta entre árboles.'],
+    fumagina: ['Fumagina', 'Enfermedad', 'Es un hongo sobre la melaza de escamas y cochinillas: controla el insecto chupador y lava con jabón agrícola.'],
+    cancro_bacteriano: ['Cancro bacteriano (Xanthomonas)', 'Enfermedad', 'Poda y retira órganos afectados, evita heridas y aplica cúpricos preventivos en lluvias.'],
+    malformacion: ['Malformación (Fusarium mangiferae)', 'Enfermedad', 'Poda y destruye panículas y brotes malformados; usa material de siembra sano.'],
+  },
+  aguacate: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Revisa drenaje y trips en floración.'],
+    antracnosis: ['Antracnosis (Colletotrichum)', 'Enfermedad', 'Poda de aireación, cosecha a tiempo y fungicida protector en floración y cuajado si llueve.'],
+    phytophthora: ['Tristeza / pudrición de raíz (Phytophthora cinnamomi)', 'Enfermedad', 'Drenaje, siembra en camellón, patrón tolerante, no encharcar y fosfitos según asesoría técnica.'],
+    trips: ['Trips', 'Plaga', 'Monitorea flores y frutos pequeños; control en focos y manejo de malezas hospederas. Ojo con frutos de exportación (Hass).'],
+    monalonion: ['Monalonion (chinche)', 'Plaga', 'Revisa brotes y frutos jóvenes; control dirigido en focos.'],
+  },
+  frijol: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Revisa el envés en floración y llenado de vainas.'],
+    mancha_angular: ['Mancha angular (Pseudocercospora griseola)', 'Enfermedad', 'Semilla sana, rotación de 2 años y variedad tolerante; fungicida protector si aparece antes de la floración.'],
+    roya: ['Roya (Uromyces appendiculatus)', 'Enfermedad', 'Variedad resistente, siembras no escalonadas junto a lotes enfermos y fungicida si avanza antes del llenado.'],
+  },
+  yuca: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Usa estacas sanas de plantas madre vigorosas.'],
+    bacteriosis: ['Bacteriosis (Xanthomonas phaseoli pv. manihotis)', 'Enfermedad', 'Estacas sanas y certificadas, rotación, elimina plantas enfermas y desinfecta herramientas.'],
+    mosaico: ['Mosaico (virus)', 'Enfermedad', 'Saca las plantas con mosaico y no uses sus estacas; controla mosca blanca. Confirma con el ICA: el mosaico africano no está reportado en Colombia.'],
+    estria_marron: ['Estría marrón (virus)', 'Enfermedad', 'Síntoma compatible con un virus no reportado en Colombia: confirma con el ICA antes de actuar y no muevas estacas.'],
+    acaro_verde: ['Ácaro verde (Mononychellus)', 'Plaga', 'Aumenta en verano; favorece enemigos naturales y usa acaricida solo en focos.'],
+  },
+  cana: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas.'],
+    mosaico: ['Mosaico (virus SCMV)', 'Enfermedad', 'Variedades resistentes (Cenicaña) y semilla sana; elimina macollas enfermas en semilleros.'],
+    pudricion_roja: ['Pudrición roja (Colletotrichum falcatum)', 'Enfermedad', 'Semilla sana con tratamiento térmico, variedad tolerante y evita daños de barrenador.'],
+    roya: ['Roya (Puccinia melanocephala / P. kuehnii)', 'Enfermedad', 'Variedades resistentes recomendadas por Cenicaña y nutrición balanceada.'],
+    hoja_amarilla: ['Hoja amarilla (virus SCYLV)', 'Enfermedad', 'Semilla sana de semilleros limpios y control del áfido vector.'],
+    carbon: ['Carbón (Sporisorium scitamineum)', 'Enfermedad', 'Saca y destruye los látigos, usa variedad resistente y semilla sana.'],
+    mancha_parda: ['Mancha parda', 'Enfermedad', 'Nutrición balanceada y variedad tolerante.'],
+    pokkah_boeng: ['Pokkah boeng (Fusarium)', 'Enfermedad', 'Suele ser leve: variedad tolerante; fungicida solo en focos graves.'],
+  },
+  citricos: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Monitorea Diaphorina citri en brotes nuevos.'],
+    hlb: ['HLB / Huanglongbing (sospecha)', 'Enfermedad', 'Plaga de control oficial: reporta la sospecha al ICA para confirmación de laboratorio, controla Diaphorina citri y no muevas material vegetal. Los árboles positivos se erradican según protocolo.'],
+    cancro: ['Cancro (Xanthomonas citri)', 'Enfermedad', 'Reporta al ICA; poda de órganos afectados, cortavientos y cúpricos preventivos.'],
+    melanosis: ['Melanosis (Diaporthe citri)', 'Enfermedad', 'Retira ramas secas (fuente del hongo) y cúpricos en brotación con lluvia.'],
+    mancha_negra: ['Mancha negra (Phyllosticta citricarpa)', 'Enfermedad', 'Recoge hojarasca, fungicida protector en fruto pequeño; reporta si es zona libre.'],
+    sarna: ['Sarna (Elsinoë fawcettii)', 'Enfermedad', 'Cúpricos en brotación y caída de pétalos.'],
+    antracnosis: ['Antracnosis (Colletotrichum)', 'Enfermedad', 'Poda de aireación y fungicida protector en floración con lluvias.'],
+    minador: ['Minador (Phyllocnistis citrella)', 'Plaga', 'Afecta brotes nuevos: favorece enemigos naturales y protege solo brotaciones de plantas jóvenes.'],
+  },
+  palma: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Censos fitosanitarios periódicos (Cenipalma).'],
+    deficiencia_nutricional: ['Deficiencia nutricional', 'Deficiencia nutricional', 'Confírmala con análisis foliar de la hoja 17 y ajusta la fertilización (K, Mg, B).'],
+    mancha_foliar: ['Mancha foliar', 'Enfermedad', 'Mejora drenaje y nutrición, poda de hojas afectadas; confirma el agente con Cenipalma.'],
+    pudricion_cogollo: ['Pudrición del cogollo (Phytophthora palmivora)', 'Enfermedad', 'Detección temprana en censos, cirugía de tejido afectado y protección según protocolo Cenipalma; drenaje.'],
+  },
+  fresa: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas.'],
+    quemadura_foliar: ['Quemadura de la hoja (Diplocarpon earlianum)', 'Enfermedad', 'Retira hojas viejas, evita el riego por aspersión y aplica fungicida protector.'],
+  },
+  flores: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas.'],
+    botrytis: ['Botrytis (moho gris)', 'Enfermedad', 'Baja la humedad del invernadero, ventila, retira material enfermo y rota fungicidas.'],
+    mildeo: ['Mildeo / oídio', 'Enfermedad', 'Controla humedad y temperatura nocturna; azufre o fungicida específico rotando grupos.'],
+    roya: ['Roya', 'Enfermedad', 'Retira hojas afectadas y aplica fungicida específico; en clavel y crisantemo es de vigilancia ICA.'],
+    acaros: ['Ácaros', 'Plaga', 'Monitorea el envés; acaricidas rotando modos de acción.'],
+    trips: ['Trips', 'Plaga', 'Trampas azules y control rotando modos de acción.'],
+  },
 };
-const CROP_NAME = { cafe: 'Café', maiz: 'Maíz', tomate: 'Tomate', papa: 'Papa', pimenton: 'Pimentón', cacao: 'Cacao', platano: 'Plátano', arroz: 'Arroz', mango: 'Mango' };
+/** Fuentes técnicas de las fichas de manejo, por cultivo. */
+export const DIAG_SRC = {
+  cafe: 'Cenicafé (Federación Nacional de Cafeteros) e ICA',
+  maiz: 'ICA, Agrosavia y Fenalce', tomate: 'ICA y Agrosavia', papa: 'ICA, Agrosavia y Fedepapa', pimenton: 'ICA y Agrosavia',
+  cacao: 'Agrosavia y Fedecacao', platano: 'ICA (Moko y Foc R4T son de control oficial) y Agrosavia',
+  arroz: 'Fedearroz e ICA', mango: 'Agrosavia e ICA', aguacate: 'ICA y Agrosavia',
+  frijol: 'Agrosavia, ICA y CIAT (Alianza Bioversity-CIAT)', yuca: 'Agrosavia, ICA y CIAT', cana: 'Cenicaña e ICA', citricos: 'ICA (HLB y cancro son de control oficial) y Agrosavia',
+  palma: 'Cenipalma (Fedepalma) e ICA', fresa: 'ICA y Agrosavia', flores: 'Asocolflores (Ceniflores) e ICA',
+};
+const CROP_NAME = { cafe: 'Café', maiz: 'Maíz', tomate: 'Tomate', papa: 'Papa', pimenton: 'Pimentón', cacao: 'Cacao', platano: 'Plátano', arroz: 'Arroz', mango: 'Mango', aguacate: 'Aguacate', frijol: 'Fríjol', yuca: 'Yuca', cana: 'Caña', citricos: 'Cítricos', palma: 'Palma de aceite', fresa: 'Fresa', flores: 'Flores' };
 export const diagInfo = (clave, clase) => DIAG[clave]?.[clase] || [clase.replace(/_/g, ' '), 'Enfermedad', 'Confirma con un agrónomo.'];
 
 let tfReady = null;
@@ -90,7 +187,7 @@ export async function iaView({ pid } = {}) {
 <div data-meta></div>
 ${cameraButtons()}
 <div data-out></div>
-<details class="panel"><summary>¿Qué tan confiable es?</summary><p class="muted">Cada modelo es una red MobileNetV2 entrenada con fotos públicas (BRACOL, RoCoLe, PlantVillage, PlantDoc) y con tus fotos confirmadas en campo. La <b>exactitud en prueba</b> se mide con fotos que el modelo no vio; la <b>exactitud en campo</b>, con fotos tomadas en finca, que es la cifra realista. Es una ayuda para priorizar, no reemplaza la confirmación de un agrónomo ni el análisis de laboratorio. Marca «Confirmado en campo» y tus fotos entran al reentrenamiento mensual.</p>${pend.length ? `<p class="muted">Sin modelo todavía (no hay fotos públicas accesibles; se entrena con tus fotos confirmadas): ${pend.map((k) => CROP_NAME[k]).join(', ')}.</p>` : ''}</details>`
+<details class="panel"><summary>¿Qué tan confiable es?</summary><p class="muted">Cada modelo es una red MobileNetV2 entrenada con fotos públicas (BRACOL, RoCoLe, PlantVillage, PlantDoc, MangoLeafBD, bancos de cacao, banano y arroz de Mendeley Data) y con tus fotos confirmadas en campo. La <b>exactitud en prueba</b> se mide con fotos que el modelo no vio; la <b>exactitud en campo</b>, con fotos tomadas en finca, que es la cifra realista. Es una ayuda para priorizar, no reemplaza la confirmación de un agrónomo ni el análisis de laboratorio. Marca «Confirmado en campo» y tus fotos entran al reentrenamiento mensual.</p>${pend.length ? `<p class="muted">Sin modelo todavía (no hay fotos públicas accesibles; se entrena con tus fotos confirmadas): ${pend.map((k) => CROP_NAME[k]).join(', ')}.</p>` : ''}</details>`
       : `<div class="panel"><p class="orange">Los modelos de IA se están entrenando en GitHub con fotos públicas (café primero). Cuando terminen aparecen aquí solos; no hay que reinstalar nada.</p><p class="muted">Mientras tanto registra la sanidad a mano en Proyecto → Cultivo y sanidad.</p></div>`,
     mount(root) {
       if (!cat.length) return;
@@ -99,6 +196,11 @@ ${cameraButtons()}
       const showMeta = () => {
         const m = meta(); kv.set('iaCrop', m.clave);
         root.querySelector('[data-meta]').innerHTML = `<div class="kpis">${kpi('Exactitud en prueba', pct(m.prueba?.exactitud), `${fmt0(m.prueba?.n || 0)} fotos no vistas`)}${kpi('Exactitud en campo', pct(m.prueba_campo?.exactitud), m.prueba_campo ? `${fmt0(m.prueba_campo.n)} fotos de finca` : 'sin fotos de campo aún')}${kpi('Clases', fmt0(m.clases.length), m.clases.map((c) => diagInfo(m.clave, c)[0].split(' (')[0]).join(', '))}</div>`;
+        const cf = m.prueba?.confusion, nm = (c) => diagInfo(m.clave, c)[0].split(' (')[0];
+        if (cf) root.querySelector('[data-meta]').innerHTML += `<details class="panel"><summary>Matriz de confusión y exactitud por clase</summary>
+<p class="muted">Filas: enfermedad real · columnas: lo que dijo el modelo, en ${fmt0(m.prueba.n)} fotos que no vio. Umbral «no seguro»: ${pct(m.prueba.umbral)} (por encima acierta ≥ 90 %, cubre ${pct(m.prueba.cobertura)} de las fotos). Calibración (ECE): ${pct(m.prueba.ece)}.</p>
+<div class="tablewrap"><table class="tbl"><tr><th></th>${m.clases.map((c) => `<th>${esc(nm(c))}</th>`).join('')}<th>Sensib.</th><th>Precisión</th></tr>
+${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<td style="${i === j ? 'font-weight:700;color:var(--acc)' : v ? 'color:#ff9f0a' : 'opacity:.4'}">${v}</td>`).join('')}<td>${pct(m.prueba.por_clase?.[m.clases[i]]?.sensibilidad)}</td><td>${pct(m.prueba.por_clase?.[m.clases[i]]?.precision)}</td></tr>`).join('')}</table></div></details>`;
         getModel(m.clave).catch(() => {}); // se descarga de una vez para usarlo sin señal
       };
       sel.addEventListener('change', showMeta); showMeta();
@@ -108,14 +210,15 @@ ${cameraButtons()}
         try {
           const bmp = await createImageBitmap(file);
           const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
-          const low = top.p < 0.6;
+          const umbral = m.prueba?.umbral ?? 0.6, margen = top.p - (res[1]?.p || 0);
+          const low = top.p < umbral || margen < 0.15;
           const prev = URL.createObjectURL(file);
           out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>${esc(name)} <small>${pct(top.p)}</small></h3>
-${low ? '<p class="orange">Confianza baja: toma otra foto más cerca, con buena luz, o revisa las otras opciones.</p>' : ''}
+${low ? `<p class="orange">⚠️ NO SEGURO: ${top.p < umbral ? `la confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'las dos primeras opciones están muy cerca'}. Toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : ''}
 <p>${esc(advice)}</p>
-<table class="tbl"><tr><th>Diagnóstico</th><th>Probabilidad</th><th>Sensibilidad del modelo</th></tr>${res.slice(0, 3).map((r) => `<tr><td>${esc(diagInfo(m.clave, r.clase)[0])}</td><td>${pct(r.p)}</td><td>${pct(m.prueba?.por_clase?.[r.clase]?.sensibilidad)}</td></tr>`).join('')}</table>
+<div class="tablewrap"><table class="tbl"><tr><th>Diagnóstico</th><th>Probabilidad</th><th>Sensibilidad del modelo</th></tr>${res.slice(0, 3).map((r) => `<tr><td>${esc(diagInfo(m.clave, r.clase)[0])}</td><td>${pct(r.p)}</td><td>${pct(m.prueba?.por_clase?.[r.clase]?.sensibilidad)}</td></tr>`).join('')}</table></div>
 ${pid ? `<label class="row check"><input type="checkbox" data-conf> <span>Confirmado en campo (entra al reentrenamiento)</span></label><div class="btns"><button class="btn primary" data-save>Guardar en «Cultivo y sanidad»</button></div>` : '<p class="muted">Abre esta herramienta desde un proyecto para guardar el diagnóstico con GPS y lote.</p>'}
-<p class="muted">Orientativo. Usa productos con registro ICA y la dosis de la etiqueta.</p></div>`;
+<p class="muted">Ficha de manejo basada en ${esc(DIAG_SRC[m.clave] || 'ICA y Agrosavia')}. Orientativo: usa productos con registro ICA y la dosis de la etiqueta.</p></div>`;
           on(out, '[data-save]', 'click', async () => {
             const r = defaults('crop', pid), g = gps || (await getGPS().catch(() => null));
             const lot = g ? lotAt(pid, g.lat, g.lon) : null;

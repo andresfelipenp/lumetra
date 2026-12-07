@@ -1,0 +1,25 @@
+{
+ "cultivo": "Papa",
+ "clave": "papa",
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ],
+ "clases": {
+  "tizon_temprano": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 7
+  },
+  "gota_tizon_tardio": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 5
+  },
+  "sana": {
+   "train": 122,
+   "prueba": 30
+  }
+ }
+}

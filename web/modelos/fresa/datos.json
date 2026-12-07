@@ -1,0 +1,18 @@
+{
+ "cultivo": "Fresa",
+ "clave": "fresa",
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento"
+ ],
+ "clases": {
+  "quemadura_foliar": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
+   "train": 436,
+   "prueba": 108
+  }
+ }
+}

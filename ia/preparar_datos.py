@@ -12,7 +12,7 @@ Salida por cultivo:
 Cada fuente es opcional: si una descarga falla se registra y se sigue con las demás.
 Uso: python3 preparar_datos.py [--solo cafe,maiz] [--max 600]
 """
-import argparse, csv, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+import argparse, csv, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -27,10 +27,34 @@ def log(*a):
 
 
 # ------------------------------------------------------------------ descargas
-def descargar(url, destino, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "Lumetra/1.0", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=300) as r, open(destino, "wb") as f:
-        shutil.copyfileobj(r, f)
+def descargar(url, destino, headers=None, intentos=4):
+    """Descarga con reintentos: Mendeley responde a veces 502/503 por unos segundos."""
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Lumetra/1.0", **(headers or {})})
+            with urllib.request.urlopen(req, timeout=300) as r, open(destino, "wb") as f:
+                shutil.copyfileobj(r, f)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == intentos - 1:
+                raise
+            log(f"   reintento {i + 1} ({e.code})")
+            time.sleep(10 * (i + 1))
+
+
+def leer_json(url, intentos=4):
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == intentos - 1:
+                raise
+            time.sleep(10 * (i + 1))
+
+
+def lista_valida(x):
+    return isinstance(x, list) and len(x) > 0 and isinstance(x[0], dict)
 
 
 def extraer_zips(carpeta):
@@ -67,9 +91,10 @@ def fuente_git(f):
     if not (dest / ".git").exists():
         subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "--depth", "1", f["url"], str(dest)], check=True)
         subprocess.run(["git", "-C", str(dest), "sparse-checkout", "init", "--no-cone"], check=True)
-        subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", "/raw/color/Corn*", "/raw/color/Tomato*",
-                        "/raw/color/Potato*", "/raw/color/Pepper*", "/train/", "/test/"], check=True)
-        subprocess.run(["git", "-C", str(dest), "checkout"], check=True)
+    # carpetas de PlantVillage de todos los cultivos que se usan (se amplía sola si se agrega uno)
+    pv = ["/raw/color/" + c + "*" for c in ("Corn", "Tomato", "Potato", "Pepper", "Strawberry", "Orange", "Grape", "Soybean", "Squash")]
+    subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", *pv, "/train/", "/test/"], check=True)
+    subprocess.run(["git", "-C", str(dest), "checkout"], check=True)
     base = dest / f["ruta"]
     patron = re.compile(f.get("filtro", "."), re.I)
     for d in sorted(base.iterdir()) if base.exists() else []:
@@ -81,6 +106,7 @@ def fuente_git(f):
 
 def fuente_gdrive(f):
     dest = CACHE / f"gdrive_{f['id']}"
+    sin_imagenes(dest)
     if not dest.exists():
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gdown"], check=True)
         dest.mkdir(parents=True)
@@ -89,42 +115,126 @@ def fuente_gdrive(f):
     yield from etiquetas_genericas(dest)
 
 
+def sin_imagenes(dest):
+    """Una caché que quedó vacía por una descarga fallida se borra para volver a bajarla."""
+    if dest.exists() and not any(p.suffix.lower() in EXT for p in dest.rglob("*")):
+        log("   caché vacía: se descarga de nuevo")
+        shutil.rmtree(dest, ignore_errors=True)
+
+
+def fuente_zip(f):
+    """Archivos comprimidos públicos por URL directa (p. ej. los de TensorFlow Datasets)."""
+    dest = CACHE / ("zip_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
+    if not dest.exists():  # se arma en una carpeta temporal: si falla no queda una caché vacía
+        tmp = dest.with_name(dest.name + ".parcial")
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        for url in f["urls"]:
+            out = tmp / url.rstrip("/").split("/")[-1]
+            log("   ↓", out.name)
+            descargar(url, out)
+        extraer_zips(tmp)
+        reducir_imagenes(tmp)
+        tmp.rename(dest)
+    yield from etiquetas_genericas(dest)
+
+
+def fuente_parquet(f):
+    """Datasets de Hugging Face en parquet (columna de imagen en bytes + etiqueta entera)."""
+    dest = CACHE / ("pq_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
+    if not dest.exists():
+        import pyarrow.parquet as pq
+        final, dest = dest, dest.with_name(dest.name + ".parcial")
+        shutil.rmtree(dest, ignore_errors=True)
+        dest.mkdir(parents=True)
+        nombres = f["etiquetas"]
+        n = 0
+        for url in f["urls"]:
+            tmp = dest / "tmp.parquet"
+            log("   ↓", url.split("/")[-1])
+            descargar(url, tmp)
+            t = pq.read_table(tmp).to_pylist()
+            for fila in t:
+                img = fila.get(f.get("col_imagen", "image")) or {}
+                b = img.get("bytes") if isinstance(img, dict) else img
+                lab = fila.get(f.get("col_etiqueta", "labels"))
+                if not b or lab is None:
+                    continue
+                carpeta = dest / nombres[int(lab)]
+                carpeta.mkdir(exist_ok=True)
+                (carpeta / f"{n}.jpg").write_bytes(b)
+                n += 1
+            tmp.unlink()
+        reducir_imagenes(dest)
+        dest.rename(final)
+        dest = final
+    yield from etiquetas_genericas(dest)
+
+
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
-    if not dest.exists():
-        dest.mkdir(parents=True)
-        api = f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={f.get('version', 1)}"
-
+    sin_imagenes(dest)
+    if dest.exists():
+        yield from etiquetas_genericas(dest)
+        return
+    tmp = dest.with_name(dest.name + ".parcial")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
+    if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
+        for v in range(6, 0, -1):
+            try:
+                if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
+                    f["version"] = v
+                    break
+            except Exception:
+                continue
+        log("   versión", f.get("version", 1))
+    ver = f.get("version", 1)
+    completo = False
+    # 1) el zip completo del dataset («Download All»): trae todas las carpetas de una vez
+    try:
+        out = tmp / "todo.zip"
+        log("   ↓ zip completo")
+        descargar(f"https://data.mendeley.com/public-api/zip/{f['id']}/download/{ver}", out)
+        if zipfile.is_zipfile(out):
+            completo = True
+        else:
+            out.unlink()
+    except Exception as e:
+        log("   (sin zip completo)", e)
+    # 2) si no, archivo por archivo, carpeta por carpeta
+    if not completo:
         def listar(url, carpeta):
-            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-            items = json.load(urllib.request.urlopen(req, timeout=120))
-            for it in items:
+            items = leer_json(url)
+            for it in (items if lista_valida(items) else []):
                 cd = it.get("content_details") or {}
                 link = cd.get("download_url") or it.get("download_url")
                 nombre_arch = it.get("filename", it.get("id", "archivo"))
                 if re.search(r"voc|coco|segment|mask", nombre_arch, re.I):
                     continue  # anotaciones de segmentación: no se necesitan para clasificar
                 if link:
-                    out = carpeta / nombre_arch
-                    log("   ↓", out.name)
-                    descargar(link, out)
-            # subcarpetas
-            fold = f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}"
-            return items
-
-        listar(api, dest)
+                    log("   ↓", nombre_arch)
+                    descargar(link, carpeta / nombre_arch)
         try:
-            req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}",
-                                         headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-            for fo in json.load(urllib.request.urlopen(req, timeout=120)):
-                sub = dest / fo.get("name", fo["id"])
+            listar(f"{base}/files?folder_id=root&version={ver}", tmp)
+            carpetas = leer_json(f"{base}/folders/{ver}")
+            for fo in (carpetas if lista_valida(carpetas) else []):
+                sub = tmp / fo.get("name", fo["id"])
                 sub.mkdir(exist_ok=True)
-                listar(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id={fo['id']}&version={f.get('version', 1)}", sub)
-        except Exception as e:  # algunas versiones no tienen subcarpetas
-            log("   (sin subcarpetas)", e)
-        extraer_zips(dest)
-        reducir_imagenes(dest)
-    yield from etiquetas_genericas(dest)
+                listar(f"{base}/files?folder_id={fo['id']}&version={ver}", sub)
+            completo = True
+        except Exception as e:
+            log("   ⚠️ descarga incompleta (se reintenta en la próxima corrida):", e)
+    extraer_zips(tmp)
+    reducir_imagenes(tmp)
+    if completo:
+        tmp.rename(dest)
+        yield from etiquetas_genericas(dest)
+    else:
+        yield from etiquetas_genericas(tmp)
 
 
 def reducir_imagenes(carpeta, lado=512):
@@ -139,15 +249,16 @@ def reducir_imagenes(carpeta, lado=512):
         if p.suffix.lower() in EXT:
             try:
                 with Image.open(p) as im:
-                    if max(im.size) > lado:
+                    # TensorFlow solo decodifica JPEG, PNG, GIF y BMP: lo demás (WEBP, TIFF, MPO…) se pasa a JPEG
+                    if max(im.size) > lado or im.format not in ("JPEG", "PNG", "GIF", "BMP") or p.suffix.lower() == ".webp":
                         im = im.convert("RGB")
                         im.thumbnail((lado, lado))
-                        im.save(p.with_suffix(".jpg"), quality=90)
+                        im.save(p.with_suffix(".jpg"), "JPEG", quality=90)
                         if p.suffix.lower() != ".jpg":
                             p.unlink()
                         n += 1
             except Exception:
-                pass
+                p.unlink(missing_ok=True)  # archivo dañado o que no es imagen: rompería el entrenamiento
     log(f"   {n} imágenes reducidas a {lado} px")
 
 
@@ -263,6 +374,10 @@ def preparar(c, maximo):
                 gen = fuente_gdrive(f)
             elif f["tipo"] == "mendeley":
                 gen = fuente_mendeley(f)
+            elif f["tipo"] == "zip":
+                gen = fuente_zip(f)
+            elif f["tipo"] == "parquet":
+                gen = fuente_parquet(f)
             elif f["tipo"] == "propias":
                 gen = fuente_propias(f, clave)
             else:
@@ -308,6 +423,7 @@ def preparar(c, maximo):
             for i, (_, _, p) in enumerate(sorted(imgs)[:300]):
                 shutil.copy(p, d / f"{i:05d}{p.suffix.lower()}")
             resumen["clases"][cl]["campo"] = min(len(imgs), 300)
+    reducir_imagenes(salida)  # deja solo imágenes que TensorFlow puede leer (convierte WEBP/TIFF, borra dañadas)
     (salida / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1))
     log("   ✓", json.dumps(resumen["clases"], ensure_ascii=False))
     return resumen

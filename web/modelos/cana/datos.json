@@ -1,0 +1,25 @@
+{
+ "cultivo": "Caña de azúcar y panelera",
+ "clave": "cana",
+ "fuentes": [
+  "Sugarcane Leaf Dataset (2024, 11 clases)"
+ ],
+ "clases": {
+  "mancha_parda": {
+   "train": 600,
+   "prueba": 150
+  },
+  "pokkah_boeng": {
+   "train": 238,
+   "prueba": 59
+  },
+  "hoja_amarilla": {
+   "train": 600,
+   "prueba": 150
+  },
+  "carbon": {
+   "train": 165,
+   "prueba": 41
+  }
+ }
+}

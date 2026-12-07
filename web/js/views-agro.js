@@ -1,6 +1,7 @@
 // Herramientas de manejo tipo OneSoil, gratis y sin señal: notas de campo con foto y GPS, rotación de cultivos,
 // clima del lote (lluvia próxima, acumulados desde la siembra, grados-día), fecha y orden de cosecha,
 // capas de suelo/EC → zonas → dosis variable, ensayos en franjas, informe semanal, compartir lote y aviso de imagen nueva.
+import { freeNewest } from './sat-free.js';
 import { esc, fmt, fmt0, dateStr, isoDay, num, toast, list, get, save, remove, defaults, getGPS, kv, toCSV, download, shareOrDownload, CROPS, crop as cropInfo, getFile, pickFiles, parseCSV } from './core.js';
 import { kpi, empty, on, lineChart, barChart, card, confirmBox } from './ui.js';
 import { uploadFile, loadFile, weather, cfg, cdseToken } from './cloud.js';
@@ -616,14 +617,16 @@ ${d.nd?.length > 1 ? lineChart([{ name: 'NDVI', color: '#30d158', dots: true, pt
 // 9. Aviso de imagen nueva (OneSoil «new image»): una consulta al catálogo de Copernicus al día
 // ======================================================================
 export async function checkNewImages() {
-  if (!cfg.cdseId || !navigator.onLine || kv.get('imgCheck') === today()) return;
+  if (!navigator.onLine || kv.get('imgCheck') === today()) return;
   kv.set('imgCheck', today());
   const lots = list('lot').filter((l) => lotPts(l).length >= 3); if (!lots.length) return;
-  let tok; try { tok = await cdseToken(); } catch { return; }
+  const free = !(cfg.cdseId && cfg.cdseSecret);
+  let tok; if (!free) { try { tok = await cdseToken(); } catch { return; } }
   const found = [];
   for (const l of lots.slice(0, 20)) {
     const p = lotPts(l), bbox = [Math.min(...p.map((q) => q.lon)), Math.min(...p.map((q) => q.lat)), Math.max(...p.map((q) => q.lon)), Math.max(...p.map((q) => q.lat))];
     const since = kv.get('imgSeen_' + l.id) || new Date(Date.now() - 10 * DAY).toISOString();
+    if (free) { try { const f = await freeNewest(p, since); if (f && f > since) { found.push([l, f]); kv.set('imgSeen_' + l.id, f); } } catch {} continue; }
     try {
       const r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/catalog/1.0.0/search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
         body: JSON.stringify({ collections: ['sentinel-2-l2a'], bbox, datetime: `${since}/${new Date().toISOString()}`, limit: 5, filter: 'eo:cloud_cover < 40', 'filter-lang': 'cql2-text' }) });

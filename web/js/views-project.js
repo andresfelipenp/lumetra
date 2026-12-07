@@ -482,7 +482,7 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
 <section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn" data-sharelot>🔗 Compartir lote</button><button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
 <section data-p="clima" hidden>${isNew ? '' : `<div class="toolbar"><a class="btn primary" href="#/p/${pid}/clima/${l.id}">🌦️ Lluvia próximas 4 h, acumulados desde la siembra y grados-día</a></div>`}<div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
-<section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Requiere tu cuenta gratuita de Copernicus (Perfil → Conexiones).</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-nd></div></section>
+<section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Gratis y sin cuenta (Microsoft Planetary Computer); si conectas Copernicus en Perfil → Conexiones se usa esa. Al abrir esta pestaña se cargan solos el mapa y la serie.</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button><label class="row check"><input type="checkbox" data-ndcon> <span>NDVI contrastado (realza diferencias dentro del lote)</span></label>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-ndm></div><div data-nd></div></section>
 <section data-p="eco" hidden><div class="kpis">${kpi('Costos registrados', '$' + fmt0(cost))}${kpi('Costo por ha', l.areaHa ? '$' + fmt0(cost / l.areaHa) : '—')}${kpi('Producción', fmt(harvest, 2) + ' t', l.areaHa && harvest ? fmt(harvest / l.areaHa, 2) + ' t/ha' : '')}${kpi('Labores', fmt0(acts.length))}</div>
 <div class="list">${acts.sort((a, b) => b.date.localeCompare(a.date)).map((a) => `<a class="item" href="#/p/${pid}/e/activity/${a.id}"><b>${esc(a.type)}</b><small>${dateStr(a.date)} · ${esc(a.product)} · $${fmt0(a.costCOP)}</small></a>`).join('') || empty('Registra labores en «Labores y costos» y asígnalas a este lote.')}</div></section>`,
     mount(root) {
@@ -503,7 +503,7 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
       on(root, '[data-undo]', 'click', () => { pts.pop(); draw(); });
       on(root, '[data-clear]', 'click', async () => { if (await confirmBox('¿Borrar el borde del lote?', 'Borrar')) { pts = []; drawing = true; draw(); } });
       on(root, '[data-walk]', 'click', async () => { toast('Buscando GPS…'); try { const g = await getGPS(); pts.push([+g.lat.toFixed(7), +g.lon.toFixed(7)]); draw(); map.panTo([g.lat, g.lon]); toast(`Vértice ${pts.length} · ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } });
-      on(root, '[data-t]', 'click', (e, t) => { root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t.dataset.t)); if (t.dataset.t === 'clima' && !isNew) loadWeather(); });
+      on(root, '[data-t]', 'click', (e, t) => { root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t.dataset.t)); if (t.dataset.t === 'clima' && !isNew) loadWeather(); if (t.dataset.t === 'ndvi' && !isNew && pts.length >= 3 && !ndviLoaded) { ndviLoaded = true; loadNdviMap().then(() => loadNdviSeries()); } });
       const F = root.querySelector('[data-f]');
       F.querySelector('[name=crop]').addEventListener('change', (e) => { const c = crop(e.target.value); F.querySelector('[name=kc]').value = c.kc; F.querySelector('[name=baseTempC]').value = c.tb; });
       on(root, '[data-save]', 'click', async () => {
@@ -514,20 +514,25 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
       on(root, '[data-sharelot]', 'click', async () => (await import('./views-agro.js')).shareLot(l.id));
       on(root, '[data-del]', 'click', async () => { if (await confirmBox('¿Eliminar este lote?')) { await remove(get(l.id)); location.hash = `#/p/${pid}/lotes`; } });
       const poly2 = () => pts.map(([lat, lon]) => ({ lat, lon }));
-      on(root, '[data-ndvi]', 'click', async () => {
-        const out = root.querySelector('[data-nd]'); if (pts.length < 3) return toast('Dibuja el lote primero.'); out.innerHTML = '<p class="muted">Consultando Sentinel-2…</p>';
+      let ndviLoaded = false;
+      on(root, '[data-ndvi]', 'click', () => loadNdviSeries());
+      on(root, '[data-ndvimg]', 'click', () => loadNdviMap());
+      on(root, '[data-ndcon]', 'change', () => loadNdviMap());
+      async function loadNdviSeries() {
+        const out = root.querySelector('[data-nd]'); if (pts.length < 3) return toast('Dibuja el lote primero.'); out.innerHTML = '<p class="muted">⏳ Consultando Sentinel-2: buscando fechas despejadas de los últimos 12 meses (10–40 s)…</p>';
         try {
           const s = await ndviSeries(poly2()); if (!s.length) { out.innerHTML = empty('No hubo fechas despejadas en el periodo.'); return; }
           const last = s.at(-1);
           out.innerHTML = `<div class="kpis">${kpi('NDVI más reciente', fmt(last.mean, 2), dateStr(last.date))}${kpi('Estado', ndviClass(last.mean))}${kpi('Fechas útiles', fmt0(s.length))}</div>${lineChart([{ name: 'media', color: '#30d158', dots: true, pts: s.map((x) => [Date.parse(x.date), x.mean]) }, { name: 'mín', color: '#ff9f0a66', pts: s.map((x) => [Date.parse(x.date), x.min]) }, { name: 'máx', color: '#0a84ff66', pts: s.map((x) => [Date.parse(x.date), x.max]) }], { yLabel: 'NDVI', xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }), yMin: 0, yMax: 1 })}
             <table class="tbl"><tr><th>Fecha</th><th>Media</th><th>Mín</th><th>Máx</th><th>Desv.</th><th>% despejado</th></tr>${s.slice().reverse().map((x) => `<tr><td>${dateStr(x.date)}</td><td>${fmt(x.mean, 3)}</td><td>${fmt(x.min, 2)}</td><td>${fmt(x.max, 2)}</td><td>${fmt(x.std, 3)}</td><td>${fmt0(x.validPct)}</td></tr>`).join('')}</table>`;
-        } catch (e) { out.innerHTML = `<p class="red">${esc(e.message)}</p>`; }
-      });
-      on(root, '[data-ndvimg]', 'click', async () => {
-        const out = root.querySelector('[data-nd]'); if (pts.length < 3) return toast('Dibuja el lote primero.'); out.innerHTML = '<p class="muted">Generando mapa NDVI…</p>';
-        try { const r = await ndviImage(poly2()); ndviLayer?.remove(); ndviLayer = L.imageOverlay(URL.createObjectURL(r.blob), r.bounds, { opacity: 0.85 }).addTo(map); map.fitBounds(r.bounds); out.innerHTML = '<p class="muted">Mapa NDVI superpuesto (mosaico con menos nubes, 45 días). Café: suelo · amarillo: escaso · verde oscuro: denso · gris: nube.</p>'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        catch (e) { out.innerHTML = `<p class="red">${esc(e.message)}</p>`; }
-      });
+        } catch (e) { out.innerHTML = `<p class="red">⚠️ No se pudo cargar la serie NDVI: ${esc(e.message)}</p><button class="btn" data-ndvi>Reintentar</button>`; }
+      }
+      async function loadNdviMap() {
+        const out = root.querySelector('[data-ndm]'); if (pts.length < 3) return toast('Dibuja el lote primero.'); out.innerHTML = '<p class="muted">⏳ Descargando la imagen Sentinel-2 más despejada de los últimos 45 días…</p>';
+        const contrast = root.querySelector('[data-ndcon]')?.checked;
+        try { const r = await ndviImage(poly2(), 45, { contrast }); ndviLayer?.remove(); ndviLayer = L.imageOverlay(URL.createObjectURL(r.blob), r.bounds, { opacity: 0.85 }).addTo(map); map.fitBounds(r.bounds); out.innerHTML = `<div class="kpis">${kpi('NDVI medio del mapa', fmt(r.mean ?? NaN, 2), r.date ? dateStr(r.date) : '')}${r.min != null ? kpi('Mín – máx', `${fmt(r.min, 2)} – ${fmt(r.max, 2)}`) : ''}${r.n ? kpi('Píxeles de 10 m', fmt0(r.n)) : ''}</div><p class="muted">${r.contrast ? `NDVI contrastado: la escala va de ${fmt(r.lo, 2)} (café) a ${fmt(r.hi, 2)} (verde oscuro) para resaltar diferencias dentro del lote.` : 'NDVI absoluto: café suelo desnudo · amarillo escaso · verde oscuro denso · gris nube.'} Imagen sobre el mapa de arriba.</p>`; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        catch (e) { out.innerHTML = `<p class="red">⚠️ No se pudo cargar el mapa NDVI: ${esc(e.message)}</p><button class="btn" data-ndvimg>Reintentar</button>`; }
+      }
       let wLoaded = false;
       async function loadWeather() {
         if (wLoaded) return; wLoaded = true;
