@@ -1,0 +1,22 @@
+name: Probar satélite con red real
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['web/js/sat-free.js', 'web/js/cloud.js', 'pruebas/sat/**', '.github/workflows/probar-satelite.yml']
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diagnóstico de servicios
+        run: bash pruebas/sat/diagnostico.sh
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Navegador
+        run: cd pruebas/sat && npm i -s playwright@1.49.1 && npx playwright install --with-deps chromium >/dev/null
+      - name: NDVI real en un lote de Neiva (en el navegador)
+        run: cd pruebas/sat && node navegador.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-satelite, path: pruebas/sat/*.png, if-no-files-found: ignore }
