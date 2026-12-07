@@ -633,6 +633,6 @@ export async function checkNewImages() {
   }
   if (!found.length) return;
   const msg = `🛰️ Imagen nueva: ${found.map(([l, f]) => `${l.name} (${dateStr(f)})`).join(', ')}`;
-  toast(msg, 6000);
+  toast(msg, 6000); kv.set('lastImgAlert', { at: Date.now(), text: msg });
   try { if (Notification?.permission === 'granted') new Notification('Lumetra', { body: msg }); } catch {}
 }
