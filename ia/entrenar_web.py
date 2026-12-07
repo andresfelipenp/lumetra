@@ -45,7 +45,7 @@ def cargar(ruta):
 AUMENTO = tf.keras.Sequential([
     tf.keras.layers.RandomFlip("horizontal_and_vertical"),
     tf.keras.layers.RandomRotation(0.15),
-    tf.keras.layers.RandomZoom(0.15),
+    tf.keras.layers.RandomZoom((-0.35, 0.15)),
     tf.keras.layers.RandomContrast(0.2),
     tf.keras.layers.RandomBrightness(0.15, value_range=(0, 255)),
     tf.keras.layers.RandomTranslation(0.1, 0.1),
@@ -111,7 +111,7 @@ def evaluar(modelo, rutas, etiquetas, clases):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("clave"); a.add_argument("datos"); a.add_argument("salida"); a.add_argument("nombre")
-    a.add_argument("--epocas", type=int, default=8); a.add_argument("--afinar", type=int, default=4)
+    a.add_argument("--epocas", type=int, default=8); a.add_argument("--afinar", type=int, default=10)
     a.add_argument("--sin-pesos", action="store_true", help="solo para pruebas sin internet")
     o = a.parse_args()
     t0 = time.time()
@@ -151,12 +151,12 @@ def main():
     modelo.fit(tr_ds, validation_data=va_ds, epochs=o.epocas, class_weight=pesos, callbacks=alto, verbose=2)
     if o.afinar > 0:
         base.trainable = True
-        for capa in base.layers[:-30]:
+        for capa in base.layers[:-60]:
             capa.trainable = False
         for capa in base.layers:
             if isinstance(capa, tf.keras.layers.BatchNormalization):
                 capa.trainable = False
-        modelo.compile(tf.keras.optimizers.Adam(1e-5), "sparse_categorical_crossentropy", ["accuracy"])
+        modelo.compile(tf.keras.optimizers.Adam(3e-5), "sparse_categorical_crossentropy", ["accuracy"])
         modelo.fit(tr_ds, validation_data=va_ds, epochs=o.afinar, class_weight=pesos, callbacks=alto, verbose=2)
 
     metricas = {"clave": o.clave, "cultivo": o.nombre, "clases": clases, "tam": TAM,

@@ -445,14 +445,19 @@ def preparar(c, maximo):
     resumen = {"cultivo": c["nombre"], "clave": clave, "fuentes": fuentes_ok, "clases": {}}
     for cl, lst in clases.items():
         # primero fotos de campo reales (propias, PlantDoc, smartphone), luego imágenes de laboratorio
-        imgs = [p for _, _, p in sorted(lst)][: int(maximo / 0.8)]
+        imgs = [(pr, p) for pr, _, p in sorted(lst)][: int(maximo / 0.8)]
         random.shuffle(imgs)
         corte = max(3, int(len(imgs) * 0.2))
         for parte, lista in (("prueba", imgs[:corte]), ("train", imgs[corte:])):
             d = salida / parte / cl
             d.mkdir(parents=True, exist_ok=True)
-            for i, p in enumerate(lista):
+            for i, (pr, p) in enumerate(lista):
                 shutil.copy(p, d / f"{i:05d}{p.suffix.lower()}")
+                # las fotos de campo pesan el triple al entrenar (el aumento de datos las hace distintas en cada época);
+                # se copian DESPUÉS de separar la prueba, así que no hay fuga entre entrenamiento y prueba
+                if parte == "train" and pr == 0:
+                    for r in ("a", "b"):
+                        shutil.copy(p, d / f"{i:05d}{r}{p.suffix.lower()}")
         resumen["clases"][cl] = {"train": len(imgs) - corte, "prueba": corte}
     for cl, imgs in por_uso["campo"].items():
         if cl in clases:

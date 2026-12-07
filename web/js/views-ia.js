@@ -226,7 +226,7 @@ export async function iaView({ pid } = {}) {
     title: '🤖 Diagnóstico con IA', back: pid ? `#/p/${pid}` : '#/t',
     html: cat.length ? `<p class="muted">Toma la foto de <b>una hoja</b> (o fruto) llenando el cuadro, de día y sin sombra fuerte. La app funciona sin señal una vez descargado el modelo.</p>
 <h3 class="sec">1. Elige el cultivo (${cat.length} disponibles)</h3>
-<div class="chips" data-chips>${cat.map((c) => `<button class="chip ${c.clave === lastCrop ? 'on' : ''}" data-cc="${c.clave}">${esc(c.cultivo)}</button>`).join('')}${pend.map((k) => `<button class="chip" disabled title="Aún sin modelo validado" style="opacity:.45">${esc(CROP_NAME[k])} · pronto</button>`).join('')}</div>
+<div class="chips" data-chips>${cat.map((c) => `<button class="chip ${c.clave === lastCrop ? 'on' : ''}" data-cc="${c.clave}">${esc(c.cultivo)}</button>`).join('')}${pend.map((k) => `<button class="chip" disabled title="Aún no llega al 90 % de acierto: sin diagnóstico" style="opacity:.45">${esc(CROP_NAME[k])} · en entrenamiento</button>`).join('')}</div>
 <div class="frm" hidden><label class="fld"><span>Cultivo</span><select data-crop>${cat.map((c) => `<option value="${c.clave}" ${c.clave === lastCrop ? 'selected' : ''}>${esc(c.cultivo)}</option>`).join('')}</select></label></div>
 <div data-meta></div>
 <h3 class="sec">2. Toma o sube la foto de una hoja o fruto</h3>
@@ -258,12 +258,12 @@ ${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<
           const prev = URL.createObjectURL(file);
           const filtro = evaluar(medir(bmp), m.clave);
           if (!filtro.ok) {
-            out.innerHTML = `<div class="panel diag"><h3>🚫 No se puede diagnosticar esta foto</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p><img src="${prev}" alt="foto" class="thumb"></div>`;
+            out.innerHTML = `<div class="panel diag"><h3>🚫 Foto no apta para diagnóstico</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p><img src="${prev}" alt="foto" class="thumb"></div>`;
             out.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
           }
           const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
           // umbral validado del modelo (≥ 90 % de aciertos por encima); sin validación se exige 85 %. Nunca menos de 70 %.
-          const umbral = Math.max(0.7, m.prueba?.umbral ?? 0.85), margen = top.p - (res[1]?.p || 0);
+          const umbral = Math.max(0.9, m.prueba?.umbral ?? 0.9), margen = top.p - (res[1]?.p || 0);
           const low = top.p < umbral || margen < 0.25;
           out.innerHTML = `<div class="panel diag"><h3>${low ? '⚠️ No seguro' : `${esc(name)} <small>${pct(top.p)}</small>`}</h3>
 ${low ? `<p class="orange">${top.p < umbral ? `La confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'Las dos primeras opciones están muy cerca'}. No se da recomendación de manejo: toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : `<p>${esc(advice)}</p>`}
