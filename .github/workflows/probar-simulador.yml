@@ -46,9 +46,11 @@ jobs:
           set +e
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/web web | tee out-web.txt; a=${PIPESTATUS[0]}
           node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/app app | tee out-app.txt; b=${PIPESTATUS[0]}
-          { echo "## Web en iPhone emulado"; echo '```'; cat out-web.txt out-app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          mv out-web.txt out-app.txt out/
-          echo "fallo=$((a+b))" >> "$GITHUB_OUTPUT"
+          node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos web | tee out-datos.txt; c=${PIPESTATUS[0]}
+          node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos-app app | tee out-datos-app.txt; d=${PIPESTATUS[0]}
+          { echo "## Web en iPhone emulado"; echo '```'; cat out-web.txt out-app.txt out-datos.txt out-datos-app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mv out-web.txt out-app.txt out-datos.txt out-datos-app.txt out/
+          echo "fallo=$((a+b+c+d))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()
@@ -56,7 +58,7 @@ jobs:
         run: |
           cd out && zip -qr ../capturas-web.zip . && cd ..
           gh release delete simulador-web -y --cleanup-tag 2>/dev/null || true
-          gh release create simulador-web capturas-web.zip out/out-web.txt out/out-app.txt --prerelease \
+          gh release create simulador-web capturas-web.zip out/out-web.txt out/out-app.txt out/out-datos.txt out/out-datos-app.txt --prerelease \
             --title "Prueba web en iPhone emulado ($(git rev-parse --short HEAD))" --notes "Recorrido automático. Commit $(git rev-parse HEAD)" --target "$(git rev-parse HEAD)"
       - name: Resultado
         run: test "${{ steps.rec.outputs.fallo }}" = "0"
