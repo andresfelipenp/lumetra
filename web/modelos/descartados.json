@@ -1,17 +1,5 @@
 [
  {
-  "clave": "citricos",
-  "cultivo": "Cítricos",
-  "motivo": "en la app acierta 78.7 % (< 90 %)",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "tomate",
-  "cultivo": "Tomate",
-  "motivo": "en la app acierta 86.9 % (< 90 %)",
-  "fecha": "2026-12-07"
- },
- {
   "clave": "pimenton",
   "cultivo": "Pimentón",
   "motivo": "en fotos de campo acierta 76.5 % (< 90 %)",
@@ -24,21 +12,33 @@
   "fecha": "2026-12-07"
  },
  {
+  "clave": "citricos",
+  "cultivo": "Cítricos",
+  "motivo": "en la app acierta 78.7 % (< 90 %)",
+  "fecha": "2026-12-07"
+ },
+ {
   "clave": "papa",
   "cultivo": "Papa",
   "motivo": "en fotos de campo acierta 83.3 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
-  "clave": "cafe",
-  "cultivo": "Café",
-  "motivo": "exactitud 0.8967 < 0.9",
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "motivo": "en la app acierta 86.9 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "maiz",
   "cultivo": "Maíz",
   "motivo": "en fotos de campo acierta 65.2 % (< 90 %)",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "cafe",
+  "cultivo": "Café",
+  "motivo": "exactitud 0.8967 < 0.9",
   "fecha": "2026-12-07"
  },
  {
