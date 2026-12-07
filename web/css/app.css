@@ -277,3 +277,13 @@ label.item.check > span { display: flex; flex-direction: column; min-width: 0; }
   .report { border-radius: 0; padding: 0; margin: 0; font-size: 10.5pt; overflow: visible; }
   .rp-tbl th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .rp-tbl tr:nth-child(even) td, .rp-kpis .kpi { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.diag .thumb { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: .5rem; }
+.diag { overflow: hidden; }
+/* Ninguna imagen ni video puede ser más ancho que la pantalla: una foto de 4032 px a tamaño real hacía que
+   iOS encogiera toda la página (columna diminuta a la izquierda). Leaflet maneja sus propias capas. */
+main img, main video { max-width: 100%; height: auto; }
+main canvas:not(.leaflet-zoom-animated) { max-width: 100%; }
+.diag .thumb { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin: .4rem 0; }
+.spin { display: inline-block; width: 1em; height: 1em; border: 2px solid var(--line); border-top-color: var(--acc); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -.15em; margin-right: .3em; }
+@keyframes spin { to { transform: rotate(360deg); } }

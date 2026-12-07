@@ -2,6 +2,7 @@ import SwiftUI
 import WebKit
 import Network
 import UserNotifications
+import CoreLocation
 
 // MARK: - Módulos web dentro de la app nativa
 //
@@ -135,6 +136,7 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
     private var observers: [NSKeyValueObservation] = []
     private var retries = 0
     private var lastDownload: URL?
+    private let geo = WebGeolocation()
 
     static let pool = WKProcessPool()
 
@@ -146,6 +148,7 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
         cfg.mediaTypesRequiringUserActionForPlayback = []
         let uc = WKUserContentController()
         uc.addUserScript(WKUserScript(source: Self.sessionScript(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        uc.addUserScript(WKUserScript(source: WebGeolocation.script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         uc.add(WeakScriptHandler(self), name: "lumetra")
         cfg.userContentController = uc
         let wv = WKWebView(frame: .zero, configuration: cfg)
@@ -167,6 +170,7 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             },
         ]
         webView = wv
+        geo.webView = wv
         if query.contains("app=1") {
             // receptores RTK, NTRIP y balizas (Perfil → Dispositivos) entregan sus datos a la web
             DeviceHub.shared.send = { [weak self] js in
@@ -230,6 +234,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": "session"])
         case "logout", "local":
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
+        case "geo":
+            if (d["op"] as? String) == "start" { geo.start() } else { geo.stop() }
         case "sharedTaken":
             IncomingFiles.remove(d["names"] as? [String] ?? [])
         case "device":
@@ -462,4 +468,95 @@ enum WebBundle {
         return true
     }
 
+}
+
+
+// MARK: - GPS nativo para la web
+//
+// navigator.geolocation dentro de WKWebView pide un SEGUNDO permiso («"127.0.0.1" would like to use your
+// current location») encima del permiso de la app, y lo repite en cada pantalla con mapa (lo vio la prueba
+// del simulador, 2026-12-07). La web recibe aquí las lecturas de CoreLocation con el permiso de la app.
+final class WebGeolocation: NSObject, CLLocationManagerDelegate {
+    weak var webView: WKWebView?
+    private let manager = CLLocationManager()
+    private var running = false
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+    }
+
+    func start() {
+        running = true
+        switch manager.authorizationStatus {
+        case .notDetermined: manager.requestWhenInUseAuthorization()
+        case .denied, .restricted: sendError(1, "Lumetra no tiene permiso de ubicación. Actívalo en Ajustes → Lumetra LiDAR → Ubicación.")
+        default: break
+        }
+        manager.startUpdatingLocation()
+        if let l = manager.location, Date().timeIntervalSince(l.timestamp) < 10 { send(l) }
+    }
+
+    func stop() {
+        running = false
+        manager.stopUpdatingLocation()
+    }
+
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        guard running else { return }
+        switch m.authorizationStatus {
+        case .denied, .restricted: sendError(1, "Lumetra no tiene permiso de ubicación. Actívalo en Ajustes → Lumetra LiDAR → Ubicación.")
+        case .authorizedWhenInUse, .authorizedAlways: m.startUpdatingLocation()
+        default: break
+        }
+    }
+
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard running, let l = locations.last, l.horizontalAccuracy >= 0 else { return }
+        send(l)
+    }
+
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {
+        guard running else { return }
+        if (error as? CLError)?.code == .locationUnknown { return }
+        if (error as? CLError)?.code == .denied { sendError(1, "Lumetra no tiene permiso de ubicación.") }
+        else { sendError(2, "Sin señal GPS: " + error.localizedDescription) }
+    }
+
+    private func send(_ l: CLLocation) {
+        func n(_ v: Double, _ ok: Bool) -> String { ok && v.isFinite ? String(v) : "null" }
+        let js = "window.__lmGeo&&window.__lmGeo({lat:\(l.coordinate.latitude),lon:\(l.coordinate.longitude),acc:\(l.horizontalAccuracy)," +
+            "alt:\(n(l.altitude, l.verticalAccuracy >= 0)),vacc:\(n(l.verticalAccuracy, l.verticalAccuracy >= 0))," +
+            "hdg:\(n(l.course, l.course >= 0)),spd:\(n(l.speed, l.speed >= 0)),t:\(Int(l.timestamp.timeIntervalSince1970 * 1000))})"
+        eval(js)
+    }
+
+    private func sendError(_ code: Int, _ msg: String) {
+        let m = (try? JSONSerialization.data(withJSONObject: [msg])).flatMap { String(data: $0, encoding: .utf8) } ?? "[\"\"]"
+        eval("window.__lmGeoErr&&window.__lmGeoErr(\(code),\(m)[0])")
+    }
+
+    private func eval(_ js: String) {
+        DispatchQueue.main.async { [weak self] in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+    }
+
+    /// Reemplaza navigator.geolocation por uno que pide las lecturas a la app (mismo contrato que el del navegador).
+    static let script = """
+    (function(){var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.lumetra;if(!h)return;
+    var post=function(o){try{h.postMessage(o)}catch(e){}};var W={},n=0,last=null,on=false;
+    function pos(f){return{coords:{latitude:f.lat,longitude:f.lon,accuracy:f.acc,altitude:f.alt,altitudeAccuracy:f.vacc,heading:f.hdg,speed:f.spd},timestamp:f.t};}
+    function idle(){if(on&&!Object.keys(W).length){on=false;post({type:'geo',op:'stop'});}}
+    window.__lmGeo=function(f){last=f;var p=pos(f);Object.keys(W).forEach(function(k){var w=W[k];if(!w)return;clearTimeout(w.to);if(w.once)delete W[k];try{w.ok(p)}catch(e){}});idle();};
+    window.__lmGeoErr=function(c,m){var e={code:c,message:m,PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3};Object.keys(W).forEach(function(k){var w=W[k];if(!w)return;if(w.once||c===1){clearTimeout(w.to);delete W[k];}if(w.err)try{w.err(e)}catch(x){}});idle();};
+    function add(ok,err,o,once){var id=++n;o=o||{};
+    if(once&&last&&o.maximumAge&&Date.now()-last.t<=o.maximumAge){setTimeout(function(){ok(pos(last))},0);return id;}
+    var w={ok:ok,err:err,once:once};W[id]=w;
+    if(o.timeout>0&&o.timeout!==Infinity){w.to=setTimeout(function(){if(W[id]!==w)return;if(once)delete W[id];if(err)err({code:3,message:'Sin lectura GPS a tiempo. Sal a cielo abierto.',TIMEOUT:3});idle();},o.timeout);}
+    if(!on){on=true;post({type:'geo',op:'start'});}return id;}
+    var g={getCurrentPosition:function(a,b,c){add(a,b,c,true)},watchPosition:function(a,b,c){return add(a,b,c,false)},clearWatch:function(id){var w=W[id];if(w){clearTimeout(w.to);delete W[id];}idle();}};
+    try{Object.defineProperty(navigator,'geolocation',{value:g,configurable:true});}catch(e){}
+    window.addEventListener('pagehide',function(){W={};idle();});
+    })();
+    """
 }

@@ -150,27 +150,56 @@ def fuente_parquet(f):
         shutil.rmtree(dest, ignore_errors=True)
         dest.mkdir(parents=True)
         nombres = f["etiquetas"]
-        n = 0
+        tope = f.get("max_por_clase", 10**9)
+        n, cuenta = 0, {}
         for url in f["urls"]:
+            if all(cuenta.get(e, 0) >= tope for e in nombres if e != "__fila"):
+                break
             tmp = dest / "tmp.parquet"
             log("   ↓", url.split("/")[-1])
             descargar(url, tmp)
-            t = pq.read_table(tmp).to_pylist()
-            for fila in t:
-                img = fila.get(f.get("col_imagen", "image")) or {}
-                b = img.get("bytes") if isinstance(img, dict) else img
-                lab = fila.get(f.get("col_etiqueta", "labels"))
-                if not b or lab is None:
-                    continue
-                carpeta = dest / nombres[int(lab)]
-                carpeta.mkdir(exist_ok=True)
-                (carpeta / f"{n}.jpg").write_bytes(b)
-                n += 1
+            pf = pq.ParquetFile(tmp)
+            ci, ce = f.get("col_imagen", "image"), f.get("col_etiqueta", "labels")
+            for lote in pf.iter_batches(batch_size=256, columns=[ci, ce]):  # por partes: no carga 500 MB en memoria
+                for fila in lote.to_pylist():
+                    fila_n = cuenta.setdefault("__fila", -1) + 1
+                    cuenta["__fila"] = fila_n
+                    if f.get("filas_pares") and fila_n % 2:
+                        continue
+                    img = fila.get(ci) or {}
+                    b = img.get("bytes") if isinstance(img, dict) else img
+                    lab = fila.get(ce)
+                    if not b or lab is None:
+                        continue
+                    et = nombres[int(lab)]
+                    if cuenta.get(et, 0) >= tope:
+                        continue
+                    cuenta[et] = cuenta.get(et, 0) + 1
+                    carpeta = dest / et
+                    carpeta.mkdir(exist_ok=True)
+                    (carpeta / f"{n}.jpg").write_bytes(b)
+                    n += 1
             tmp.unlink()
+        cuenta.pop("__fila", None)
+        log("   por clase:", cuenta)
         reducir_imagenes(dest)
         dest.rename(final)
         dest = final
     yield from etiquetas_genericas(dest)
+
+
+def fuente_hf(f):
+    """Dataset de Hugging Face por su nombre: el servidor de datasets da los parquet y los nombres de las clases."""
+    ds = f["dataset"]
+    info = leer_json(f"https://datasets-server.huggingface.co/info?dataset={ds}")
+    cfg = info["dataset_info"].get(f.get("config", "default")) or next(iter(info["dataset_info"].values()))
+    feats = cfg["features"]
+    ce = f.get("col_etiqueta") or next(k for k, v in feats.items() if isinstance(v, dict) and v.get("_type") == "ClassLabel")
+    ci = f.get("col_imagen") or next(k for k, v in feats.items() if isinstance(v, dict) and v.get("_type") == "Image")
+    urls = [x["url"] for x in leer_json(f"https://datasets-server.huggingface.co/parquet?dataset={ds}")["parquet_files"]
+            if x.get("config", "default") == f.get("config", x.get("config")) and (not f.get("splits") or x.get("split") in f["splits"])]
+    g = dict(f, urls=urls, etiquetas=feats[ce]["names"], col_etiqueta=ce, col_imagen=ci, max_por_clase=f.get("max_por_clase", 900))
+    yield from fuente_parquet(g)
 
 
 def fuente_mendeley(f):
@@ -342,7 +371,19 @@ def CLAVE(nombre):
 
 
 # ------------------------------------------------------------------ armado de conjuntos
+def clase_auto(etiqueta):
+    """Clase a partir de la etiqueta original del dataset (reglas «auto»): minúsculas, sin tildes, con _."""
+    import unicodedata
+    e = unicodedata.normalize("NFD", etiqueta.lower()).encode("ascii", "ignore").decode()
+    e = re.sub(r"^(leaf|fruit|plant)[ _-]+|[ _-]+(leaf|leaves|disease)$", "", e.strip())
+    if re.search(r"(?<!un)health|sana|sano|normal|fresh", e):
+        return "sana"
+    return re.sub(r"[^a-z0-9]+", "_", e).strip("_")[:40] or None
+
+
 def clase_de(etiqueta, reglas):
+    if reglas == "auto":
+        return clase_auto(etiqueta)
     formas = [etiqueta.lower().strip(), etiqueta.lower().replace("_", " ").strip()]
     for clase, patron in reglas:
         if any(re.search(patron, e, re.I) for e in formas):
@@ -365,7 +406,11 @@ def preparar(c, maximo):
     por_uso = {"train": {}, "campo": {}}
     vistos = set()
     fuentes_ok = []
-    for f in c["fuentes"]:
+    # clase «no_planta» en todos los cultivos: texturas, suelo, grava, telas… (DTD, filas pares; la prueba usa las impares)
+    # así el modelo puede decir «esto no es una hoja» en vez de forzar una enfermedad
+    NO_PLANTA = {"tipo": "hf", "dataset": "cansa/Describable-Textures-Dataset-DTD", "nombre": "Fotos que no son plantas (DTD, texturas)",
+                 "uso": "train", "filas_pares": True, "max_por_clase": 14, "clase_fija": "no_planta", "excluir": ["veined", "leafy"]}
+    for f in c["fuentes"] + ([NO_PLANTA] if c.get("no_planta", True) else []):
         log(" fuente:", f["nombre"])
         try:
             if f["tipo"] == "git":
@@ -378,13 +423,17 @@ def preparar(c, maximo):
                 gen = fuente_zip(f)
             elif f["tipo"] == "parquet":
                 gen = fuente_parquet(f)
+            elif f["tipo"] == "hf":
+                gen = fuente_hf(f)
             elif f["tipo"] == "propias":
                 gen = fuente_propias(f, clave)
             else:
                 continue
             n = 0
             for img, etiqueta in gen:
-                cl = clase_de(etiqueta, c["reglas"])
+                if any(x in str(etiqueta).lower() for x in f.get("excluir", [])):
+                    continue
+                cl = f.get("clase_fija") or clase_de(etiqueta, c["reglas"])
                 if not cl:
                     continue
                 hh = huella(img)
@@ -407,14 +456,19 @@ def preparar(c, maximo):
     resumen = {"cultivo": c["nombre"], "clave": clave, "fuentes": fuentes_ok, "clases": {}}
     for cl, lst in clases.items():
         # primero fotos de campo reales (propias, PlantDoc, smartphone), luego imágenes de laboratorio
-        imgs = [p for _, _, p in sorted(lst)][: int(maximo / 0.8)]
+        imgs = [(pr, p) for pr, _, p in sorted(lst)][: int(maximo / 0.8)]
         random.shuffle(imgs)
         corte = max(3, int(len(imgs) * 0.2))
         for parte, lista in (("prueba", imgs[:corte]), ("train", imgs[corte:])):
             d = salida / parte / cl
             d.mkdir(parents=True, exist_ok=True)
-            for i, p in enumerate(lista):
+            for i, (pr, p) in enumerate(lista):
                 shutil.copy(p, d / f"{i:05d}{p.suffix.lower()}")
+                # las fotos de campo pesan el triple al entrenar (el aumento de datos las hace distintas en cada época);
+                # se copian DESPUÉS de separar la prueba, así que no hay fuga entre entrenamiento y prueba
+                if parte == "train" and pr == 0:
+                    for r in ("a", "b"):
+                        shutil.copy(p, d / f"{i:05d}{r}{p.suffix.lower()}")
         resumen["clases"][cl] = {"train": len(imgs) - corte, "prueba": corte}
     for cl, imgs in por_uso["campo"].items():
         if cl in clases:

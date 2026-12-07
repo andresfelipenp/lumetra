@@ -56,9 +56,19 @@ export async function shareOrDownload(files) {
 
 export function pickFiles(accept, multiple = false) {
   return new Promise((res) => {
+    // En iPhone (Safari y la app) un <input> que no está en la página puede no avisar al elegir la foto:
+    // se agrega oculto al documento y se quita al terminar.
     const i = document.createElement('input');
     i.type = 'file'; i.accept = accept; i.multiple = multiple;
-    i.onchange = () => res([...i.files]);
+    i.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+    document.body.appendChild(i);
+    const done = (files) => { i.remove(); res(files); };
+    i.addEventListener('change', () => {
+      const files = [...(i.files || [])];
+      if (files.length && /image/.test(accept)) toast('Procesando foto…', 8000);
+      done(files);
+    }, { once: true });
+    i.addEventListener('cancel', () => done([]), { once: true });
     i.click();
   });
 }
