@@ -1,0 +1,81 @@
+{
+ "clave": "pimenton",
+ "cultivo": "Pimentón",
+ "clases": [
+  "mancha_foliar",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "mancha_foliar": 600,
+  "sana": 600
+ },
+ "prueba": {
+  "n": 300,
+  "exactitud": 0.9533,
+  "top2": 1.0,
+  "por_clase": {
+   "mancha_foliar": {
+    "n": 150,
+    "sensibilidad": 0.98,
+    "precision": 0.9304
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.9267,
+    "precision": 0.9789
+   }
+  },
+  "confusion": [
+   [
+    147,
+    3
+   ],
+   [
+    11,
+    139
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0298
+ },
+ "prueba_campo": {
+  "n": 17,
+  "exactitud": 0.8235,
+  "top2": 1.0,
+  "por_clase": {
+   "mancha_foliar": {
+    "n": 9,
+    "sensibilidad": 0.8889,
+    "precision": 0.8
+   },
+   "sana": {
+    "n": 8,
+    "sensibilidad": 0.75,
+    "precision": 0.8571
+   }
+  },
+  "confusion": [
+   [
+    8,
+    1
+   ],
+   [
+    2,
+    6
+   ]
+  ],
+  "umbral": 0.67,
+  "cobertura": 0.7647,
+  "ece": 0.1047
+ },
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 2.5,
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ]
+}

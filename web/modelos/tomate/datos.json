@@ -1,0 +1,59 @@
+{
+ "cultivo": "Tomate",
+ "clave": "tomate",
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ],
+ "clases": {
+  "mancha_bacteriana": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 8
+  },
+  "tizon_temprano": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 9
+  },
+  "tizon_tardio": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 10
+  },
+  "moho_foliar": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 6
+  },
+  "septoria": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 10
+  },
+  "acaro": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mancha_diana": {
+   "train": 600,
+   "prueba": 150
+  },
+  "virus_hoja_amarilla": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 5
+  },
+  "virus_mosaico": {
+   "train": 334,
+   "prueba": 83,
+   "campo": 10
+  },
+  "sana": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 8
+  }
+ }
+}

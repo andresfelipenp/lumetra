@@ -109,6 +109,11 @@ final class TreeRecord: SyncableRecord {
     var rep2HeightM: Double = 0
     var rep2DbhCm: Double = 0
     var rep2CrownM: Double = 0
+    var branchDiamCm: Double = 0     // μDPB para Kuyah et al. (2024)
+    var dbhSigmaCm: Double = 0       // incertidumbre del DAP (1σ)
+    var co2LoKg: Double = 0
+    var co2HiKg: Double = 0
+    var crownBaseM: Double = 0       // altura de la base de la copa
     var code: String
     var species: String
     var latitude: Double
@@ -121,7 +126,7 @@ final class TreeRecord: SyncableRecord {
     var woodDensity: Double        // g/cm³
     var rootShoot: Double
     var carbonFraction: Double
-    var equation: String           // "chave2014" | "potencia"
+    var equation: String           // "chave2014" | "dao2021" | "kuyah2024" | "potencia"
     var coefA: Double
     var coefB: Double
     var agbKg: Double
@@ -141,7 +146,7 @@ final class TreeRecord: SyncableRecord {
         code = ""; species = "Mangifera indica"
         latitude = 0; longitude = 0
         dbhCm = 0; dbhTapeCm = 0; measureHeightM = 1.3; heightM = 0; crownDiameterM = 0
-        woodDensity = 0.55; rootShoot = 0.24; carbonFraction = 0.47
+        woodDensity = 0.55; rootShoot = 0.334; carbonFraction = 0.47
         equation = "chave2014"; coefA = 0.1; coefB = 2.4
         agbKg = 0; co2Kg = 0; fitRmseMm = 0; arcCoverage = 0; pointCount = 0
         notes = ""
@@ -158,9 +163,17 @@ final class TreeRecord: SyncableRecord {
     var fieldCrownM: Double { crownAxisMajorM > 0 && crownAxisMinorM > 0 ? sqrt(crownAxisMajorM * crownAxisMinorM) : crownDiameterM }
 
     func recompute() {
-        agbKg = Allometry.agb(equation: equation, dbhCm: dbhCm, heightM: heightM,
-                              rho: woodDensity, a: coefA, b: coefB)
+        let H = heightM > 0 ? heightM : heightClinoM
+        agbKg = Allometry.agb(equation: equation, dbhCm: dbhCm, heightM: H,
+                              rho: woodDensity, a: coefA, b: coefB, branchCm: branchDiamCm)
         co2Kg = Allometry.co2(agbKg: agbKg, rootShoot: rootShoot, carbonFraction: carbonFraction)
+        // IC95 % con el mismo Monte Carlo de la web (σ del DAP: LiDAR 1,4 cm o la del ajuste; cinta 0,3 cm + 1 %)
+        let sD = dbhSigmaCm > 0 ? dbhSigmaCm : (fitRmseMm > 0 ? 1.4 : 0.3 + 0.01 * dbhCm)
+        let sH = heightM > 0 ? 0.05 * H + 0.15 : 0.08 * H + 0.2
+        if let c = SharedJS.shared.carbon(eq: equation, D: dbhCm, sD: sD, H: H, sH: sH, rho: woodDensity, Dbranch: branchDiamCm,
+                                          a: coefA, b: coefB, R: rootShoot, CF: carbonFraction) {
+            co2LoKg = c.lo95; co2HiKg = c.hi95
+        }
     }
 
     func fields() -> [String: Any] {
@@ -171,7 +184,8 @@ final class TreeRecord: SyncableRecord {
          "heightM": heightM, "crownDiameterM": crownDiameterM, "woodDensity": woodDensity,
          "rootShoot": rootShoot, "carbonFraction": carbonFraction, "equation": equation,
          "coefA": coefA, "coefB": coefB, "agbKg": agbKg, "co2Kg": co2Kg,
-         "fitRmseMm": fitRmseMm, "arcCoverage": arcCoverage, "pointCount": pointCount, "notes": notes]
+         "fitRmseMm": fitRmseMm, "arcCoverage": arcCoverage, "pointCount": pointCount, "notes": notes,
+         "branchDiamCm": branchDiamCm, "dbhSigmaCm": dbhSigmaCm, "co2LoKg": co2LoKg, "co2HiKg": co2HiKg, "crownBaseM": crownBaseM]
     }
     func apply(_ d: [String: Any]) {
         lotID = d.str("lotID") ?? lotID
@@ -192,6 +206,8 @@ final class TreeRecord: SyncableRecord {
         agbKg = d.dbl("agbKg") ?? agbKg; co2Kg = d.dbl("co2Kg") ?? co2Kg
         fitRmseMm = d.dbl("fitRmseMm") ?? fitRmseMm; arcCoverage = d.dbl("arcCoverage") ?? arcCoverage
         pointCount = d.int("pointCount") ?? pointCount; notes = d.str("notes") ?? notes
+        branchDiamCm = d.dbl("branchDiamCm") ?? branchDiamCm; dbhSigmaCm = d.dbl("dbhSigmaCm") ?? dbhSigmaCm
+        co2LoKg = d.dbl("co2LoKg") ?? co2LoKg; co2HiKg = d.dbl("co2HiKg") ?? co2HiKg; crownBaseM = d.dbl("crownBaseM") ?? crownBaseM
     }
 }
 

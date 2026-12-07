@@ -1,0 +1,57 @@
+// Abre la app servida localmente (origen distinto a las APIs, como en Pages) y pide NDVI real de un lote de Neiva.
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const raiz = path.resolve('../../web');
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(raiz, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'Content-Type': tipos[path.extname(f)] || 'application/octet-stream' }); r.end(d); } }); }).listen(8812);
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+const net = []; p.on('response', (r) => { const u = r.url(); if (!u.includes('localhost')) net.push(`${r.status()} ${u.slice(0, 160)}`); });
+p.on('console', (m) => console.log('[consola]', m.text().slice(0, 300)));
+await p.goto('http://localhost:8812/index.html'); await p.waitForTimeout(3000);
+const res = await p.evaluate(async () => {
+  const C = await import('./js/cloud.js');
+  const pts = [{ lat: 2.9885, lon: -75.304 }, { lat: 2.9885, lon: -75.302 }, { lat: 2.9905, lon: -75.302 }, { lat: 2.9905, lon: -75.304 }];
+  const out = { fuente: C.satSourceName() };
+  const t0 = performance.now();
+  try { const s = await C.satSeries(pts, 'NDVI', 120); out.serie = s.map((x) => `${x.date.slice(0, 10)} ${x.mean.toFixed(3)} ${x.validPct.toFixed(0)}%`); } catch (e) { out.errSerie = e.message; }
+  out.tSerie = Math.round(performance.now() - t0);
+  try {
+    const s = (await C.satSeries(pts, 'NDVI', 120)).filter((x) => x.validPct >= 60).at(-1);
+    const d = s.date.slice(0, 10); const g = await C.satData(pts, { index: 'NDVI', from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' });
+    const v = [...g.vals].filter(Number.isFinite); out.mapa = { fecha: d, w: g.w, h: g.h, pixeles: v.length, media: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v) };
+    for (const k of ['NDRE', 'NDMI', 'EVI']) { try { const gi = await C.satData(pts, { index: k, from: d + 'T00:00:00Z', to: d + 'T23:59:59Z' }); const vi = [...gi.vals].filter(Number.isFinite); out[k] = vi.length ? (vi.reduce((a, b) => a + b, 0) / vi.length).toFixed(3) : 'sin píxeles'; } catch (e) { out[k] = 'ERROR ' + e.message; } }
+  } catch (e) { out.errMapa = e.message; }
+  try { const im = await C.ndviImage(pts); const img = document.createElement('img'); img.src = URL.createObjectURL(im.blob); img.style = 'width:360px;image-rendering:pixelated;position:fixed;top:0;left:0;z-index:99999;background:#fff'; img.id = 'ndvi'; document.body.append(img); await img.decode(); out.imagen = { fecha: im.date, bytes: im.blob.size }; } catch (e) { out.errImagen = e.message; }
+  return out;
+});
+console.log(JSON.stringify(res, null, 1));
+// ---- interfaz real: lote de Neiva en modo local, pestaña NDVI y módulo Satélite ----
+const ui = {};
+const ids = await p.evaluate(async () => {
+  const C = await import('./js/cloud.js'), K = await import('./js/core.js');
+  C.useLocally();
+  const pr = K.defaults('project'); pr.name = 'Prueba Neiva'; await K.save(pr);
+  const l = K.defaults('lot', pr.id); l.name = 'Lote Neiva'; l.crop = 'Café'; l.boundaryJSON = JSON.stringify([[2.9885, -75.304], [2.9885, -75.302], [2.9905, -75.302], [2.9905, -75.304]]); l.centerLat = 2.9895; l.centerLon = -75.303; await K.save(l);
+  return { pid: pr.id, lid: l.id };
+});
+await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/lote/${ids.lid}`); await p.waitForTimeout(3500);
+await p.click('[data-t="ndvi"]');
+try { await p.waitForSelector('[data-ndm] .kpis', { timeout: 60000 }); ui.mapaNdvi = await p.textContent('[data-ndm]'); } catch { ui.mapaNdvi = 'FALLA: ' + (await p.textContent('[data-ndm]').catch(() => '')); }
+try { await p.waitForSelector('[data-nd] .kpis', { timeout: 90000 }); ui.serieNdvi = (await p.textContent('[data-nd] .kpis')); } catch { ui.serieNdvi = 'FALLA: ' + (await p.textContent('[data-nd]').catch(() => '')); }
+ui.overlay = await p.locator('.leaflet-image-layer').count();
+await p.screenshot({ path: 'lote-ndvi.png', fullPage: true });
+await p.check('[data-ndcon]'); await p.waitForTimeout(1500);
+try { await p.waitForFunction(() => /contrastado/.test(document.querySelector('[data-ndm]')?.textContent || ''), null, { timeout: 30000 }); ui.contrastado = (await p.textContent('[data-ndm] p')).slice(0, 160); } catch { ui.contrastado = 'FALLA: ' + (await p.textContent('[data-ndm]').catch(() => '')); }
+await p.screenshot({ path: 'lote-ndvi-contrastado.png', fullPage: true });
+await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/sat/${ids.lid}`); await p.waitForTimeout(1000);
+try { await p.waitForFunction(() => /media/.test(document.querySelector('[data-info]')?.textContent || ''), null, { timeout: 90000 }); ui.satelite = await p.textContent('[data-info]'); } catch { ui.satelite = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')) + ' | ' + (await p.textContent('[data-series]').catch(() => '')); }
+ui.fechas = await p.locator('[data-d]').count();
+await p.screenshot({ path: 'satelite.png', fullPage: true });
+await p.selectOption('[data-idx]', 'NDMI');
+try { await p.waitForFunction(() => /NDMI.*media/.test(document.querySelector('[data-info]')?.textContent || ''), null, { timeout: 90000 }); ui.ndmi = await p.textContent('[data-info]'); } catch { ui.ndmi = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')); }
+console.log('INTERFAZ', JSON.stringify(ui, null, 1));
+const uiFalla = Object.values(ui).some((v) => String(v).startsWith('FALLA')) || !ui.overlay || !ui.fechas;
+console.log('Red:\n' + [...new Set(net)].slice(0, 40).join('\n'));
+await b.close(); srv.close();
+if (res.errSerie || res.errMapa || res.errImagen || !res.mapa?.pixeles || uiFalla) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
+console.log('✓ NDVI real OK');

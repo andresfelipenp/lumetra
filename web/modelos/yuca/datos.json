@@ -1,0 +1,29 @@
+{
+ "cultivo": "Yuca",
+ "clave": "yuca",
+ "fuentes": [
+  "iCassava (Makerere AI Lab, fotos de campo)"
+ ],
+ "clases": {
+  "mosaico": {
+   "train": 600,
+   "prueba": 150
+  },
+  "estria_marron": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
+   "train": 422,
+   "prueba": 105
+  },
+  "acaro_verde": {
+   "train": 600,
+   "prueba": 150
+  },
+  "bacteriosis": {
+   "train": 600,
+   "prueba": 150
+  }
+ }
+}

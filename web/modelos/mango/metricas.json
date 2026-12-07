@@ -1,0 +1,118 @@
+{
+ "clave": "mango",
+ "cultivo": "Mango",
+ "clases": [
+  "antracnosis",
+  "cancro_bacteriano",
+  "fumagina",
+  "muerte_descendente",
+  "oidio",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "antracnosis": 389,
+  "cancro_bacteriano": 400,
+  "fumagina": 400,
+  "muerte_descendente": 395,
+  "oidio": 400,
+  "sana": 400
+ },
+ "prueba": {
+  "n": 595,
+  "exactitud": 0.995,
+  "top2": 1.0,
+  "por_clase": {
+   "antracnosis": {
+    "n": 97,
+    "sensibilidad": 0.9794,
+    "precision": 1.0
+   },
+   "cancro_bacteriano": {
+    "n": 100,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   },
+   "fumagina": {
+    "n": 100,
+    "sensibilidad": 0.99,
+    "precision": 1.0
+   },
+   "muerte_descendente": {
+    "n": 98,
+    "sensibilidad": 1.0,
+    "precision": 1.0
+   },
+   "oidio": {
+    "n": 100,
+    "sensibilidad": 1.0,
+    "precision": 0.9901
+   },
+   "sana": {
+    "n": 100,
+    "sensibilidad": 1.0,
+    "precision": 0.9804
+   }
+  },
+  "confusion": [
+   [
+    95,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    100,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    99,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    98,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    100,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    100
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0057
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 4.3,
+ "fuentes": [
+  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)"
+ ]
+}
