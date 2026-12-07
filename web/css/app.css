@@ -165,3 +165,4 @@ body.embed .mapfab { bottom: calc(1.2rem + var(--safe-b)); }
 .kpis.summary .kpi b { font-size: 1rem; } .kpis.summary .kpi span, .kpis.summary .kpi small { font-size: .68rem; }
 .cards.menu { grid-template-columns: minmax(0, 1fr); } .cards.menu .card { min-width: 0; }
 .kpis.summary .kpi { min-width: 0; } .kpis.summary .kpi b { white-space: nowrap; font-size: .92rem; } .kpis.summary .kpi small { display: none; }
+body.inapp #splash { display: none !important; }

@@ -1,5 +1,5 @@
 // Lumetra web · arranque, navegación, inicio, perfil y administración.
-import { APP, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
+import { APP, inApp, callNative, $, esc, fmt, fmt0, toast, openDB, list, get, save, defaults, kv, onChange, pending, recs, dateTimeStr, download, pickFiles, ingest, emitChange } from './core.js';
 import { session, cfg, login, register, resetPassword, changePassword, useLocally, logout, sync, syncState, testConnection, admin, refreshProfile } from './cloud.js';
 import { card, empty, kpi, modal, confirmBox, on, form, read } from './ui.js';
 import { evaluate } from './advisor.js';
@@ -76,10 +76,21 @@ const NATIVE = {
   escaner: ['🧊', 'Escáner 3D (malla PLY)', 'Escanea el entorno con el LiDAR y guarda la malla.', (pid) => card(`#/p/${pid}/l/scan`, '☁️', 'Ver o importar un PLY', 'Del escáner de la app, Polycam o Scaniverse')],
   ia: ['🤖', 'Diagnóstico de enfermedades con IA', 'Reconoce la enfermedad en la foto con modelos Core ML.', (pid) => (pid ? card(`#/p/${pid}/l/crop`, '🌱', 'Registrar sanidad a mano', 'Foto con índices RGB, incidencia y severidad') : '')],
   faceid: ['🔒', 'Bloqueo con Face ID', 'Protege la app con Face ID o el código del iPhone.', () => ''],
+  ajustes: ['📱', 'Ajustes del iPhone', 'Face ID, valores por defecto de árboles y modelos de IA.', () => ''],
 };
 async function nativeOnly(key, pid) {
   const [ic, t, what, alt] = NATIVE[key] || ['📱', 'Función de la app nativa', '', () => ''];
   const a = alt(pid);
+  if (inApp()) {
+    // dentro de la app nativa: se abre la pantalla nativa (LiDAR, IA, Face ID) por el puente
+    const open = () => callNative({ type: 'open', key, pid: pid || '', projectName: pid ? get(pid)?.name || '' : '' });
+    return {
+      title: t, back: pid ? `#/p/${pid}` : '#/perfil',
+      html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>${esc(t)}</h3><p>${esc(what)}</p><button class="btn primary wide" data-open>Abrir</button><p class="muted">Lo que guardes ahí aparece aquí al sincronizar.</p></div>`,
+      // se abre la pantalla nativa y la web vuelve atrás: al cerrarla quedas donde estabas
+      mount(root) { on(root, '[data-open]', 'click', open); if (open()) setTimeout(() => history.back(), 250); },
+    };
+  }
   return {
     title: t, back: pid ? `#/p/${pid}` : '#/perfil',
     html: `<div class="panel nativeonly"><div class="big">${ic}</div><h3>No disponible en la versión web</h3><p>${esc(what)}</p><p class="muted">Esta función solo funciona en la app nativa <b>Lumetra LiDAR</b> del iPhone, porque Safari y Chrome no dejan que una página use el sensor LiDAR, Face ID ni modelos Core ML. En la app la encuentras en el mismo sitio.</p></div>${a ? `<h2>Mientras tanto, en la web</h2><div class="cards menu">${a}</div>` : ''}`,
@@ -139,11 +150,11 @@ ${session.local ? '<button class="btn primary" data-login>Crear cuenta o ingresa
 ${!session.local ? `<div class="panel"><h3>Nube</h3><p>${n ? `<b>${n}</b> registros sin respaldar` : '✅ Todo respaldado'} · Última sincronización: ${dateTimeStr(last)}</p><button class="btn primary" data-sync>⟳ Sincronizar ahora</button><details><summary>Registro</summary><pre>${esc(syncState.log.join('\n') || '—')}</pre></details></div>` : ''}
 <div class="cards menu">
 ${session.isAdmin ? card('#/admin', '🛡️', 'Administración de cuentas', 'Registros, mensaje global, restringir o eliminar') : ''}
-${card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
+${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bloqueo, valores por defecto de árboles y modelos de IA') : card('#/nativa/faceid', '🔒', 'Bloquear la app con Face ID', '', 'App')}
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
-${card('#/instalar', '📲', 'Instalar en iPhone y PC')}
+${inApp() ? '' : card('#/instalar', '📲', 'Instalar en iPhone y PC')}
 ${card('#/acerca', 'ℹ️', 'Acerca de Lumetra', 'Versión ' + APP.version)}
 </div><button class="btn danger ghost wide" data-out>${session.local ? 'Salir del modo sin cuenta' : 'Cerrar sesión'}</button>`,
     mount(root) {
@@ -225,6 +236,8 @@ async function aboutView() {
 // ---------- arranque ----------
 // Dentro de la app nativa (WKWebView) la web se abre con ?embed=1: sin pestañas propias ni service worker.
 const EMBED = new URLSearchParams(location.search).has('embed');
+const APPMODE = new URLSearchParams(location.search).has('app');
+if (APPMODE) document.body.classList.add('inapp');
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
@@ -239,6 +252,7 @@ async function loadGlobalMsg() { try { if (!cfg.ok) return; const c = await admi
 
 async function start() {
   if (EMBED) document.body.classList.add('embed');
+  if (APPMODE) document.body.classList.add('inapp');
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
@@ -252,7 +266,7 @@ async function start() {
   // splash
   setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
   if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
-  if (!EMBED && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
+  if (!EMBED && !APPMODE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });
   }).catch(() => {});
 }

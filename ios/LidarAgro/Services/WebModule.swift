@@ -15,7 +15,8 @@ final class LocalWebServer {
     static let port: UInt16 = 8723
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "lumetra.web.server")
-    private let root: URL? = Bundle.main.url(forResource: "web", withExtension: nil)
+    /// Carpeta servida: la última versión descargada de GitHub o, si no hay, la que trae la app.
+    var root: URL? = WebBundle.root
 
     var baseURL: String { "http://127.0.0.1:\(Self.port)/" }
 
@@ -35,6 +36,7 @@ final class LocalWebServer {
             l.stateUpdateHandler = { [weak self] st in
                 if case .failed = st { self?.queue.async { self?.listener?.cancel(); self?.listener = nil } }
             }
+            root = WebBundle.root
             l.start(queue: queue)
             listener = l
         }
@@ -109,6 +111,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
     @Published var canGoBack = false
     weak var webView: WKWebView?
     var route = ""
+    var query = "embed=1"
+    @Published var nativeRequest: NativeRequest?
     private var observers: [NSKeyValueObservation] = []
     private var retries = 0
     private var lastDownload: URL?
@@ -131,6 +135,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
         wv.isOpaque = false
         wv.backgroundColor = UIColor(red: 0.06, green: 0.16, blue: 0.11, alpha: 1)
         wv.scrollView.backgroundColor = wv.backgroundColor
+        if query.contains("app=1") { wv.scrollView.contentInsetAdjustmentBehavior = .never }
+        wv.allowsBackForwardNavigationGestures = true
         observers = [
             wv.observe(\.title, options: [.new]) { [weak self] w, _ in
                 let t = w.title ?? ""
@@ -147,7 +153,7 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
 
     func load() {
         LocalWebServer.shared.start()
-        guard let url = URL(string: LocalWebServer.shared.baseURL + "index.html?embed=1" + route) else { return }
+        guard let url = URL(string: LocalWebServer.shared.baseURL + "index.html?" + query + route) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             self?.webView?.load(URLRequest(url: url))
         }
@@ -182,13 +188,32 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
 
     // La web renovó la sesión: Supabase invalida el refresh token anterior, así que la app guarda el nuevo.
     func userContentController(_ u: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let d = message.body as? [String: Any], d["type"] as? String == "session",
-              let access = d["access"] as? String, let refresh = d["refresh"] as? String else { return }
-        let exp = (d["expiresIn"] as? NSNumber)?.doubleValue ?? 3600
-        Keychain.save(access, key: "sb_access")
-        Keychain.save(refresh, key: "sb_refresh")
-        UserDefaults.standard.set(Date().addingTimeInterval(exp - 60).timeIntervalSince1970, forKey: "sb_expires")
+        guard let d = message.body as? [String: Any], let type = d["type"] as? String else { return }
+        switch type {
+        case "session":
+            guard let access = d["access"] as? String, let refresh = d["refresh"] as? String else { return }
+            let exp = (d["expiresIn"] as? NSNumber)?.doubleValue ?? 3600
+            Keychain.save(access, key: "sb_access")
+            Keychain.save(refresh, key: "sb_refresh")
+            UserDefaults.standard.set(Date().addingTimeInterval(exp - 60).timeIntervalSince1970, forKey: "sb_expires")
+            if let uid = d["uid"] as? String {
+                Keychain.save(uid, key: "sb_user")
+                let u = UserInfo(id: uid, name: d["name"] as? String ?? "", email: d["email"] as? String ?? "")
+                if let data = try? JSONEncoder().encode(u) { UserDefaults.standard.set(data, forKey: "user") }
+                UserDefaults.standard.removeObject(forKey: "localMode")
+            }
+            NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": "session"])
+        case "logout", "local":
+            NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
+        case "open":
+            nativeRequest = NativeRequest(key: d["key"] as? String ?? "", pid: d["pid"] as? String ?? "",
+                                          projectName: d["projectName"] as? String ?? "")
+        default: break
+        }
     }
+
+    /// Pide a la web que sincronice (después de medir con el LiDAR, por ejemplo).
+    func webSync() { webView?.evaluateJavaScript("window.dispatchEvent(new Event('online'))", completionHandler: nil) }
 
     // MARK: Navegación
 
@@ -301,4 +326,77 @@ struct MenuRow: View {
         }
         .padding(.vertical, 2)
     }
+}
+
+extension Notification.Name { static let lumetraBridge = Notification.Name("lumetraBridge") }
+
+struct NativeRequest: Identifiable {
+    let id = UUID()
+    let key: String
+    let pid: String
+    let projectName: String
+}
+
+// MARK: - Actualización de la interfaz web sin reinstalar
+//
+// Al publicar la web, GitHub Actions escribe version.json con la lista de archivos. La app lo consulta
+// cuando hay señal; si hay una versión nueva la descarga completa a Application Support y la usa la
+// próxima vez que se abra (o al volver a primer plano). Sin señal sigue con la última descargada.
+
+enum WebBundle {
+    private static let fm = FileManager.default
+    static var build: Int { UserDefaults.standard.integer(forKey: "webBundleBuild") }
+
+    static var root: URL? {
+        if let name = UserDefaults.standard.string(forKey: "webBundleDir") {
+            let u = supportDir.appendingPathComponent(name)
+            if fm.fileExists(atPath: u.appendingPathComponent("index.html").path) { return u }
+        }
+        return Bundle.main.url(forResource: "web", withExtension: nil)
+    }
+
+    private static var supportDir: URL {
+        let u = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? fm.createDirectory(at: u, withIntermediateDirectories: true)
+        return u
+    }
+
+    static var pagesURL: String {
+        var repo = AppConfig.githubRepo
+        if !repo.contains("/") { repo = "andresfelipenp/lumetra" }
+        let p = repo.split(separator: "/")
+        return "https://\(p[0]).github.io/\(p[1])/"
+    }
+
+    /// Devuelve true si descargó una versión nueva.
+    static func update() async -> Bool {
+        let base = pagesURL
+        guard let u = URL(string: base + "version.json?t=\(Int(Date().timeIntervalSince1970))") else { return false }
+        let req = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        guard let (d, r) = try? await URLSession.shared.data(for: req), (r as? HTTPURLResponse)?.statusCode == 200,
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let b = (j["build"] as? NSNumber)?.intValue, let files = j["files"] as? [[String: Any]],
+              b > build, !files.isEmpty else { return false }
+        let name = "web-\(b)"
+        let dir = supportDir.appendingPathComponent(name)
+        try? fm.removeItem(at: dir)
+        for f in files {
+            guard let path = f["path"] as? String, !path.contains(".."),
+                  let fu = URL(string: base + path) else { try? fm.removeItem(at: dir); return false }
+            let fr = URLRequest(url: fu, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+            guard let (data, resp) = try? await URLSession.shared.data(for: fr), (resp as? HTTPURLResponse)?.statusCode == 200 else {
+                try? fm.removeItem(at: dir); return false
+            }
+            let dest = dir.appendingPathComponent(path)
+            try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+            guard (try? data.write(to: dest)) != nil else { try? fm.removeItem(at: dir); return false }
+        }
+        try? d.write(to: dir.appendingPathComponent("version.json"))
+        let old = UserDefaults.standard.string(forKey: "webBundleDir")
+        UserDefaults.standard.set(name, forKey: "webBundleDir")
+        UserDefaults.standard.set(b, forKey: "webBundleBuild")
+        if let old, old != name { try? fm.removeItem(at: supportDir.appendingPathComponent(old)) }
+        return true
+    }
+
 }

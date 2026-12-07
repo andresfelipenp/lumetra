@@ -16,6 +16,9 @@ export const APP = {
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Dentro de la app nativa Lumetra LiDAR (WKWebView con puente «lumetra»). */
+export const inApp = () => !!window.webkit?.messageHandlers?.lumetra;
+export const callNative = (msg) => { try { window.webkit.messageHandlers.lumetra.postMessage(msg); return true; } catch { return false; } };
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
   const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
 })).toUpperCase();

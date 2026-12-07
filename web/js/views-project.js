@@ -130,6 +130,7 @@ ${card(`#/p/${pid}/nativa/arbol`, '📱', 'Medir árbol con LiDAR', 'DAP y altur
 ${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
 ${card(`#/p/${pid}/nativa/seccion`, '🌊', 'Sección de canal con LiDAR', `${c('section')} secciones`, 'App')}
 ${card(`#/p/${pid}/nativa/escaner`, '🧊', 'Escáner 3D (malla PLY)', 'Escaneo LiDAR del entorno', 'App')}
+${card(`#/p/${pid}/nativa/ia`, '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja o el fruto con la cámara', 'App')}
 ${card(`#/p/${pid}/l/crop`, '🌱', 'Cultivo y sanidad', `${c('crop')} registros · foto con índices, incidencia y severidad`)}
 ${card(`#/p/${pid}/l/soil`, '🧪', 'Muestras de suelo', `${c('soil')} muestras`)}
 ${card(`#/p/${pid}/l/gcp`, '📍', 'Puntos de control (GCP)', `${c('gcp')} puntos`)}

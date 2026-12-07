@@ -59,7 +59,7 @@ function store(r) {
   const u = { id: r.user.id, email: r.user.email || '', name: r.user.user_metadata?.name || '' };
   kv.set('user', u);
   // dentro de la app nativa: devolverle la sesión renovada (Supabase invalida el refresh token anterior)
-  try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'session', access: r.access_token, refresh: r.refresh_token, expiresIn: r.expires_in || 3600, uid: r.user.id }); } catch {}
+  try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'session', access: r.access_token, refresh: r.refresh_token, expiresIn: r.expires_in || 3600, uid: r.user.id, email: u.email, name: u.name }); } catch {}
   return u;
 }
 
@@ -97,8 +97,8 @@ export async function refreshProfile() {
   }
   return p;
 }
-export function useLocally() { kv.set('user', { id: 'local', email: '', name: 'Sin cuenta', local: true }); kv.del('sb'); }
-export function logout() { ['sb', 'user', 'profile'].forEach(kv.del); }
+export function useLocally() { kv.set('user', { id: 'local', email: '', name: 'Sin cuenta', local: true }); kv.del('sb'); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'local' }); } catch {} }
+export function logout() { ['sb', 'user', 'profile'].forEach(kv.del); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'logout' }); } catch {} }
 
 // ---------- sincronización ----------
 export const syncState = { running: false, log: [] };

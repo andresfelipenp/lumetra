@@ -41,6 +41,15 @@ jobs:
           open(p, "w").write(s)
           p = "web/sw.js"; s = open(p).read().replace("__BUILD__", os.environ["BUILD"]); open(p, "w").write(s)
           p = "web/js/core.js"; s = open(p).read().replace("version: '2.0.0'", f"version: '2.0.{os.environ['BUILD']}'"); open(p, "w").write(s)
+          # lista de archivos: la app nativa la lee para actualizarse sola sin reinstalar
+          import json, hashlib
+          files = []
+          for root, _, names in os.walk("web"):
+              for n in names:
+                  f = os.path.join(root, n); rel = os.path.relpath(f, "web")
+                  if rel.startswith(".") or rel == "version.json": continue
+                  files.append({"path": rel.replace(os.sep, "/"), "sha1": hashlib.sha1(open(f, "rb").read()).hexdigest()})
+          json.dump({"build": int(os.environ["BUILD"]), "files": sorted(files, key=lambda x: x["path"])}, open("web/version.json", "w"))
           PY
           touch web/.nojekyll
 

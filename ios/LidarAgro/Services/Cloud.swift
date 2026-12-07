@@ -255,6 +255,11 @@ final class AuthService: ObservableObject {
 
     var isLocalMode: Bool { UserDefaults.standard.bool(forKey: "localMode") }
 
+    /// La interfaz web (app híbrida) inició sesión: tomar el usuario guardado por el puente.
+    func reloadFromStorage() {
+        if let d = UserDefaults.standard.data(forKey: "user"), let u = try? JSONDecoder().decode(UserInfo.self, from: d) { user = u }
+    }
+
     func logout() {
         UserDefaults.standard.removeObject(forKey: "localMode")
         SupabaseClient.shared.clearSession()
