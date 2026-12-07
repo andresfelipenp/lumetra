@@ -5,7 +5,7 @@ const STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
 const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item';
 let route = null; // 'bbox' (titiler ≥ 0.15), 'crop' (anterior) o 'png' (sin .npy)
 const BANDS = ['B02', 'B03', 'B04', 'B05', 'B08', 'B11', 'SCL'];
-const BAD = new Set([0, 1, 3, 8, 9, 10, 11]); // sin dato, saturado, sombra de nube, nubes, cirros, nieve
+const BAD = new Set([0, 1, 3, 8, 9, 10]); // sin dato, saturado, sombra de nube, nubes, cirros (11 «nieve» = suelo muy claro en Colombia: se deja)
 
 const bboxOf = (pts) => { const la = pts.map((p) => p.lat), lo = pts.map((p) => p.lon); return [Math.min(...lo), Math.min(...la), Math.max(...lo), Math.max(...la)]; };
 const ring = (pts) => { const r = pts.map((p) => [p.lon, p.lat]); r.push(r[0]); return { type: 'Polygon', coordinates: [r] }; };
