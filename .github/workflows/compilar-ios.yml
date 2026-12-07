@@ -3,7 +3,7 @@ name: Compilar app iOS
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**", "web/**", ".github/workflows/publicar-web.yml"]
+    paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**", ".github/workflows/publicar-web.yml"]
   workflow_dispatch:
   workflow_run:
     workflows: ["Entrenar IA"]
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
 
       - name: Insertar configuración (secretos del repositorio)
         env:
@@ -45,6 +45,13 @@ jobs:
                   s = s.replace(k, v)
               else:
                   print(f"aviso: secreto {env} vacío (se puede escribir luego en la app)")
+          open(p, "w").write(s)
+          # la misma configuración para la app web empaquetada dentro de la app
+          p = "web/js/config.js"; s = open(p).read()
+          for k, env in [("__SUPABASE_URL__", "SUPABASE_URL"), ("__SUPABASE_ANON_KEY__", "SUPABASE_ANON_KEY"), ("__GITHUB_REPO__", "REPO")]:
+              v = os.environ.get(env, "").strip().replace("\\", "").replace("'", "")
+              if v:
+                  s = s.replace(k, v)
           open(p, "w").write(s)
           PY
 
@@ -88,7 +95,14 @@ jobs:
           path: ios/Lumetra.ipa
           retention-days: 30
 
+      - name: Publicar prueba (rama, prerelease)
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "prueba-${{ github.run_number }}" ios/Lumetra.ipa --title "Prueba ${{ github.run_number }} (${{ github.ref_name }})" --notes "Compilación de prueba" --prerelease --target "${{ github.sha }}"
+
       - name: Publicar versión (GitHub Releases)
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

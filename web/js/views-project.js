@@ -1,6 +1,6 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
 import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
-  CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
+  pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
@@ -115,33 +115,42 @@ export async function projectHome({ pid }) {
   const area = lots.reduce((a, l) => a + l.areaHa, 0);
   const crit = adv.filter((a) => a.priority === 0).length;
   const c = (k) => list(k, pid).length;
+  const nPend = pending().filter((r) => r.projectID === pid || r.id === pid).length;
   return {
     title: p.name || 'Proyecto', back: '#/',
-    html: `<div class="kpis">${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂ campo', fmt(co2, 2) + ' t')}${kpi('Lotes', fmt0(lots.length), fmt(area, 2) + ' ha')}${kpi('Consejos', fmt0(adv.length), crit ? `<span class="red">${crit} críticos</span>` : '')}</div>
+    html: `<div class="kpis summary">${kpi('Área', fmt(area, 2) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂ campo', fmt(co2, 2) + ' t')}${kpi('Alertas', fmt0(crit), `${adv.length} consejos`)}${kpi('Nube', nPend ? fmt0(nPend) : '✓', nPend ? 'sin respaldar' : 'respaldado')}</div>
 <p class="muted">${esc(p.location)}</p>
-<h2>Campo</h2><div class="cards">
-${card(`#/p/${pid}/lotes`, '🗺️', 'Lotes, clima y NDVI', `${lots.length} lotes · ${fmt(area, 2)} ha`)}
-${card(`#/p/${pid}/sat`, '🛰️', 'Satélite, zonas y dosis variable', 'Índices por fecha, zonas débiles, productividad, prescripción y muestreo')}
-${card(`#/p/${pid}/l/tree`, '🌳', 'Árboles y carbono', `${trees.length} registros`)}
-${card(`#/p/${pid}/protocolo`, '📋', 'Protocolo de campo (tesis)', 'Inventario, muestreo, repetición, GCP y exportación')}
-${card(`#/p/${pid}/l/crop`, '🌱', 'Monitoreo y sanidad', `${c('crop')} registros`)}
-${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activity')} registros`)}
-${card(`#/p/${pid}/l/soil`, '🧪', 'Suelos', `${c('soil')} muestras`)}
-${card(`#/p/${pid}/l/section`, '🌊', 'Canales y secciones (Manning)', `${c('section')} registros`)}
-${card(`#/p/${pid}/l/stockpile`, '⛰️', 'Acopios', `${c('stockpile')} registros`)}
+<h2>1 · Lotes y mapa</h2><div class="cards menu">
+${card(`#/p/${pid}/lotes`, '🗺️', 'Lotes', `${lots.length} lotes · ${fmt(area, 2)} ha · clima, NDVI y suelo SoilGrids`)}
+${card(`#/p/${pid}/mapa`, '🧭', 'Mapa del proyecto', 'Lotes, árboles, GCP, suelos y medición')}
 </div>
-<h2>Maquinaria y cosecha</h2><div class="cards">
-${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura, traslapes y monitor en vivo`)}
+<h2>2 · Medir en campo</h2><div class="cards menu">
+${card(`#/p/${pid}/l/tree`, '🌳', 'Árboles y carbono', `${trees.length} árboles · DAP, altura con clinómetro, copa y CO₂`)}
+${card(`#/p/${pid}/nativa/arbol`, '📱', 'Medir árbol con LiDAR', 'DAP y altura con el sensor del iPhone', 'App')}
+${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
+${card(`#/p/${pid}/nativa/seccion`, '🌊', 'Sección de canal con LiDAR', `${c('section')} secciones`, 'App')}
+${card(`#/p/${pid}/nativa/escaner`, '🧊', 'Escáner 3D (malla PLY)', 'Escaneo LiDAR del entorno', 'App')}
+${card(`#/p/${pid}/l/crop`, '🌱', 'Cultivo y sanidad', `${c('crop')} registros · foto con índices, incidencia y severidad`)}
+${card(`#/p/${pid}/l/soil`, '🧪', 'Muestras de suelo', `${c('soil')} muestras`)}
+${card(`#/p/${pid}/l/gcp`, '📍', 'Puntos de control (GCP)', `${c('gcp')} puntos`)}
+</div>
+<h2>3 · Maquinaria y cosecha</h2><div class="cards menu">
+${card(`#/p/${pid}/recorridos`, '🚜', 'Recorridos del tractor', `${c('track')} recorridos · cobertura y traslapes`)}
+${card('#/monitor', '📡', 'Monitor en vivo', 'Sigue en el mapa el celular que va en el tractor')}
 ${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
-${card(`#/p/${pid}/piedras`, '🌡️', 'Inspección térmica con dron', `${c('stone')} hallazgos · piedras, paneles solares, fugas de riego y animales`)}
 ${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
+${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activity')} registros`)}
 </div>
-<h2>Análisis</h2><div class="cards">
+<h2>4 · Satélite y drones</h2><div class="cards menu">
+${card(`#/p/${pid}/sat`, '🛰️', 'Satélite, zonas y dosis variable', 'Índices por fecha, zonas débiles, productividad, prescripción y muestreo')}
+${card(`#/p/${pid}/piedras`, '🌡️', 'Inspección térmica con dron', `${c('stone')} hallazgos · piedras, paneles, fugas de riego y animales`)}
+${card(`#/p/${pid}/vuelo`, '🚁', 'Planificación de vuelo', 'L2, fotogrametría, aspersión y KML')}
+${card(`#/p/${pid}/l/scan`, '☁️', 'Nubes de puntos', `${c('scan')} archivos · visor LAS/PLY`)}
+</div>
+<h2>5 · Análisis y entrega</h2><div class="cards menu">
 ${card(`#/p/${pid}/consejos`, '💡', 'Consejos', 'Reglas de la app + análisis en R', crit ? `${crit}` : '')}
 ${card(`#/p/${pid}/modelos`, '📈', 'Estadística y modelos', 'DAP–copa, altura, carbono por lote, validación')}
-${card(`#/p/${pid}/mapa`, '🧭', 'Mapa del proyecto', 'Lotes, árboles, GCP, suelos y medición')}
-${card(`#/p/${pid}/vuelo`, '🚁', 'Planificación de vuelo', 'L2, fotogrametría, aspersión y KML')}
-${card(`#/p/${pid}/l/scan`, '🛰️', 'Nubes de puntos', `${c('scan')} archivos · visor LAS/PLY`)}
+${card(`#/p/${pid}/protocolo`, '📋', 'Protocolo de campo (tesis)', 'Inventario, muestreo, repetición, GCP y exportación')}
 ${card(`#/p/${pid}/importar`, '📥', 'Importar resultados', 'arboles_app.csv y consejos.csv del análisis')}
 ${card(`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG', 'Shapefile, KML, GeoJSON y CSV')}
 </div>

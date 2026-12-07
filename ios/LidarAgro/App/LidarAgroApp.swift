@@ -6,7 +6,9 @@ import LocalAuthentication
 struct LidarAgroApp: App {
     @StateObject private var auth = AuthService()
     @StateObject private var sync = SyncService()
-    @StateObject private var location = LocationService()
+    // Sin @StateObject: si la App observara el GPS, cada lectura reconstruía TODA la interfaz
+    // (bucle de actualización que congelaba cualquier pantalla, watchdog 0x8BADF00D).
+    private let location = LocationService.shared
     @StateObject private var lock = AppLock()
     @State private var showSplash = true
     @Environment(\.scenePhase) private var phase
@@ -29,7 +31,7 @@ struct LidarAgroApp: App {
             .environmentObject(location)
             .tint(Brand.green)
             .onAppear { lock.lockIfEnabled() }
-            .onChange(of: phase) { _, p in if p == .background { lock.lockIfEnabled() } }
+            .onChange(of: phase) { _, p in if p == .background { lock.lockIfEnabled(); location.stop() } }
         }
         .modelContainer(for: [Project.self, TreeRecord.self, StockpileRecord.self, SectionRecord.self,
                               CropObservation.self, ScanRecord.self, Lot.self, FieldActivity.self, SoilSample.self, ControlPoint.self])
@@ -169,13 +171,8 @@ struct MainTabView: View {
     @EnvironmentObject private var auth: AuthService
 
     var body: some View {
-        TabView {
-            ProjectsView().tabItem { Label("Proyectos", systemImage: "folder") }
-            CalculatorsView().tabItem { Label("Calculadoras", systemImage: "function") }
-            SyncView().tabItem { Label("Nube", systemImage: "icloud") }
-            SettingsView().tabItem { Label("Perfil", systemImage: "person.crop.circle") }
-        }
-        .safeAreaInset(edge: .top) {
+        VStack(spacing: 0) {
+            // Avisos fuera del TabView (safeAreaInset sobre el TabView puede provocar ciclos de layout)
             if !globalMessage.isEmpty {
                 Label(globalMessage, systemImage: "megaphone").font(.footnote).frame(maxWidth: .infinity).padding(8)
                     .background(.yellow.opacity(0.85)).foregroundStyle(.black)
@@ -186,6 +183,12 @@ struct MainTabView: View {
                         .font(.footnote.bold()).frame(maxWidth: .infinity).padding(8)
                         .background(Brand.green).foregroundStyle(.white)
                 }
+            }
+            TabView {
+                ProjectsView().tabItem { Label("Proyectos", systemImage: "folder") }
+                NavigationStack { WebModuleScreen(route: "#/mapa", fallbackTitle: "Mapa") }.tabItem { Label("Mapa", systemImage: "map") }
+                CalculatorsView().tabItem { Label("Herramientas", systemImage: "wrench.and.screwdriver") }
+                SettingsView().tabItem { Label("Perfil", systemImage: "person.crop.circle") }
             }
         }
         .task {

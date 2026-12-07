@@ -43,6 +43,8 @@ struct SyncView: View {
 
 struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
+    @EnvironmentObject private var sync: SyncService
+    @Environment(\.modelContext) private var ctx
     @AppStorage("dbhHeight") private var dbhHeight = 1.3
     @AppStorage("woodDensity") private var rho = 0.55
     @AppStorage("rootShoot") private var rs = 0.24
@@ -59,13 +61,35 @@ struct SettingsView: View {
                     LabeledContent("Correo", value: auth.user?.email ?? "")
                     LabeledContent("Rol", value: auth.user?.isAdmin == true ? "Administrador (dueño)" : (auth.isLocalMode ? "Local" : "Usuario"))
                 }
+                if !auth.isLocalMode {
+                    Section {
+                        LabeledContent("Pendientes por subir", value: "\(sync.pendingCount(ctx))")
+                        if let d = sync.lastSync {
+                            LabeledContent("Última sincronización", value: d.formatted(date: .abbreviated, time: .shortened))
+                        }
+                        Button {
+                            Task { await sync.syncAll(ctx) }
+                        } label: {
+                            HStack {
+                                Label("Sincronizar ahora", systemImage: "arrow.triangle.2.circlepath.icloud")
+                                Spacer()
+                                if sync.isSyncing { ProgressView() }
+                            }
+                        }.disabled(sync.isSyncing)
+                        if !sync.log.isEmpty {
+                            DisclosureGroup("Registro") { ForEach(Array(sync.log.enumerated()), id: \.offset) { Text($0.element).font(.caption) } }
+                        }
+                    } header: { Text("Nube") } footer: {
+                        Text("La app funciona sin internet y sincroniza sola cuando hay señal.")
+                    }
+                }
                 if auth.user?.isAdmin == true {
                     Section {
-                        NavigationLink { AdminView() } label: { Label("Administración de cuentas", systemImage: "person.badge.shield.checkmark") }
+                        NavigationLink { Lazy(AdminView()) } label: { Label("Administración de cuentas", systemImage: "person.badge.shield.checkmark") }
                     }
                 }
                 Section("Seguridad") {
-                    Toggle("Bloquear la app con Face ID / código", isOn: $faceIDLock)
+                    Toggle("Bloquear la app con Face ID", isOn: $faceIDLock)
                     if !auth.isLocalMode {
                         Button("Cambiar contraseña") { showPassword = true }
                     }
@@ -175,13 +199,34 @@ struct CalculatorsView: View {
     var body: some View {
         NavigationStack {
             List {
-                NavigationLink("Biomasa y CO₂ de un árbol") { CO2Calculator() }
-                NavigationLink("Canal trapezoidal (Manning)") { ManningCalculator() }
-                NavigationLink("Requerimiento de riego (ETc)") { IrrigationCalculator() }
-                NavigationLink("Densidad de siembra") { PlantingDensityCalculator() }
+                Section {
+                    web("#/t/clino", "Clinómetro", "Altura de árboles con la cámara y el sensor de inclinación", "📐")
+                    NavigationLink { Lazy(MeasureMapView()) } label: { MenuRow(title: "Medir distancia y área en el mapa", sub: "Toca puntos sobre el mapa satelital", icon: "📏") }
+                    web("#/t/coords", "Coordenadas EPSG 9377", "WGS84 → MAGNA-SIRGAS Origen-Nacional", "🧭")
+                } header: { Text("Medir") } footer: { Text("Calculadoras que no necesitan proyecto. Lo que se guarda (árboles, lotes, recorridos…) está dentro de cada proyecto.") }
+                Section("Árboles y cultivo") {
+                    NavigationLink { Lazy(CO2Calculator()) } label: { MenuRow(title: "Biomasa y CO₂", sub: "Chave 2014 o ecuación propia, con fustes múltiples", icon: "🌳") }
+                    NavigationLink { Lazy(PlantingDensityCalculator()) } label: { MenuRow(title: "Densidad de siembra", sub: "Plantas por hectárea en cuadro o tresbolillo", icon: "🌱") }
+                    web("#/t/rgb", "Índices RGB de una foto", "Cobertura, ExG, VARI y GLI", "🍃")
+                    web("#/t/muestra", "Tamaño de muestra", "Población finita, nivel de confianza y error", "🎯")
+                }
+                Section("Agua y aplicación") {
+                    NavigationLink { Lazy(IrrigationCalculator()) } label: { MenuRow(title: "Requerimiento de riego (ETc)", sub: "FAO-56: ETc, lámina bruta, volumen y caudal", icon: "☔") }
+                    web("#/t/riego", "Riego por goteo", "Lámina, tiempo de riego y caudal del sistema", "💧")
+                    NavigationLink { Lazy(ManningCalculator()) } label: { MenuRow(title: "Canal trapezoidal (Manning)", sub: "Caudal, velocidad, Froude y tirante normal", icon: "🌊") }
+                    web("#/t/calib", "Calibración de aspersora", "Volumen por hectárea y producto por tanque", "🧴")
+                }
+                Section("Drones y nubes de puntos") {
+                    web("#/t/vuelo", "Planificación de vuelo", "LiDAR L2, GSD fotogrametría, aspersión tipo Agras", "🚁")
+                    NavigationLink { Lazy(PointCloudViewer()) } label: { MenuRow(title: "Visor de nubes de puntos", sub: "LAS 1.0–1.4 y PLY · color por altura, clase, RGB o intensidad", icon: "🛰️") }
+                }
             }
-            .navigationTitle("Calculadoras")
+            .navigationTitle("Herramientas")
         }
+    }
+
+    private func web(_ route: String, _ title: String, _ sub: String, _ icon: String) -> some View {
+        NavigationLink { Lazy(WebModuleScreen(route: route, fallbackTitle: title)) } label: { MenuRow(title: title, sub: sub, icon: icon) }
     }
 }
 

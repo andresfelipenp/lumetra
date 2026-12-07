@@ -38,6 +38,7 @@ enum Keychain {
 // MARK: - GPS
 
 final class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
+    static let shared = LocationService()
     private let manager = CLLocationManager()
     @Published var location: CLLocation?
 
@@ -47,13 +48,29 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
         manager.desiredAccuracy = kCLLocationAccuracyBest
     }
 
+    private var running = false
+
     func start() {
+        guard !running else { return }
+        running = true
         manager.requestWhenInUseAuthorization()
         manager.startUpdatingLocation()
     }
 
+    func stop() {
+        running = false
+        manager.stopUpdatingLocation()
+    }
+
+    /// Publica solo cambios útiles (≥ 0,5 m, mejor precisión o cada 2 s). Cada publicación redibuja
+    /// todas las pantallas que muestran el GPS; publicar cada lectura trababa la interfaz.
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        location = locations.last
+        guard let l = locations.last else { return }
+        if let old = location,
+           l.distance(from: old) < 0.5,
+           l.horizontalAccuracy >= old.horizontalAccuracy - 0.5,
+           l.timestamp.timeIntervalSince(old.timestamp) < 2 { return }
+        if Thread.isMainThread { location = l } else { DispatchQueue.main.async { self.location = l } }
     }
 
     var lat: Double { location?.coordinate.latitude ?? 0 }

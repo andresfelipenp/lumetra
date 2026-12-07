@@ -70,7 +70,7 @@ struct LotsMapView: View {
             List {
                 Section {
                     ForEach(lots) { lot in
-                        NavigationLink { LotDetailView(lot: lot, project: project) } label: {
+                        NavigationLink { Lazy(LotDetailView(lot: lot, project: project)) } label: {
                             HStack {
                                 RoundedRectangle(cornerRadius: 3).fill(Color(hex: lot.colorHex)).frame(width: 14, height: 14)
                                 VStack(alignment: .leading) {
@@ -299,6 +299,15 @@ struct LotDetailView: View {
             NDVISection(lot: lot)
 
             WeatherSection(lot: lot)
+
+            Section("Suelo y satélite") {
+                NavigationLink { Lazy(WebModuleScreen(route: "#/p/\(project.id.uuidString)/suelo/\(lot.id.uuidString)", fallbackTitle: "Suelo del lote")) } label: {
+                    MenuRow(title: "Suelo del lote (SoilGrids)", sub: "Textura, agua útil y carbono 0–30 cm", icon: "🟫")
+                }
+                NavigationLink { Lazy(WebModuleScreen(route: "#/p/\(project.id.uuidString)/sat/\(lot.id.uuidString)", fallbackTitle: "Satélite del lote")) } label: {
+                    MenuRow(title: "Satélite, zonas y dosis variable", sub: "Índices por fecha, zonas y prescripción", icon: "🛰️")
+                }
+            }
 
             Section {
                 ForEach(activities) { a in

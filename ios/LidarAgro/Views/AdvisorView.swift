@@ -253,7 +253,7 @@ struct AdvisorView: View {
                     Section(Advice.labels[p]) {
                         ForEach(items) { a in
                             if let t = a.target {
-                                NavigationLink { destination(t) } label: { AdviceRow(advice: a) }
+                                NavigationLink { Lazy(destination(t)) } label: { AdviceRow(advice: a) }
                             } else {
                                 AdviceRow(advice: a)
                             }

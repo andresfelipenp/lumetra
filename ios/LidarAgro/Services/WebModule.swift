@@ -1,0 +1,304 @@
+import SwiftUI
+import WebKit
+import Network
+
+// MARK: - Módulos web dentro de la app nativa
+//
+// Las herramientas que nacieron en la versión web (recorridos del tractor, pesajes, satélite con zonas,
+// inspección térmica, SoilGrids, estadística…) se abren aquí mismo, en el mismo sitio del menú que en la web.
+// La carpeta web/ va empaquetada dentro de la app y la sirve un servidor HTTP mínimo en 127.0.0.1:
+// funciona sin internet, con módulos ES, IndexedDB, GPS y cámara (localhost es contexto seguro).
+// La sesión de Supabase se comparte con la web, así que los datos se cruzan por la nube.
+
+final class LocalWebServer {
+    static let shared = LocalWebServer()
+    static let port: UInt16 = 8723
+    private var listener: NWListener?
+    private let queue = DispatchQueue(label: "lumetra.web.server")
+    private let root: URL? = Bundle.main.url(forResource: "web", withExtension: nil)
+
+    var baseURL: String { "http://127.0.0.1:\(Self.port)/" }
+
+    func start() {
+        queue.sync {
+            if let l = listener {
+                switch l.state {
+                case .failed, .cancelled: l.cancel(); listener = nil
+                default: return
+                }
+            }
+            let params = NWParameters.tcp
+            params.allowLocalEndpointReuse = true
+            params.requiredInterfaceType = .loopback
+            guard let port = NWEndpoint.Port(rawValue: Self.port), let l = try? NWListener(using: params, on: port) else { return }
+            l.newConnectionHandler = { [weak self] c in self?.handle(c) }
+            l.stateUpdateHandler = { [weak self] st in
+                if case .failed = st { self?.queue.async { self?.listener?.cancel(); self?.listener = nil } }
+            }
+            l.start(queue: queue)
+            listener = l
+        }
+    }
+
+    private func handle(_ c: NWConnection) {
+        c.start(queue: queue)
+        receive(c, buffer: Data())
+    }
+
+    private func receive(_ c: NWConnection, buffer: Data) {
+        c.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, done, err in
+            guard let self else { c.cancel(); return }
+            var buf = buffer
+            if let data { buf.append(data) }
+            if let r = buf.range(of: Data("\r\n\r\n".utf8)) {
+                self.respond(c, head: String(decoding: buf[buf.startIndex..<r.lowerBound], as: UTF8.self))
+            } else if done || err != nil || buf.count > 1_000_000 {
+                c.cancel()
+            } else {
+                self.receive(c, buffer: buf)
+            }
+        }
+    }
+
+    private func respond(_ c: NWConnection, head: String) {
+        let first = head.components(separatedBy: "\r\n").first ?? ""
+        let parts = first.split(separator: " ")
+        var path = parts.count > 1 ? String(parts[1]) : "/"
+        if let q = path.firstIndex(where: { $0 == "?" || $0 == "#" }) { path = String(path[path.startIndex..<q]) }
+        path = path.removingPercentEncoding ?? path
+        if path.hasSuffix("/") { path += "index.html" }
+        var status = "200 OK", type = "text/plain; charset=utf-8", body = Data()
+        if let root, !path.contains(".."),
+           let d = try? Data(contentsOf: root.appendingPathComponent(String(path.dropFirst()))) {
+            body = d; type = Self.mime(path)
+        } else {
+            status = "404 Not Found"; body = Data("No encontrado".utf8)
+        }
+        let h = "HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n"
+        var out = Data(h.utf8)
+        if !first.hasPrefix("HEAD") { out.append(body) }
+        c.send(content: out, completion: .contentProcessed { _ in c.cancel() })
+    }
+
+    private static func mime(_ p: String) -> String {
+        switch (p as NSString).pathExtension.lowercased() {
+        case "html": return "text/html; charset=utf-8"
+        case "js", "mjs": return "text/javascript; charset=utf-8"
+        case "css": return "text/css; charset=utf-8"
+        case "json": return "application/json"
+        case "webmanifest": return "application/manifest+json"
+        case "png": return "image/png"
+        case "jpg", "jpeg": return "image/jpeg"
+        case "svg": return "image/svg+xml"
+        default: return "application/octet-stream"
+        }
+    }
+}
+
+final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(_ t: WKScriptMessageHandler) { target = t }
+    func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
+        target?.userContentController(u, didReceive: m)
+    }
+}
+
+@MainActor
+final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    @Published var title = ""
+    @Published var canGoBack = false
+    weak var webView: WKWebView?
+    var route = ""
+    private var observers: [NSKeyValueObservation] = []
+    private var retries = 0
+    private var lastDownload: URL?
+
+    static let pool = WKProcessPool()
+
+    func makeWebView() -> WKWebView {
+        let cfg = WKWebViewConfiguration()
+        cfg.processPool = Self.pool
+        cfg.websiteDataStore = .default()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        let uc = WKUserContentController()
+        uc.addUserScript(WKUserScript(source: Self.sessionScript(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        uc.add(WeakScriptHandler(self), name: "lumetra")
+        cfg.userContentController = uc
+        let wv = WKWebView(frame: .zero, configuration: cfg)
+        wv.navigationDelegate = self
+        wv.uiDelegate = self
+        wv.isOpaque = false
+        wv.backgroundColor = UIColor(red: 0.06, green: 0.16, blue: 0.11, alpha: 1)
+        wv.scrollView.backgroundColor = wv.backgroundColor
+        observers = [
+            wv.observe(\.title, options: [.new]) { [weak self] w, _ in
+                let t = w.title ?? ""
+                Task { @MainActor in self?.title = t }
+            },
+            wv.observe(\.canGoBack, options: [.new]) { [weak self] w, _ in
+                let b = w.canGoBack
+                Task { @MainActor in self?.canGoBack = b }
+            },
+        ]
+        webView = wv
+        return wv
+    }
+
+    func load() {
+        LocalWebServer.shared.start()
+        guard let url = URL(string: LocalWebServer.shared.baseURL + "index.html?embed=1" + route) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            self?.webView?.load(URLRequest(url: url))
+        }
+    }
+
+    func goBack() { webView?.goBack() }
+
+    // Configuración y sesión de la app nativa → web (solo si la de la app es más reciente).
+    static func sessionScript() -> String {
+        let ud = UserDefaults.standard
+        var o: [String: Any] = ["url": AppConfig.supabaseURL, "key": AppConfig.supabaseAnonKey,
+                                "cid": AppConfig.cdseClientID, "cs": AppConfig.cdseClientSecret]
+        if ud.bool(forKey: "localMode") {
+            o["user"] = ["id": "local", "email": "", "name": "Sin cuenta", "local": true] as [String: Any]
+        } else if let uid = Keychain.read("sb_user"), let a = Keychain.read("sb_access"), let r = Keychain.read("sb_refresh") {
+            let u = ud.data(forKey: "user").flatMap { try? JSONDecoder().decode(UserInfo.self, from: $0) }
+            o["user"] = ["id": uid, "email": u?.email ?? "", "name": u?.name ?? ""]
+            o["sb"] = ["access": a, "refresh": r, "exp": ud.double(forKey: "sb_expires") * 1000, "uid": uid] as [String: Any]
+        }
+        let json = (try? JSONSerialization.data(withJSONObject: o)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return """
+        (function(){try{var n=\(json);var s=function(k,v){localStorage.setItem('lm_'+k,JSON.stringify(v));};
+        if(n.url){s('cfg_supabaseURL',n.url);s('cfg_supabaseAnonKey',n.key);}
+        if(n.cid){s('cfg_cdseClientID',n.cid);s('cfg_cdseClientSecret',n.cs);}
+        if(n.user){var cu=JSON.parse(localStorage.getItem('lm_user')||'null');if(cu&&cu.id!==n.user.id){localStorage.removeItem('lm_profile');localStorage.removeItem('lm_sb');}
+        s('user',n.user);
+        if(n.sb){var cs=JSON.parse(localStorage.getItem('lm_sb')||'null');if(!cs||cs.uid!==n.sb.uid||(cs.exp||0)<n.sb.exp){s('sb',n.sb);}}
+        else{localStorage.removeItem('lm_sb');}}
+        }catch(e){}})();
+        """
+    }
+
+    // La web renovó la sesión: Supabase invalida el refresh token anterior, así que la app guarda el nuevo.
+    func userContentController(_ u: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let d = message.body as? [String: Any], d["type"] as? String == "session",
+              let access = d["access"] as? String, let refresh = d["refresh"] as? String else { return }
+        let exp = (d["expiresIn"] as? NSNumber)?.doubleValue ?? 3600
+        Keychain.save(access, key: "sb_access")
+        Keychain.save(refresh, key: "sb_refresh")
+        UserDefaults.standard.set(Date().addingTimeInterval(exp - 60).timeIntervalSince1970, forKey: "sb_expires")
+    }
+
+    // MARK: Navegación
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard retries < 3 else { return }
+        retries += 1
+        load()
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.shouldPerformDownload { decisionHandler(.download); return }
+        if let u = navigationAction.request.url, let h = u.host, h != "127.0.0.1",
+           navigationAction.navigationType == .linkActivated || navigationAction.targetFrame == nil {
+            UIApplication.shared.open(u); decisionHandler(.cancel); return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+
+    // MARK: Permisos (cámara, sensores de movimiento para el clinómetro)
+
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
+
+    func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
+
+    // MARK: Descargas (CSV, KML, Shapefile…) → hoja de compartir
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                  completionHandler: @escaping (URL?) -> Void) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(suggestedFilename.isEmpty ? "lumetra" : suggestedFilename)
+        lastDownload = url
+        completionHandler(url)
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let url = lastDownload, let wv = webView, let root = wv.window?.rootViewController else { return }
+        var top = root
+        while let p = top.presentedViewController { top = p }
+        let a = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        a.popoverPresentationController?.sourceView = wv
+        top.present(a, animated: true)
+    }
+}
+
+struct WebModuleView: UIViewRepresentable {
+    let route: String
+    let controller: WebModuleController
+
+    func makeUIView(context: Context) -> WKWebView {
+        let wv = controller.makeWebView()
+        controller.route = route
+        controller.load()
+        return wv
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+/// Pantalla que abre una ruta de la web (ej. "#/p/<id>/recorridos") con la barra de navegación nativa.
+struct WebModuleScreen: View {
+    let route: String
+    let fallbackTitle: String
+    @StateObject private var ctl = WebModuleController()
+
+    var body: some View {
+        WebModuleView(route: route, controller: ctl)
+            .navigationTitle(ctl.title.isEmpty || ctl.title == "Lumetra" ? fallbackTitle : ctl.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(ctl.canGoBack)
+            .toolbar {
+                if ctl.canGoBack {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { ctl.goBack() } label: { Label("Atrás", systemImage: "chevron.backward") }
+                    }
+                }
+            }
+    }
+}
+
+/// Fila de menú con ícono y subtítulo, igual en todas las listas (proyecto y herramientas).
+struct MenuRow: View {
+    let title: String
+    let sub: String
+    let icon: String
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(icon).font(.title2).frame(width: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body.weight(.semibold))
+                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
