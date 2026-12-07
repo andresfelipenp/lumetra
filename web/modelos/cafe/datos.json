@@ -7,21 +7,21 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "phoma": {
-   "train": 421,
-   "prueba": 105
+  "minador": {
+   "train": 526,
+   "prueba": 131
   },
   "sana": {
    "train": 600,
    "prueba": 150
   },
-  "minador": {
-   "train": 526,
-   "prueba": 131
-  },
   "roya": {
    "train": 600,
    "prueba": 150
+  },
+  "phoma": {
+   "train": 421,
+   "prueba": 105
   },
   "mancha_de_hierro": {
    "train": 241,

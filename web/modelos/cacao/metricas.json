@@ -16,64 +16,64 @@
  },
  "prueba": {
   "n": 223,
-  "exactitud": 0.9417,
+  "exactitud": 0.9372,
   "top2": 0.9943,
   "por_clase": {
    "mazorca_negra": {
     "n": 75,
-    "sensibilidad": 0.88,
-    "precision": 0.9851
+    "sensibilidad": 0.8533,
+    "precision": 0.9697
    },
    "monilia": {
     "n": 73,
-    "sensibilidad": 1.0,
-    "precision": 0.9241
+    "sensibilidad": 0.9726,
+    "precision": 0.9595
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9922,
+    "sensibilidad": 1.0,
     "precision": 1.0
    },
    "sana": {
     "n": 75,
-    "sensibilidad": 0.9467,
-    "precision": 0.9103
+    "sensibilidad": 0.9867,
+    "precision": 0.8916
    }
   },
   "confusion": [
    [
-    66,
-    2,
-    0,
-    7
-   ],
-   [
-    0,
-    73,
-    0,
-    0
-   ],
-   [
-    0,
-    1,
-    127,
-    0
-   ],
-   [
-    1,
+    64,
     3,
     0,
-    71
+    8
+   ],
+   [
+    1,
+    71,
+    0,
+    1
+   ],
+   [
+    0,
+    0,
+    128,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    74
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0221
+  "ece": 0.0174
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 13.1,
+ "minutos": 7.3,
  "fuentes": [
   "Cacao: monilia, mazorca negra y sanas (Hugging Face Raliuga)",
   "Fotos que no son plantas (DTD, texturas)"
@@ -83,6 +83,6 @@
   "coincidencia": 1.0,
   "exactitud_keras": 0.9507,
   "exactitud_tfjs": 0.9507,
-  "no_planta_tfjs": 0.4042
+  "no_planta_tfjs": 0.4083
  }
 }

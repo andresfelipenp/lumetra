@@ -22,18 +22,18 @@
  },
  "prueba": {
   "n": 595,
-  "exactitud": 0.9983,
+  "exactitud": 1.0,
   "top2": 1.0,
   "por_clase": {
    "antracnosis": {
     "n": 97,
-    "sensibilidad": 0.9897,
-    "precision": 1.0
+    "sensibilidad": 1.0,
+    "precision": 0.9898
    },
    "cancro_bacteriano": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 0.9804
+    "precision": 0.9901
    },
    "fumagina": {
     "n": 100,
@@ -47,13 +47,13 @@
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9922,
+    "sensibilidad": 0.9766,
     "precision": 1.0
    },
    "oidio": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9901
    },
    "sana": {
     "n": 100,
@@ -63,8 +63,8 @@
   },
   "confusion": [
    [
-    96,
-    1,
+    97,
+    0,
     0,
     0,
     0,
@@ -99,12 +99,12 @@
     0
    ],
    [
-    0,
+    1,
     1,
     0,
     0,
-    127,
-    0,
+    125,
+    1,
     0
    ],
    [
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0031
+  "ece": 0.0047
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 12.8,
+ "minutos": 4.5,
  "fuentes": [
   "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
   "Fotos que no son plantas (DTD, texturas)"
@@ -141,8 +141,8 @@
  "paridad_tfjs": {
   "n": 240,
   "coincidencia": 1.0,
-  "exactitud_keras": 0.9949,
-  "exactitud_tfjs": 0.9949,
-  "no_planta_tfjs": 0.1792
+  "exactitud_keras": 1.0,
+  "exactitud_tfjs": 1.0,
+  "no_planta_tfjs": 0.1708
  }
 }

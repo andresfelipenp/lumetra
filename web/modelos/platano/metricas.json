@@ -22,13 +22,13 @@
  },
  "prueba": {
   "n": 516,
-  "exactitud": 0.9864,
+  "exactitud": 0.9671,
   "top2": 0.9953,
   "por_clase": {
    "fusarium": {
     "n": 150,
-    "sensibilidad": 0.98,
-    "precision": 0.98
+    "sensibilidad": 0.96,
+    "precision": 0.9351
    },
    "moko": {
     "n": 22,
@@ -42,33 +42,33 @@
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9933,
-    "precision": 0.9868
+    "sensibilidad": 0.9867,
+    "precision": 0.9801
    },
    "sigatoka_amarilla": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 0.9565
+    "precision": 0.88
    },
    "sigatoka_negra": {
     "n": 150,
-    "sensibilidad": 0.98,
-    "precision": 0.9932
+    "sensibilidad": 0.94,
+    "precision": 1.0
    },
    "virus_bract": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9565
    }
   },
   "confusion": [
    [
-    147,
-    0,
+    144,
+    3,
     0,
     2,
-    0,
     1,
+    0,
     0
    ],
    [
@@ -81,8 +81,8 @@
     0
    ],
    [
-    2,
-    1,
+    3,
+    0,
     125,
     0,
     0,
@@ -90,10 +90,10 @@
     0
    ],
    [
-    1,
+    2,
     0,
     0,
-    149,
+    148,
     0,
     0,
     0
@@ -108,13 +108,13 @@
     0
    ],
    [
-    0,
-    2,
+    5,
     0,
     0,
     1,
-    147,
-    0
+    2,
+    141,
+    1
    ],
    [
     0,
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.006
+  "ece": 0.0104
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 18.2,
+ "minutos": 17.4,
  "fuentes": [
   "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
   "Enfermedades de banano (as-cle-bert)",
@@ -142,8 +142,8 @@
  "paridad_tfjs": {
   "n": 240,
   "coincidencia": 1.0,
-  "exactitud_keras": 0.9683,
-  "exactitud_tfjs": 0.9683,
-  "no_planta_tfjs": 0.2
+  "exactitud_keras": 0.9577,
+  "exactitud_tfjs": 0.9577,
+  "no_planta_tfjs": 0.2042
  }
 }
