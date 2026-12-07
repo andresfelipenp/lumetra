@@ -24,28 +24,28 @@
   ],
   "prueba": {
    "n": 565,
-   "exactitud": 0.8885,
-   "top2": 0.9823,
+   "exactitud": 0.892,
+   "top2": 0.9841,
    "por_clase": {
     "mancha_gris": {
      "n": 115,
-     "sensibilidad": 0.9043,
-     "precision": 0.7376
+     "sensibilidad": 0.8783,
+     "precision": 0.7214
     },
     "roya_comun": {
      "n": 150,
-     "sensibilidad": 0.94,
-     "precision": 0.9216
+     "sensibilidad": 0.96,
+     "precision": 0.9412
     },
     "sana": {
      "n": 150,
-     "sensibilidad": 0.9933,
-     "precision": 0.9933
+     "sensibilidad": 1.0,
+     "precision": 1.0
     },
     "tizon_foliar": {
      "n": 150,
-     "sensibilidad": 0.72,
-     "precision": 0.8926
+     "sensibilidad": 0.7267,
+     "precision": 0.8934
     }
    }
   },
@@ -54,7 +54,7 @@
    "exactitud": 0.6522,
    "top2": 0.8696
   },
-  "bytes": 2333111
+  "bytes": 2333109
  },
  {
   "clave": "tomate",
@@ -93,67 +93,67 @@
   ],
   "prueba": {
    "n": 1433,
-   "exactitud": 0.8116,
-   "top2": 0.933,
+   "exactitud": 0.8165,
+   "top2": 0.9218,
    "por_clase": {
     "acaro": {
      "n": 150,
-     "sensibilidad": 0.8667,
-     "precision": 0.8497
+     "sensibilidad": 0.7533,
+     "precision": 0.9187
     },
     "mancha_bacteriana": {
      "n": 150,
-     "sensibilidad": 0.6733,
-     "precision": 0.8417
+     "sensibilidad": 0.68,
+     "precision": 0.8226
     },
     "mancha_diana": {
      "n": 150,
-     "sensibilidad": 0.7933,
-     "precision": 0.7346
+     "sensibilidad": 0.8,
+     "precision": 0.8276
     },
     "moho_foliar": {
      "n": 150,
-     "sensibilidad": 0.9267,
-     "precision": 0.8274
+     "sensibilidad": 0.92,
+     "precision": 0.7886
     },
     "sana": {
      "n": 150,
-     "sensibilidad": 0.94,
-     "precision": 0.7877
+     "sensibilidad": 0.9667,
+     "precision": 0.725
     },
     "septoria": {
      "n": 150,
-     "sensibilidad": 0.8467,
-     "precision": 0.7216
+     "sensibilidad": 0.86,
+     "precision": 0.7088
     },
     "tizon_tardio": {
      "n": 150,
-     "sensibilidad": 0.7733,
-     "precision": 0.8169
+     "sensibilidad": 0.7133,
+     "precision": 0.8359
     },
     "tizon_temprano": {
      "n": 150,
-     "sensibilidad": 0.6267,
-     "precision": 0.7966
+     "sensibilidad": 0.74,
+     "precision": 0.7762
     },
     "virus_hoja_amarilla": {
      "n": 150,
-     "sensibilidad": 0.84,
-     "precision": 0.9618
+     "sensibilidad": 0.92,
+     "precision": 0.9583
     },
     "virus_mosaico": {
      "n": 83,
-     "sensibilidad": 0.8434,
-     "precision": 0.8333
+     "sensibilidad": 0.8072,
+     "precision": 0.971
     }
    }
   },
   "prueba_campo": {
    "n": 66,
-   "exactitud": 0.3333,
-   "top2": 0.4697
+   "exactitud": 0.3182,
+   "top2": 0.5606
   },
-  "bytes": 2343339
+  "bytes": 2343327
  },
  {
   "clave": "papa",
@@ -178,31 +178,31 @@
   ],
   "prueba": {
    "n": 330,
-   "exactitud": 0.8788,
+   "exactitud": 0.9061,
    "top2": 1.0,
    "por_clase": {
     "gota_tizon_tardio": {
      "n": 150,
-     "sensibilidad": 0.86,
-     "precision": 0.8776
+     "sensibilidad": 0.8733,
+     "precision": 0.9161
     },
     "sana": {
      "n": 30,
      "sensibilidad": 1.0,
-     "precision": 0.6818
+     "precision": 0.7317
     },
     "tizon_temprano": {
      "n": 150,
-     "sensibilidad": 0.8733,
-     "precision": 0.9424
+     "sensibilidad": 0.92,
+     "precision": 0.9452
     }
    }
   },
   "prueba_campo": {
    "n": 12,
-   "exactitud": 0.6667,
+   "exactitud": 0.75,
    "top2": 0.9167
   },
-  "bytes": 2331474
+  "bytes": 2331475
  }
 ]
