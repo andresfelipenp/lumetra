@@ -118,7 +118,18 @@ async function llenarCampos() {
   }).catch(() => {});
 }
 async function probarBotones(hash) {
-  if (LLENAR) await llenarCampos();
+  if (LLENAR) {
+    // muchas calculadoras responden al escribir (sin botón): el resultado que aparece al llenar también cuenta
+    const t0 = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
+    await llenarCampos(); await page.waitForTimeout(900);
+    // los formularios que ya traen valores: cambiar el primer número (+20 %) y ver que el resultado se recalcule
+    await page.evaluate(() => { const el = [...document.querySelectorAll('#main input[type=number], #main input[inputmode=decimal]')].find((e) => e.offsetParent && !e.disabled && !e.readOnly && Number.isFinite(+String(e.value).replace(',', '.')) && +String(e.value).replace(',', '.') > 0);
+      if (!el) return; const v = +String(el.value).replace(',', '.') * 1.2; const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value'); d.set.call(el, String(+v.toFixed(3))); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }).catch(() => {});
+    await page.waitForTimeout(700);
+    const t1 = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
+    const nuevo = t1.split('\n').filter((l) => l.trim() && /\d/.test(l) && !t0.includes(l)).join(' · ').slice(0, 240);
+    if (nuevo) (calculos[hash] ||= []).push({ boton: '(al escribir)', resultado: nuevo });
+  }
   const total = await page.evaluate(() => document.querySelectorAll('#main button').length);
   for (let i = 0; i < Math.min(total, 25); i++) {
     errs = [];

@@ -322,7 +322,7 @@ ${numIn('silt', '% limo + arena muy fina', 40, '%')}${numIn('clay', '% arcilla',
 ${numIn('s', 'Pendiente', dem?.slope ? dem.slope.toFixed(1) : 12, '%')}${numIn('lam', 'Longitud de la pendiente λ', 40, 'm')}${selIn('C', 'Cobertura (C)', A.C_FACTOR.map(([n, c]) => [c, `${n} · ${c}`]), 0.2)}${selIn('prac', 'Práctica (P)', [['ninguna', 'Ninguna'], ['contorno', 'Siembra en contorno'], ['franjas', 'Franjas en contorno'], ['terrazas', 'Terrazas']], 'ninguna')}${numIn('T', 'Pérdida tolerable', 10, 't/ha·año')}${numIn('X', 'X (curvas a nivel)', 0.6, '', 'ASAE: 0,4–0,8')}${numIn('Y', 'Y (curvas a nivel)', 2, '', '1 a 4')}</div>
 ${cameraButtons('Foto de surcos o cárcavas')}<p class="muted" data-photos></p></div>
 <div class="panel result" data-r></div>
-${l ? `<div class="panel"><h3>Curvas de nivel del lote</h3><div class="toolbar"><button class="btn primary" data-dem>⛰️ Bajar elevación y trazar curvas</button>${numIn('eq', 'Equidistancia', 2, 'm')}</div><div class="map" data-map style="height:320px"></div><p class="muted" data-demi>${dem ? `Elevación guardada: ${dem.n} puntos, ${fmt(dem.min, 0)}–${fmt(dem.max, 0)} m, pendiente media ${fmt(dem.slope, 1)} %.` : 'Usa el modelo Copernicus GLO-90 (90 m): sirve para pendiente y orientación generales. Para curvas de detalle importa un DEM de dron (bloque Obra civil → Topografía).'}</p></div>` : ''}
+${l ? `<div class="panel"><h3>Curvas de nivel del lote</h3><div class="toolbar"><button class="btn primary" data-dem>⛰️ Bajar elevación y trazar curvas</button>${numIn('eq', 'Equidistancia', 2, 'm')}</div><div class="map" data-map style="height:320px"></div><p class="muted" data-demi>${dem ? `Elevación guardada: ${dem.n} puntos, ${fmt(dem.min, 0)}–${fmt(dem.max, 0)} m, pendiente media ${fmt(dem.slope, 1)} %.` : 'Usa el modelo Copernicus GLO-30 (30 m; si falla, GLO-90): sirve para pendiente y curvas generales del lote. Para curvas de detalle importa un DEM de dron (bloque Obra civil → Topografía o SIG).'}</p></div>` : ''}
 <div class="panel"><div class="toolbar"><button class="btn primary" data-save>💾 Guardar cálculo</button></div></div>${histBlock('erosion', pid, l?.id || '', cols)}`,
     mount(root) {
       let cur = {}, map = null, layer = null;
@@ -351,14 +351,25 @@ ${l ? `<div class="panel"><h3>Curvas de nivel del lote</h3><div class="toolbar">
         on(root, '[data-dem]', 'click', async () => {
           const info = root.querySelector('[data-demi]'); info.textContent = 'Descargando elevación…';
           try {
-            const pts = lotPts(l), lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1]), n = 10;
-            const lat0 = Math.min(...lats), lon0 = Math.min(...lons), dlat = (Math.max(...lats) - lat0) / (n - 1), dlon = (Math.max(...lons) - lon0) / (n - 1);
-            const grid = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) grid.push([lat0 + r * dlat, lon0 + c * dlon]);
-            const el = await elevations(grid), z = Array.from({ length: n }, (_, r) => el.slice(r * n, r * n + n));
-            const dx = Math.min(dlat * 111320, dlon * 111320 * Math.cos((lat0 * Math.PI) / 180)), slope = A.gridSlope(z, dx);
-            const d = { z, lat0, lon0, dlat, dlon, n: el.length, min: Math.min(...el), max: Math.max(...el), slope, at: nowISO() };
+            const pts = lotPts(l), lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1]); let d, src;
+            try {
+              // DEM Copernicus GLO-30 (30 m) del lote, el mismo del SIG
+              const { demCopernicus } = await import('./sig/dem.js');
+              const r = await demCopernicus([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], { pad: false, cell: 10, max: 120 });
+              const z = Array.from({ length: r.h }, (_, i) => Array.from(r.bands[0].subarray((r.h - 1 - i) * r.w, (r.h - i) * r.w)));
+              const lat0 = r.oy - r.h * r.py + r.py / 2, lon0 = r.ox + r.px / 2, el = [...r.bands[0]].filter(Number.isFinite);
+              const dx = Math.min(r.py * 111320, r.px * 111320 * Math.cos((lat0 * Math.PI) / 180));
+              d = { z, lat0, lon0, dlat: r.py, dlon: r.px, n: el.length, min: Math.min(...el), max: Math.max(...el), slope: A.gridSlope(z, dx), at: nowISO() }; src = 'DEM 30 m Copernicus';
+            } catch (e30) {
+              const n = 10, lat0 = Math.min(...lats), lon0 = Math.min(...lons), dlat = (Math.max(...lats) - lat0) / (n - 1), dlon = (Math.max(...lons) - lon0) / (n - 1);
+              const grid = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) grid.push([lat0 + r * dlat, lon0 + c * dlon]);
+              const el = await elevations(grid), z = Array.from({ length: n }, (_, r) => el.slice(r * n, r * n + n));
+              const dx = Math.min(dlat * 111320, dlon * 111320 * Math.cos((lat0 * Math.PI) / 180));
+              d = { z, lat0, lon0, dlat, dlon, n: el.length, min: Math.min(...el), max: Math.max(...el), slope: A.gridSlope(z, dx), at: nowISO() }; src = 'DEM 90 m (Open-Meteo)';
+            }
+            const slope = d.slope;
             kv.set('dem_' + l.id, d); setV(root, 's', slope.toFixed(1)); root.dispatchEvent(new Event('input'));
-            info.textContent = `Elevación ${fmt(d.min, 0)}–${fmt(d.max, 0)} m (${el.length} puntos, DEM 90 m). Pendiente media ${fmt(slope, 1)} %. Guardado para usar sin señal.`; draw(d);
+            info.textContent = `Elevación ${fmt(d.min, 0)}–${fmt(d.max, 0)} m (${d.n} puntos, ${src}). Pendiente media ${fmt(slope, 1)} %. Guardado para usar sin señal.`; draw(d);
           } catch (e) { info.textContent = e.message; }
         });
       }

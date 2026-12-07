@@ -161,6 +161,15 @@ try {
   const head = fs.readFileSync(fp).subarray(0, 5).toString(); reg('Imprimir mapa a PDF', head === '%PDF-' && fs.statSync(fp).size > 20000, `${f.suggestedFilename()} · ${Math.round(fs.statSync(fp).size / 1024)} KB`); await shot('Imprimir');
 } catch (e) { reg('Imprimir mapa a PDF', false, e.message.split('\n')[0]); }
 
+// Erosión USLE del lote nuevo: curvas con el DEM 30 m (red real)
+if (!DEM_LOCAL) try {
+  const lid = await page.evaluate(async (pid) => (await import('./js/core.js')).list('lot', pid).find((l) => l.name === 'Lote ladera')?.id, pid);
+  await page.evaluate((h) => { location.hash = h; }, `#/p/${pid}/erosion/${lid}`); await page.waitForSelector('[data-dem]', { timeout: 30000 });
+  await page.click('[data-dem]'); await page.waitForFunction(() => /Elevación \d/.test(document.querySelector('[data-demi]')?.textContent || '') || /rror|falló|No se/.test(document.querySelector('[data-demi]')?.textContent || ''), null, { timeout: 180000 });
+  const t = await page.evaluate(() => document.querySelector('[data-demi]').textContent), lin = await page.evaluate(() => document.querySelectorAll('[data-map] path.leaflet-interactive').length);
+  reg('Erosión: curvas del lote con DEM 30 m', /DEM 30 m/.test(t) && lin > 3, `${t} · ${lin} trazos`); await shot('Erosion DEM');
+} catch (e) { reg('Erosión: curvas del lote con DEM 30 m', false, e.message.split('\n')[0]); }
+
 if (errs.length) reg('Errores de JavaScript', false, [...new Set(errs)].slice(0, 5).join(' | '));
 fs.writeFileSync(path.join(OUT, 'sig.json'), JSON.stringify(res, null, 1));
 const malos = res.filter((r) => !r.ok);
