@@ -300,6 +300,13 @@
    "nombre": "Cacao",
    "fuentes": [
     {
+     "tipo": "mendeley",
+     "id": "ykbtpsyfv9",
+     "nombre": "Mazorcas sanas y con monilia (Mendeley ykbtpsyfv9)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
      "tipo": "propias",
      "nombre": "Fotos confirmadas en campo (Lumetra)",
      "uso": "train"
@@ -308,19 +315,19 @@
    "reglas": [
     [
      "sana",
-     "sana|ninguno"
+     "(?<!un)healthy|sana|sano|saludable"
     ],
     [
      "monilia",
-     "monilia"
+     "monilia|moniliophthora|roreri"
     ],
     [
      "escoba_de_bruja",
-     "escoba"
+     "escoba|witch"
     ],
     [
      "mazorca_negra",
-     "mazorca negra|phytophthora"
+     "mazorca negra|black.?pod|phytophthora"
     ],
     [
      "monalonion",
@@ -333,34 +340,19 @@
    "nombre": "Plátano",
    "fuentes": [
     {
-     "tipo": "propias",
-     "nombre": "Fotos confirmadas en campo (Lumetra)",
-     "uso": "train"
-    }
-   ],
-   "reglas": [
-    [
-     "sana",
-     "sana|ninguno"
-    ],
-    [
-     "sigatoka_negra",
-     "sigatoka"
-    ],
-    [
-     "moko",
-     "moko"
-    ],
-    [
-     "fusarium",
-     "fusarium"
-    ]
-   ]
-  },
-  {
-   "clave": "arroz",
-   "nombre": "Arroz",
-   "fuentes": [
+     "tipo": "mendeley",
+     "id": "hzttvh774g",
+     "nombre": "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "mendeley",
+     "id": "rjykr62kdh",
+     "nombre": "Banana Leaf Disease Images (Mendeley rjykr62kdh)",
+     "uso": "train",
+     "campo_real": true
+    },
     {
      "tipo": "propias",
      "nombre": "Fotos confirmadas en campo (Lumetra)",
@@ -370,25 +362,128 @@
    "reglas": [
     [
      "sana",
-     "sana|ninguno"
+     "(?<!un)healthy|^health$|sana|sano"
+    ],
+    [
+     "sigatoka_negra",
+     "sigatoka"
+    ],
+    [
+     "cordana",
+     "cordana"
+    ],
+    [
+     "moko",
+     "moko|ralstonia"
+    ],
+    [
+     "fusarium",
+     "fusarium|panama"
+    ]
+   ]
+  },
+  {
+   "clave": "arroz",
+   "nombre": "Arroz",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "n8jpkpfz5p",
+     "nombre": "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "mendeley",
+     "id": "fwcj7stb8r",
+     "nombre": "Rice Leaf Diseases (Sethy 2020, Mendeley fwcj7stb8r)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana|sano|normal"
     ],
     [
      "piricularia",
-     "piricularia|blast"
+     "piricularia|blast|pyricularia"
     ],
     [
-     "hoja_blanca",
-     "hoja blanca"
+     "mancha_parda",
+     "brown.?spot|mancha.?parda|helminthosporium|bipolaris"
+    ],
+    [
+     "anublo_bacteriano",
+     "bacterial|leaf.?blight|^blight$|xanthomonas"
     ],
     [
      "anublo_vaina",
-     "añublo|anublo|vaina"
+     "sheath|vaina|rhizoctonia"
+    ],
+    [
+     "hoja_blanca",
+     "hoja blanca|tungro"
     ]
    ]
   },
   {
    "clave": "mango",
    "nombre": "Mango",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "hxsnvwty3r",
+     "nombre": "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
+     "uso": "train",
+     "campo_real": false
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana|sano"
+    ],
+    [
+     "antracnosis",
+     "anthracnose|antracnosis"
+    ],
+    [
+     "oidio",
+     "powdery|oidio|oídio"
+    ],
+    [
+     "muerte_descendente",
+     "die.?back|muerte"
+    ],
+    [
+     "fumagina",
+     "sooty|fumagina"
+    ],
+    [
+     "cancro_bacteriano",
+     "bacterial.?canker|cancro"
+    ],
+    [
+     "malformacion",
+     "malformaci|escoba"
+    ]
+   ]
+  },
+  {
+   "clave": "aguacate",
+   "nombre": "Aguacate",
    "fuentes": [
     {
      "tipo": "propias",
@@ -406,12 +501,334 @@
      "antracnosis"
     ],
     [
-     "oidio",
-     "oidio|oídio"
+     "phytophthora",
+     "phytophthora|tristeza"
     ],
     [
-     "malformacion",
-     "malformaci|escoba"
+     "trips",
+     "trips"
+    ],
+    [
+     "monalonion",
+     "monalonion"
+    ]
+   ]
+  },
+  {
+   "clave": "frijol",
+   "nombre": "Fríjol",
+   "fuentes": [
+    {
+     "tipo": "zip",
+     "urls": [
+      "https://storage.googleapis.com/ibeans/train.zip",
+      "https://storage.googleapis.com/ibeans/validation.zip",
+      "https://storage.googleapis.com/ibeans/test.zip"
+     ],
+     "nombre": "iBeans (Makerere AI Lab, fotos de campo con celular)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "mancha_angular",
+     "angular"
+    ],
+    [
+     "roya",
+     "rust|roya"
+    ]
+   ]
+  },
+  {
+   "clave": "yuca",
+   "nombre": "Yuca",
+   "fuentes": [
+    {
+     "tipo": "zip",
+     "urls": [
+      "https://storage.googleapis.com/emcassavadata/cassavaleafdata.zip"
+     ],
+     "nombre": "iCassava (Makerere AI Lab, fotos de campo)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "bacteriosis",
+     "^cbb$|bacterial.?blight|bacteriosis"
+    ],
+    [
+     "mosaico",
+     "^cmd$|mosaic|mosaico"
+    ],
+    [
+     "estria_marron",
+     "^cbsd$|brown.?streak"
+    ],
+    [
+     "acaro_verde",
+     "^cgm$|green.?mite|[aá]caro"
+    ]
+   ]
+  },
+  {
+   "clave": "cana",
+   "nombre": "Caña de azúcar y panelera",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "9424skmnrk",
+     "nombre": "Sugarcane Leaf Disease Dataset (Daphal & Koli 2022)",
+     "uso": "train",
+     "campo_real": true,
+     "version": 1
+    },
+    {
+     "tipo": "mendeley",
+     "id": "355y629ynj",
+     "nombre": "Sugarcane Leaf Dataset (2024, 11 clases)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "mosaico",
+     "mosaic"
+    ],
+    [
+     "pudricion_roja",
+     "red.?rot|redrot"
+    ],
+    [
+     "roya",
+     "rust"
+    ],
+    [
+     "hoja_amarilla",
+     "yellow|yld"
+    ],
+    [
+     "carbon",
+     "smut|carb[oó]n"
+    ],
+    [
+     "mancha_parda",
+     "brown.?spot"
+    ],
+    [
+     "pokkah_boeng",
+     "pokkah"
+    ]
+   ]
+  },
+  {
+   "clave": "citricos",
+   "nombre": "Cítricos",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "643f5bbc2t",
+     "nombre": "BDLemonLeaf (2025)",
+     "uso": "train",
+     "campo_real": true,
+     "version": 4
+    },
+    {
+     "tipo": "mendeley",
+     "id": "3f83gxmv57",
+     "nombre": "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)",
+     "uso": "train",
+     "campo_real": false,
+     "version": 2
+    },
+    {
+     "tipo": "mendeley",
+     "id": "smz8ffbthy",
+     "nombre": "Lemon Leaf Dataset (2025)",
+     "uso": "train",
+     "campo_real": true,
+     "version": 3
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana"
+    ],
+    [
+     "hlb",
+     "greening|hlb|huanglongbing|haunglongbing"
+    ],
+    [
+     "cancro",
+     "canker|cancro"
+    ],
+    [
+     "melanosis",
+     "melanose|melanosis"
+    ],
+    [
+     "mancha_negra",
+     "black.?spot"
+    ],
+    [
+     "sarna",
+     "scab|sarna"
+    ],
+    [
+     "antracnosis",
+     "anthracnose"
+    ],
+    [
+     "minador",
+     "miner|minador"
+    ]
+   ]
+  },
+  {
+   "clave": "palma",
+   "nombre": "Palma de aceite",
+   "fuentes": [
+    {
+     "tipo": "mendeley",
+     "id": "cp65skff89",
+     "nombre": "Image Dataset of Oil Palm Leaf Diseases (Mendeley cp65skff89)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana|normal"
+    ],
+    [
+     "deficiencia_nutricional",
+     "defici|nutri|potassium|magnesium|nitrogen"
+    ],
+    [
+     "mancha_foliar",
+     "spot|blight|curvularia|cercospora|pestalot|antracnos|disease|infect|unhealthy"
+    ],
+    [
+     "pudricion_cogollo",
+     "bud.?rot|cogollo"
+    ]
+   ]
+  },
+  {
+   "clave": "fresa",
+   "nombre": "Fresa",
+   "fuentes": [
+    {
+     "tipo": "git",
+     "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+     "ruta": "raw/color",
+     "filtro": "^Strawberry",
+     "nombre": "PlantVillage",
+     "uso": "train"
+    },
+    {
+     "tipo": "git",
+     "url": "https://github.com/pratikkayal/PlantDoc-Dataset",
+     "ruta": "train",
+     "filtro": "^Strawberry",
+     "nombre": "PlantDoc – entrenamiento",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "(?<!un)healthy|sana|^strawberry leaf$"
+    ],
+    [
+     "quemadura_foliar",
+     "scorch|quemad"
+    ]
+   ]
+  },
+  {
+   "clave": "flores",
+   "nombre": "Flores (rosa, clavel, crisantemo)",
+   "fuentes": [
+    {
+     "tipo": "propias",
+     "nombre": "Fotos confirmadas en campo (Lumetra)",
+     "uso": "train"
+    }
+   ],
+   "reglas": [
+    [
+     "sana",
+     "sana|ninguno"
+    ],
+    [
+     "botrytis",
+     "botrytis"
+    ],
+    [
+     "mildeo",
+     "mildeo|mildiu|oidio"
+    ],
+    [
+     "roya",
+     "roya"
+    ],
+    [
+     "acaros",
+     "[aá]caro"
+    ],
+    [
+     "trips",
+     "trips"
     ]
    ]
   }

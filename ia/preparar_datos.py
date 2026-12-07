@@ -67,9 +67,10 @@ def fuente_git(f):
     if not (dest / ".git").exists():
         subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "--depth", "1", f["url"], str(dest)], check=True)
         subprocess.run(["git", "-C", str(dest), "sparse-checkout", "init", "--no-cone"], check=True)
-        subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", "/raw/color/Corn*", "/raw/color/Tomato*",
-                        "/raw/color/Potato*", "/raw/color/Pepper*", "/train/", "/test/"], check=True)
-        subprocess.run(["git", "-C", str(dest), "checkout"], check=True)
+    # carpetas de PlantVillage de todos los cultivos que se usan (se amplía sola si se agrega uno)
+    pv = ["/raw/color/" + c + "*" for c in ("Corn", "Tomato", "Potato", "Pepper", "Strawberry", "Orange", "Grape", "Soybean", "Squash")]
+    subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", *pv, "/train/", "/test/"], check=True)
+    subprocess.run(["git", "-C", str(dest), "checkout"], check=True)
     base = dest / f["ruta"]
     patron = re.compile(f.get("filtro", "."), re.I)
     for d in sorted(base.iterdir()) if base.exists() else []:
@@ -89,10 +90,40 @@ def fuente_gdrive(f):
     yield from etiquetas_genericas(dest)
 
 
+def fuente_zip(f):
+    """Archivos comprimidos públicos por URL directa (p. ej. los de TensorFlow Datasets)."""
+    dest = CACHE / ("zip_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    if not dest.exists():
+        dest.mkdir(parents=True)
+        for url in f["urls"]:
+            out = dest / url.rstrip("/").split("/")[-1]
+            log("   ↓", out.name)
+            descargar(url, out)
+        extraer_zips(dest)
+        reducir_imagenes(dest)
+    yield from etiquetas_genericas(dest)
+
+
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
     if not dest.exists():
         dest.mkdir(parents=True)
+        if "version" not in f:  # versión desconocida: usa la más reciente que responda con archivos
+            for v in range(6, 0, -1):
+                try:
+                    req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={v}",
+                                                 headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
+                    hay = json.load(urllib.request.urlopen(req, timeout=60))
+                    if not hay:
+                        req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{v}",
+                                                     headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
+                        hay = json.load(urllib.request.urlopen(req, timeout=60))
+                    if hay:
+                        f["version"] = v
+                        break
+                except Exception:
+                    continue
+            log("   versión", f.get("version", 1))
         api = f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={f.get('version', 1)}"
 
         def listar(url, carpeta):
@@ -263,6 +294,8 @@ def preparar(c, maximo):
                 gen = fuente_gdrive(f)
             elif f["tipo"] == "mendeley":
                 gen = fuente_mendeley(f)
+            elif f["tipo"] == "zip":
+                gen = fuente_zip(f)
             elif f["tipo"] == "propias":
                 gen = fuente_propias(f, clave)
             else:
