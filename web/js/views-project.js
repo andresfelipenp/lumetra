@@ -1,5 +1,6 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
 import { civilItems } from './views-civil.js';
+import { allowed } from './plans.js';
 import { collectFix, treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO } from './alometria.js';
@@ -180,7 +181,7 @@ export const quickActions = (pid) => [
 
 /** Rejilla de accesos con ícono (tablero). */
 export const tiles = (items, col = '') => `<div class="tiles ${col}">${items.map(([h, i, t, n, app]) =>
-  `<a class="tile" href="${h}"><span class="ti">${i}</span><span class="tl">${esc(t)}</span>${n ? `<span class="tn">${n > 999 ? '999+' : n}</span>` : ''}${app ? '<span class="tapp">📱</span>' : ''}</a>`).join('')}</div>`;
+  `<a class="tile${allowed(h) ? '' : ' locked'}" href="${h}"><span class="ti">${i}</span><span class="tl">${esc(t)}</span>${n ? `<span class="tn">${n > 999 ? '999+' : n}</span>` : ''}${app ? '<span class="tapp">📱</span>' : ''}${allowed(h) ? '' : '<span class="tapp">🔒</span>'}</a>`).join('')}</div>`;
 
 export async function projectHome({ pid, dashboard = false }) {
   const p = P(pid); if (!p) return { title: 'Proyecto', html: empty('Proyecto no encontrado. Si lo creaste en otro equipo, sincroniza primero (Perfil → Nube).') };

@@ -33,8 +33,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
-          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
           REPO: ${{ github.repository }}
         run: |
           f=ios/LidarAgro/App/Config.swift
@@ -42,7 +40,6 @@ jobs:
           import os, sys
           p = sys.argv[1]; s = open(p).read()
           for k, env in [("__SUPABASE_URL__", "SUPABASE_URL"), ("__SUPABASE_ANON_KEY__", "SUPABASE_ANON_KEY"),
-                         ("__CDSE_CLIENT_ID__", "CDSE_CLIENT_ID"), ("__CDSE_CLIENT_SECRET__", "CDSE_CLIENT_SECRET"),
                          ("__GITHUB_REPO__", "REPO")]:
               v = os.environ.get(env, "").strip().replace("\\", "").replace('"', "")
               if v:
