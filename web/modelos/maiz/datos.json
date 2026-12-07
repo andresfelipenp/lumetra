@@ -1,0 +1,30 @@
+{
+ "cultivo": "Maíz",
+ "clave": "maiz",
+ "fuentes": [
+  "PlantVillage (Hughes & Salathé 2015)",
+  "PlantDoc (Singh et al. 2020) – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ],
+ "clases": {
+  "mancha_gris": {
+   "train": 462,
+   "prueba": 115,
+   "campo": 3
+  },
+  "roya_comun": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 10
+  },
+  "tizon_foliar": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 10
+  },
+  "sana": {
+   "train": 600,
+   "prueba": 150
+  }
+ }
+}

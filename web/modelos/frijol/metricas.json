@@ -1,0 +1,64 @@
+{
+ "clave": "frijol",
+ "cultivo": "Fríjol",
+ "clases": [
+  "mancha_angular",
+  "roya",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "mancha_angular": 346,
+  "roya": 349,
+  "sana": 342
+ },
+ "prueba": {
+  "n": 258,
+  "exactitud": 0.8953,
+  "top2": 0.9884,
+  "por_clase": {
+   "mancha_angular": {
+    "n": 86,
+    "sensibilidad": 0.907,
+    "precision": 0.907
+   },
+   "roya": {
+    "n": 87,
+    "sensibilidad": 0.8506,
+    "precision": 0.8916
+   },
+   "sana": {
+    "n": 85,
+    "sensibilidad": 0.9294,
+    "precision": 0.8876
+   }
+  },
+  "confusion": [
+   [
+    78,
+    4,
+    4
+   ],
+   [
+    7,
+    74,
+    6
+   ],
+   [
+    1,
+    5,
+    79
+   ]
+  ],
+  "umbral": 0.49,
+  "cobertura": 0.9884,
+  "ece": 0.0437
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 2.1,
+ "fuentes": [
+  "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)"
+ ]
+}

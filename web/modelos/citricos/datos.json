@@ -1,0 +1,42 @@
+{
+ "cultivo": "Cítricos",
+ "clave": "citricos",
+ "fuentes": [
+  "BDLemonLeaf (2025)",
+  "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)"
+ ],
+ "clases": {
+  "sana": {
+   "train": 241,
+   "prueba": 60
+  },
+  "hlb": {
+   "train": 600,
+   "prueba": 150
+  },
+  "antracnosis": {
+   "train": 220,
+   "prueba": 55
+  },
+  "mancha_negra": {
+   "train": 269,
+   "prueba": 67
+  },
+  "cancro": {
+   "train": 408,
+   "prueba": 101
+  },
+  "melanosis": {
+   "train": 152,
+   "prueba": 37
+  },
+  "minador": {
+   "train": 93,
+   "prueba": 23
+  },
+  "sarna": {
+   "train": 12,
+   "prueba": 3
+  }
+ }
+}

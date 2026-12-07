@@ -1,0 +1,21 @@
+{
+ "cultivo": "Pimentón",
+ "clave": "pimenton",
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento",
+  "PlantDoc – prueba en campo"
+ ],
+ "clases": {
+  "mancha_foliar": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 9
+  },
+  "sana": {
+   "train": 600,
+   "prueba": 150,
+   "campo": 8
+  }
+ }
+}
