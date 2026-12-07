@@ -2,6 +2,8 @@ import Foundation
 
 /// Configuración de servicios externos.
 /// GitHub Actions reemplaza los marcadores __…__ con los secretos del repositorio al compilar.
+/// Copernicus NO se inyecta: la cuenta del negocio vive en el servidor (Edge Function «servicios»);
+/// aquí solo queda la opción de que el usuario ponga su propia cuenta.
 /// También se pueden escribir a mano en Perfil → Conexiones (tienen prioridad).
 enum AppConfig {
     private static let defaults: [String: String] = [

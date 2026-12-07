@@ -1,5 +1,6 @@
 // Componentes de interfaz: formularios generados por esquema, tarjetas y diálogos.
 import { esc, num, isoDay, list, inApp, $, $$ } from './core.js';
+import { allowed } from './plans.js';
 
 /** Campo de formulario. f = {k, l, t, o, u, step, h, ro} */
 export function field(f, rec) {
@@ -64,7 +65,7 @@ export function confirmBox(msg, okLabel = 'Eliminar') {
 }
 
 export const kpi = (label, value, sub = '') => `<div class="kpi"><b>${value}</b><span>${esc(label)}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-export const card = (href, icon, title, sub = '', badge = '') => `<a class="card" href="${href}"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${badge && !(badge === 'App' && inApp()) ? `<span class="badge${badge === 'App' ? ' app' : ''}">${badge === 'App' ? '📱 App' : badge}</span>` : ''}<span class="chev">›</span></a>`;
+export const card = (href, icon, title, sub = '', badge = '') => `<a class="card${allowed(href) ? '' : ' locked'}" href="${href}"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${badge && !(badge === 'App' && inApp()) ? `<span class="badge${badge === 'App' ? ' app' : ''}">${badge === 'App' ? '📱 App' : badge}</span>` : ''}${allowed(href) ? '' : '<span class="badge lock">🔒</span>'}<span class="chev">›</span></a>`;
 export const empty = (msg) => `<div class="empty">${msg}</div>`;
 
 /** Gráfico de líneas SVG simple (series: [{name, color, pts:[[x,y]]}]). */

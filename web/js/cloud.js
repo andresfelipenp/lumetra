@@ -96,10 +96,24 @@ export async function refreshProfile() {
     kv.set('profile', p);
     if (p.status === 'suspended') { logout(); throw new Error('Tu acceso fue restringido por el administrador.'); }
   }
+  await refreshAccess();
   return p;
 }
+/** Plan, funciones, cupo y vencimiento de la cuenta (migracion_cuentas.sql). Si la base aún no la tiene, no restringe nada. */
+export async function refreshAccess() {
+  try { const a = await authed('/rest/v1/rpc/my_access', { method: 'POST', json: {} }); if (a) kv.set('access', a); }
+  catch (e) { if (/could not find|not found|404|does not exist/i.test(e.message)) kv.del('access'); }
+  await refreshPlans();
+  await checkSatServer();
+  return kv.get('access');
+}
+export async function refreshPlans() {
+  if (!cfg.ok || !navigator.onLine) return;
+  try { const pl = await req('/rest/v1/app_plans?select=id,name,features,quotas,sort&order=sort'); if (Array.isArray(pl)) kv.set('plans', pl); }
+  catch (e) { if (/could not find|not found|404|does not exist/i.test(e.message)) kv.del('plans'); }
+}
 export function useLocally() { kv.set('user', { id: 'local', email: '', name: 'Sin cuenta', local: true }); kv.del('sb'); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'local' }); } catch {} }
-export function logout() { ['sb', 'user', 'profile'].forEach(kv.del); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'logout' }); } catch {} }
+export function logout() { ['sb', 'user', 'profile', 'access', 'inbox', 'msgSeen', 'msgSeenInit', 'pendingAccounts', 'pendingSeen'].forEach(kv.del); try { window.webkit?.messageHandlers?.lumetra?.postMessage({ type: 'logout' }); } catch {} }
 
 // ---------- sincronización ----------
 export const syncState = { running: false, log: [] };
@@ -199,9 +213,88 @@ export const admin = {
   },
   async config() { const rows = await req('/rest/v1/app_config?select=key,value'); return Object.fromEntries((rows || []).map((r) => [r.key, r.value])); },
   setConfig: (key, value) => authed('/rest/v1/app_config?key=eq.' + encodeURIComponent(key), { method: 'PATCH', json: { value, updated_at: new Date().toISOString() } }),
+  // planes, funciones por cuenta, cupos y vencimiento (migracion_cuentas.sql)
+  accounts: () => authed('/rest/v1/rpc/admin_list_accounts', { method: 'POST', json: {} }),
+  /** cambios: { new_plan, add_features, del_features, new_quotas, new_expires_at, clear_expiry, new_notes } */
+  updateAccount: (target, cambios) => authed('/rest/v1/rpc/admin_update_account', { method: 'POST', json: { target, ...cambios } }),
+  plans: () => authed('/rest/v1/app_plans?select=id,name,features,quotas,sort&order=sort'),
+  savePlan: (p) => authed('/rest/v1/rpc/admin_save_plan', { method: 'POST', json: { pid: p.id, pname: p.name, pfeatures: p.features, pquotas: p.quotas || {}, psort: p.sort || 0 } }),
+  usage: (meses = 3) => authed('/rest/v1/rpc/admin_usage', { method: 'POST', json: { meses } }),
+  serviceStatus: () => authed('/functions/v1/servicios/estado'),
+  /** Mensaje a usuarios: aud 'todos' | 'plan' (pplan) | 'cuenta' (ptarget = id de la cuenta). Llega como aviso push y queda en el buzón. */
+  sendMessage: (aud, ttl, txt, pplan = null, ptarget = null) => authed('/rest/v1/rpc/admin_send_message', { method: 'POST', json: { aud, ttl, txt, pplan, ptarget } }),
+  sentMessages: (lim = 50) => authed('/rest/v1/rpc/admin_messages', { method: 'POST', json: { lim } }),
+};
+
+// ---------- buzón de mensajes del administrador ----------
+export const inbox = {
+  /** [{ id, title, body, created_at, audience, leido }] · sin migración devuelve [] */
+  async list(lim = 100) { try { const r = await authed('/rest/v1/rpc/my_messages', { method: 'POST', json: { lim } }); kv.set('inbox', r || []); return r || []; } catch (e) { if (/404|PGRST202|does not exist/i.test(e.message)) return []; throw e; } },
+  cached: () => kv.get('inbox', []),
+  unread: () => kv.get('inbox', []).filter((m) => !m.leido).length,
+  async read(mid) { await authed('/rest/v1/rpc/message_read', { method: 'POST', json: { mid } }); kv.set('inbox', kv.get('inbox', []).map((m) => (m.id === mid ? { ...m, leido: true } : m))); },
+};
+
+// ---------- avisos push al administrador (cuenta nueva por aprobar) ----------
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+export const push = {
+  /** ¿Este dispositivo puede recibir avisos con la app cerrada? (PWA instalada o navegador de PC; no dentro de la app nativa) */
+  supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !window.webkit?.messageHandlers?.lumetra,
+  async active() { try { const r = await navigator.serviceWorker.getRegistration(); return !!(await r?.pushManager.getSubscription()); } catch { return false; } },
+  async enable() {
+    const c = await admin.config(), key = c.vapid_public;
+    if (!key) throw new Error(session.isAdmin ? 'Primero genera las claves de avisos (abajo) y guárdalas en Supabase.' : 'Los avisos todavía no están configurados en Lumetra. Los mensajes igual quedan en tu buzón.');
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permiso de notificaciones negado. Actívalo en los ajustes del navegador.');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(key) });
+    const j = sub.toJSON();
+    await authed('/rest/v1/rpc/push_subscribe', { method: 'POST', json: { ep: j.endpoint, k: j.keys.p256dh, a: j.keys.auth } });
+  },
+  async disable() {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = await reg?.pushManager.getSubscription();
+    if (!sub) return; await authed('/rest/v1/rpc/push_unsubscribe', { method: 'POST', json: { ep: sub.endpoint } }).catch(() => {}); await sub.unsubscribe();
+  },
+  /** Par de claves VAPID generado EN ESTE DISPOSITIVO (P-256). La pública se publica en app_config; la privada solo se muestra para guardarla en Supabase. */
+  async generateKeys() {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey)), jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    return { publicKey: pub, privateKey: jwk.d };
+  },
 };
 
 // ---------- Copernicus (NDVI Sentinel-2) ----------
+// Por defecto las imágenes salen con la cuenta GENERAL del negocio a través de la Edge Function «servicios»
+// (las claves viven en el servidor). Si el usuario pone sus propias claves en Conexiones, se usan esas directo.
+const SH_PATH = { process: 'process', statistics: 'statistics', catalog: 'catalog/1.0.0/search' };
+export const satViaServer = () => !(cfg.cdseId && cfg.cdseSecret) && cfg.ok && !session.local && session.loggedIn;
+/** Cuenta del negocio disponible: hay sesión, la función «servicios» tiene las claves y no se agotó el cupo hoy. */
+export const useServer = () => satViaServer() && kv.get('satSrv')?.ok === true && !(kv.get('satSrvPause') > Date.now());
+export const satAvailable = () => true; // siempre hay al menos la fuente gratuita (Planetary Computer)
+/** ¿La función «servicios» del negocio está publicada y con claves? (se consulta al refrescar la cuenta) */
+export async function checkSatServer() {
+  if (!satViaServer() || !navigator.onLine) return;
+  try { const d = await authed('/functions/v1/servicios/estado'); kv.set('satSrv', { ok: d?.sat === true, at: Date.now() }); }
+  catch { kv.set('satSrv', { ok: false, at: Date.now() }); }
+}
+/** POST a Sentinel Hub (process | statistics | catalog). Devuelve la Response. */
+export async function shFetch(kind, body, accept = 'application/json') {
+  const payload = typeof body === 'string' ? body : JSON.stringify(body);
+  if (cfg.cdseId && cfg.cdseSecret) {
+    return fetch('https://sh.dataspace.copernicus.eu/api/v1/' + SH_PATH[kind], { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await cdseToken() }, body: payload });
+  }
+  if (!satViaServer()) throw new Error('Las imágenes satelitales necesitan una cuenta de Lumetra: crea una o ingresa (Perfil).');
+  const r = await fetch(cfg.url + '/functions/v1/servicios/sat/' + kind, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json', Accept: accept, Authorization: 'Bearer ' + await token() }, body: payload });
+  if (r.status === 403 || r.status === 429 || r.status === 503 || r.status === 401) {
+    const d = await r.clone().json().catch(() => ({}));
+    if (r.status === 429 || r.status === 403) refreshAccess().catch(() => {});
+    // sin cupo o sin claves: el resto del día se usa la fuente gratuita
+    if (r.status === 429 || r.status === 503) { kv.set('satSrvPause', Date.now() + 6 * 3600e3); throw new Error((d.error || 'Usaste tu cupo de imágenes de este mes.') + ' Mientras tanto se usa la fuente gratuita (Planetary Computer): vuelve a intentarlo.'); }
+    throw new Error(d.error || 'No autorizado.');
+  }
+  if (r.status === 404 && !(r.headers.get('content-type') || '').includes('json')) throw new Error('El servicio satelital del negocio aún no está publicado.');
+  return r;
+}
 let cdseTok = null;
 export async function cdseToken() {
   if (cdseTok && cdseTok.exp > Date.now()) return cdseTok.t;
@@ -223,14 +316,14 @@ const STATS = `//VERSION=3
 function setup(){return{input:[{bands:["B04","B08","SCL","dataMask"]}],output:[{id:"ndvi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
 function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;var den=s.B08+s.B04;var ndvi=den===0?0:(s.B08-s.B04)/den;return{ndvi:[ndvi],dataMask:[(s.dataMask===1&&!bad)?1:0]};}`;
 /** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
-export const useFree = () => !(cfg.cdseId && cfg.cdseSecret);
-export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : 'Sentinel-2 L2A · Copernicus Data Space');
+export const useFree = () => !(cfg.cdseId && cfg.cdseSecret) && !useServer();
+export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
 export async function ndviSeries(pts, days = 365) {
   if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 80, mosaickingOrder: 'leastCC' } }] },
     aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: STATS, resx: 0.0001, resy: 0.0001 } };
-  const r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/statistics', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) });
+  const r = await shFetch('statistics', body, 'application/json');
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
   const out = [];
@@ -278,7 +371,7 @@ function evaluatePixel(s){var bad=[0,1,3,8,9,10,11].indexOf(s.SCL)>=0;if(s.dataM
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from: from.toISOString(), to: to.toISOString() }, maxCloudCoverage: 60, mosaickingOrder: 'leastCC' } }] },
     output: { width: w, height: h, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
-  const r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/process', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'image/png', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) });
+  const r = await shFetch('process', body, 'image/png');
   if (!r.ok) throw new Error('No hay imagen despejada reciente para este lote.');
   return { blob: await r.blob(), bounds: [[Math.min(...lats), Math.min(...lons)], [Math.max(...lats), Math.max(...lons)]] };
 }
@@ -326,8 +419,8 @@ ${enc}function evaluatePixel(s){if(s.dataMask===0||${BAD_SCL}.indexOf(s.SCL)>=0)
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: mode === 'pct' ? 90 : 80, mosaickingOrder: 'leastCC' } }] },
     output: { width: G.w, height: G.h, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
   let r;
-  try { r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/process', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'image/png', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) }); }
-  catch { throw new Error('Sin conexión con Copernicus. Las imágenes necesitan internet; lo demás funciona sin señal.'); }
+  try { r = await shFetch('process', body, 'image/png'); }
+  catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus. Las imágenes necesitan internet; lo demás funciona sin señal.') : e; }
   if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error('Copernicus: ' + (t.match(/"message"\s*:\s*"([^"]+)/)?.[1] || 'error ' + r.status)); }
   const bmp = await createImageBitmap(await r.blob());
   const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
@@ -354,8 +447,8 @@ function evaluatePixel(s){var bad=${BAD_SCL}.indexOf(s.SCL)>=0;var x=${I.expr};r
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: 90, mosaickingOrder: 'leastCC' } }] },
     aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
   let r;
-  try { r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/statistics', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) }); }
-  catch { throw new Error('Sin conexión con Copernicus.'); }
+  try { r = await shFetch('statistics', body, 'application/json'); }
+  catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
   const out = [];
@@ -375,7 +468,7 @@ function setup(){return{input:["B02","B03","B04","dataMask"],output:{bands:4}};}
 function evaluatePixel(s){var g=2.8;return[g*s.B04,g*s.B03,g*s.B02,s.dataMask];}`;
   const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { timeRange: { from, to }, maxCloudCoverage: 80, mosaickingOrder: 'leastCC' } }] },
     output: { width: G.w * 2, height: G.h * 2, responses: [{ identifier: 'default', format: { type: 'image/png' } }] }, evalscript: script };
-  const r = await fetch('https://sh.dataspace.copernicus.eu/api/v1/process', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'image/png', Authorization: 'Bearer ' + await cdseToken() }, body: JSON.stringify(body) });
+  const r = await shFetch('process', body, 'image/png');
   if (!r.ok) throw new Error('No hay imagen para esa fecha.');
   return { blob: await r.blob(), bounds: G.bounds };
 }
