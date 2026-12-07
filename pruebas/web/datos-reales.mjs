@@ -26,21 +26,22 @@ const resultados = [];
 let n = 0;
 const shot = async (name) => { const f = `${String(++n).padStart(2, '0')}-${name.replace(/[^\w-]+/g, '_')}.png`; await page.screenshot({ path: path.join(OUT, 'capturas', f), fullPage: true }).catch(() => {}); return f; };
 const texto = () => page.evaluate(() => (document.querySelector('#main')?.innerText || '').replace(/\s+\n/g, '\n').trim());
-const MALO = /no se pudo|error|sin internet|sin pronóstico|failed|conecta tu cuenta|requiere tu cuenta|no hubo fechas|sin datos|no hay datos|cargando|procesando|generando/i;
+const MALO = /no se pudo|error|sin internet|sin pronóstico|failed|conecta tu cuenta|no hubo fechas|sin datos|no hay datos|necesita al menos/i;
 
 /** Abre una pantalla, toca (opcional) y espera datos. `bueno` = regex que demuestra datos reales. */
-async function verificar(nombre, hash, { tocar = [], bueno, espera = 60000 } = {}) {
+async function verificar(nombre, hash, { tocar = [], dentro = '#main', bueno, espera = 60000, despues } = {}) {
   jsErr = []; const red0 = red.length;
-  await page.evaluate((h) => { location.hash = h; }, hash);
-  await page.waitForTimeout(1200);
+  if (hash) { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(1500); }
   for (const sel of tocar) { await page.click(sel, { timeout: 5000 }).catch((e) => jsErr.push('no se pudo tocar ' + sel)); await page.waitForTimeout(800); }
   const t0 = Date.now(); let t = '';
+  const leer = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.innerText).join('\n').replace(/\s+\n/g, '\n').trim(), dentro).catch(() => '');
   while (Date.now() - t0 < espera) {
-    t = await texto();
-    if (bueno.test(t) && !/cargando|procesando|generando|consultando/i.test(t)) break;
+    t = await leer();
+    if (bueno.test(t) && !/cargando|procesando|generando|consultando|descargando|buscando/i.test(t)) break;
     await page.waitForTimeout(1500);
   }
-  const ok = bueno.test(t);
+  if (despues && bueno.test(t)) { await despues(); t = await leer(); }
+  const ok = bueno.test(t) && !/^(error|no se pudo)/im.test(t);
   const malo = (t.match(MALO) || [])[0];
   const externas = red.slice(red0).filter((r) => !/arcgisonline|openstreetmap|opentopomap/.test(r.host));
   const r = { nombre, hash, ok, segundos: Math.round((Date.now() - t0) / 1000), aviso: ok ? '' : (malo || 'no aparecieron datos'),
@@ -78,15 +79,32 @@ const tesOK = teselas.filter((r) => r.status === 200).length;
 resultados.push({ nombre: 'Mapa base (teselas satelitales)', hash: `#/p/${pid}/mapa`, ok: tesOK > 3, aviso: tesOK > 3 ? '' : `solo ${tesOK} teselas`, extracto: `${tesOK} de ${teselas.length} teselas descargadas`, captura: await shot('mapa-base') });
 console.log(`${tesOK > 3 ? 'OK   ' : 'FALLA'} Mapa base: ${tesOK}/${teselas.length} teselas`);
 
-const num = /\d+[,.]?\d*\s*(°C|°|mm|%)/;
-await verificar('Lote: pestaña Clima y riego', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="clima"]'], bueno: num });
-await verificar('Lluvia y grados-día', `#/p/${pid}/clima/${lid}`, { bueno: /(mm|°C|GDD|grados)/i });
-await verificar('Lote: NDVI serie 12 meses', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvi]'], bueno: /NDVI más reciente|Fechas útiles/, espera: 120000 });
-await verificar('Lote: mapa NDVI reciente', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvimg]'], bueno: /NDVI.*\d{4}|\d,\d\d/, espera: 120000 });
-await verificar('Satélite del lote', `#/p/${pid}/sat/${lid}`, { bueno: /\d{1,2} (de )?[a-z]{3,}\.? (de )?\d{4}|\b20\d\d-\d\d-\d\d\b|nubes?\s*\d/i, espera: 90000 });
-await verificar('Suelo SoilGrids', `#/p/${pid}/suelo/${lid}`, { bueno: /pH|arcilla|carbono/i, espera: 90000 });
-await verificar('Comparar fechas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d{4}/, espera: 90000 });
-await verificar('Fecha de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d/, espera: 60000 });
+await verificar('Clima del lote (pronóstico y riego)', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="clima"]'], dentro: '[data-w]', bueno: /\d+(,\d+)?\s*°/ });
+await verificar('Lluvia próximas 4 h y grados-día', `#/p/${pid}/clima/${lid}`, { bueno: /\d+(,\d+)?\s*mm/ });
+await verificar('NDVI: serie de 12 meses', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvi]'], dentro: '[data-nd]', bueno: /NDVI más reciente[\s\S]*\d,\d/, espera: 150000 });
+await verificar('NDVI: mapa reciente', `#/p/${pid}/lote/${lid}`, { tocar: ['[data-t="ndvi"]', '[data-ndvimg]'], dentro: '[data-nd]', bueno: /\d,\d{2}|\d{4}/, espera: 150000 });
+await verificar('Satélite: buscar fechas despejadas', `#/p/${pid}/sat/${lid}`, { tocar: ['[data-dates]'], bueno: /(\d{1,2} (de )?[a-zé]{3,}\.?( de)? \d{4})|(20\d\d-\d\d-\d\d)/i, espera: 150000 });
+// abrir la primera fecha y ver el mapa del índice con su media
+await verificar('Satélite: mapa del índice en una fecha', null, { tocar: ['#main [data-d], #main button[data-date], #main .dates button, #main .chips button'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 120000,
+  despues: async () => {
+    const guardar = async () => {
+      const b = await page.$('text=/Guardar esta fecha como mapa/');
+      if (!b) return;
+      await b.click().catch(() => {}); await page.waitForTimeout(2500);
+      const ok = await page.$('.modal [data-ok], .modal .btn.primary');
+      if (ok) { await ok.click().catch(() => {}); await page.waitForTimeout(1500); }
+    };
+    await guardar();
+    const chips = await page.$$('#main [data-d]');
+    if (chips[1]) {
+      await chips[1].click();
+      await page.waitForFunction(() => { const t = document.querySelector('[data-info]')?.innerText || ''; return /media\s+\d/.test(t) && !/Descargando/.test(t); }, null, { timeout: 90000 }).catch(() => {});
+      await guardar();
+    }
+  } });
+await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${lid}`, { tocar: ['[data-q]'], dentro: '[data-out]', bueno: /\d+,\d/, espera: 120000 });
+await verificar('Comparar fechas guardadas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d+,\d/, espera: 60000 });
+await verificar('Fecha probable de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d{1,2} (de )?[a-zé]{3,}|20\d\d/i, espera: 60000 });
 
 const res = { modo: MODE, pid, lid, resultados, red: red.filter((r) => !/arcgisonline|openstreetmap|opentopomap/.test(r.host)) };
 fs.writeFileSync(path.join(OUT, 'datos.json'), JSON.stringify(res, null, 1));
