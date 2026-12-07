@@ -2,118 +2,79 @@
  "clave": "cana",
  "cultivo": "Caña de azúcar y panelera",
  "clases": [
+  "carbon",
   "hoja_amarilla",
   "mancha_parda",
-  "mosaico",
-  "pudricion_roja",
-  "roya",
-  "sana"
+  "pokkah_boeng"
  ],
  "tam": 224,
  "entrenamiento": {
-  "hoja_amarilla": 360,
+  "carbon": 165,
+  "hoja_amarilla": 600,
   "mancha_parda": 600,
-  "mosaico": 276,
-  "pudricion_roja": 394,
-  "roya": 338,
-  "sana": 360
+  "pokkah_boeng": 238
  },
  "prueba": {
-  "n": 579,
-  "exactitud": 0.8618,
-  "top2": 0.9516,
+  "n": 400,
+  "exactitud": 0.8125,
+  "top2": 0.98,
   "por_clase": {
+   "carbon": {
+    "n": 41,
+    "sensibilidad": 0.7317,
+    "precision": 0.9091
+   },
    "hoja_amarilla": {
-    "n": 89,
-    "sensibilidad": 0.7079,
-    "precision": 0.9403
+    "n": 150,
+    "sensibilidad": 0.9067,
+    "precision": 0.7861
    },
    "mancha_parda": {
     "n": 150,
+    "sensibilidad": 0.6667,
+    "precision": 0.9091
+   },
+   "pokkah_boeng": {
+    "n": 59,
     "sensibilidad": 1.0,
-    "precision": 0.9317
-   },
-   "mosaico": {
-    "n": 68,
-    "sensibilidad": 0.8088,
-    "precision": 0.8871
-   },
-   "pudricion_roja": {
-    "n": 98,
-    "sensibilidad": 0.7041,
-    "precision": 0.9324
-   },
-   "roya": {
-    "n": 84,
-    "sensibilidad": 0.9167,
-    "precision": 0.7549
-   },
-   "sana": {
-    "n": 90,
-    "sensibilidad": 0.9444,
-    "precision": 0.7522
+    "precision": 0.7024
    }
   },
   "confusion": [
    [
-    63,
-    2,
-    4,
-    1,
-    4,
-    15
-   ],
-   [
-    0,
-    150,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    1,
-    0,
-    55,
-    1,
-    2,
-    9
-   ],
-   [
-    2,
+    30,
     8,
-    0,
-    69,
-    17,
-    2
+    2,
+    1
    ],
    [
-    0,
-    1,
-    1,
     3,
-    77,
-    2
+    136,
+    8,
+    3
    ],
    [
-    1,
     0,
-    2,
+    29,
+    100,
+    21
+   ],
+   [
     0,
-    2,
-    85
+    0,
+    0,
+    59
    ]
   ],
-  "umbral": 0.55,
-  "cobertura": 0.8912,
-  "ece": 0.0267
+  "umbral": 0.73,
+  "cobertura": 0.7725,
+  "ece": 0.0542
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.6,
+ "minutos": 3.0,
  "fuentes": [
-  "Sugarcane Leaf Disease Dataset (Daphal & Koli 2022)",
   "Sugarcane Leaf Dataset (2024, 11 clases)"
  ]
 }

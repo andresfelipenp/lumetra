@@ -3,79 +3,116 @@
  "cultivo": "Arroz",
  "clases": [
   "anublo_bacteriano",
+  "anublo_vaina",
   "hoja_blanca",
   "mancha_parda",
-  "piricularia"
+  "piricularia",
+  "sana"
  ],
  "tam": 224,
  "entrenamiento": {
   "anublo_bacteriano": 600,
-  "hoja_blanca": 600,
+  "anublo_vaina": 487,
+  "hoja_blanca": 445,
   "mancha_parda": 600,
-  "piricularia": 600
+  "piricularia": 600,
+  "sana": 600
  },
  "prueba": {
-  "n": 600,
-  "exactitud": 0.9483,
-  "top2": 0.9967,
+  "n": 832,
+  "exactitud": 0.8738,
+  "top2": 0.9639,
   "por_clase": {
    "anublo_bacteriano": {
     "n": 150,
-    "sensibilidad": 0.98,
-    "precision": 0.8647
+    "sensibilidad": 0.9,
+    "precision": 0.9783
+   },
+   "anublo_vaina": {
+    "n": 121,
+    "sensibilidad": 0.9339,
+    "precision": 0.7687
    },
    "hoja_blanca": {
-    "n": 150,
-    "sensibilidad": 0.9933,
+    "n": 111,
+    "sensibilidad": 0.9459,
     "precision": 1.0
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.9333,
-    "precision": 0.9859
+    "sensibilidad": 0.82,
+    "precision": 0.8039
    },
    "piricularia": {
     "n": 150,
-    "sensibilidad": 0.8867,
-    "precision": 0.9568
+    "sensibilidad": 0.7333,
+    "precision": 0.8462
+   },
+   "sana": {
+    "n": 150,
+    "sensibilidad": 0.94,
+    "precision": 0.8868
    }
   },
   "confusion": [
    [
-    147,
+    135,
+    3,
     0,
-    1,
-    2
+    5,
+    2,
+    5
    ],
    [
-    1,
-    149,
     0,
+    113,
+    0,
+    1,
+    0,
+    7
+   ],
+   [
+    0,
+    1,
+    105,
+    0,
+    5,
     0
    ],
    [
-    6,
+    2,
+    15,
     0,
-    140,
-    4
+    123,
+    7,
+    3
    ],
    [
-    16,
+    1,
+    13,
+    0,
+    23,
+    110,
+    3
+   ],
+   [
+    0,
+    2,
     0,
     1,
-    133
+    6,
+    141
    ]
   ],
-  "umbral": 0.3,
-  "cobertura": 1.0,
-  "ece": 0.0129
+  "umbral": 0.51,
+  "cobertura": 0.9543,
+  "ece": 0.0236
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.5,
+ "minutos": 3.5,
  "fuentes": [
-  "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
-  "Rice Leaf Diseases (Sethy 2020, Mendeley fwcj7stb8r)"
+  "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)"
  ]
 }
