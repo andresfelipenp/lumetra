@@ -100,6 +100,9 @@ async function ir(hash, etiqueta) {
 }
 
 async function probarAtras(hash) {
+  // en la app, las pantallas nativas (IA, LiDAR, Face ID) abren la nativa y vuelven atrás solas a los 250 ms:
+  // esperar ese regreso; si ya volvió, no hay «Atrás» que probar
+  if (await page.$('#main .nativeonly')) { await page.waitForTimeout(800); if (await page.evaluate((x) => location.hash !== x, hash)) return; }
   const back = await page.$('#back:not([hidden])');
   if (!back) return;
   const href = await back.getAttribute('href');
