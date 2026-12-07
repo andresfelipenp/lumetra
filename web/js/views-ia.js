@@ -1,6 +1,7 @@
 // Diagnóstico de enfermedades con IA (TF.js), en el navegador y sin señal: foto con la cámara → 3 diagnósticos
 // más probables con su porcentaje, la exactitud real del modelo y una recomendación de manejo.
 // Los modelos se entrenan en GitHub (ia/entrenar_web.py) con fotos públicas y con tus fotos confirmadas en campo.
+import { medir, evaluar } from './ia-filtro.js';
 import { esc, fmt, fmt0, toast, list, get, save, defaults, getGPS, kv } from './core.js';
 import { kpi, empty, on } from './ui.js';
 import { uploadFile } from './cloud.js';
@@ -209,15 +210,20 @@ ${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<
         const file = ev.detail; const m = meta(); out.innerHTML = '<p class="muted">Analizando la foto…</p>';
         try {
           const bmp = await createImageBitmap(file);
-          const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
-          const umbral = m.prueba?.umbral ?? 0.6, margen = top.p - (res[1]?.p || 0);
-          const low = top.p < umbral || margen < 0.15;
           const prev = URL.createObjectURL(file);
-          out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>${esc(name)} <small>${pct(top.p)}</small></h3>
-${low ? `<p class="orange">⚠️ NO SEGURO: ${top.p < umbral ? `la confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'las dos primeras opciones están muy cerca'}. Toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : ''}
-<p>${esc(advice)}</p>
+          const filtro = evaluar(medir(bmp), m.clave);
+          if (!filtro.ok) {
+            out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>🚫 No se puede diagnosticar esta foto</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p></div>`;
+            return;
+          }
+          const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
+          // umbral validado del modelo (≥ 90 % de aciertos por encima); sin validación se exige 85 %. Nunca menos de 70 %.
+          const umbral = Math.max(0.7, m.prueba?.umbral ?? 0.85), margen = top.p - (res[1]?.p || 0);
+          const low = top.p < umbral || margen < 0.25;
+          out.innerHTML = `<div class="panel diag"><img src="${prev}" alt="foto" class="thumb"><h3>${low ? '⚠️ No seguro' : `${esc(name)} <small>${pct(top.p)}</small>`}</h3>
+${low ? `<p class="orange">${top.p < umbral ? `La confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'Las dos primeras opciones están muy cerca'}. No se da recomendación de manejo: toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : `<p>${esc(advice)}</p>`}
 <div class="tablewrap"><table class="tbl"><tr><th>Diagnóstico</th><th>Probabilidad</th><th>Sensibilidad del modelo</th></tr>${res.slice(0, 3).map((r) => `<tr><td>${esc(diagInfo(m.clave, r.clase)[0])}</td><td>${pct(r.p)}</td><td>${pct(m.prueba?.por_clase?.[r.clase]?.sensibilidad)}</td></tr>`).join('')}</table></div>
-${pid ? `<label class="row check"><input type="checkbox" data-conf> <span>Confirmado en campo (entra al reentrenamiento)</span></label><div class="btns"><button class="btn primary" data-save>Guardar en «Cultivo y sanidad»</button></div>` : '<p class="muted">Abre esta herramienta desde un proyecto para guardar el diagnóstico con GPS y lote.</p>'}
+${low ? '' : pid ? `<label class="row check"><input type="checkbox" data-conf> <span>Confirmado en campo (entra al reentrenamiento)</span></label><div class="btns"><button class="btn primary" data-save>Guardar en «Cultivo y sanidad»</button></div>` : '<p class="muted">Abre esta herramienta desde un proyecto para guardar el diagnóstico con GPS y lote.</p>'}
 <p class="muted">Ficha de manejo basada en ${esc(DIAG_SRC[m.clave] || 'ICA y Agrosavia')}. Orientativo: usa productos con registro ICA y la dosis de la etiqueta.</p></div>`;
           on(out, '[data-save]', 'click', async () => {
             const r = defaults('crop', pid), g = gps || (await getGPS().catch(() => null));
