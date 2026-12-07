@@ -93,7 +93,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--acc); } input[re
 .btns { display: flex; flex-wrap: wrap; align-items: center; margin: .6rem 0; } .btns.sticky { position: sticky; bottom: calc(4.2rem + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 35%); padding-top: .8rem; z-index: 5; }
 @media (min-width: 900px) { .btns.sticky { bottom: 0; } }
 .toolbar { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: .5rem 0; } .toolbar input[type=search] { flex: 1; min-width: 160px; }
-.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin: .3rem 0 .6rem; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin: .3rem 0 .6rem; }
 .seg button { font: inherit; background: none; border: 0; color: var(--mut); padding: .4rem .9rem; border-radius: 8px; cursor: pointer; } .seg button.on { background: var(--acc2); color: #fff; }
 .tabs { display: flex; gap: .3rem; overflow-x: auto; margin: .6rem 0; border-bottom: 1px solid var(--line); }
 .tabs button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--mut); padding: .5rem .7rem; white-space: nowrap; cursor: pointer; } .tabs button.on { color: var(--acc); border-bottom-color: var(--acc); }
@@ -318,3 +318,6 @@ main canvas:not(.leaflet-zoom-animated) { max-width: 100%; }
 .gcp-ic { background: #ff453a; color: #fff; border-radius: 50%; width: 22px !important; height: 22px !important; text-align: center; line-height: 22px; font-size: 12px; border: 2px solid #fff; }
 .nav-arrow { display: flex; align-items: center; gap: 1rem; padding: .8rem; margin: .6rem 0; border-radius: 12px; background: var(--card, #1c1c1e); }
 .nav-arrow .arrow { font-size: 3.2rem; line-height: 1; color: #30d158; transition: transform .25s; visibility: hidden; flex: none; }
+
+/* gráficas y barras de pestañas nunca más anchas que la pantalla (WebKit) */
+svg.chart { max-width: 100%; }
