@@ -106,6 +106,7 @@ def fuente_git(f):
 
 def fuente_gdrive(f):
     dest = CACHE / f"gdrive_{f['id']}"
+    sin_imagenes(dest)
     if not dest.exists():
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gdown"], check=True)
         dest.mkdir(parents=True)
@@ -114,9 +115,17 @@ def fuente_gdrive(f):
     yield from etiquetas_genericas(dest)
 
 
+def sin_imagenes(dest):
+    """Una caché que quedó vacía por una descarga fallida se borra para volver a bajarla."""
+    if dest.exists() and not any(p.suffix.lower() in EXT for p in dest.rglob("*")):
+        log("   caché vacía: se descarga de nuevo")
+        shutil.rmtree(dest, ignore_errors=True)
+
+
 def fuente_zip(f):
     """Archivos comprimidos públicos por URL directa (p. ej. los de TensorFlow Datasets)."""
     dest = CACHE / ("zip_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
     if not dest.exists():  # se arma en una carpeta temporal: si falla no queda una caché vacía
         tmp = dest.with_name(dest.name + ".parcial")
         shutil.rmtree(tmp, ignore_errors=True)
@@ -134,6 +143,7 @@ def fuente_zip(f):
 def fuente_parquet(f):
     """Datasets de Hugging Face en parquet (columna de imagen en bytes + etiqueta entera)."""
     dest = CACHE / ("pq_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    sin_imagenes(dest)
     if not dest.exists():
         import pyarrow.parquet as pq
         final, dest = dest, dest.with_name(dest.name + ".parcial")
@@ -165,50 +175,66 @@ def fuente_parquet(f):
 
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
-    if not dest.exists():
-        dest.mkdir(parents=True)
-        if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
-            for v in range(6, 0, -1):
-                try:
-                    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
-                    if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
-                        f["version"] = v
-                        break
-                except Exception:
-                    continue
-            log("   versión", f.get("version", 1))
-        api = f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={f.get('version', 1)}"
-
+    sin_imagenes(dest)
+    if dest.exists():
+        yield from etiquetas_genericas(dest)
+        return
+    tmp = dest.with_name(dest.name + ".parcial")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
+    if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
+        for v in range(6, 0, -1):
+            try:
+                if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
+                    f["version"] = v
+                    break
+            except Exception:
+                continue
+        log("   versión", f.get("version", 1))
+    ver = f.get("version", 1)
+    completo = False
+    # 1) el zip completo del dataset («Download All»): trae todas las carpetas de una vez
+    try:
+        out = tmp / "todo.zip"
+        log("   ↓ zip completo")
+        descargar(f"https://data.mendeley.com/public-api/zip/{f['id']}/download/{ver}", out)
+        if zipfile.is_zipfile(out):
+            completo = True
+        else:
+            out.unlink()
+    except Exception as e:
+        log("   (sin zip completo)", e)
+    # 2) si no, archivo por archivo, carpeta por carpeta
+    if not completo:
         def listar(url, carpeta):
             items = leer_json(url)
-            if not lista_valida(items):
-                return []
-            for it in items:
+            for it in (items if lista_valida(items) else []):
                 cd = it.get("content_details") or {}
                 link = cd.get("download_url") or it.get("download_url")
                 nombre_arch = it.get("filename", it.get("id", "archivo"))
                 if re.search(r"voc|coco|segment|mask", nombre_arch, re.I):
                     continue  # anotaciones de segmentación: no se necesitan para clasificar
                 if link:
-                    out = carpeta / nombre_arch
-                    log("   ↓", out.name)
-                    descargar(link, out)
-            # subcarpetas
-            fold = f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}"
-            return items
-
-        listar(api, dest)
+                    log("   ↓", nombre_arch)
+                    descargar(link, carpeta / nombre_arch)
         try:
-            carpetas = leer_json(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}")
+            listar(f"{base}/files?folder_id=root&version={ver}", tmp)
+            carpetas = leer_json(f"{base}/folders/{ver}")
             for fo in (carpetas if lista_valida(carpetas) else []):
-                sub = dest / fo.get("name", fo["id"])
+                sub = tmp / fo.get("name", fo["id"])
                 sub.mkdir(exist_ok=True)
-                listar(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id={fo['id']}&version={f.get('version', 1)}", sub)
-        except Exception as e:  # algunas versiones no tienen subcarpetas
-            log("   (sin subcarpetas)", e)
-        extraer_zips(dest)
-        reducir_imagenes(dest)
-    yield from etiquetas_genericas(dest)
+                listar(f"{base}/files?folder_id={fo['id']}&version={ver}", sub)
+            completo = True
+        except Exception as e:
+            log("   ⚠️ descarga incompleta (se reintenta en la próxima corrida):", e)
+    extraer_zips(tmp)
+    reducir_imagenes(tmp)
+    if completo:
+        tmp.rename(dest)
+        yield from etiquetas_genericas(dest)
+    else:
+        yield from etiquetas_genericas(tmp)
 
 
 def reducir_imagenes(carpeta, lado=512):
@@ -223,15 +249,16 @@ def reducir_imagenes(carpeta, lado=512):
         if p.suffix.lower() in EXT:
             try:
                 with Image.open(p) as im:
-                    if max(im.size) > lado:
+                    # TensorFlow solo decodifica JPEG, PNG, GIF y BMP: lo demás (WEBP, TIFF, MPO…) se pasa a JPEG
+                    if max(im.size) > lado or im.format not in ("JPEG", "PNG", "GIF", "BMP") or p.suffix.lower() == ".webp":
                         im = im.convert("RGB")
                         im.thumbnail((lado, lado))
-                        im.save(p.with_suffix(".jpg"), quality=90)
+                        im.save(p.with_suffix(".jpg"), "JPEG", quality=90)
                         if p.suffix.lower() != ".jpg":
                             p.unlink()
                         n += 1
             except Exception:
-                pass
+                p.unlink(missing_ok=True)  # archivo dañado o que no es imagen: rompería el entrenamiento
     log(f"   {n} imágenes reducidas a {lado} px")
 
 
@@ -396,6 +423,7 @@ def preparar(c, maximo):
             for i, (_, _, p) in enumerate(sorted(imgs)[:300]):
                 shutil.copy(p, d / f"{i:05d}{p.suffix.lower()}")
             resumen["clases"][cl]["campo"] = min(len(imgs), 300)
+    reducir_imagenes(salida)  # deja solo imágenes que TensorFlow puede leer (convierte WEBP/TIFF, borra dañadas)
     (salida / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1))
     log("   ✓", json.dumps(resumen["clases"], ensure_ascii=False))
     return resumen

@@ -1,0 +1,26 @@
+{
+ "cultivo": "Arroz",
+ "clave": "arroz",
+ "fuentes": [
+  "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
+  "Rice Leaf Diseases (Sethy 2020, Mendeley fwcj7stb8r)"
+ ],
+ "clases": {
+  "anublo_bacteriano": {
+   "train": 600,
+   "prueba": 150
+  },
+  "piricularia": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mancha_parda": {
+   "train": 600,
+   "prueba": 150
+  },
+  "hoja_blanca": {
+   "train": 600,
+   "prueba": 150
+  }
+ }
+}

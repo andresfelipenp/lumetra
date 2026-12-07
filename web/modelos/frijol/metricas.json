@@ -14,45 +14,45 @@
  },
  "prueba": {
   "n": 258,
-  "exactitud": 0.8953,
-  "top2": 0.9884,
+  "exactitud": 0.9147,
+  "top2": 0.9922,
   "por_clase": {
    "mancha_angular": {
     "n": 86,
-    "sensibilidad": 0.907,
-    "precision": 0.907
+    "sensibilidad": 0.8837,
+    "precision": 0.95
    },
    "roya": {
     "n": 87,
-    "sensibilidad": 0.8506,
-    "precision": 0.8916
+    "sensibilidad": 0.908,
+    "precision": 0.8681
    },
    "sana": {
     "n": 85,
-    "sensibilidad": 0.9294,
-    "precision": 0.8876
+    "sensibilidad": 0.9529,
+    "precision": 0.931
    }
   },
   "confusion": [
    [
-    78,
+    76,
+    8,
+    2
+   ],
+   [
     4,
+    79,
     4
    ],
    [
-    7,
-    74,
-    6
-   ],
-   [
-    1,
-    5,
-    79
+    0,
+    4,
+    81
    ]
   ],
-  "umbral": 0.49,
-  "cobertura": 0.9884,
-  "ece": 0.0437
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0417
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",

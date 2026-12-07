@@ -2,13 +2,13 @@
  {
   "clave": "yuca",
   "cultivo": "Yuca",
-  "motivo": "exactitud 0.6652 < 0.7",
+  "motivo": "exactitud 0.6355 < 0.7",
   "fecha": "2026-12-07"
  },
  {
   "clave": "citricos",
   "cultivo": "Cítricos",
-  "motivo": "exactitud 0.5726 < 0.7",
+  "motivo": "exactitud 0.5504 < 0.7",
   "fecha": "2026-12-07"
  }
 ]

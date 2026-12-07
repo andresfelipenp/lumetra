@@ -16,18 +16,18 @@
  },
  "prueba": {
   "n": 565,
-  "exactitud": 0.8779,
-  "top2": 0.9805,
+  "exactitud": 0.8796,
+  "top2": 0.9823,
   "por_clase": {
    "mancha_gris": {
     "n": 115,
-    "sensibilidad": 0.8261,
-    "precision": 0.7308
+    "sensibilidad": 0.8783,
+    "precision": 0.7014
    },
    "roya_comun": {
     "n": 150,
-    "sensibilidad": 0.96,
-    "precision": 0.8834
+    "sensibilidad": 0.9467,
+    "precision": 0.9221
    },
    "sana": {
     "n": 150,
@@ -36,22 +36,22 @@
    },
    "tizon_foliar": {
     "n": 150,
-    "sensibilidad": 0.7133,
-    "precision": 0.877
+    "sensibilidad": 0.6933,
+    "precision": 0.8889
    }
   },
   "confusion": [
    [
-    95,
-    7,
+    101,
+    5,
     0,
-    13
+    9
    ],
    [
     4,
-    144,
+    142,
     0,
-    2
+    4
    ],
    [
     0,
@@ -60,20 +60,20 @@
     0
    ],
    [
-    31,
-    12,
+    39,
+    7,
     0,
-    107
+    104
    ]
   ],
-  "umbral": 0.51,
-  "cobertura": 0.9646,
-  "ece": 0.0258
+  "umbral": 0.53,
+  "cobertura": 0.9628,
+  "ece": 0.0301
  },
  "prueba_campo": {
   "n": 23,
   "exactitud": 0.6957,
-  "top2": 0.913,
+  "top2": 0.8696,
   "por_clase": {
    "mancha_gris": {
     "n": 3,
@@ -119,11 +119,11 @@
   ],
   "umbral": 0.99,
   "cobertura": 0.0,
-  "ece": 0.1929
+  "ece": 0.1984
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 8.1,
+ "minutos": 4.7,
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",
