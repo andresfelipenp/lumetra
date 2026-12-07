@@ -33,7 +33,7 @@ export async function satHome({ pid }) {
   const lots = list('lot', pid).filter((l) => lotPts(l).length >= 3);
   return {
     title: 'Satélite y zonas', back: `#/p/${pid}`,
-    html: `${cfg.cdseId ? '' : '<div class="panel"><p class="orange">Para ver imágenes conecta tu cuenta gratuita de Copernicus Data Space en Perfil → Conexiones (Client ID y secret). Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p></div>'}
+    html: `<p class="muted">Fuente: ${cfg.cdseId ? 'Copernicus Data Space (tu cuenta)' : 'Microsoft Planetary Computer, gratis y sin cuenta. Si conectas Copernicus en Perfil → Conexiones se usa esa.'} Las zonas, prescripciones y muestreos guardados funcionan sin señal.</p>
 <p class="muted">Sentinel‑2 pasa cada ~5 días con píxeles de 10 m: sirve para ver zonas dentro del lote, no plantas individuales. Las nubes y sombras se filtran con la capa de clasificación (SCL).</p>
 <div class="cards">${lots.map((l) => card(`#/p/${pid}/sat/${l.id}`, '🛰️', l.name || 'Lote', `${esc(l.crop)} · ${fmt(l.areaHa, 2)} ha · ${zoneMaps(l.id).length} mapas de zonas`)).join('') || empty('Dibuja primero el borde de un lote.')}</div>`,
   };
