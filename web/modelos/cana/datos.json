@@ -2,7 +2,9 @@
  "cultivo": "Caña de azúcar y panelera",
  "clave": "cana",
  "fuentes": [
-  "Sugarcane Leaf Dataset (2024, 11 clases)"
+  "Sugarcane Leaf Dataset (2024, 11 clases)",
+  "Hojas de caña (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "mancha_parda": {
@@ -24,6 +26,14 @@
   "hoja_amarilla": {
    "train": 600,
    "prueba": 150
+  },
+  "roya": {
+   "train": 228,
+   "prueba": 56
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

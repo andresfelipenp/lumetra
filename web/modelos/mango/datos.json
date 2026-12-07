@@ -2,7 +2,8 @@
  "cultivo": "Mango",
  "clave": "mango",
  "fuentes": [
-  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)"
+  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "muerte_descendente": {
@@ -28,6 +29,10 @@
   "fumagina": {
    "train": 400,
    "prueba": 100
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

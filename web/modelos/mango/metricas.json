@@ -6,6 +6,7 @@
   "cancro_bacteriano",
   "fumagina",
   "muerte_descendente",
+  "no_planta",
   "oidio",
   "sana"
  ],
@@ -15,23 +16,24 @@
   "cancro_bacteriano": 400,
   "fumagina": 400,
   "muerte_descendente": 395,
+  "no_planta": 516,
   "oidio": 400,
   "sana": 400
  },
  "prueba": {
   "n": 595,
-  "exactitud": 0.9966,
+  "exactitud": 1.0,
   "top2": 1.0,
   "por_clase": {
    "antracnosis": {
     "n": 97,
-    "sensibilidad": 0.9794,
+    "sensibilidad": 1.0,
     "precision": 1.0
    },
    "cancro_bacteriano": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9901
    },
    "fumagina": {
     "n": 100,
@@ -43,6 +45,11 @@
     "sensibilidad": 1.0,
     "precision": 1.0
    },
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9922,
+    "precision": 1.0
+   },
    "oidio": {
     "n": 100,
     "sensibilidad": 1.0,
@@ -51,21 +58,23 @@
    "sana": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 0.9804
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    95,
+    97,
     0,
     0,
     0,
     0,
-    2
+    0,
+    0
    ],
    [
     0,
     100,
+    0,
     0,
     0,
     0,
@@ -75,6 +84,7 @@
     0,
     0,
     100,
+    0,
     0,
     0,
     0
@@ -85,9 +95,20 @@
     0,
     98,
     0,
+    0,
     0
    ],
    [
+    0,
+    1,
+    0,
+    0,
+    127,
+    0,
+    0
+   ],
+   [
+    0,
     0,
     0,
     0,
@@ -101,18 +122,20 @@
     0,
     0,
     0,
+    0,
     100
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0094
+  "ece": 0.0053
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 9.0,
+ "minutos": 4.3,
  "fuentes": [
-  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)"
+  "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
+  "Fotos que no son plantas (DTD, texturas)"
  ]
 }

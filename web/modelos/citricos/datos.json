@@ -2,12 +2,14 @@
  "cultivo": "Cítricos",
  "clave": "citricos",
  "fuentes": [
+  "Hojas y frutos de cítricos (Project-AgML)",
+  "CitrusUAT (Project-AgML)",
   "BDLemonLeaf (2025)",
-  "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)",
-  "Lemon Leaf Dataset (2025)"
+  "Lemon Leaf Dataset (2025)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "sana": {
+  "cancro": {
    "train": 600,
    "prueba": 150
   },
@@ -15,15 +17,7 @@
    "train": 600,
    "prueba": 150
   },
-  "antracnosis": {
-   "train": 600,
-   "prueba": 150
-  },
-  "mancha_negra": {
-   "train": 269,
-   "prueba": 67
-  },
-  "cancro": {
+  "sana": {
    "train": 600,
    "prueba": 150
   },
@@ -31,13 +25,25 @@
    "train": 152,
    "prueba": 37
   },
-  "minador": {
-   "train": 600,
-   "prueba": 150
+  "mancha_negra": {
+   "train": 269,
+   "prueba": 67
   },
   "sarna": {
    "train": 12,
    "prueba": 3
+  },
+  "minador": {
+   "train": 600,
+   "prueba": 150
+  },
+  "antracnosis": {
+   "train": 600,
+   "prueba": 150
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

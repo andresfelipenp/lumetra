@@ -1,11 +1,5 @@
 [
  {
-  "clave": "cana",
-  "cultivo": "Caña de azúcar y panelera",
-  "motivo": "exactitud 0.8786 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
   "clave": "pimenton",
   "cultivo": "Pimentón",
   "motivo": "en fotos de campo acierta 88.2 % (< 90 %)",
@@ -14,37 +8,37 @@
  {
   "clave": "yuca",
   "cultivo": "Yuca",
-  "motivo": "exactitud 0.6312 < 0.9",
+  "motivo": "exactitud 0.7674 < 0.9",
   "fecha": "2026-12-07"
  },
  {
   "clave": "citricos",
   "cultivo": "Cítricos",
-  "motivo": "exactitud 0.6558 < 0.9",
+  "motivo": "exactitud 0.8075 < 0.9",
   "fecha": "2026-12-07"
  },
  {
   "clave": "papa",
   "cultivo": "Papa",
-  "motivo": "en fotos de campo acierta 58.3 % (< 90 %)",
+  "motivo": "en fotos de campo acierta 75.0 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "tomate",
   "cultivo": "Tomate",
-  "motivo": "exactitud 0.8311 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "arroz",
-  "cultivo": "Arroz",
-  "motivo": "exactitud 0.8906 < 0.9",
+  "motivo": "exactitud 0.8867 < 0.9",
   "fecha": "2026-12-07"
  },
  {
   "clave": "maiz",
   "cultivo": "Maíz",
-  "motivo": "en fotos de campo acierta 65.2 % (< 90 %)",
+  "motivo": "exactitud 0.8979 < 0.9",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "guayaba",
+  "cultivo": "Guayaba",
+  "motivo": "exactitud 0.8809 < 0.9",
   "fecha": "2026-12-07"
  }
 ]

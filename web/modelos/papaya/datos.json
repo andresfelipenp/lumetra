@@ -1,0 +1,38 @@
+{
+ "cultivo": "Papaya",
+ "clave": "papaya",
+ "fuentes": [
+  "Hojas de papaya (Project-AgML, Bangladés)",
+  "Fotos que no son plantas (DTD, texturas)"
+ ],
+ "clases": {
+  "ring_spot": {
+   "train": 600,
+   "prueba": 150
+  },
+  "curl": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mealybug": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mosaic": {
+   "train": 600,
+   "prueba": 150
+  },
+  "mite": {
+   "train": 600,
+   "prueba": 150
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
+  }
+ }
+}

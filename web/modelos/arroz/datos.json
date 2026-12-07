@@ -2,7 +2,11 @@
  "cultivo": "Arroz",
  "clave": "arroz",
  "fuentes": [
-  "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)"
+  "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
+  "Dhan-Shomadhan: arroz en campo (Project-AgML)",
+  "Hojas de arroz (Project-AgML)",
+  "Arroz de India (Project-AgML)",
+  "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
   "sana": {
@@ -22,12 +26,16 @@
    "prueba": 150
   },
   "anublo_vaina": {
-   "train": 487,
-   "prueba": 121
+   "train": 600,
+   "prueba": 150
   },
   "hoja_blanca": {
-   "train": 445,
-   "prueba": 111
+   "train": 600,
+   "prueba": 150
+  },
+  "no_planta": {
+   "train": 516,
+   "prueba": 128
   }
  }
 }

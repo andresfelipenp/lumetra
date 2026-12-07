@@ -2,23 +2,30 @@
  "clave": "fresa",
  "cultivo": "Fresa",
  "clases": [
+  "no_planta",
   "quemadura_foliar",
   "sana"
  ],
  "tam": 224,
  "entrenamiento": {
+  "no_planta": 516,
   "quemadura_foliar": 600,
-  "sana": 436
+  "sana": 576
  },
  "prueba": {
   "n": 258,
-  "exactitud": 1.0,
+  "exactitud": 0.9961,
   "top2": 1.0,
   "por_clase": {
+   "no_planta": {
+    "n": 128,
+    "sensibilidad": 0.9922,
+    "precision": 0.9922
+   },
    "quemadura_foliar": {
     "n": 150,
-    "sensibilidad": 1.0,
-    "precision": 1.0
+    "sensibilidad": 0.9933,
+    "precision": 0.9933
    },
    "sana": {
     "n": 108,
@@ -28,24 +35,32 @@
   },
   "confusion": [
    [
-    150,
+    127,
+    1,
     0
    ],
    [
+    1,
+    149,
+    0
+   ],
+   [
+    0,
     0,
     108
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.005
+  "ece": 0.0039
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 2.6,
+ "minutos": 6.1,
  "fuentes": [
   "PlantVillage",
-  "PlantDoc – entrenamiento"
+  "PlantDoc – entrenamiento",
+  "Fotos que no son plantas (DTD, texturas)"
  ]
 }
