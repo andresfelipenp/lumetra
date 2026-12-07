@@ -194,11 +194,11 @@ await prueba('¿Qué satélite sirve? (píxeles puros del lote de palma)', async
   const h = await page.evaluate(() => document.querySelectorAll('#main table tr').length);
   return [h >= 6 && /Sentinel/.test(t) && /Landsat/.test(t) && await ancho(), `${h - 1} sensores en la tabla · ${t.match(/[\d,.]+ píxeles[^\n]*/)?.[0] || ''}`];
 });
-for (const [ruta, nombre, quiere] of [['indices3', 'NDVI, NDMI y NDRE del lote', /Diagnóstico combinado/], ['cambios', 'Cambios entre fechas en hectáreas', /Matriz de cambio/]]) {
+for (const [ruta, nombre, quiere] of [['indices3', 'NDVI, NDMI y NDRE del lote', /Diagnóstico combinado/i], ['cambios', 'Cambios entre fechas en hectáreas', /Matriz de cambio/i]]) {
   await prueba(`${nombre}${RED ? ' (red real)' : ' (sin red: error claro)'}`, async () => {
     await go(`#/p/${pid}/${ruta}/${palm.lid}`, 1200);
     if (ruta === 'cambios') await page.click('[data-go]');
-    await page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#main [data-out]')?.innerText || '') || /Diagnóstico combinado|Matriz de cambio/.test(document.querySelector('#main')?.innerText || ''), 'Error|⚠️', { timeout: RED ? 300000 : 60000 }).catch(() => {});
+    await page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#main [data-out]')?.innerText || '') || /Diagnóstico combinado|Matriz de cambio/i.test(document.querySelector('#main')?.innerText || ''), 'Error|⚠️', { timeout: RED ? 300000 : 60000 }).catch(() => {});
     const t = await txt(), o = await page.evaluate(() => document.querySelector('#main [data-out]')?.innerText || ''), err = /Error|⚠️/.test(o);
     return RED ? [!err && quiere.test(t), (err ? o : (t.match(quiere) ? t.slice(t.search(quiere)) : t)).replace(/\s+/g, ' ').slice(0, 220)] : [err && /Reintentar/.test(t), `sin red muestra el error y «Reintentar»: ${t.match(/Error[^\n]*/)?.[0]?.slice(0, 120)}`];
   });

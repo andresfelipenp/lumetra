@@ -65,10 +65,11 @@ test('entorno OSM: lo más cercano de cada tipo y GeoJSON', () => {
     { type: 'node', id: 4, lat: 2.93, lon: -75.28 + m(3000), tags: { place: 'village', name: 'Fortalecillas' } },
     { type: 'way', id: 5, tags: { building: 'yes' }, geometry: [{ lat: 2.9301, lon: -75.2801 }, { lat: 2.9302, lon: -75.2801 }, { lat: 2.9302, lon: -75.2802 }, { lat: 2.9301, lon: -75.2801 }] },
     { type: 'way', id: 6, tags: { foo: 'x' }, geometry: [{ lat: 1, lon: 1 }] },
+    { type: 'way', id: 7, tags: { building: 'house' }, center: { lat: 2.931, lon: -75.281 } },
   ];
   const s = S.osmSummary(els, c);
   near(s.via.d, 200, 2); assert.equal(s.via.label, 'Carreteable / trocha'); near(s.viaPav.d, 1500, 5); assert.equal(s.viaPav.name, 'Vía Neiva');
-  near(s.agua.d, 350, 3); assert.equal(s.agua.label, 'Quebrada'); near(s.poblado.d, 3000, 20); assert.equal(s.nConstr, 1); near(s.kmVias, 2 * 0.02 * 111.32 * Math.cos(2.93 * Math.PI / 180), 0.05);
-  const g = S.osmGeoJSON(s.feats); assert.equal(g.features.length, 5); assert.equal(g.features.find((f) => f.properties.capa === 'construcciones').geometry.type, 'Polygon');
-  assert.match(S.overpassQuery([2.9, -75.3, 2.95, -75.25]), /highway.*2\.90000,-75\.30000,2\.95000,-75\.25000/);
+  near(s.agua.d, 350, 3); assert.equal(s.agua.label, 'Quebrada'); near(s.poblado.d, 3000, 20); assert.equal(s.nConstr, 2); near(s.kmVias, 2 * 0.02 * 111.32 * Math.cos(2.93 * Math.PI / 180), 0.05);
+  const g = S.osmGeoJSON(s.feats); assert.equal(g.features.length, 6); assert.equal(g.features.find((f) => f.properties.capa === 'construcciones').geometry.type, 'Polygon');
+  assert.match(S.overpassQuery([2.9, -75.3, 2.95, -75.25]), /highway.*2\.90000,-75\.30000,2\.95000,-75\.25000/); assert.match(S.overpassQuery([2.9, -75.3, 2.95, -75.25]), /building.*out center/);
 });

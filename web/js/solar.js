@@ -136,7 +136,8 @@ export function rowAdvice(lat, slopeAspect) {
 /** Consulta Overpass QL para un rectángulo [s, w, n, e]. */
 export function overpassQuery([s, w, n, e]) {
   const bb = `${s.toFixed(5)},${w.toFixed(5)},${n.toFixed(5)},${e.toFixed(5)}`;
-  return `[out:json][timeout:50];(way["highway"](${bb});way["waterway"](${bb});way["natural"="water"](${bb});node["place"~"city|town|village|hamlet"](${bb});way["building"](${bb});way["power"="line"](${bb});node["amenity"~"school|hospital|clinic|fuel|marketplace|police"](${bb});way["landuse"](${bb}););out geom 4000;`;
+  // construcciones solo con su centro (en un pueblo son miles de polígonos y Overpass responde 504)
+  return `[out:json][timeout:60];(way["highway"](${bb});way["waterway"](${bb});way["natural"="water"](${bb});node["place"~"city|town|village|hamlet"](${bb});way["power"="line"](${bb});node["amenity"~"school|hospital|clinic|fuel|marketplace|police"](${bb}););out geom qt 4000;way["building"](${bb});out center qt 1500;`;
 }
 const HW = { motorway: 'Autopista', trunk: 'Vía nacional', primary: 'Vía principal', secondary: 'Vía secundaria', tertiary: 'Vía terciaria', unclassified: 'Vía rural', residential: 'Calle', service: 'Vía de servicio', track: 'Carreteable / trocha', path: 'Camino', footway: 'Sendero', living_street: 'Calle' };
 /** Clasifica un elemento de Overpass en una de las capas de Lumetra. */
@@ -169,7 +170,7 @@ export function osmSummary(elements, center) {
   const feats = [];
   for (const el of elements || []) {
     const c = osmClass(el); if (!c) continue;
-    const geom = el.type === 'node' ? [[el.lat, el.lon]] : (el.geometry || []).map((g) => [g.lat, g.lon]);
+    const geom = el.type === 'node' ? [[el.lat, el.lon]] : el.geometry ? el.geometry.map((g) => [g.lat, g.lon]) : el.center ? [[el.center.lat, el.center.lon]] : [];
     if (!geom.length) continue;
     feats.push({ ...c, id: el.type + '/' + el.id, name: el.tags?.name || '', geom, d: distToLine(center, geom), closed: geom.length > 3 && geom[0][0] === geom.at(-1)[0] && geom[0][1] === geom.at(-1)[1] });
   }

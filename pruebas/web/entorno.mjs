@@ -104,7 +104,7 @@ await prueba('Rosa de vientos de 12 meses', async () => {
   return [dom?.v === 'del E' && Math.abs(num(dom?.s) - 70) < 0.5 && Math.abs(num(cal?.v) - 10) < 0.5 && W.barrier === 0 && rose >= 4 && /barrera rompevientos/i.test(t), `${dom?.v} ${dom?.s} (esperado E 70 %) · calmas ${cal?.v} (10 %) · barrera ${W?.barrier}° · ${rose} pétalos · fumigar ${best}`];
 });
 await prueba('Entorno con OpenStreetMap (vías, agua, poblados) → SIG y GeoJSON', async () => {
-  await tab('entorno'); await page.selectOption('[data-rad]', RED ? '5' : '2'); await page.click('[data-osm]'); const t = await waitOut('entorno', /Vía más cercana/, 160);
+  await tab('entorno'); await page.selectOption('[data-rad]', '2'); await page.click('[data-osm]'); const t = await waitOut('entorno', /Vía más cercana/, 160);
   const via = await kpiVal('Vía más cercana'), agua = await kpiVal('Agua más cercana'), pob = await kpiVal('Poblado'), O = await page.evaluate(() => window.__entorno?.osm);
   await page.click('[data-osmsig]'); await page.waitForTimeout(1500);
   const gis = await core(`return c.list('gislayer', a).filter((l) => /Entorno OSM/.test(l.name)).map((l) => ({ n: l.count, st: l.style?.mode }));`, pid);

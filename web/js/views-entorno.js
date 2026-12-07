@@ -46,10 +46,11 @@ export async function osmAround(center, radKm, { refresh = false } = {}) {
   const dLa = radKm * 1000 / 110574, dLo = radKm * 1000 / (111320 * Math.cos(center[0] * Math.PI / 180));
   const body = 'data=' + encodeURIComponent(SO.overpassQuery([center[0] - dLa, center[1] - dLo, center[0] + dLa, center[1] + dLo]));
   let last;
-  for (const u of OVERPASS) {
-    try { const r = await fetchT(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 70000, 'OpenStreetMap'); const j = await r.json(); const out = { at: nowISO(), radKm, elements: j.elements || [] }; kv.set(key, out); return out; }
-    catch (e) { last = e; }
+  for (let pass = 0; pass < 2; pass++) for (const u of OVERPASS) { // los servidores públicos dan 429/504 cuando están llenos: dos vueltas
+    try { const r = await fetchT(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 75000, 'OpenStreetMap'); const j = await r.json(); const out = { at: nowISO(), radKm, elements: j.elements || [] }; kv.set(key, out); return out; }
+    catch (e) { last = e; if (pass || u !== OVERPASS.at(-1)) await new Promise((s) => setTimeout(s, 2500)); }
   }
+  if (radKm > 2) { const o = await osmAround(center, 2, { refresh }); return { ...o, reducido: radKm }; }
   throw last;
 }
 
@@ -166,7 +167,7 @@ ${lineChart([{ name: 'Altura al mediodía', color: '#d00000', pts: yr.map((r) =>
       async function doOsm(refresh = false) {
         const o = out('entorno'), rad = +$('[data-rad]').value || 2; o.innerHTML = '<p class="muted">Consultando OpenStreetMap…</p>';
         try {
-          const D = await osmAround(C, rad, { refresh }), S = SO.osmSummary(D.elements, C);
+          const D = await osmAround(C, rad, { refresh }), S = SO.osmSummary(D.elements, C), rad2 = D.radKm;
           osmLayer.clearLayers();
           for (const f of S.feats) {
             if (f.layer === 'uso') continue;
@@ -174,13 +175,13 @@ ${lineChart([{ name: 'Altura al mediodía', color: '#d00000', pts: yr.map((r) =>
             const tip = `${f.label}${f.name ? ' · ' + f.name : ''} · ${f.d < 1000 ? fmt0(f.d) + ' m' : fmt(f.d / 1000, 1) + ' km'}`;
             (f.geom.length === 1 ? L.circleMarker(f.geom[0], { radius: 6, ...style, fillOpacity: 0.9 }) : f.closed && f.layer !== 'vias' ? L.polygon(f.geom, style) : L.polyline(f.geom, style)).bindTooltip(tip).addTo(osmLayer);
           }
-          st.osm = { rad, via: S.via && { label: S.via.label, name: S.via.name, d: S.via.d }, viaPav: S.viaPav && { label: S.viaPav.label, name: S.viaPav.name, d: S.viaPav.d }, agua: S.agua && { label: S.agua.label, name: S.agua.name, d: S.agua.d }, poblado: S.poblado && { label: S.poblado.label, name: S.poblado.name, d: S.poblado.d }, energia: S.energia && { d: S.energia.d }, servicio: S.servicio && { label: S.servicio.label, name: S.servicio.name, d: S.servicio.d }, nConstr: S.nConstr, kmVias: S.kmVias, n: S.feats.length };
-          const dd = (x) => (x ? (x.d < 1000 ? fmt0(x.d) + ' m' : fmt(x.d / 1000, 1) + ' km') : `> ${rad} km`), nm = (x) => (x ? esc(x.label + (x.name ? ' · ' + x.name : '')) : 'no hay en el radio');
+          st.osm = { rad: rad2, via: S.via && { label: S.via.label, name: S.via.name, d: S.via.d }, viaPav: S.viaPav && { label: S.viaPav.label, name: S.viaPav.name, d: S.viaPav.d }, agua: S.agua && { label: S.agua.label, name: S.agua.name, d: S.agua.d }, poblado: S.poblado && { label: S.poblado.label, name: S.poblado.name, d: S.poblado.d }, energia: S.energia && { d: S.energia.d }, servicio: S.servicio && { label: S.servicio.label, name: S.servicio.name, d: S.servicio.d }, nConstr: S.nConstr, kmVias: S.kmVias, n: S.feats.length };
+          const dd = (x) => (x ? (x.d < 1000 ? fmt0(x.d) + ' m' : fmt(x.d / 1000, 1) + ' km') : `> ${rad2} km`), nm = (x) => (x ? esc(x.label + (x.name ? ' · ' + x.name : '')) : 'no hay en el radio');
           const counts = {}; S.feats.forEach((f) => { counts[f.layer] = (counts[f.layer] || 0) + 1; });
           o.innerHTML = `<div class="kpis">${kpi('Vía más cercana', dd(S.via), nm(S.via))}${kpi('Vía pavimentada', dd(S.viaPav), nm(S.viaPav))}${kpi('Agua más cercana', dd(S.agua), nm(S.agua))}${kpi('Poblado', dd(S.poblado), nm(S.poblado))}${kpi('Red eléctrica', dd(S.energia))}${kpi('Servicio', dd(S.servicio), nm(S.servicio))}</div>
-<p class="muted">${Object.entries(counts).map(([k, v]) => `<span><i class="sw" style="background:${COL[k]}"></i>${NOMBRE[k]} ${v}</span>`).join(' · ')} · ${fmt(S.kmVias, 1)} km de vías en ${rad} km a la redonda. Distancias en línea recta desde el centro del lote.</p>
+<p class="muted">${Object.entries(counts).map(([k, v]) => `<span><i class="sw" style="background:${COL[k]}"></i>${NOMBRE[k]} ${v}</span>`).join(' · ')} · ${fmt(S.kmVias, 1)} km de vías en ${rad2} km a la redonda. Distancias en línea recta desde el centro del lote.</p>
 <div class="btns"><button class="btn" data-osmsig>➕ Agregar al SIG</button><button class="btn" data-osmgj>⬇️ GeoJSON</button><button class="btn small" data-osmr>Actualizar</button></div>
-<p class="muted small">© colaboradores de OpenStreetMap (ODbL). En zonas rurales de Colombia faltan carreteables y quebradas: lo que no aparezca puedes digitalizarlo en el SIG.</p>`;
+${D.reducido ? `<p class="orange">OpenStreetMap estaba saturado con ${D.reducido} km: se muestra el entorno de ${rad2} km.</p>` : ''}<p class="muted small">© colaboradores de OpenStreetMap (ODbL). En zonas rurales de Colombia faltan carreteables y quebradas: lo que no aparezca puedes digitalizarlo en el SIG.</p>`;
           st.osmFeats = S.feats;
         } catch (e) { o.innerHTML = errBox(e, 'data-osm'); }
       }
