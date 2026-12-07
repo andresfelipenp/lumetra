@@ -179,7 +179,8 @@ const qp2 = await page.evaluate(() => [...document.querySelectorAll('[data-quebo
 if (qp2[0] > parseFloat(qp1[0].replace(',', '.'))) ok(`120 mm da más caudal que 80 mm (${qp1[0]} → ${qp2[0]} m³/s)`); else fallo('Más lluvia no da más caudal');
 // pronóstico real de 16 días
 await page.selectOption('[data-k=rain]', 'pronostico'); await page.click('[data-net]');
-for (let i = 0; i < 40; i++) { q = await page.locator('[data-rainout]').innerText(); if (q && !/Bajando/.test(q)) break; await page.waitForTimeout(1000); }
+for (let i = 0; i < 100; i++) { q = await page.locator('[data-rainout]').innerText(); if (q && !/Bajando/.test(q)) break; await page.waitForTimeout(1000); }
+if (!/pronosticada|Sin lluvia en/i.test(q)) console.log('quebout:', (await page.locator('[data-quebout]').innerText()).slice(0, 300));
 if (/pronosticada|Sin lluvia en/i.test(q)) ok('Lluvia del pronóstico (Open-Meteo): ' + q.split('\n').slice(0, 2).join(' · ').slice(0, 200)); else fallo('Pronóstico de lluvia: ' + q.slice(0, 200));
 await page.waitForTimeout(1500); await shot('07-quebradas-pronostico.png');
 await page.click('[data-save]'); await page.waitForTimeout(800);

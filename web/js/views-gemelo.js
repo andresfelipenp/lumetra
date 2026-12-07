@@ -20,9 +20,11 @@ const hm3 = (v) => (v >= 1e6 ? fmt(v / 1e6, 2) + ' hm³' : fmt0(v) + ' m³');
 
 // ---------------- terreno: Copernicus DEM GLO-30 por Planetary Computer (sin cuenta) ----------------
 const PC = 'https://planetarycomputer.microsoft.com/api';
-async function fetchT(url, opt = {}, ms = 60000) {
-  try { return await fetch(url, { ...opt, signal: AbortSignal.timeout?.(ms) }); }
-  catch (e) { throw new Error(e?.name === 'TimeoutError' ? 'El terreno tardó más de 1 min en llegar: revisa la señal y vuelve a intentar.' : 'Sin conexión con Planetary Computer: el terreno necesita señal la primera vez.'); }
+async function fetchT(url, opt = {}, ms = 60000, what = 'El terreno') {
+  // AbortController + setTimeout (AbortSignal.timeout no existe en Safari < 16); el plazo cubre también la lectura del cuerpo
+  const ac = new AbortController(); setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, { ...opt, signal: ac.signal }); }
+  catch (e) { throw new Error(ac.signal.aborted ? `${what} tardó más de ${Math.round(ms / 1000)} s en llegar: revisa la señal y vuelve a intentar.` : `Sin conexión: ${what.toLowerCase()} necesita señal la primera vez.`); }
 }
 /** Malla en grados alrededor del lote: bbox ampliado radKm por lado, celda ≥ 10 m y como mucho `max` celdas por lado. */
 export function gridAround(pts, radKm, max = 260) {
@@ -180,7 +182,13 @@ async function hourlyRain(lat, lon, which) {
   const key = `gemelo_lluvia_${which}_${lat.toFixed(2)}_${lon.toFixed(2)}`;
   const q = new URLSearchParams({ latitude: lat.toFixed(4), longitude: lon.toFixed(4), hourly: 'precipitation', timezone: 'America/Bogota', ...(which === 'pasado' ? { past_days: '92', forecast_days: '1' } : { forecast_days: '16' }) });
   try {
-    const r = await fetchT('https://api.open-meteo.com/v1/forecast?' + q, {}, 30000); if (!r.ok) throw new Error('Open-Meteo: error ' + r.status);
+    let r, last;
+    for (let a = 0; a < 3 && !r; a++) {
+      try { r = await fetchT('https://api.open-meteo.com/v1/forecast?' + q, { cache: 'no-store' }, 25000, 'La lluvia'); if (!r.ok) { last = new Error('Open-Meteo: error ' + r.status); r = null; } }
+      catch (e) { last = e; }
+      if (!r && a < 2) await new Promise((ok) => setTimeout(ok, 1500 * (a + 1)));
+    }
+    if (!r) throw new Error('No se pudo bajar la lluvia de Open-Meteo (' + (last?.message || 'sin respuesta') + '). Usa lluvia manual o reintenta con señal.');
     const d = await r.json(), out = { t: d.hourly.time, p: d.hourly.precipitation.map((x) => x || 0), at: nowISO() }; kv.set(key, out); return out;
   } catch (e) { const c = kv.get(key); if (c) return { ...c, offline: true }; throw e; }
 }
@@ -459,7 +467,8 @@ ${lineChart([{ name: 'Área', color: '#34c759', pts: R.curve.map((c) => [c.z, c.
         if (src === 'manual') { ro.innerHTML = ''; return { P: nv(root, 'P', 60), D: nv(root, 'D', 3), label: 'manual' }; }
         const c = lp.reduce((a, p) => [a[0] + p[0] / lp.length, a[1] + p[1] / lp.length], [0, 0]);
         ro.innerHTML = '<p class="muted">Bajando la lluvia hora a hora (Open-Meteo)…</p>';
-        const r = await hourlyRain(c[0], c[1], src), ev = rainEvents(r.p), tot = r.p.reduce((a, b) => a + b, 0);
+        let r; try { r = await hourlyRain(c[0], c[1], src); } catch (e) { ro.innerHTML = `<p class="red">${esc(e.message)}</p>`; throw e; }
+        const ev = rainEvents(r.p), tot = r.p.reduce((a, b) => a + b, 0);
         const days = new Map(); r.t.forEach((t, i) => days.set(t.slice(0, 10), (days.get(t.slice(0, 10)) || 0) + r.p[i]));
         const dd = [...days].slice(src === 'pasado' ? -45 : 0, src === 'pasado' ? undefined : 16);
         if (!ev.length) { ro.innerHTML = `<p class="muted">Sin lluvia en ${src === 'pasado' ? 'los últimos 3 meses' : 'los próximos 16 días'} (total ${fmt(tot, 1)} mm).</p>`; return { P: 0, D: 1, label: 'sin lluvia' }; }
