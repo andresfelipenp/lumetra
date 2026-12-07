@@ -71,9 +71,12 @@ jobs:
           [ "${{ inputs.ref || github.ref_name }}" = "main" ] || d=0
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-app app | tee out-fotos-app.txt; f=${PIPESTATUS[0]}
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-web web | tee out-fotos-web.txt; f=$((f+PIPESTATUS[0]))
+          # SIG de punta a punta: lote nuevo en Caldas + datos importados + cada geoproceso (DEM Copernicus con red real)
+          node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-app app | tee out-sig-app.txt; g=${PIPESTATUS[0]}
+          MOTOR=webkit node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-webkit app | tee out-sig-webkit.txt; g=$((g+PIPESTATUS[0]))
           { echo "## Web en iPhone emulado"; echo '```'; cat out-*.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mv out-*.txt out/
-          echo "fallo=$((a+b+c+d+f))" >> "$GITHUB_OUTPUT"
+          echo "fallo=$((a+b+c+d+f+g))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()

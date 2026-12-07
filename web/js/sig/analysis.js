@@ -3,7 +3,7 @@
 // clasificación (cuantiles, intervalos iguales, Jenks) y rampas de color.
 
 import { transform, transformGeom, scaleFactor, toWGS, geodesic } from './proj.js';
-import { measureGeom, pointInGeom, metricCtx, featuresBBox, centroid } from './geo.js';
+import { measureGeom, pointInGeom, metricCtx, featuresBBox, centroid, unionAll } from './geo.js';
 import { flatPts } from './formats.js';
 
 // ---------- expresiones seguras ----------
@@ -332,3 +332,76 @@ export function rasterToPolygons(r, band = 0) {
 }
 
 export { featuresBBox };
+
+/** Ráster clasificado → polígonos por valor, disueltos en la malla de píxeles (coordenadas enteras: sin rendijas
+ *  entre filas) y luego llevados a WGS84. Devuelve features {valor, area_ha}. */
+export function rasterToFeatures(r, band = 0) {
+  const groups = new Map(), B = r.bands[band];
+  for (let i = 0; i < r.h; i++) {
+    let j = 0;
+    while (j < r.w) {
+      const v = B[i * r.w + j]; if (Number.isNaN(v)) { j++; continue; }
+      let e = j; while (e + 1 < r.w && B[i * r.w + e + 1] === v) e++;
+      if (!groups.has(v)) groups.set(v, []);
+      groups.get(v).push([[[j, i + 1], [e + 1, i + 1], [e + 1, i], [j, i], [j, i + 1]]]);
+      j = e + 1;
+    }
+  }
+  if (groups.size > 50) throw new Error(`El ráster tiene ${groups.size} valores distintos: reclasifícalo primero`);
+  const out = [];
+  for (const [v, rects] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const mp = unionAll(rects); if (!mp?.length) continue;
+    const coords = mp.map((poly) => poly.map((ring) => ring.map(([c, rr]) => [r.ox + c * r.px, r.oy - rr * r.py])));
+    let g = coords.length === 1 ? { type: 'Polygon', coordinates: coords[0] } : { type: 'MultiPolygon', coordinates: coords };
+    if ((r.crs || 4326) !== 4326) g = transformGeom(g, r.crs, 4326);
+    out.push({ type: 'Feature', geometry: g, properties: { valor: v, area_ha: +(measureGeom(g).area / 1e4).toFixed(4) } });
+  }
+  return out;
+}
+
+/** Curvas de nivel (marching squares sobre los centros de celda). Devuelve una entidad MultiLineString por cota,
+ *  en WGS84, con {cota, tipo: 'índice'|'intermedia'}. `cada` = equidistancia; `indice` = cada cuántas va una índice. */
+export function contours(r, cada = 5, { band = 0, indice = 5, maxNiveles = 400 } = {}) {
+  const Z = r.bands[band], { w, h } = r; const s = stats(Z); if (!s.n || !(cada > 0)) return [];
+  let z0 = Math.ceil(s.min / cada) * cada; const z1 = Math.floor(s.max / cada) * cada;
+  if ((z1 - z0) / cada > maxNiveles) throw new Error(`Equidistancia muy pequeña: saldrían ${Math.round((z1 - z0) / cada)} curvas (desnivel ${fmtN(s.max - s.min)} m). Usa una mayor.`);
+  const X = (c) => r.ox + (c + 0.5) * r.px, Y = (rr) => r.oy - (rr + 0.5) * r.py, out = [];
+  for (let L0 = z0; L0 <= z1 + 1e-9; L0 += cada) {
+    const segs = [], L = L0 + cada * 1e-6; // desplazamiento mínimo: evita vértices exactamente en la cota (segmentos nulos)
+    for (let i = 0; i < h - 1; i++) for (let j = 0; j < w - 1; j++) {
+      const a = Z[i * w + j], b = Z[i * w + j + 1], c = Z[(i + 1) * w + j + 1], d = Z[(i + 1) * w + j];
+      if (!(Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && Number.isFinite(d))) continue;
+      const k = (a >= L ? 8 : 0) | (b >= L ? 4 : 0) | (c >= L ? 2 : 0) | (d >= L ? 1 : 0); if (k === 0 || k === 15) continue;
+      const t = (p, q) => (q === p ? 0.5 : (L - p) / (q - p));
+      const T = [X(j + t(a, b)), Y(i)], R = [X(j + 1), Y(i + t(b, c))], B = [X(j + t(d, c)), Y(i + 1)], Lf = [X(j), Y(i + t(a, d))];
+      const ctr = (a + b + c + d) / 4 >= L;
+      const tab = { 1: [[Lf, B]], 2: [[B, R]], 3: [[Lf, R]], 4: [[T, R]], 5: ctr ? [[Lf, T], [B, R]] : [[Lf, B], [T, R]], 6: [[T, B]], 7: [[Lf, T]], 8: [[Lf, T]], 9: [[T, B]], 10: ctr ? [[T, R], [Lf, B]] : [[Lf, T], [B, R]], 11: [[T, R]], 12: [[Lf, R]], 13: [[B, R]], 14: [[Lf, B]] }[k];
+      for (const sg of tab) segs.push(sg);
+    }
+    if (!segs.length) continue;
+    const lines = joinSegs(segs);
+    let g = { type: 'MultiLineString', coordinates: lines };
+    if ((r.crs || 4326) !== 4326) g = transformGeom(g, r.crs, 4326);
+    const cota = +L0.toFixed(6);
+    out.push({ type: 'Feature', geometry: g, properties: { cota, tipo: Math.round(cota / cada) % indice === 0 ? 'índice' : 'intermedia' } });
+  }
+  return out;
+}
+const fmtN = (v) => Math.round(v);
+function joinSegs(segs) {
+  const key = (p) => p[0].toFixed(9) + ',' + p[1].toFixed(9), ends = new Map(), used = new Uint8Array(segs.length), lines = [];
+  segs.forEach((s, i) => { for (const e of [0, 1]) { const kk = key(s[e]); (ends.get(kk) || ends.set(kk, []).get(kk)).push(i); } });
+  const next = (p, skip) => (ends.get(key(p)) || []).find((i) => !used[i] && i !== skip);
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue; used[i] = 1; const line = [segs[i][0], segs[i][1]];
+    for (const dir of [1, 0]) {
+      for (;;) {
+        const tip = dir ? line[line.length - 1] : line[0], n = next(tip, -1); if (n === undefined) break; used[n] = 1;
+        const s = segs[n], other = key(s[0]) === key(tip) ? s[1] : s[0];
+        if (dir) line.push(other); else line.unshift(other);
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
