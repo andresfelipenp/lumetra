@@ -22,42 +22,42 @@
  },
  "prueba": {
   "n": 542,
-  "exactitud": 0.9373,
-  "top2": 0.994,
+  "exactitud": 0.9557,
+  "top2": 0.997,
   "por_clase": {
    "carbon": {
     "n": 41,
     "sensibilidad": 0.9756,
-    "precision": 0.9524
+    "precision": 0.9756
    },
    "hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.9333,
-    "precision": 0.9655
+    "sensibilidad": 0.9667,
+    "precision": 0.9667
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.8733,
-    "precision": 0.9291
+    "sensibilidad": 0.8867,
+    "precision": 0.9708
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9844,
+    "sensibilidad": 0.9922,
     "precision": 1.0
    },
    "pokkah_boeng": {
     "n": 59,
     "sensibilidad": 1.0,
-    "precision": 0.8939
+    "precision": 0.9077
    },
    "roya": {
     "n": 56,
-    "sensibilidad": 0.9821,
-    "precision": 0.8209
+    "sensibilidad": 1.0,
+    "precision": 0.8615
    },
    "sana": {
     "n": 86,
-    "sensibilidad": 0.9651,
+    "sensibilidad": 0.9884,
     "precision": 1.0
    }
   },
@@ -72,9 +72,9 @@
     0
    ],
    [
-    1,
-    140,
-    6,
+    0,
+    145,
+    2,
     0,
     0,
     3,
@@ -82,18 +82,18 @@
    ],
    [
     0,
-    4,
-    131,
+    5,
+    133,
     0,
-    7,
-    8,
+    6,
+    6,
     0
    ],
    [
     1,
     0,
-    1,
-    126,
+    0,
+    127,
     0,
     0,
     0
@@ -109,31 +109,31 @@
    ],
    [
     0,
-    1,
     0,
     0,
     0,
-    55,
+    0,
+    56,
     0
    ],
    [
     0,
     0,
-    2,
-    0,
-    0,
     1,
-    83
+    0,
+    0,
+    0,
+    85
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0081
+  "ece": 0.015
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 16.3,
+ "minutos": 20.7,
  "fuentes": [
   "Sugarcane Leaf Dataset (2024, 11 clases)",
   "Hojas de caña (Project-AgML)",
@@ -142,8 +142,8 @@
  "paridad_tfjs": {
   "n": 240,
   "coincidencia": 1.0,
-  "exactitud_keras": 0.9286,
-  "exactitud_tfjs": 0.9286,
-  "no_planta_tfjs": 0.1792
+  "exactitud_keras": 0.9592,
+  "exactitud_tfjs": 0.9592,
+  "no_planta_tfjs": 0.1833
  }
 }

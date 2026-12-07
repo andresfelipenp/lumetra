@@ -2,31 +2,31 @@
  {
   "clave": "pimenton",
   "cultivo": "Pimentón",
-  "motivo": "en fotos de campo acierta 82.3 % (< 90 %)",
+  "motivo": "en fotos de campo acierta 76.5 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "yuca",
   "cultivo": "Yuca",
-  "motivo": "en la app acierta 80.6 % (< 90 %)",
+  "motivo": "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "citricos",
   "cultivo": "Cítricos",
-  "motivo": "en la app acierta 78.2 % (< 90 %)",
+  "motivo": "en la app acierta 78.7 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "papa",
   "cultivo": "Papa",
-  "motivo": "en fotos de campo acierta 75.0 % (< 90 %)",
+  "motivo": "en fotos de campo acierta 83.3 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
   "clave": "tomate",
   "cultivo": "Tomate",
-  "motivo": "en la app acierta 86.4 % (< 90 %)",
+  "motivo": "en la app acierta 86.9 % (< 90 %)",
   "fecha": "2026-12-07"
  },
  {
@@ -36,9 +36,15 @@
   "fecha": "2026-12-07"
  },
  {
+  "clave": "cafe",
+  "cultivo": "Café",
+  "motivo": "exactitud 0.8967 < 0.9",
+  "fecha": "2026-12-07"
+ },
+ {
   "clave": "guayaba",
   "cultivo": "Guayaba",
-  "motivo": "en la app acierta 88.6 % (< 90 %)",
+  "motivo": "exactitud 0.8818 < 0.9",
   "fecha": "2026-12-07"
  }
 ]

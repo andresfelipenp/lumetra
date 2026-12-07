@@ -26,98 +26,98 @@
  },
  "prueba": {
   "n": 1066,
-  "exactitud": 0.8809,
-  "top2": 0.9615,
+  "exactitud": 0.8818,
+  "top2": 0.9623,
   "por_clase": {
    "anthracnose": {
     "n": 150,
-    "sensibilidad": 0.8133,
-    "precision": 0.8652
+    "sensibilidad": 0.82,
+    "precision": 0.8039
    },
    "canker": {
     "n": 150,
-    "sensibilidad": 0.9,
-    "precision": 0.9184
+    "sensibilidad": 0.86,
+    "precision": 0.9627
    },
    "dot": {
     "n": 150,
-    "sensibilidad": 0.86,
-    "precision": 0.8165
+    "sensibilidad": 0.78,
+    "precision": 0.8864
    },
    "mummification": {
     "n": 16,
-    "sensibilidad": 0.1875,
-    "precision": 0.375
+    "sensibilidad": 0.6875,
+    "precision": 0.5238
    },
    "no_planta": {
     "n": 128,
     "sensibilidad": 1.0,
-    "precision": 0.9846
+    "precision": 1.0
    },
    "rust": {
     "n": 150,
-    "sensibilidad": 0.9267,
-    "precision": 0.9145
+    "sensibilidad": 0.96,
+    "precision": 0.878
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.8667,
-    "precision": 0.8904
+    "sensibilidad": 0.8867,
+    "precision": 0.8526
    },
    "scab": {
     "n": 150,
-    "sensibilidad": 0.9333,
-    "precision": 0.8805
+    "sensibilidad": 0.9733,
+    "precision": 0.8957
    },
    "styler_end_root": {
     "n": 150,
-    "sensibilidad": 0.94,
-    "precision": 0.9216
+    "sensibilidad": 0.9133,
+    "precision": 0.958
    }
   },
   "confusion": [
    [
-    122,
+    123,
     0,
-    6,
+    3,
     0,
     0,
-    0,
-    11,
+    1,
+    13,
     7,
-    4
+    3
    ],
    [
     5,
-    135,
+    129,
+    4,
     5,
-    3,
     0,
-    1,
-    1,
+    5,
+    2,
     0,
     0
    ],
    [
-    7,
-    4,
-    129,
-    1,
+    18,
+    3,
+    117,
+    2,
     0,
     7,
-    1,
+    2,
     0,
     1
    ],
    [
     0,
-    4,
-    4,
-    3,
     0,
     1,
+    11,
+    0,
     2,
     2,
+    0,
     0
    ],
    [
@@ -132,58 +132,58 @@
     0
    ],
    [
-    1,
-    1,
-    6,
+    0,
     1,
     2,
-    139,
+    3,
+    0,
+    144,
     0,
     0,
     0
    ],
    [
-    0,
-    3,
-    8,
-    0,
-    0,
-    4,
-    130,
-    5,
-    0
-   ],
-   [
-    3,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    140,
-    7
-   ],
-   [
-    3,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2,
     1,
     5,
-    141
+    0,
+    0,
+    5,
+    133,
+    4,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    146,
+    2
+   ],
+   [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    6,
+    137
    ]
   ],
-  "umbral": 0.44,
-  "cobertura": 0.9891,
-  "ece": 0.0316
+  "umbral": 0.38,
+  "cobertura": 0.9916,
+  "ece": 0.0233
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 42.6,
+ "minutos": 26.7,
  "fuentes": [
   "Guayaba: hojas y frutos (Project-AgML)",
   "Guayaba de Pakistán (Project-AgML)",
@@ -191,9 +191,9 @@
  ],
  "paridad_tfjs": {
   "n": 240,
-  "coincidencia": 0.9958,
-  "exactitud_keras": 0.8905,
-  "exactitud_tfjs": 0.8857,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9095,
+  "exactitud_tfjs": 0.9095,
   "no_planta_tfjs": 0.125
  }
 }
