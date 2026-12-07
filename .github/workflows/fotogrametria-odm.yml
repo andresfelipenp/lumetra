@@ -96,28 +96,35 @@ jobs:
           try:
               s = json.load(open('calidad.json'))
               rs = s.get('reconstruction_statistics', {})
+              ps = s.get('processing_statistics', {}) or s.get('odm_processing_statistics', {})
               r.append(f"- Fotos alineadas: {rs.get('reconstructed_shots_count')} de {rs.get('initial_shots_count')}")
               r.append(f"- Puntos de enlace: {rs.get('reconstructed_points_count')}")
-              r.append(f"- Error de reproyección medio: {round(s.get('reprojection_errors', {}).get('normalized', {}).get('mean', 0) or 0, 3)} px")
-              g = s.get('gcp_errors') or {}
-              if g: r.append(f"- GCP RMSE (m): X {g.get('average_error_x', g.get('x'))} · Y {g.get('average_error_y', g.get('y'))} · Z {g.get('average_error_z', g.get('z'))}")
-              gp = s.get('gps_errors') or {}
-              if gp: r.append(f"- Error GPS de las fotos (m): {gp}")
-              od = s.get('odm_processing_statistics', {})
-              r.append(f"- Área: {od.get('area')} m² · GSD medio: {od.get('average_gsd')} cm")
+              rp = rs.get('reprojection_error_pixels')
+              if rp is not None: r.append(f"- Error de reproyección medio: {round(rp, 3)} px")
+              def err(name, d):
+                  if not d: return
+                  m = d.get('mean', {}); sd = d.get('std', {}); ae = d.get('average_error')
+                  txt = f"- {name}: error medio {round(ae, 3) if ae is not None else '—'} m"
+                  if sd: txt += f" · desv. X {round(sd.get('x', 0), 3)} Y {round(sd.get('y', 0), 3)} Z {round(sd.get('z', 0), 3)} m"
+                  if d.get('ce90') is not None: txt += f" · CE90 {round(d['ce90'], 3)} m · LE90 {round(d.get('le90', 0), 3)} m"
+                  r.append(txt)
+              err('GCP (puntos de control)', s.get('gcp_errors'))
+              err('GPS de las fotos', s.get('gps_errors'))
+              a = ps.get('area'); g = ps.get('average_gsd') or (s.get('odm_processing_statistics') or {}).get('average_gsd')
+              r.append(f"- Área: {round(a / 10000, 2) if a else '—'} ha · GSD medio: {round(g, 2) if g else '—'} cm")
           except Exception as e:
               r.append(f'- No se pudo leer stats.json: {e}')
           open('RESUMEN.md', 'w').write('\n'.join(r) + '\n')
           print('\n'.join(r))
           EOF
-          rm -f o4326.tif d4326.tif mds_color.tif rampa.txt
+          rm -f o4326.tif d4326.tif mds_color.tif rampa.txt *.aux.xml
           ls -la
       - name: Publicar resultados (Release)
         env: { GH_TOKEN: "${{ github.token }}", NOMBRE: "${{ github.event.inputs.nombre }}" }
         run: |
           cd salida
           for f in *; do s=$(stat -c %s "$f"); if [ $s -gt 2000000000 ]; then echo "$f pasa de 2 GB: queda solo en artefactos"; mv "$f" ../; fi; done
-          gh release create "odm-${{ github.run_number }}" * --title "Fotogrametría: $NOMBRE (${{ github.run_number }})" --notes-file RESUMEN.md --prerelease
+          gh release create "odm-${{ github.run_number }}" * --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Fotogrametría: $NOMBRE (${{ github.run_number }})" --notes-file RESUMEN.md --prerelease
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: resultados-fotogrametria, path: salida, retention-days: 30 }
