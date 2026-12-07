@@ -109,6 +109,21 @@ enum Geometry {
     }
 }
 
+// MARK: - Altura con corrección por copa ancha (igual que web/js/lidar.js)
+
+enum TreeHeight {
+    /// Clinómetro AR: H = y_cámara + d·tan θ − y_suelo.
+    static func tangent(camY: Double, groundY: Double, d: Double, theta: Double) -> Double { camY + d * tan(theta) - groundY }
+    /// Copa como semielipsoide de radio a y profundidad c = H − hb: la visual a la «punta» es tangente al borde
+    /// cercano y sobreestima e = √(c² + (a·tan θ)²) − c. Se resuelve por iteración (validado por simulación).
+    static func crownCorrected(_ Htan: Double, tanTheta: Double, crownRadius a: Double, crownBase hb: Double) -> Double {
+        guard a > 0, hb >= 0 else { return Htan }
+        var H = Htan
+        for _ in 0..<30 { let c = max(0.3, H - hb); H = Htan - (sqrt(c * c + (a * tanTheta) * (a * tanTheta)) - c) }
+        return max(hb + 0.3, H)
+    }
+}
+
 // MARK: - Grilla de alturas para volumen de acopios
 
 struct GridKey: Hashable { let ix: Int32; let iz: Int32 }

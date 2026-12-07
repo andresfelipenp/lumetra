@@ -1,0 +1,332 @@
+{
+ "fecha": "2026-12-07T05:02:34.576Z",
+ "N": 300,
+ "results": {
+  "base": {
+   "DAP_cm": {
+    "anterior": {
+     "n": 299,
+     "fail": 1,
+     "bias": 6.61,
+     "biasPct": 27.87,
+     "rmse": 20.793,
+     "rrmsePct": 58.55,
+     "r2": -1.2252,
+     "p95abs": 31.9
+    },
+    "nuevo": {
+     "n": 299,
+     "fail": 1,
+     "bias": 1.024,
+     "biasPct": 3.1,
+     "rmse": 2.453,
+     "rrmsePct": 6.91,
+     "r2": 0.969,
+     "p95abs": 3.489
+    },
+    "anterior_un_fuste": {
+     "n": 236,
+     "fail": 0,
+     "bias": 2.133,
+     "biasPct": 11.64,
+     "rmse": 4.986,
+     "rrmsePct": 14.12,
+     "r2": 0.8747,
+     "p95abs": 10.72
+    },
+    "nuevo_un_fuste": {
+     "n": 236,
+     "fail": 0,
+     "bias": 0.667,
+     "biasPct": 2.05,
+     "rmse": 1.071,
+     "rrmsePct": 3.03,
+     "r2": 0.9942,
+     "p95abs": 2.106
+    },
+    "anterior_bifurcado": {
+     "n": 63,
+     "fail": 1,
+     "bias": 23.381,
+     "biasPct": 88.66,
+     "rmse": 44.258,
+     "rrmsePct": 122.18,
+     "r2": -10.0013,
+     "p95abs": 65.727
+    },
+    "nuevo_bifurcado": {
+     "n": 63,
+     "fail": 1,
+     "bias": 2.361,
+     "biasPct": 7.01,
+     "rmse": 4.925,
+     "rrmsePct": 13.58,
+     "r2": 0.8637,
+     "p95abs": 11.409
+    },
+    "nuevo_sin_aviso": {
+     "n": 223,
+     "fail": 0,
+     "bias": 0.697,
+     "biasPct": 2.19,
+     "rmse": 1.416,
+     "rrmsePct": 4.08,
+     "r2": 0.9898,
+     "p95abs": 2.19
+    },
+    "bifurcados_con_aviso_pct": 89.1,
+    "un_fuste_con_aviso_pct": 8.5,
+    "nuevo_cobertura_menor_50": {
+     "n": 73,
+     "fail": 0,
+     "bias": 0.399,
+     "biasPct": 1.12,
+     "rmse": 2.053,
+     "rrmsePct": 5.84,
+     "r2": 0.9797,
+     "p95abs": 2.576
+    }
+   },
+   "Altura_m": {
+    "tangente_una_visual_cerca": {
+     "n": 300,
+     "fail": 0,
+     "bias": 1.345,
+     "biasPct": 19.78,
+     "rmse": 2.967,
+     "rrmsePct": 47.54,
+     "r2": -1.7744,
+     "p95abs": 4.404
+    },
+    "tangente_dos_visuales_lejos": {
+     "n": 300,
+     "fail": 0,
+     "bias": 0.535,
+     "biasPct": 8.4,
+     "rmse": 0.675,
+     "rrmsePct": 10.81,
+     "r2": 0.8565,
+     "p95abs": 1.36
+    },
+    "nuevo_dos_visuales_correccion_copa": {
+     "n": 300,
+     "fail": 0,
+     "bias": 0.043,
+     "biasPct": 0.75,
+     "rmse": 0.353,
+     "rrmsePct": 5.65,
+     "r2": 0.9608,
+     "p95abs": 0.735
+    }
+   },
+   "Volumen_fuste_m3": {
+    "anterior": {
+     "n": 299,
+     "fail": 1,
+     "bias": 0.307,
+     "biasPct": 167.9,
+     "rmse": 1.05,
+     "rrmsePct": 248.25,
+     "r2": -6.8843,
+     "p95abs": 1.069
+    },
+    "nuevo": {
+     "n": 299,
+     "fail": 1,
+     "bias": 0.026,
+     "biasPct": 7.5,
+     "rmse": 0.076,
+     "rrmsePct": 17.96,
+     "r2": 0.9587,
+     "p95abs": 0.143
+    }
+   },
+   "CO2_kg_medicion": {
+    "anterior": {
+     "n": 300,
+     "fail": 0,
+     "bias": 509.285,
+     "biasPct": 155.04,
+     "rmse": 1712.671,
+     "rrmsePct": 232.47,
+     "r2": -6.189,
+     "p95abs": 1808.71
+    },
+    "nuevo": {
+     "n": 299,
+     "fail": 1,
+     "bias": 45.042,
+     "biasPct": 7.29,
+     "rmse": 128.32,
+     "rrmsePct": 17.4,
+     "r2": 0.9598,
+     "p95abs": 243.239
+    },
+    "cobertura_IC95_pct": 96.7
+   }
+  },
+  "ruidoAlto": {
+   "DAP_cm": {
+    "anterior": {
+     "n": 299,
+     "fail": 1,
+     "bias": 8.924,
+     "biasPct": 35.89,
+     "rmse": 22.379,
+     "rrmsePct": 63.68,
+     "r2": -1.6597,
+     "p95abs": 28.896
+    },
+    "nuevo": {
+     "n": 292,
+     "fail": 8,
+     "bias": 2.225,
+     "biasPct": 10.12,
+     "rmse": 6.755,
+     "rrmsePct": 19.47,
+     "r2": 0.7556,
+     "p95abs": 14.382
+    },
+    "anterior_un_fuste": {
+     "n": 241,
+     "fail": 0,
+     "bias": 5.503,
+     "biasPct": 24.31,
+     "rmse": 8.537,
+     "rrmsePct": 24.13,
+     "r2": 0.6121,
+     "p95abs": 16.889
+    },
+    "nuevo_un_fuste": {
+     "n": 236,
+     "fail": 5,
+     "bias": 1.785,
+     "biasPct": 7.41,
+     "rmse": 5.515,
+     "rrmsePct": 15.78,
+     "r2": 0.8335,
+     "p95abs": 7
+    },
+    "anterior_bifurcado": {
+     "n": 58,
+     "fail": 1,
+     "bias": 23.141,
+     "biasPct": 84.01,
+     "rmse": 47.738,
+     "rrmsePct": 139.78,
+     "r2": -11.0691,
+     "p95abs": 39.662
+    },
+    "nuevo_bifurcado": {
+     "n": 56,
+     "fail": 3,
+     "bias": 4.079,
+     "biasPct": 21.54,
+     "rmse": 10.478,
+     "rrmsePct": 31.19,
+     "r2": 0.4573,
+     "p95abs": 22.491
+    },
+    "nuevo_sin_aviso": {
+     "n": 144,
+     "fail": 0,
+     "bias": 2.132,
+     "biasPct": 7.13,
+     "rmse": 3.631,
+     "rrmsePct": 11.08,
+     "r2": 0.9094,
+     "p95abs": 6.616
+    },
+    "bifurcados_con_aviso_pct": 84.7,
+    "un_fuste_con_aviso_pct": 44,
+    "nuevo_cobertura_menor_50": {
+     "n": 65,
+     "fail": 3,
+     "bias": 0.474,
+     "biasPct": 2.84,
+     "rmse": 4.422,
+     "rrmsePct": 12.76,
+     "r2": 0.8906,
+     "p95abs": 5.935
+    }
+   },
+   "Altura_m": {
+    "tangente_una_visual_cerca": {
+     "n": 300,
+     "fail": 0,
+     "bias": 1.841,
+     "biasPct": 26.71,
+     "rmse": 11.716,
+     "rrmsePct": 187.63,
+     "r2": -41.8985,
+     "p95abs": 3.761
+    },
+    "tangente_dos_visuales_lejos": {
+     "n": 300,
+     "fail": 0,
+     "bias": 0.537,
+     "biasPct": 8.51,
+     "rmse": 0.653,
+     "rrmsePct": 10.46,
+     "r2": 0.8666,
+     "p95abs": 1.18
+    },
+    "nuevo_dos_visuales_correccion_copa": {
+     "n": 300,
+     "fail": 0,
+     "bias": 0.062,
+     "biasPct": 1.1,
+     "rmse": 0.32,
+     "rrmsePct": 5.13,
+     "r2": 0.9679,
+     "p95abs": 0.635
+    }
+   },
+   "Volumen_fuste_m3": {
+    "anterior": {
+     "n": 299,
+     "fail": 1,
+     "bias": 0.485,
+     "biasPct": 187.87,
+     "rmse": 3.099,
+     "rrmsePct": 748.13,
+     "r2": -72.1262,
+     "p95abs": 0.918
+    },
+    "nuevo": {
+     "n": 292,
+     "fail": 8,
+     "bias": 0.042,
+     "biasPct": 31.41,
+     "rmse": 0.159,
+     "rrmsePct": 39.59,
+     "r2": 0.8,
+     "p95abs": 0.361
+    }
+   },
+   "CO2_kg_medicion": {
+    "anterior": {
+     "n": 300,
+     "fail": 0,
+     "bias": 793.234,
+     "biasPct": 175.24,
+     "rmse": 4869.569,
+     "rrmsePct": 676.08,
+     "r2": -60.4572,
+     "p95abs": 1544.301
+    },
+    "nuevo": {
+     "n": 292,
+     "fail": 8,
+     "bias": 72.015,
+     "biasPct": 30.02,
+     "rmse": 270.334,
+     "rrmsePct": 38.49,
+     "r2": 0.8041,
+     "p95abs": 620.693
+    },
+    "cobertura_IC95_pct": 82.5
+   }
+  }
+ }
+}
