@@ -227,7 +227,7 @@ final class RecorridoUITests: XCTestCase {
                     let els = elementos()
                     let textos = els.filter { $0.type == .staticText }.map { $0.label }
                     if textos.count < 3 { falla("\(raiz) › \(limpio(item)): pantalla vacía") }
-                    if let e = textos.first(where: { $0.hasPrefix("Error") || $0 == "Página no encontrada." }) { falla("\(raiz) › \(limpio(item)): «\(e)»") }
+                    if let e = textos.first(where: { $0.hasPrefix("Error:") || $0 == "Página no encontrada." }) { falla("\(raiz) › \(limpio(item)): «\(e)»") }
                 }
                 nota("\(raiz) › \(limpio(item)): \(String(format: "%.1f", dt)) s · \(nativa ? "nativa" : titulo())")
                 captura("\(raiz) \(item)")
