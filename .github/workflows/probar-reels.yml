@@ -68,12 +68,12 @@ jobs:
       - name: Resumen en anotaciones
         if: always()
         run: |
-          for f in salida-*.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLA|FALLO|REELS|Modo)' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
+          for f in salida-*.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLA|FALLO|REELS|Modo|ANCHO)' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
       - name: Guardar resultados en la rama resultados/reels
         if: always()
         run: |
           D=$(mktemp -d); mkdir -p "$D/salida"; cp salida-*.txt "$D/" 2>/dev/null || true
-          for d in salida/*; do [ -d "$d" ] && mkdir -p "$D/$d" && cp "$d"/resultado.json "$D/$d/" 2>/dev/null; cp -r "$d/capturas" "$D/$d/" 2>/dev/null; done; true
+          for d in salida/*; do [ -d "$d" ] || continue; mkdir -p "$D/$d"; cp "$d"/resultado.json "$D/$d/" 2>/dev/null || true; cp -r "$d/capturas" "$D/$d/" 2>/dev/null || true; done
           cd "$D" && git init -q && git checkout -q -b r
           git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
           echo "${{ github.sha }}" > commit.txt

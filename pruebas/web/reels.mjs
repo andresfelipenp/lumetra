@@ -33,7 +33,13 @@ const txt = () => page.evaluate(() => (document.querySelector('#main') || docume
 const num = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
 const kpiVal = (label) => page.evaluate((l) => { const k = [...document.querySelectorAll('#main .kpi')].find((x) => x.querySelector('span')?.textContent.trim() === l); return k?.querySelector('b')?.textContent || null; }, label);
 const download = async (accion) => { const [f] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), accion()]); const fp = path.join(OUT, f.suggestedFilename()); await f.saveAs(fp); return fp; };
-const ancho = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2);
+// ancho: true si nada se sale de la pantalla; si algo se sale, queda anotado cuál (para corregirlo)
+const anchos = [];
+const ancho = () => page.evaluate(() => {
+  if (document.documentElement.scrollWidth <= innerWidth + 2) return '';
+  const w = [...document.querySelectorAll('#main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 2).map((e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}(${Math.round(e.getBoundingClientRect().right)})`);
+  return `ancho ${document.documentElement.scrollWidth}>${innerWidth}: ${w.slice(-4).join(' ')}`;
+}).then((m) => { if (m) { anchos.push(m); console.log('ANCHO ' + page.url() + ' ' + m); } return !m; });
 
 await page.goto(BASE + (MODE === 'app' ? 'index.html?app=1' : ''), { waitUntil: 'load' });
 await page.waitForTimeout(2600);
@@ -58,9 +64,10 @@ if (FOTOS && fs.existsSync(FOTOS)) {
   await prueba('Pestaña Telemetría del vuelo (gráficas + CSV + GPX)', async () => {
     await go(`#/p/${pid}/dron/${globalThis.FID}`, 2500); await page.click('[data-t="tel"]'); await page.waitForTimeout(1500);
     const t = await txt(), svgs = await page.evaluate(() => document.querySelectorAll('[data-p="tel"] svg').length);
-    const csv = await download(() => page.click('[data-p="tel"] button:has-text("CSV")')), gpx = await download(() => page.click('[data-p="tel"] button:has-text("GPX")'));
+    await page.evaluate(() => { const t = document.querySelector('#toast'); if (t) t.remove(); document.querySelector('[data-telcsv]')?.scrollIntoView({ block: 'center' }); });
+    const csv = await download(() => page.click('[data-telcsv]')), gpx = await download(() => page.click('[data-telgpx]'));
     const lines = fs.readFileSync(csv, 'utf8').trim().split('\n').length, trk = (fs.readFileSync(gpx, 'utf8').match(/<trkpt/g) || []).length;
-    return [svgs >= 3 && lines === 19 && trk === 18 && await ancho(), `${svgs} gráficas, CSV ${lines - 1} filas, GPX ${trk} puntos · ${t.match(/[\d.,]+ m[^\n]*/)?.[0] || ''}`];
+    const an = await ancho(); return [svgs >= 3 && lines === 19 && trk === 18 && an, `${svgs} gráficas, CSV ${lines - 1} filas, GPX ${trk} puntos${an ? '' : ' · ' + anchos.at(-1)}`];
   });
 } else reg('Telemetría con fotos DJI', false, 'falta la carpeta de fotos (4.º argumento)');
 
@@ -191,15 +198,18 @@ for (const [ruta, nombre, quiere] of [['indices3', 'NDVI, NDMI y NDRE del lote',
   await prueba(`${nombre}${RED ? ' (red real)' : ' (sin red: error claro)'}`, async () => {
     await go(`#/p/${pid}/${ruta}/${palm.lid}`, 1200);
     if (ruta === 'cambios') await page.click('[data-go]');
-    await page.waitForFunction(() => /Error|⚠️|Diagnóstico|ha\b|Matriz|cobertura/i.test(document.querySelector('#main')?.innerText || '') && !/⏳/.test(document.querySelector('#main [data-out]')?.innerText || ''), null, { timeout: RED ? 240000 : 60000 }).catch(() => {});
+    await page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#main [data-out]')?.innerText || '') || /Diagnóstico combinado|Matriz de cambio/.test(document.querySelector('#main')?.innerText || ''), 'Error|⚠️', { timeout: RED ? 300000 : 60000 }).catch(() => {});
     const t = await txt(), err = /Error|⚠️/.test(t);
     return RED ? [!err && quiere.test(t), t.replace(/\s+/g, ' ').slice(0, 220)] : [err && /Reintentar/.test(t), `sin red muestra el error y «Reintentar»: ${t.match(/Error[^\n]*/)?.[0]?.slice(0, 120)}`];
   });
 }
-if (RED) await prueba('Conteo sobre imagen satelital Esri del lote (red real)', async () => {
-  const l2 = await core(`const l = c.defaults('lot', a); Object.assign(l, { name: 'Palma Meta', boundaryJSON: JSON.stringify([[4.0805,-73.0408],[4.0805,-73.0388],[4.0822,-73.0388],[4.0822,-73.0408]]) }); await c.save(l); return l.id;`, pid);
-  await go(`#/p/${pid}/conteo/nuevo?lote=${l2}`, 600); await page.waitForSelector('[data-save], #main .red', { timeout: 120000 });
-  const t = await txt(); return [!/⚠️/.test(t) && num(await kpiVal('Plantas')) > 0, t.replace(/\s+/g, ' ').slice(0, 200)];
+if (RED) await prueba('Conteo de copas sobre imagen satelital Esri del lote (red real)', async () => {
+  // lote en bosque (Amazonas, cerca de Leticia): copas sueltas, modo «sin marco»
+  const l2 = await core(`const l = c.defaults('lot', a); Object.assign(l, { name: 'Bosque Leticia', boundaryJSON: JSON.stringify([[-4.1235,-69.9445],[-4.1235,-69.9425],[-4.1218,-69.9425],[-4.1218,-69.9445]]) }); await c.save(l); return l.id;`, pid);
+  await go(`#/p/${pid}/conteo/nuevo`, 1000); await page.selectOption('[data-src]', `s:${l2}`); await page.selectOption('[data-lot]', l2); await page.selectOption('[data-crop]', '8');
+  await page.click('[data-run]'); await page.waitForFunction(() => document.querySelector('[data-save]') || /⚠️/.test(document.querySelector('[data-out]')?.innerText || ''), null, { timeout: 120000 });
+  const t = await page.evaluate(() => document.querySelector('[data-out]').innerText), p = num(await kpiVal('Plantas'));
+  return [!/⚠️/.test(t) && p > 20, `${p} copas en ~3,5 ha · ${(t.match(/Imagen: [^·]*/) || [''])[0]}`];
 });
 
 reg('Sin errores de JavaScript', errs.length === 0, errs.slice(0, 5).join(' | ') || 'ninguno');
