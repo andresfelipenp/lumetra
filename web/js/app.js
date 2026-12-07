@@ -19,6 +19,7 @@ import * as CB from './views-carbon.js';
 import * as OF from './views-office.js';
 import * as INV from './views-inv.js';
 import * as TM from './views-team.js';
+import * as CV from './views-civil.js'; // civil
 
 const routes = [
   [/^#\/?$/, dashboard], [/^#\/proyectos$/, home],
@@ -52,7 +53,11 @@ const routes = [
   [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
   [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
-  [/^#\/b\/([1-5])$/, (m) => HB.blockHub({ n: m[1] })], [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
+  // civil: bloque 6 «Obra civil»
+  [/^#\/p\/([^/]+)\/civil\/historial$/, (m) => CV.civilHistory({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/civil\/(\w+)$/, (m) => CV.civilList({ pid: m[1], seg: m[2] })],
+  [/^#\/p\/([^/]+)\/civil\/(\w+)\/([^/?]+)(?:\?(.*))?$/, (m) => CV.civilDetail({ pid: m[1], seg: m[2], rid: m[3], q: m[4] || '' })],
+  [/^#\/b\/([1-6])$/, (m) => HB.blockHub({ n: m[1] })], [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
   [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
   [/^#\/visor$/, () => T.viewerView({})], [/^#\/visor\/([^/]+)$/, (m) => T.viewerView({ id: m[1] })],
@@ -306,7 +311,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\//.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\//.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });

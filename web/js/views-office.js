@@ -136,7 +136,7 @@ export async function reportBuilder({ pid, type = 'proyecto', lid }) {
 
 // ---------------- Excel ----------------
 const SKIP = new Set(['_synced', '_rev', 'projectID', 'pointsJSON', 'samplesJSON', 'eventsJSON', 'layersJSON', 'profileJSON', 'stripsJSON', 'boundaryJSON', 'plotsJSON']);
-const KIND_ORDER = ['lot', 'tree', 'cplot', 'cmonitor', 'crop', 'soil', 'activity', 'harvest', 'task', 'input', 'stockmove', 'machine', 'machlog', 'note', 'voice', 'formrec', 'track', 'section', 'stockpile', 'gcp', 'season', 'waterbal', 'fertplan', 'erosion', 'costplan', 'costitem', 'irrdesign', 'stone', 'trial'];
+const KIND_ORDER = ['lot', 'tree', 'cplot', 'cmonitor', 'crop', 'soil', 'activity', 'harvest', 'task', 'input', 'stockmove', 'machine', 'machlog', 'note', 'voice', 'formrec', 'track', 'section', 'stockpile', 'gcp', 'season', 'waterbal', 'fertplan', 'erosion', 'costplan', 'costitem', 'irrdesign', 'stone', 'trial', 'survey', 'earthwork', 'road', 'hydro', 'civlog', 'crack', 'aggregate', 'lab'];
 /** Registros de un tipo como filas (lotes, insumos y máquinas por nombre; JSON grandes fuera). */
 export function kindRows(kind, pid) {
   const rs = list(kind, pid).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')); if (!rs.length) return [];

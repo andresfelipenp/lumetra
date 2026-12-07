@@ -267,6 +267,15 @@ export function defaults(kind, projectID) {
     // formularios personalizables
     case 'formdef': return { ...b, name: '', icon: '📋', fieldsJSON: '[]', gps: true, photo: true, notes: '' };
     case 'formrec': return { ...b, formID: '', lotID: '', date: nowISO(), valuesJSON: '{}', latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]', approval: '', approvedBy: '' };
+    // ---------- obra civil (views-civil.js) ----------
+    case 'survey': return { ...b, name: '', source: 'gps', contourM: 1, maxEdgeM: 0, pointsJSON: '[]', areaM2: 0, zMin: 0, zMax: 0, slopePct: 0, lotID: '', notes: '' };
+    case 'earthwork': return { ...b, name: '', mode: 'cuadricula', swell: 1.25, shrink: 0.9, surveyID: '', surveyBID: '', designType: 'plano', z0: 0, sxPct: 0, syPct: 0, cell: 1, polyJSON: '[]', stationsJSON: '[]', cut: 0, fill: 0, net: 0, areaM2: 0, calcAt: '', notes: '' };
+    case 'road': return { ...b, name: '', speed: 60, maxGradePct: 10, crownM: 7, pivsJSON: '[]', surveyID: '', alignJSON: '[]', groundCSV: '', dz1: 3, dz2: 1.5, dy: 0.3, dS: 0, dn: 0.016, dVmax: 4.5, dWidth: 5, dC: 0.85, dI: 150, dL: 100, cut: 0, fill: 0, notes: '' };
+    case 'hydro': return { ...b, name: '', polyJSON: '[]', areaKm2: 0, perimKm: 0, lengthKm: 0, hMax: 0, hMin: 0, hMean: 0, idfMode: 'regional', region: 'andina', M: 70, K: 0, m: 0, c: 0, n: 0, T: 25, tcMethod: 'promedio', C: 0.4, CN: 75, slope: 0, tcMin: 0, iMmH: 0, qM3s: 0, p24: 0, notes: '' };
+    case 'civlog': return { ...b, date: nowISO(), front: '', activity: '', weather: '☀️ Soleado', crew: 0, equipment: '', progressPct: 0, author: '', materials: '', incidents: '', notes: '', latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]' };
+    case 'crack': return { ...b, code: '', element: 'Muro', exposure: 'humedo', date: nowISO(), widthMm: 0, lengthM: 0, pattern: 'Vertical', moving: 'Sin testigo', refMm: 85.6, refPxJSON: '', scaleMmPx: 0, latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]', notes: '' };
+    case 'aggregate': return { ...b, name: '', material: 'Arena de río', bulk: 1.55, shape: 'cono', r: 3, b: 4, L: 10, A1: 0, A2: 0, h: 2, truckM3: 6, priceM3: 0, volumeM3: 0, massT: 0, trips: 0, mix: '1:2:3', concM3: 1, wc: 0.5, waste: 5, latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]', notes: '' };
+    case 'lab': return { ...b, testType: 'granulometria', sampleCode: '', date: nowISO(), location: '', depthM: 0, operator: '', dataJSON: '{}', summary: '', notes: '' };
     default: return b;
   }
 }
@@ -321,6 +330,8 @@ export const KINDS = {
   task: { label: 'Tarea' }, voice: { label: 'Nota de voz' }, input: { label: 'Insumo' }, stockmove: { label: 'Movimiento de inventario' },
   machine: { label: 'Máquina' }, machlog: { label: 'Bitácora de máquina' }, formdef: { label: 'Formulario' }, formrec: { label: 'Respuesta de formulario' },
   waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' },
+  // obra civil
+  survey: { label: 'Levantamiento' }, earthwork: { label: 'Corte y relleno' }, road: { label: 'Vía' }, hydro: { label: 'Cuenca' }, civlog: { label: 'Bitácora de obra' }, crack: { label: 'Fisura' }, aggregate: { label: 'Agregados' }, lab: { label: 'Ensayo de laboratorio' },
 };
 
 export const treeHeight = (t) => (t.heightClinoM > 0 ? t.heightClinoM : t.heightM);
