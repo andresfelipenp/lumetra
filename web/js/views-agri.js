@@ -41,8 +41,10 @@ export async function dailyClimate(lat, lon, key) {
 export async function elevations(pts) {
   const out = [];
   for (let i = 0; i < pts.length; i += 100) {
-    const c = pts.slice(i, i + 100), r = await fetch(`${OM}elevation?latitude=${c.map((p) => p[0].toFixed(5)).join(',')}&longitude=${c.map((p) => p[1].toFixed(5)).join(',')}`);
-    if (!r.ok) throw new Error('No se pudo leer la elevación (¿hay internet?).'); out.push(...(await r.json()).elevation);
+    const c = pts.slice(i, i + 100), url = `${OM}elevation?latitude=${c.map((p) => p[0].toFixed(5)).join(',')}&longitude=${c.map((p) => p[1].toFixed(5)).join(',')}`;
+    let r = null; // un reintento: Open-Meteo responde 429 sin CORS cuando hay muchas consultas seguidas (el navegador lo ve como error de red)
+    for (let k = 0; k < 2 && !r?.ok; k++) { if (k) await new Promise((ok) => setTimeout(ok, 2500)); r = await fetch(url).catch(() => null); }
+    if (!r?.ok) throw new Error('No se pudo leer la elevación (¿hay internet?). Toca de nuevo para reintentar.'); out.push(...(await r.json()).elevation);
   }
   return out;
 }
