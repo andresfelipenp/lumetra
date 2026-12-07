@@ -20,12 +20,12 @@
  },
  "prueba": {
   "n": 595,
-  "exactitud": 0.995,
+  "exactitud": 0.9882,
   "top2": 1.0,
   "por_clase": {
    "antracnosis": {
     "n": 97,
-    "sensibilidad": 0.9794,
+    "sensibilidad": 0.9897,
     "precision": 1.0
    },
    "cancro_bacteriano": {
@@ -35,8 +35,8 @@
    },
    "fumagina": {
     "n": 100,
-    "sensibilidad": 0.99,
-    "precision": 1.0
+    "sensibilidad": 0.97,
+    "precision": 0.97
    },
    "muerte_descendente": {
     "n": 98,
@@ -45,23 +45,23 @@
    },
    "oidio": {
     "n": 100,
-    "sensibilidad": 1.0,
-    "precision": 0.9901
+    "sensibilidad": 0.97,
+    "precision": 0.97
    },
    "sana": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 0.9804
+    "precision": 0.9901
    }
   },
   "confusion": [
    [
-    95,
+    96,
     0,
     0,
     0,
     0,
-    2
+    1
    ],
    [
     0,
@@ -74,9 +74,9 @@
    [
     0,
     0,
-    99,
+    97,
     0,
-    1,
+    3,
     0
    ],
    [
@@ -90,9 +90,9 @@
    [
     0,
     0,
+    3,
     0,
-    0,
-    100,
+    97,
     0
    ],
    [
@@ -106,12 +106,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0057
+  "ece": 0.0199
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.3,
+ "minutos": 4.6,
  "fuentes": [
   "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)"
  ]

@@ -16,18 +16,18 @@
  },
  "prueba": {
   "n": 565,
-  "exactitud": 0.8761,
-  "top2": 0.9841,
+  "exactitud": 0.8832,
+  "top2": 0.9788,
   "por_clase": {
    "mancha_gris": {
     "n": 115,
-    "sensibilidad": 0.8348,
-    "precision": 0.7273
+    "sensibilidad": 0.913,
+    "precision": 0.7143
    },
    "roya_comun": {
     "n": 150,
-    "sensibilidad": 0.9467,
-    "precision": 0.8875
+    "sensibilidad": 0.9533,
+    "precision": 0.9226
    },
    "sana": {
     "n": 150,
@@ -36,22 +36,22 @@
    },
    "tizon_foliar": {
     "n": 150,
-    "sensibilidad": 0.7133,
-    "precision": 0.8699
+    "sensibilidad": 0.6733,
+    "precision": 0.8938
    }
   },
   "confusion": [
    [
-    96,
-    6,
+    105,
+    2,
     0,
-    13
+    8
    ],
    [
-    5,
-    142,
+    3,
+    143,
     0,
-    3
+    4
    ],
    [
     0,
@@ -60,35 +60,35 @@
     0
    ],
    [
-    31,
-    12,
+    39,
+    10,
     0,
-    107
+    101
    ]
   ],
-  "umbral": 0.57,
-  "cobertura": 0.9381,
-  "ece": 0.0307
+  "umbral": 0.53,
+  "cobertura": 0.9522,
+  "ece": 0.0417
  },
  "prueba_campo": {
   "n": 23,
-  "exactitud": 0.6522,
+  "exactitud": 0.6957,
   "top2": 0.9565,
   "por_clase": {
    "mancha_gris": {
     "n": 3,
     "sensibilidad": 0.6667,
-    "precision": 0.4
+    "precision": 0.3333
    },
    "roya_comun": {
     "n": 10,
     "sensibilidad": 0.9,
-    "precision": 0.75
+    "precision": 0.8182
    },
    "tizon_foliar": {
     "n": 10,
-    "sensibilidad": 0.4,
-    "precision": 0.6667
+    "sensibilidad": 0.5,
+    "precision": 0.8333
    }
   },
   "confusion": [
@@ -99,10 +99,10 @@
     1
    ],
    [
-    0,
+    1,
     9,
     0,
-    1
+    0
    ],
    [
     0,
@@ -112,18 +112,18 @@
    ],
    [
     3,
-    3,
+    2,
     0,
-    4
+    5
    ]
   ],
-  "umbral": 0.76,
-  "cobertura": 0.5217,
-  "ece": 0.1761
+  "umbral": 0.93,
+  "cobertura": 0.2174,
+  "ece": 0.177
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 2.5,
+ "minutos": 8.5,
  "fuentes": [
   "PlantVillage (Hughes & Salathé 2015)",
   "PlantDoc (Singh et al. 2020) – entrenamiento",

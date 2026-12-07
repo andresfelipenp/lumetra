@@ -5,75 +5,93 @@
   "carbon",
   "hoja_amarilla",
   "mancha_parda",
-  "pokkah_boeng"
+  "pokkah_boeng",
+  "sana"
  ],
  "tam": 224,
  "entrenamiento": {
   "carbon": 165,
   "hoja_amarilla": 600,
   "mancha_parda": 600,
-  "pokkah_boeng": 238
+  "pokkah_boeng": 238,
+  "sana": 344
  },
  "prueba": {
-  "n": 400,
-  "exactitud": 0.8125,
-  "top2": 0.98,
+  "n": 486,
+  "exactitud": 0.8519,
+  "top2": 0.9918,
   "por_clase": {
    "carbon": {
     "n": 41,
-    "sensibilidad": 0.7317,
-    "precision": 0.9091
+    "sensibilidad": 0.8049,
+    "precision": 1.0
    },
    "hoja_amarilla": {
     "n": 150,
-    "sensibilidad": 0.9067,
-    "precision": 0.7861
+    "sensibilidad": 0.8333,
+    "precision": 0.8929
    },
    "mancha_parda": {
     "n": 150,
-    "sensibilidad": 0.6667,
-    "precision": 0.9091
+    "sensibilidad": 0.8667,
+    "precision": 0.7558
    },
    "pokkah_boeng": {
     "n": 59,
-    "sensibilidad": 1.0,
-    "precision": 0.7024
+    "sensibilidad": 0.9492,
+    "precision": 0.7887
+   },
+   "sana": {
+    "n": 86,
+    "sensibilidad": 0.814,
+    "precision": 1.0
    }
   },
   "confusion": [
    [
-    30,
-    8,
-    2,
-    1
-   ],
-   [
+    33,
+    5,
     3,
-    136,
-    8,
-    3
+    0,
+    0
    ],
    [
     0,
-    29,
-    100,
-    21
+    125,
+    24,
+    1,
+    0
+   ],
+   [
+    0,
+    7,
+    130,
+    13,
+    0
+   ],
+   [
+    0,
+    3,
+    0,
+    56,
+    0
    ],
    [
     0,
     0,
-    0,
-    59
+    15,
+    1,
+    70
    ]
   ],
-  "umbral": 0.73,
-  "cobertura": 0.7725,
-  "ece": 0.0542
+  "umbral": 0.61,
+  "cobertura": 0.893,
+  "ece": 0.0424
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 3.0,
+ "minutos": 3.8,
  "fuentes": [
   "Sugarcane Leaf Dataset (2024, 11 clases)"
  ]
