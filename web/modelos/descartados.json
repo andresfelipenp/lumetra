@@ -1,17 +1,5 @@
 [
  {
-  "clave": "citricos",
-  "cultivo": "Cítricos",
-  "motivo": "exactitud 0.8075 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "tomate",
-  "cultivo": "Tomate",
-  "motivo": "exactitud 0.8867 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
   "clave": "pimenton",
   "cultivo": "Pimentón",
   "motivo": "en fotos de campo acierta 88.2 % (< 90 %)",
@@ -24,9 +12,21 @@
   "fecha": "2026-12-07"
  },
  {
+  "clave": "citricos",
+  "cultivo": "Cítricos",
+  "motivo": "exactitud 0.8075 < 0.9",
+  "fecha": "2026-12-07"
+ },
+ {
   "clave": "papa",
   "cultivo": "Papa",
   "motivo": "en fotos de campo acierta 75.0 % (< 90 %)",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "motivo": "exactitud 0.8867 < 0.9",
   "fecha": "2026-12-07"
  },
  {
