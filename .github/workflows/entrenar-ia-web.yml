@@ -65,8 +65,13 @@ jobs:
           key: datasets-v3-${{ matrix.clave }}-${{ hashFiles('ia/fuentes.json') }}
           restore-keys: datasets-v3-${{ matrix.clave }}-
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Instalar herramientas
         run: |
+          (cd ia && npm i -s --no-save @tensorflow/tfjs@4.17.0)
           sudo apt-get update -qq && sudo apt-get install -y -qq unar p7zip-full >/dev/null
           pip install -q tensorflow-cpu==2.15.1 tensorflowjs==4.17.0 pillow openpyxl "pyarrow==14.0.2"
 

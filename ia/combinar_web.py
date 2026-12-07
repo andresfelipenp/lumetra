@@ -20,7 +20,12 @@ for m in WEB.glob("*/metricas.json"):
     full = json.loads(m.read_text())
     p = full.get("prueba") or {}
     motivo = None
-    if (p.get("n") or 0) < MIN_N:
+    par = full.get("paridad_tfjs") or {}
+    if not par:
+        motivo = "sin prueba de paridad Keras↔TF.js (el modelo que corre en la app no fue verificado)"
+    elif par.get("coincidencia", 0) < 0.97 or par.get("exactitud_tfjs", 0) < MIN_EXACTITUD:
+        motivo = f"el modelo convertido no coincide con Keras (coincidencia {par.get('coincidencia')}, exactitud TF.js {par.get('exactitud_tfjs')})"
+    elif (p.get("n") or 0) < MIN_N:
         motivo = f"solo {p.get('n') or 0} fotos de prueba (mínimo {MIN_N})"
     elif p.get("exactitud", 0) < MIN_EXACTITUD:
         motivo = f"exactitud {p.get('exactitud')} < {MIN_EXACTITUD}"
