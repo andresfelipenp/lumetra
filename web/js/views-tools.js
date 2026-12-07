@@ -31,7 +31,7 @@ export function clinometerDialog(onResult) {
       on(s, '[data-start]', 'click', async () => {
         try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') throw new Error('Permiso de movimiento denegado.'); } } catch (e) { toast(e.message); }
         window.addEventListener('deviceorientation', handler);
-        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); s.querySelector('[data-v]').srcObject = stream; } catch { toast('Sin cámara: apunta por el borde superior del teléfono.'); }
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); s.querySelector('[data-v]').srcObject = stream; } catch (e) { const { permissionHelp } = await import('./core.js'); toast(e?.name === 'NotAllowedError' ? permissionHelp('cámara') : 'Sin cámara: apunta por el borde superior del teléfono.', 6000); }
       });
       on(s, '[data-base]', 'click', () => { if (angle === null) return toast('Activa los sensores primero.'); base = angle; show(); toast(`Base: ${angle.toFixed(1)}°`); });
       on(s, '[data-top]', 'click', () => { if (angle === null) return toast('Activa los sensores primero.'); top = angle; show(); });

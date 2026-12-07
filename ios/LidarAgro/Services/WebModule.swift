@@ -205,6 +205,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": "session"])
         case "logout", "local":
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
+        case "settings":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
         case "open":
             nativeRequest = NativeRequest(key: d["key"] as? String ?? "", pid: d["pid"] as? String ?? "",
                                           projectName: d["projectName"] as? String ?? "")

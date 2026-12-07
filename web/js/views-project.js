@@ -1,5 +1,5 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
-import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
+import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
@@ -253,15 +253,36 @@ export async function recordEdit({ pid, kind, rid }) {
     activity: () => '',
     harvest: () => `<div class="panel"><div class="btns"><button class="btn" data-gps>📡 Usar mi GPS</button><a class="btn" href="#/p/${pid}/rendimiento">🗺️ Ver mapa de rendimiento</a></div><p class="muted">Sin señal no pasa nada: el pesaje queda en el teléfono y sube solo cuando haya red.</p></div>`,
   }[kind]?.() || '';
+  const photos = kind === 'crop' || kind === 'scan' ? '' : `<div class="panel"><h3>📷 Fotos</h3><div class="btns"><button class="btn primary" data-addphoto>📷 Tomar foto</button></div><div class="thumbs" data-thumbs></div><p class="muted">Se guardan en el teléfono y suben a tu nube cuando hay señal.</p></div>`;
   return {
     title: isNew ? 'Nuevo · ' + info.title : info.name(rec), back: `#/p/${pid}/l/${kind}`,
-    html: `<form class="frm" data-f>${form(f, rec)}</form>${extra}<div class="btns sticky"><button class="btn primary" data-save>Guardar</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div>`,
+    html: `<form class="frm" data-f>${form(f, rec)}</form>${extra}${photos}<div class="btns sticky"><button class="btn primary" data-save>Guardar</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div>`,
     mount(root) {
       const F = root.querySelector('[data-f]');
       const sync = () => read(F, f, rec);
       const setVal = (k, v) => { const el = F.querySelector(`[name="${k}"]`); if (el) el.value = Number.isFinite(v) ? +v.toFixed(8) : v; };
       const gps = async () => { toast('Buscando GPS…'); try { const g = await getGPS(); setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', Math.round(g.acc)); rec.accuracyM = Math.round(g.acc); toast(`GPS ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } };
       on(root, '[data-gps]', 'click', gps);
+      // fotos de cualquier registro
+      const th = root.querySelector('[data-thumbs]');
+      const showThumbs = async () => {
+        if (!th) return; const names = JSON.parse(rec.photosJSON || '[]');
+        th.innerHTML = names.length ? '' : '<p class="muted">Sin fotos.</p>';
+        for (const n of names) { try { const b = await loadFile(n); th.insertAdjacentHTML('beforeend', `<img src="${URL.createObjectURL(b)}" alt="foto">`); } catch { th.insertAdjacentHTML('beforeend', '<span class="muted">(foto en la nube)</span>'); } }
+      };
+      showThumbs();
+      on(root, '[data-addphoto]', 'click', async () => {
+        const [file] = await takePhoto(); if (!file) return;
+        const img = await createImageBitmap(file), sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const blob = await new Promise((r2) => cv.toBlob(r2, 'image/jpeg', 0.85));
+        const names = JSON.parse(rec.photosJSON || '[]'), name = `${rec.id}_${names.length + 1}.jpg`;
+        names.push(name); rec.photosJSON = JSON.stringify(names);
+        await uploadFile(name, blob).catch((e) => toast(e.message));
+        if (!isNew) { sync(); await save(rec, { silent: true }); }
+        showThumbs(); toast('Foto guardada');
+        if (!rec.latitude) gps();
+      });
       if (isNew && kind === 'harvest') {
         const last = list('harvest', pid).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
         if (last) ['lotID', 'product', 'unit', 'unitKg', 'picker'].forEach((k) => { const el = F.querySelector(`[name="${k}"]`); if (el && last[k]) el.value = last[k]; });
@@ -300,7 +321,7 @@ export async function recordEdit({ pid, kind, rid }) {
         const refreshLists = () => { const c = crop(F.querySelector('[name=crop]').value); const st = F.querySelector('[name=stage]'); const cur = st.value; st.innerHTML = ['', ...c.stages].map((s) => `<option ${s === cur ? 'selected' : ''}>${esc(s)}</option>`).join(''); F.querySelector('#dl_variety').innerHTML = c.varieties.map((v) => `<option value="${esc(v)}">`).join(''); F.querySelector('#dl_problemName').innerHTML = c.problems.map((v) => `<option value="${esc(v)}">`).join(''); };
         F.querySelector('[name=crop]').addEventListener('change', refreshLists); refreshLists();
         on(root, '[data-photo]', 'click', async () => {
-          const [file] = await pickFiles('image/*'); if (!file) return;
+          const [file] = await takePhoto(); if (!file) return;
           const img = await createImageBitmap(file); const sc = Math.min(1, 320 / Math.max(img.width, img.height));
           const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
           const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, cv.width, cv.height);
