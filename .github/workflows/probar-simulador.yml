@@ -75,7 +75,19 @@ jobs:
           cd out && zip -qr ../capturas-web.zip . && cd ..
           gh release delete simulador-web -y --cleanup-tag 2>/dev/null || true
           gh release create simulador-web capturas-web.zip out/out-*.txt --prerelease \
-            --title "Prueba web en iPhone emulado ($(git rev-parse --short HEAD))" --notes "Recorrido automático. Commit $(git rev-parse HEAD)" --target "$(git rev-parse HEAD)"
+            --title "Prueba web en iPhone emulado ($(git rev-parse --short HEAD))" --notes "Recorrido automático. Commit $(git rev-parse HEAD)" --target "$(git rev-parse HEAD)" || echo 'no se pudo crear la release (se guarda en la rama resultados/)'
+      - name: Guardar resultados en la rama resultados/web
+        if: always()
+        run: |
+          D=$(mktemp -d)
+          cp -R out/. "$D"/ 2>/dev/null || true
+          find "$D" -name "*.xcresult" -prune -exec rm -rf {} + 2>/dev/null || true
+          find "$D" -type f -size +3M -delete 2>/dev/null || true
+          cd "$D" && git init -q && git checkout -q -b r
+          git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
+          echo "Commit probado: ${{ github.sha }} · $(date -u)" > LEEME.txt
+          git add -A && git commit -qm "Resultados ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/web
       - name: Resultado
         run: test "${{ steps.rec.outputs.fallo }}" = "0"
 
@@ -210,7 +222,19 @@ jobs:
           gh release create "$T" capturas-ios.zip out/recorrido.txt out/errores-compilacion.txt --prerelease \
             --title "iPhone simulado ${{ steps.sim.outputs.name }} ($(git rev-parse --short HEAD))" \
             --notes "Recorrido XCUITest en ${{ matrix.runner }}. Commit $(git rev-parse HEAD). Código de salida: ${{ steps.test.outputs.codigo }}" \
-            --target "$(git rev-parse HEAD)"
+            --target "$(git rev-parse HEAD)" || echo 'no se pudo crear la release (se guarda en la rama resultados/)'
 
+      - name: Guardar resultados en la rama resultados/${{ matrix.runner }}
+        if: always()
+        run: |
+          D=$(mktemp -d)
+          cp -R out/. "$D"/ 2>/dev/null || true
+          find "$D" -name "*.xcresult" -prune -exec rm -rf {} + 2>/dev/null || true
+          find "$D" -type f -size +3M -delete 2>/dev/null || true
+          cd "$D" && git init -q && git checkout -q -b r
+          git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
+          echo "Commit probado: ${{ github.sha }} · $(date -u)" > LEEME.txt
+          git add -A && git commit -qm "Resultados ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/${{ matrix.runner }}
       - name: Resultado
         run: test "${{ steps.test.outputs.codigo }}" = "0"

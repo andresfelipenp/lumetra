@@ -15,7 +15,9 @@ final class RecorridoUITests: XCTestCase {
     /// botones de la barra inferior: se leen de la pantalla (así entran los bloques nuevos, ej. «Obra»)
     var nav = ["Lotes", "Campo", "Maquinaria", "Satélite", "Análisis", "Obra"]
     let arriba = ["Inicio", "Herramientas", "Perfil"]
-    let peligro = ["Eliminar", "Borrar", "Salir", "Cerrar sesión", "Restaurar", "Sincronizar", "Ingresar", "Crear cuenta"]
+    let peligro = ["Eliminar", "Borrar", "Salir", "Cerrar sesión", "Restaurar", "Sincronizar", "Ingresar", "Crear cuenta",
+                   // enlaces que salen de la app a Safari (créditos del mapa, rutas de Google): se prueban aparte
+                   "Leaflet", "Esri", "Maxar", "OpenStreetMap", "OpenTopoMap", "Google", "Cómo llegar", "GitHub"]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -62,6 +64,11 @@ final class RecorridoUITests: XCTestCase {
     /// La app sigue abierta y responde (si el hilo principal se congela, XCTest no logra leer la pantalla).
     @discardableResult
     func viva(_ donde: String) -> Bool {
+        if app.state == .runningBackground || app.state == .runningBackgroundSuspended {
+            // salió a otra app (por ejemplo Safari por un enlace externo): se vuelve sin contarlo como cierre
+            nota("\(donde): la app quedó en segundo plano (se abrió otra app); se vuelve a Lumetra")
+            app.activate(); _ = app.wait(for: .runningForeground, timeout: 15)
+        }
         if app.state != .runningForeground {
             falla("\(donde): LA APP SE CERRÓ (estado \(app.state.rawValue))")
             captura("cierre-\(donde)")
