@@ -15,6 +15,10 @@ import * as CM from './views-compare.js';
 import * as IA from './views-ia.js';
 import * as HB from './views-hub.js';
 import * as AGR from './views-agri.js';
+import * as CB from './views-carbon.js';
+import * as OF from './views-office.js';
+import * as INV from './views-inv.js';
+import * as TM from './views-team.js';
 
 const routes = [
   [/^#\/?$/, dashboard], [/^#\/proyectos$/, home],
@@ -59,6 +63,19 @@ const routes = [
   [/^#\/p\/([^/]+)\/fertil(?:\/([^/]+))?$/, (m) => AGR.fertView({ pid: m[1], sid: m[2] })],
   [/^#\/p\/([^/]+)\/erosion(?:\/([^/]+))?$/, (m) => AGR.erosionView({ pid: m[1], lid: m[2] })],
   [/^#\/p\/([^/]+)\/costos(?:\/([^/]+))?$/, (m) => AGR.costsView({ pid: m[1], lid: m[2] })],
+  // carbono MRV, informes, Excel, equipo, tareas, calendario, alertas, voz, inventario, maquinaria y formularios
+  [/^#\/p\/([^/]+)\/carbono$/, (m) => CB.carbonHome({ pid: m[1] })], [/^#\/p\/([^/]+)\/carbono\/config$/, (m) => CB.carbonConfig({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/parcela\/([^/]+)$/, (m) => CB.plotDetail({ pid: m[1], rid: m[2] })], [/^#\/p\/([^/]+)\/monitoreo\/([^/]+)$/, (m) => CB.monitorDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/reporte(?:\/(\w+))?(?:\/([^/]+))?$/, (m) => OF.reportBuilder({ pid: m[1], type: m[2] || 'proyecto', lid: m[3] })],
+  [/^#\/p\/([^/]+)\/excel(?:\?k=(\w+))?$/, (m) => OF.excelView({ pid: m[1], k: m[2] })], [/^#\/marca$/, OF.brandView],
+  [/^#\/p\/([^/]+)\/equipo$/, (m) => TM.teamView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/tareas$/, (m) => TM.tasksView({ pid: m[1] })], [/^#\/p\/([^/]+)\/tarea\/([^/]+)$/, (m) => TM.taskDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/calendario$/, (m) => TM.calendarView({ pid: m[1] })], [/^#\/p\/([^/]+)\/alertas$/, (m) => TM.alertsView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/voz$/, (m) => TM.voiceView({ pid: m[1] })], [/^#\/p\/([^/]+)\/voz\/([^/]+)$/, (m) => TM.voiceDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/inventario$/, (m) => INV.inventoryView({ pid: m[1] })], [/^#\/p\/([^/]+)\/insumo\/([^/]+)$/, (m) => INV.inputDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/maquinaria$/, (m) => INV.machineryView({ pid: m[1] })], [/^#\/p\/([^/]+)\/maquina\/([^/]+)$/, (m) => INV.machineDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/formularios$/, (m) => INV.formsView({ pid: m[1] })], [/^#\/p\/([^/]+)\/formulario\/([^/]+)$/, (m) => INV.formHome({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/formulario\/([^/]+)\/editar$/, (m) => INV.formEdit({ pid: m[1], rid: m[2] })], [/^#\/p\/([^/]+)\/respuesta\/([^/]+)$/, (m) => INV.formFill({ pid: m[1], rid: m[2] })],
   [/^#\/perfil$/, profile], [/^#\/admin$/, adminView], [/^#\/instalar$/, installView], [/^#\/acerca$/, aboutView],
 ];
 
@@ -186,6 +203,7 @@ ${inApp() ? card('#/nativa/ajustes', '📱', 'Face ID y ajustes del iPhone', 'Bl
 <button class="card" data-conn><span class="ic">🔌</span><span class="tx"><b>Conexiones</b><small>Supabase ${cfg.ok ? '✅' : '❌'} · Copernicus ${cfg.cdseId ? '✅' : '❌'}</small></span></button>
 ${!session.local ? '<button class="card" data-pass><span class="ic">🔑</span><span class="tx"><b>Cambiar contraseña</b></span></button>' : ''}
 <button class="card" data-backup><span class="ic">💾</span><span class="tx"><b>Copia de seguridad</b><small>Descargar todos los datos (JSON) o restaurar</small></span></button>
+${card('#/marca', '🏷️', 'Logo y firma de los informes', 'Empresa, responsable, matrícula y color')}
 ${inApp() ? '' : card('#/instalar', '📲', 'Instalar en iPhone y PC')}
 ${card('#/acerca', 'ℹ️', 'Acerca de Lumetra', 'Versión ' + APP.version)}
 </div><button class="btn danger ghost wide" data-out>${session.local ? 'Salir del modo sin cuenta' : 'Cerrar sesión'}</button>`,
@@ -288,7 +306,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\//.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });
@@ -296,6 +314,9 @@ async function start() {
   navigator.storage?.persist?.().then((ok) => kv.set('persist', !!ok)).catch(() => {});
   await render();
   setTimeout(() => AG.checkNewImages().catch(() => {}), 15000);
+  // alertas: al abrir y cada 30 min con la app abierta (notificación del sistema solo para las nuevas)
+  const alertTick = () => { try { const p = HB.activeProject(); if (p) TM.notifyNew(p.id); } catch (e) { console.error(e); } };
+  setTimeout(alertTick, 20000); setInterval(alertTick, 30 * 60000);
   // splash
   // dura lo mismo que en la app nativa (2,3 s desde que se abrió la página), aunque cargue al instante
   const wait = Math.max(0, 2300 - performance.now());

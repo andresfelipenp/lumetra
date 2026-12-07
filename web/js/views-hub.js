@@ -16,14 +16,14 @@ export function activeProject() {
 
 const HIST = {
   1: ['lot', 'waterbal', 'erosion'],
-  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan'],
-  3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan'],
+  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan', 'cplot', 'task', 'voice', 'formrec'],
+  3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan', 'machine', 'machlog', 'input', 'stockmove'],
   4: ['zonemap', 'stone', 'scan'],
-  5: [],
+  5: ['cmonitor'],
 };
-const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote' };
-const link = (pid, r) => ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
-const rname = (r) => { try { return KIND_INFO[r.kind]?.name(r) || r.name || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
+const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote', cplot: 'Parcela de carbono', cmonitor: 'Monitoreo de carbono', task: 'Tarea', voice: 'Nota de voz', formrec: 'Formulario', machine: 'Máquina', machlog: 'Bitácora de máquina', input: 'Insumo', stockmove: 'Movimiento de inventario' };
+const link = (pid, r) => ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, costplan: `#/p/${pid}/costos/${r.lotID}`, cplot: `#/p/${pid}/parcela/${r.id}`, cmonitor: `#/p/${pid}/monitoreo/${r.id}`, task: `#/p/${pid}/tarea/${r.id}`, voice: `#/p/${pid}/voz/${r.id}`, formrec: `#/p/${pid}/respuesta/${r.id}`, machine: `#/p/${pid}/maquina/${r.id}`, machlog: `#/p/${pid}/maquina/${r.machineID}`, input: `#/p/${pid}/insumo/${r.id}`, stockmove: `#/p/${pid}/insumo/${r.inputID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
+const rname = (r) => { try { return KIND_INFO[r.kind]?.name(r) || r.name || r.title || r.code || r.label || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
 const rtype = (r) => KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
 
 function summary(n, pid) {
