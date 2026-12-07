@@ -2,13 +2,15 @@
 // procesamiento tipo Metashape en la nube (OpenDroneMap en GitHub Actions). Sirve con cualquier marca;
 // con DJI aprovecha todo el XMP (alturas, gimbal, RTK, MRK, multiespectral, térmica, telémetro).
 import { esc, fmt, fmt0, toast, list, get, save, remove, defaults, kv, putFile, getFile, dateTimeStr, download, getGPS } from './core.js';
-import { kpi, empty, on, modal, confirmBox } from './ui.js';
+import { kpi, empty, on, modal, confirmBox, lineChart } from './ui.js';
 import { makeMap, locateControl } from './maps.js';
 import { uploadFile, loadFile } from './cloud.js';
 import { rgbIndices } from './calc.js';
 import { geojson, ptFeature, polyFeature } from './gis.js';
 import { lotAt } from './views-agro.js';
 import * as D from './drone.js';
+import * as TL from './telemetria.js';
+import { computeTrack } from './views-field.js';
 
 const REPO = 'andresfelipenp/lumetra';
 const ODM_URL = `https://github.com/${REPO}/actions/workflows/fotogrametria-odm.yml`;
@@ -149,6 +151,7 @@ ${misc.notes.map((n) => `<p class="muted">• ${esc(n)}</p>`).join('')}
 <div class="list">${flights.map((f, i) => `<label class="item check"><input type="checkbox" data-f="${i}" checked> <span><b>${f.n}. ${esc(flightName(f))}</b><small>${fmt0(f.photos.length)} fotos · ${dur(f.durationS)}${f.areaHa ? ' · ' + fmt(f.areaHa, 2) + ' ha' : ''}${f.altM ? ' · h ' + fmt0(f.altM) + ' m' : ''}${f.gsdCm ? ' · GSD ' + fmt(f.gsdCm, 1) + ' cm' : ''} · ${f.kinds.map((k) => KIND_L[k]).join(' ')}${f.bands.length ? ' (' + f.bands.join(', ') + ')' : ''}${f.overlapFront !== undefined ? ` · traslape ${pc(f.overlapFront)}/${pc(f.overlapSide)}` : ''}${f.rtkFixPct !== undefined ? ` · RTK fijo ${pc(f.rtkFixPct)}` : ''}${f.mrk ? ' · MRK ✅' : ''}</small>${f.warnings.map((w) => `<small class="orange">⚠️ ${esc(w)}</small>`).join('')}</span></label>`).join('')}</div>
 ${misc.missions.map((m, i) => `<div class="item"><b>🗺️ ${esc(m.name)}</b><small>${m.polygons.length} polígono(s), ${m.points.length} punto(s) de paso · ${Object.entries(m.params).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join(' · ')}</small>${m.polygons.length ? `<button class="btn small" data-lot="${i}">Crear lote con el polígono</button>` : ''}</div>`).join('')}
 ${flights.some((f) => f.noGps) ? '<p class="muted">Las fotos sin GPS se ubican después tocando el mapa del vuelo, o con el GPS del teléfono si son de hoy.</p>' : ''}
+<label class="row check small"><input type="checkbox" data-auto ${kv.get('dronAuto', true) ? 'checked' : ''}> Guardar y armar la telemetría solo, apenas cargo las fotos</label>
 <div class="btns"><button class="btn primary" data-save>Guardar y armar los mapas</button></div></div>`;
   const map = makeMap(out.querySelector('[data-rmap]')); const all = [];
   const COL = ['#ffd60a', '#0a84ff', '#ff375f', '#30d158', '#bf5af2', '#ff9f0a', '#64d2ff'];
@@ -174,13 +177,16 @@ ${flights.some((f) => f.noGps) ? '<p class="muted">Las fotos sin GPS se ubican d
     const to = sel.length === 1 ? `#/p/${pid}/dron/${last.id}` : `#/p/${pid}/dron`;
     if (location.hash === to) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = to;
   });
+  out.addEventListener('change', (e) => { if (e.target.matches('[data-auto]')) kv.set('dronAuto', e.target.checked); });
+  // telemetría automática: con la opción activa se guarda solo, sin esperar el toque
+  if (kv.get('dronAuto', true) && flights.length) setTimeout(() => out.querySelector('[data-save]')?.click(), 400);
 }
 
 // ======================================================================
 // Guardado: miniaturas, índices RGB, mosaico rápido, NDVI multiespectral
 // ======================================================================
 const compact = (p) => {
-  const o = { name: p.name, size: p.size, t: p.t, lat: p.lat && +p.lat.toFixed(8), lon: p.lon && +p.lon.toFixed(8), relAlt: p.relAlt, absAlt: p.absAlt, yaw: p.yaw, pitch: p.pitch, roll: p.roll, kind: p.kind, band: p.band || undefined, w: p.width, h: p.height, f35: p.f35, focal: p.focal, calFocalPx: p.calFocalPx, iso: p.iso, exp: p.exposure, fnum: p.fnum, rtk: p.rtkFlag, rtkStd: p.rtkStd?.[0] !== undefined ? p.rtkStd : undefined, pos: p.posSource, seq: p.seq, nadir: p.nadir, model: p.model, make: p.make, device: p.device, lrf: p.lrf, irr: p.irradiance };
+  const o = { name: p.name, size: p.size, t: p.t, lat: p.lat && +p.lat.toFixed(8), lon: p.lon && +p.lon.toFixed(8), relAlt: p.relAlt, absAlt: p.absAlt, yaw: p.yaw, pitch: p.pitch, roll: p.roll, kind: p.kind, band: p.band || undefined, w: p.width, h: p.height, f35: p.f35, focal: p.focal, calFocalPx: p.calFocalPx, iso: p.iso, exp: p.exposure, fnum: p.fnum, rtk: p.rtkFlag, rtkStd: p.rtkStd?.[0] !== undefined ? p.rtkStd : undefined, pos: p.posSource, seq: p.seq, speed: p.speed !== undefined ? +p.speed.toFixed(2) : undefined, fyaw: p.flightYaw, nadir: p.nadir, model: p.model, make: p.make, device: p.device, lrf: p.lrf, irr: p.irradiance };
   Object.keys(o).forEach((k) => o[k] === undefined && delete o[k]);
   return o;
 };
@@ -278,9 +284,50 @@ async function saveFlight(pid, f, misc, step) {
     missionJSON: JSON.stringify(misc.missions.filter((m) => near(m, f)).map((m) => ({ name: m.name, polygons: m.polygons.map((p) => p.map((q) => [q.lat, q.lon])), lines: m.lines.map((l) => l.map((q) => [q.lat, q.lon])), params: m.params }))),
     filesJSON: JSON.stringify({ mrk: f.mrk || '', ppk: misc.ppk.map((x) => x.name), srt: misc.srt.map((x) => x.name), video: misc.video.map((x) => x.name) }),
   });
+  await autoTelemetry(pid, r, photos);
   await save(r);
   session.saved = session.saved || {}; session.saved[r.id] = f.photos.map(fkey);
   return r;
+}
+
+// ======================================================================
+// Telemetría automática (reels «telemetría con carga de fotos»): cada foto trae hora, GPS, altura, gimbal y
+// velocidad; con eso se arma el perfil del vuelo o de la caminata y queda como recorrido (igual que el tractor).
+// ======================================================================
+const lotRings = (pid) => list('lot', pid).map((l) => ({ id: l.id, name: l.name, ring: JSON.parse(l.boundaryJSON || '[]') })).filter((l) => l.ring.length > 2);
+/** Resumen de telemetría en el vuelo y recorrido creado solo (si hay ruta: ≥ 5 fotos con GPS y ≥ 30 s). */
+async function autoTelemetry(pid, r, photos) {
+  const T = TL.telemetry(photos, lotRings(pid)), s = T.summary;
+  r.telJSON = JSON.stringify({ durationS: Math.round(s.durationS || 0), distM: Math.round(s.distM || 0), maxHomeM: Math.round(s.maxHomeM || 0), altMax: s.altMax, vMed: s.vMed, vMax: s.vMax, intervalS: s.intervalS, lostPhotos: s.lostPhotos || 0, oblique: s.oblique || 0, nadir: s.nadir || 0, mode: s.mode || '', byLot: s.byLot || {} });
+  if (!r.lotID) { const best = Object.entries(s.byLot || {}).filter(([k]) => k !== 'Fuera de los lotes').sort((a, b) => b[1] - a[1])[0]; if (best) r.lotID = lotRings(pid).find((l) => l.name === best[0])?.id || ''; }
+  if (kv.get('telTrack', true) && T.pts.length >= 5 && s.durationS >= 30 && !r.trackID) {
+    const t = defaults('track', pid), widthM = Math.max(1, Math.round(((r.gsdCm || 0) / 100) * (Math.max(...photos.map((p) => p.w || 0)) || 0)) || 6);
+    Object.assign(t, { name: `${r.device === 'dron' ? '🚁 Vuelo' : '📷 Fotos'} ${r.model || ''} ${r.startAt ? new Date(r.startAt).toLocaleDateString('es-CO') : ''}`.replace(/\s+/g, ' ').trim(), lotID: r.lotID || '', operation: 'Inspección', implementWidthM: widthM, device: `${r.make || ''} ${r.model || ''}`.trim() || 'Fotos', startedAt: r.startAt || t.startedAt, endedAt: r.endAt || '', status: 'terminado', gnssSource: r.rtkFixPct > 50 ? 'RTK del dron' : 'GPS de las fotos', pointsJSON: JSON.stringify(TL.toTrackPoints(T.pts, r.rtkFixPct > 50 ? 0.05 : 3)), samplesJSON: JSON.stringify(photos.filter((p) => p.lat && p.cover !== undefined).map((p) => ({ lat: p.lat, lon: p.lon, cover: p.cover, exg: p.exg, vari: p.vari }))), notes: `Creado solo con la telemetría de ${photos.length} fotos (vuelo ${r.id}).`, flightID: r.id });
+    try { computeTrack(t); } catch (e) { console.warn(e); }
+    r.trackID = t.id; await save(t, { silent: true });
+  }
+  return T;
+}
+
+function telemetryPanel(root, pid, r, ph) {
+  const T = TL.telemetry(ph, lotRings(pid)), s = T.summary, pts = T.pts, out = root.querySelector('[data-telout]');
+  if (!pts.length) { out.innerHTML = empty('Estas fotos no traen GPS: ubícalas en el mapa (pestaña «Más») para armar la telemetría.'); return; }
+  const tx = (p) => (Number.isFinite(p.s) ? p.s : p.i);
+  const series = (key, color, name) => [{ name, color, pts: pts.filter((p) => Number.isFinite(p[key])).map((p) => [tx(p), p[key]]) }];
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const lots = Object.entries(s.byLot).map(([k, n]) => `${esc(k)}: <b>${fmt0(n)}</b>`).join(' · ');
+  out.innerHTML = `<div class="kpis">${kpi('Duración', dur(s.durationS), `${fmt0(s.samples)} disparos`)}${kpi('Distancia', fmt0(s.distM) + ' m', `máx. ${fmt0(s.maxHomeM)} m del despegue`)}${kpi('Altura', Number.isFinite(s.altMax) ? `${fmt(s.altMin, 1)} – ${fmt(s.altMax, 1)} m` : '—', 'sobre el despegue')}${kpi('Velocidad', Number.isFinite(s.vMed) ? fmt(s.vMed, 1) + ' m/s' : '—', Number.isFinite(s.vMax) ? `máx. ${fmt(s.vMax, 1)} m/s` : '')}${kpi('Disparo', Number.isFinite(s.intervalS) ? `cada ${fmt(s.intervalS, 1)} s` : '—', Number.isFinite(s.distStepM) ? `cada ${fmt(s.distStepM, 1)} m` : '')}${kpi('Fotos perdidas', fmt0(s.lostPhotos), s.gaps.length ? `${s.gaps.length} hueco(s)` : 'ninguna')}${kpi('Cámara', `${fmt0(s.nadir)} cenital · ${fmt0(s.oblique)} oblicua`, esc(s.mode))}</div>
+<p class="muted small">Fotos por lote: ${lots || '—'}</p>
+${s.gaps.length ? `<p class="orange small">⚠️ ${s.gaps.map((g) => `después de ${esc(g.name)} pasaron ${fmt(g.dt, 0)} s (≈ ${g.lost} foto${g.lost > 1 ? 's' : ''} sin tomar)`).join(' · ')}. Revisa la tarjeta o repite esa franja.</p>` : ''}
+<h4>Altura (m) contra tiempo</h4>${lineChart(series('alt', '#0a84ff', 'Altura'), { h: 150, xFmt: mmss })}
+<h4>Velocidad (m/s)</h4>${lineChart(series('v', '#ff9f0a', 'Velocidad'), { h: 130, xFmt: mmss, yMin: 0 })}
+<h4>Distancia al despegue (m)</h4>${lineChart(series('home', '#30d158', 'Distancia'), { h: 130, xFmt: mmss, yMin: 0 })}
+<div class="btns"><button class="btn" data-telcsv>📄 Telemetría (CSV)</button><button class="btn" data-telgpx>🧭 Ruta (GPX)</button>${r.trackID && get(r.trackID) ? `<a class="btn" href="#/p/${pid}/recorrido/${r.trackID}">🚜 Ver como recorrido</a>` : '<button class="btn" data-teltrack>🚜 Guardar como recorrido</button>'}<a class="btn" href="#/p/${pid}/conteo/nuevo?vuelo=${r.id}">🌴 Contar plantas en este vuelo</a></div>
+<label class="row check small"><input type="checkbox" data-telauto ${kv.get('dronAuto', true) ? 'checked' : ''}> Guardar y armar la telemetría apenas cargo las fotos (sin revisar)</label>`;
+  on(out, '[data-telcsv]', 'click', () => download(`telemetria_${(r.name || 'vuelo').replace(/\W+/g, '_').slice(0, 30)}.csv`, TL.telemetryCSV(pts), 'text/csv'));
+  on(out, '[data-telgpx]', 'click', () => download(`ruta_${(r.name || 'vuelo').replace(/\W+/g, '_').slice(0, 30)}.gpx`, TL.telemetryGPX(pts, r.name), 'application/gpx+xml'));
+  on(out, '[data-teltrack]', 'click', async () => { r.trackID = ''; const kvOld = kv.get('telTrack', true); kv.set('telTrack', true); await autoTelemetry(pid, r, ph); kv.set('telTrack', kvOld); await save(r); toast('Recorrido creado con la telemetría'); location.hash = `#/p/${pid}/recorrido/${r.trackID}`; });
+  out.addEventListener('change', (e) => { if (e.target.matches('[data-telauto]')) kv.set('dronAuto', e.target.checked); });
 }
 
 // ======================================================================
@@ -298,7 +345,8 @@ export async function droneFlight({ pid, fid }) {
 ${warn.map((w) => `<p class="orange small">⚠️ ${esc(w)}</p>`).join('')}
 <div class="map" data-map style="height:380px"></div>
 <p class="muted small" data-hint>Toca un punto para ver la foto y todos sus datos. El mosaico rápido supone terreno plano: sirve para ubicarse y revisar, no para medir con precisión (para eso, el procesamiento en la nube).</p>
-<div class="seg" data-tabs><button data-t="ia" class="on">🤖 IA e índices</button><button data-t="nube">☁️ Mapa preciso</button><button data-t="fotos">🖼️ Fotos y datos</button><button data-t="mas">Más</button></div>
+<div class="seg" data-tabs><button data-t="ia" class="on">🤖 IA e índices</button><button data-t="tel">📈 Telemetría</button><button data-t="nube">☁️ Mapa preciso</button><button data-t="fotos">🖼️ Fotos y datos</button><button data-t="mas">Más</button></div>
+<section data-p="tel" hidden><p class="muted">Armada sola con los metadatos de cada foto (hora, GPS, altura, gimbal y, en DJI, velocidad y rumbo de vuelo). No hace falta conectar el dron.</p><div data-telout></div></section>
 <section data-p="ia">
 <p class="muted">La IA de enfermedades necesita ver hojas de cerca: usa fotos del celular, del zoom del dron o de vuelos bajos (menos de 8 m). Cada foto se revisa por partes (3×3) y se marca la parte más afectada. Las fotos de vuelos altos se analizan con los índices de color (VARI, ExG, cobertura) y NDVI si son multiespectrales.</p>
 <div class="frm"><label class="fld"><span>Cultivo</span><select data-crop></select></label><label class="fld"><span>Fotos</span><select data-which><option value="close">Solo de cerca (celular, zoom, &lt; 8 m)</option><option value="all">Todas</option></select></label></div>
@@ -348,7 +396,8 @@ ${r.odmStatus ? `<p class="muted">Estado: ${esc(r.odmStatus)}</p>` : ''}
       L.control.layers(base, over, { position: 'topright', collapsed: true }).addTo(map);
       const hull = JSON.parse(r.hullJSON || '[]'); if (r.odmBounds) map.fitBounds(JSON.parse(r.odmBounds)); else if (hull.length > 2) map.fitBounds(hull, { padding: [10, 10] }); else if (route.length) map.fitBounds(route, { maxZoom: 18 });
       // pestañas
-      on(root, '[data-t]', 'click', (e, t) => { root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t.dataset.t)); if (t.dataset.t === 'fotos') grid(); });
+      on(root, '[data-t]', 'click', (e, t) => { root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t.dataset.t)); if (t.dataset.t === 'fotos') grid(); if (t.dataset.t === 'tel' && !telDone) { telDone = true; telemetryPanel(root, pid, r, ph); } });
+      let telDone = false;
       // ubicar fotos sin GPS tocando el mapa
       const noG = ph.filter((p) => !p.lat);
       if (noG.length) {
