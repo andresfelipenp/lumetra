@@ -30,6 +30,20 @@ final class RecorridoUITests: XCTestCase {
 
     // MARK: utilidades
 
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    var volcado = false
+
+    /// Acepta las alertas del sistema (ubicación, cámara, fotos) como lo haría Andrés.
+    func permisos() {
+        let a = springboard.alerts.firstMatch
+        guard a.exists else { return }
+        nota("alerta del sistema: \(a.label)")
+        for b in ["Allow While Using App", "Permitir mientras se usa la app", "Allow", "Permitir", "Allow Full Access", "OK", "Aceptar"] {
+            let x = a.buttons[b]
+            if x.exists { x.tap(); sleep(1); return }
+        }
+    }
+
     func nota(_ s: String) { log.append(s); print("RECORRIDO: " + s) }
     func falla(_ s: String) { fallos.append(s); nota("FALLO " + s) }
 
@@ -100,6 +114,7 @@ final class RecorridoUITests: XCTestCase {
         let h = app.windows.firstMatch.frame.height
         let cand = web.links.matching(NSPredicate(format: "label CONTAINS %@", nombre)).allElementsBoundByIndex
         let esNav = nav.contains(nombre)
+        permisos()
         if let e = cand.first(where: { esNav ? $0.frame.midY > h - 110 : $0.frame.midY < 115 }) ?? cand.first(where: { _ in !esNav }) {
             e.tap(); sleep(1); return true
         }
@@ -107,6 +122,7 @@ final class RecorridoUITests: XCTestCase {
         let b = web.links[nombre]
         if b.exists { b.tap(); sleep(1); return true }
         falla("no se encontró «\(nombre)» en la barra")
+        if !volcado { volcado = true; nota("enlaces visibles: " + web.links.allElementsBoundByIndex.map { "\($0.label)@\(Int($0.frame.midY))" }.joined(separator: " | ")); captura("sin-barra-\(nombre)") }
         return false
     }
 
@@ -124,11 +140,11 @@ final class RecorridoUITests: XCTestCase {
     func testRecorridoCompleto() throws {
         let t0 = Date()
         app.launch()
+        for _ in 0..<20 { permisos(); if web.links.count + web.buttons.count > 0 { break }; sleep(1) }
         XCTAssertTrue(web.waitForExistence(timeout: 40), "La app no mostró la interfaz web")
-        sleep(3)
-        nota("arranque: \(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
+        nota("arranque hasta ver la interfaz: \(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
+        sleep(2); permisos()
         captura("arranque")
-        app.tap() // dispara el monitor de permisos si hay una alerta
 
         // sin cuenta (los datos quedan en el teléfono)
         let local = web.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Usar sin cuenta'")).firstMatch
@@ -142,9 +158,13 @@ final class RecorridoUITests: XCTestCase {
             nuevo.tap(); sleep(1)
             let campo = web.textFields.firstMatch
             if campo.waitForExistence(timeout: 5) { campo.tap(); campo.typeText("Finca simulador") }
+            // ocultar el teclado tocando el título del formulario (el teclado tapa «Guardar»)
+            let tit = web.staticTexts["Nuevo proyecto"]
+            if tit.exists { tit.tap(); sleep(1) }
             let guardar = web.buttons["Guardar"]
             if guardar.exists { guardar.tap(); sleep(2) } else { falla("no apareció «Guardar» al crear el proyecto") }
             captura("proyecto-creado")
+            if web.buttons["Guardar"].exists { falla("el formulario de proyecto no se cerró al tocar «Guardar»"); if web.buttons["Cerrar"].exists { web.buttons["Cerrar"].tap(); sleep(1) } }
         } else { falla("no se encontró «＋ Nuevo proyecto»") }
         viva("crear proyecto")
 
@@ -170,6 +190,7 @@ final class RecorridoUITests: XCTestCase {
                 let t1 = Date()
                 e.tap()
                 sleep(2)
+                permisos()
                 guard viva("\(raiz) › \(item)") else { continue }
                 let dt = Date().timeIntervalSince(t1)
                 let nativa = app.navigationBars.buttons["Volver"].exists
@@ -197,7 +218,8 @@ final class RecorridoUITests: XCTestCase {
         for _ in 0..<3 { for raiz in nav + arriba { _ = tocarNav(raiz); viva("vuelta \(raiz)") } }
 
         // fondo y regreso (Face ID desactivado, la interfaz debe seguir viva)
-        XCUIDevice.shared.press(.home); sleep(2); app.activate(); sleep(2)
+        XCUIDevice.shared.press(.home); sleep(2); app.activate()
+        _ = app.wait(for: .runningForeground, timeout: 15); sleep(2)
         viva("volver del fondo"); captura("regreso-del-fondo")
 
         nota("TOTAL: \(n) capturas, \(fallos.count) fallos, \(String(format: "%.0f", Date().timeIntervalSince(t0))) s")
