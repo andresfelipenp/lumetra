@@ -139,10 +139,17 @@ export const ringArea = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i +
  * Proceso completo sobre una malla { w, h, bounds: [[s, w], [n, e]], vals } y el punto tocado (lat, lon).
  * Devuelve { pts: [[lat, lon], …], areaPx, touchesEdge, seed } o lanza un Error con un mensaje para el usuario.
  */
-export function detectBoundary(G, lat, lon, { tol = 0.08, simplify = 0.75 } = {}) {
+export function detectBoundary(G, lat, lon, { tol = 0.08, simplify = 0.75, smooth = true } = {}) {
   const [[s, w], [n, e]] = G.bounds;
   const i = Math.min(G.w - 1, Math.max(0, Math.floor((lon - w) / (e - w) * G.w))), j = Math.min(G.h - 1, Math.max(0, Math.floor((n - lat) / (n - s) * G.h)));
-  const r = regionGrow(G.vals, G.w, G.h, i, j, tol);
+  // la mediana 3×3 quita el ruido de píxel a píxel dentro del cultivo sin correr los bordes
+  const r = regionGrow(smooth ? median3(G.vals, G.w, G.h) : G.vals, G.w, G.h, i, j, tol);
+  if (smooth && r.n) { // la mediana redondea las esquinas: se devuelven los píxeles vecinos que por sí solos sí pasan
+    const add = [];
+    for (let k = 0; k < G.w * G.h; k++) { if (r.mask[k]) continue; const v = G.vals[k]; if (!Number.isFinite(v) || Math.abs(v - r.seed) > tol) continue; const x = k % G.w, y = (k - x) / G.w;
+      if ((x > 0 && r.mask[k - 1]) || (x < G.w - 1 && r.mask[k + 1]) || (y > 0 && r.mask[k - G.w]) || (y < G.h - 1 && r.mask[k + G.w])) add.push(k); }
+    add.forEach((k) => (r.mask[k] = 1)); r.n += add.length;
+  }
   if (!r.n) throw new Error('El punto tocado está bajo nube o sin dato en la imagen. Prueba otro punto o dibuja a mano.');
   let m = fillHoles(r.mask, G.w, G.h);
   // la apertura corta puentes finos hacia lotes vecinos; luego se recuperan las esquinas (píxeles del original pegados a la componente)
@@ -158,7 +165,25 @@ export function detectBoundary(G, lat, lon, { tol = 0.08, simplify = 0.75 } = {}
   const ring = simplifyRing(traceOutline(m, G.w, G.h), simplify);
   if (ring.length < 3) throw new Error('No se pudo trazar el borde.');
   const pts = ring.map(([x, y]) => [+(n - y / G.h * (n - s)).toFixed(7), +(w + x / G.w * (e - w)).toFixed(7)]);
-  return { pts, areaPx: area, touchesEdge: r.touchesEdge, seed: r.seed };
+  return { pts, areaPx: area, touchesEdge: r.touchesEdge, seed: r.seed, mask: m };
+}
+
+/** Filtro de mediana 3×3 (ignora NaN; un píxel sin dato rodeado de datos recibe la mediana de los vecinos). */
+export function median3(vals, w, h) {
+  const out = new Float32Array(w * h), v = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    v.length = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = vals[Y * w + X]; if (Number.isFinite(q)) v.push(q); }
+    if (v.length < 3) { out[y * w + x] = NaN; continue; } v.sort((a, b) => a - b); out[y * w + x] = v[v.length >> 1];
+  }
+  return out;
+}
+
+/** Mapa de texto de la máscara y el índice (para revisar en los registros de las pruebas). */
+export function asciiMap(G, mask, step = 1) {
+  const ch = ' .:-=+*#%@'; const rows = [];
+  for (let y = 0; y < G.h; y += step) { let t = ''; for (let x = 0; x < G.w; x += step) { const k = y * G.w + x, v = G.vals[k]; t += mask && mask[k] ? 'O' : Number.isFinite(v) ? ch[Math.max(0, Math.min(9, Math.round(v * 9)))] : '~'; } rows.push(t); }
+  return rows.join('\n');
 }
 
 /** Cuadro de ± half metros alrededor de (lat, lon) como polígono [{lat, lon}] para pedir la imagen. */

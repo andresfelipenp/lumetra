@@ -23,7 +23,7 @@ const res = await p.evaluate(async () => {
   } catch (e) { out.errMapa = e.message; }
   try { // borde automático desde un punto dentro del lote
     const B = await import('./js/boundary.js'); const G = await C.satData(B.boxAround(2.9895, -75.303, 600), { index: 'NDVI', from: new Date(Date.now() - 60 * 864e5).toISOString(), to: new Date().toISOString() });
-    const r = B.detectBoundary(G, 2.9895, -75.303); out.borde = { vertices: r.pts.length, pixeles: r.areaPx, ha: r.areaPx * (G.resM ** 2) / 1e4, ndviSemilla: r.seed, tocaBorde: r.touchesEdge, malla: `${G.w}x${G.h}` };
+    const r = B.detectBoundary(G, 2.9895, -75.303); console.log('MAPA NDVI (O = lote detectado, cada 2 px):\n' + B.asciiMap(G, r.mask, 2)); for (const tol of [0.05, 0.12]) { try { const q = B.detectBoundary(G, 2.9895, -75.303, { tol }); out['borde_' + tol] = q.areaPx * (G.resM ** 2) / 1e4; } catch (e) { out['borde_' + tol] = e.message; } } out.borde = { vertices: r.pts.length, pixeles: r.areaPx, ha: r.areaPx * (G.resM ** 2) / 1e4, ndviSemilla: r.seed, tocaBorde: r.touchesEdge, malla: `${G.w}x${G.h}` };
   } catch (e) { out.errBorde = e.message; }
   try { const im = await C.ndviImage(pts); const img = document.createElement('img'); img.src = URL.createObjectURL(im.blob); img.style = 'width:360px;image-rendering:pixelated;position:fixed;top:0;left:0;z-index:99999;background:#fff'; img.id = 'ndvi'; document.body.append(img); await img.decode(); out.imagen = { fecha: im.date, bytes: im.blob.size }; } catch (e) { out.errImagen = e.message; }
   return out;
@@ -60,8 +60,8 @@ for (const k of ['MSAVI', 'NDWI', 'BSI']) {
 await p.screenshot({ path: 'satelite-bsi.png', fullPage: true });
 // borde automático en la interfaz: botón 🪄, tocar el centro del mapa, aceptar el reemplazo
 await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/lote/${ids.lid}`); await p.waitForTimeout(3000);
-await p.click('[data-auto]'); const bx = await p.locator('[data-map]').boundingBox();
-await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2);
+await p.click('[data-auto]'); await p.locator('[data-map]').scrollIntoViewIfNeeded(); const bx = await p.locator('[data-map]').boundingBox();
+await p.locator('[data-map]').click({ position: { x: bx.width / 2, y: bx.height / 2 }, force: true });
 try {
   await p.waitForFunction(() => /Reemplazar|Borde detectado|No se pudo/.test(document.body.textContent), null, { timeout: 90000 });
   const btn = p.getByRole('button', { name: 'Reemplazar' }); if (await btn.count()) await btn.first().click();

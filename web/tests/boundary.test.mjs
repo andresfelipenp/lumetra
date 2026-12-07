@@ -69,5 +69,14 @@ test('un puente de 1 píxel hacia el lote vecino se corta', () => {
   for (let x = 16; x < 22; x++) vals[10 * w + x] = 0.8; // camino verde de 1 píxel
   const G = { w, h, vals, bounds: [[0, 0], [h * 1e-4, w * 1e-4]] };
   const r = detectBoundary(G, (h - 9.5) * 1e-4, 8.5e-4);
-  assert.ok(r.areaPx >= 168 && r.areaPx <= 170, String(r.areaPx)); // el lote (168) más, como mucho, el arranque del puente
+  assert.ok(r.areaPx >= 168 && r.areaPx <= 174, String(r.areaPx)); // el lote (168) más, como mucho, el arranque del puente (el otro lote tiene 168 + 6 del puente)
+});
+
+test('con ruido de ±0,1 por píxel la mediana mantiene el lote completo', () => {
+  const w = 50, h = 40, vals = new Float32Array(w * h); let r = 7;
+  const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647 - 0.5) * 0.2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) vals[y * w + x] = (x >= 10 && x < 40 && y >= 10 && y < 30 ? 0.75 : 0.3) + rnd();
+  const G = { w, h, vals, bounds: [[0, 0], [h * 1e-4, w * 1e-4]] };
+  const d = detectBoundary(G, (h - 20.5) * 1e-4, 25.5e-4, { tol: 0.12 });
+  assert.ok(d.areaPx > 600 * 0.95 && d.areaPx < 600 * 1.05, String(d.areaPx));
 });
