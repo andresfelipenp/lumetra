@@ -53,7 +53,7 @@ export async function satLot({ pid, lid }) {
 <section data-p="img" ${tab === 'img' ? '' : 'hidden'}>
  <div class="toolbar"><select data-idx>${idxOpts}</select><select data-days><option value="120">4 meses</option><option value="365" selected>12 meses</option><option value="730">2 años</option></select><button class="btn primary" data-dates>Buscar fechas despejadas</button></div>
  <p class="muted" data-ihelp></p><div data-series></div>
- <div class="toolbar"><label class="row check"><input type="checkbox" data-stretch checked> <span>Contraste del lote (realza diferencias internas)</span></label><button class="btn" data-tc>Color real</button></div>
+ <div class="toolbar"><label class="row check"><input type="checkbox" data-stretch checked> <span>Contraste del lote (realza diferencias internas)</span></label><button class="btn" data-tc>Color real</button><button class="btn" data-savedate>💾 Guardar esta fecha como mapa</button><a class="btn" href="#/p/${pid}/historial">📈 Historial</a><a class="btn" href="#/p/${pid}/comparar/${lid}">🗺️ Comparar mapas</a></div>
  <div class="panel"><h3>Comparar dos fechas</h3><div class="toolbar"><select data-da></select><span>→</span><select data-db></select><button class="btn" data-cmp>Comparar</button></div><div data-cmpout></div></div>
 </section>
 <section data-p="deb" ${tab === 'deb' ? '' : 'hidden'}>
@@ -117,7 +117,9 @@ export async function satLot({ pid, lid }) {
         const key = idx + d; if (cache.has(key)) return cache.get(key);
         const r = await satData(pts, { index: idx, ...range1(d) }); cache.set(key, r); return r;
       }
+      let curDate = null;
       async function showDate(d) {
+        curDate = d;
         const idx = $('[data-idx]').value, I = SAT_INDEX[idx];
         $('[data-info]').textContent = `⏳ Descargando ${I.name} del ${dateStr(d)}…`;
         try {
@@ -132,6 +134,7 @@ export async function satLot({ pid, lid }) {
         const out = $('[data-series]'), idx = $('[data-idx]').value; busy(out, 'Buscando fechas despejadas…');
         try {
           series = (await satSeries(pts, idx, +$('[data-days]').value)).filter((x) => x.validPct >= 60);
+          if (series.length) { kv.set(`sat_${idx}_${lid}`, { series, at: Date.now() }); if (idx === 'NDVI') kv.set('ndvi_' + lid, { series, at: Date.now() }); }
           if (!series.length) return (out.innerHTML = empty('No hubo fechas con al menos 60 % del lote despejado.'));
           out.innerHTML = `${lineChart([{ name: SAT_INDEX[idx].name, color: '#30d158', dots: true, pts: series.map((x) => [Date.parse(x.date), x.mean]) }], { yLabel: SAT_INDEX[idx].name, xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }) })}
 <div class="chips">${series.slice().reverse().map((x) => `<button class="chip" data-d="${x.date}">${dateStr(x.date)} · ${fmt(x.mean, 2)} <small>${fmt0(x.validPct)} %</small></button>`).join('')}</div>`;
@@ -145,6 +148,13 @@ export async function satLot({ pid, lid }) {
       on(root, '[data-tc]', 'click', async () => {
         const d = root.querySelector('[data-d].on')?.dataset.d || series.at(-1)?.date; if (!d) return toast('Primero busca las fechas despejadas.');
         try { const r = await satTrueColor(pts, range1(d).from, range1(d).to); overlay?.remove(); overlay = L.imageOverlay(URL.createObjectURL(r.blob), r.bounds).addTo(map); cur = null; $('[data-leg]').innerHTML = `Color real · ${dateStr(d)}`; } catch (e) { toast(e.message); }
+      });
+      on(root, '[data-savedate]', 'click', async () => {
+        if (!curDate) return toast('Busca las fechas despejadas y elige una.');
+        const idx = $('[data-idx]').value, I = SAT_INDEX[idx], g = await getDate(idx, curDate);
+        const sm = smooth(g, g.vals), cls = classify(g, sm);
+        await saveZoneMap(pid, lid, g, g.vals, cls, { source: 'satélite', index: idx, label: `${I.name} ${dateStr(curDate)}`, lo: I.lo, hi: I.hi, unit: '' });
+        toast('Mapa guardado: compáralo en «Comparar mapas»');
       });
       on(root, '[data-cmp]', 'click', async () => {
         const out = $('[data-cmpout]'), idx = $('[data-idx]').value, A = $('[data-da]').value, B = $('[data-db]').value, I = SAT_INDEX[idx];

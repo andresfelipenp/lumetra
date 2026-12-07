@@ -115,23 +115,27 @@ export function projectBlocks(pid) {
   return [
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
       [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'],
-      [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'] ] },
+      [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
+      [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')] ] },
     { n: 2, t: 'Medir en campo', col: 'b2', items: [
       [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
       [`${P_}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', c('stockpile'), 1], [`${P_}/nativa/seccion`, '🌊', 'Canal con LiDAR', c('section'), 1],
-      [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/nativa/ia`, '🤖', 'IA de enfermedades', 0, 1],
+      [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/ia`, '🤖', 'IA de enfermedades'],
+      [`${P_}/notas`, '📝', 'Notas de campo', list('note', pid).filter((n) => n.status === 'abierta').length],
       [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')] ] },
     { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
       [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
       [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
       [`${P_}/l/activity`, '🧑‍🌾', 'Labores y costos', c('activity')], ['#/t/calib', '🧴', 'Calibrar aspersora'],
-      ['#/t/riego', '💧', 'Riego por goteo'], ['#/t/etc', '☔', 'Riego (ETc)'] ] },
+      ['#/t/riego', '💧', 'Riego por goteo'], ['#/t/etc', '☔', 'Riego (ETc)'],
+      [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')] ] },
     { n: 4, t: 'Satélite y drones', col: 'b4', items: [
-      [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/sat`, '🗓️', 'Comparar fechas'],
-      [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'],
+      [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/historial`, '🗓️', 'Comparar fechas e historial'],
+      [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'], [`${P_}/capas`, '🧫', 'Capas suelo/EC → zonas'],
       [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
       [`${P_}/l/scan`, '☁️', 'Nubes de puntos', c('scan')], ['#/visor', '🔭', 'Visor 3D'] ] },
     { n: 5, t: 'Análisis y entrega', col: 'b5', items: [
+      [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
       [`${P_}/consejos`, '💡', 'Consejos', crit], [`${P_}/modelos`, '📈', 'Estadística'],
       [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
       ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
@@ -142,7 +146,8 @@ export function projectBlocks(pid) {
 /** Herramientas de un lote (panel inferior del mapa y ficha del lote), como en OneSoil/FieldView. */
 export const lotTools = (pid, lid) => [
   [`#/p/${pid}/sat/${lid}`, '🛰️', 'Satélite y zonas'], [`#/p/${pid}/lote/${lid}`, '🌦️', 'Clima y NDVI'],
-  [`#/p/${pid}/suelo/${lid}`, '🟫', 'Suelo SoilGrids'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Foto / nota de campo'],
+  [`#/p/${pid}/suelo/${lid}`, '🟫', 'Suelo SoilGrids'], [`#/p/${pid}/notas`, '📝', 'Nota de campo con foto'], [`#/p/${pid}/clima/${lid}`, '☔', 'Lluvia y grados-día'],
+  [`#/p/${pid}/comparar/${lid}`, '🗺️', 'Comparar mapas'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Sanidad con foto'],
   [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
   [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
 ];
@@ -441,8 +446,8 @@ export async function lotDetail({ pid, rid }) {
 <p class="muted" data-area></p>
 ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(lotTools(pid, l.id))}</section>`}
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
-<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
-<section data-p="clima" hidden><div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
+<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn" data-sharelot>🔗 Compartir lote</button><button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
+<section data-p="clima" hidden>${isNew ? '' : `<div class="toolbar"><a class="btn primary" href="#/p/${pid}/clima/${l.id}">🌦️ Lluvia próximas 4 h, acumulados desde la siembra y grados-día</a></div>`}<div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
 <section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Requiere tu cuenta gratuita de Copernicus (Perfil → Conexiones).</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-nd></div></section>
 <section data-p="eco" hidden><div class="kpis">${kpi('Costos registrados', '$' + fmt0(cost))}${kpi('Costo por ha', l.areaHa ? '$' + fmt0(cost / l.areaHa) : '—')}${kpi('Producción', fmt(harvest, 2) + ' t', l.areaHa && harvest ? fmt(harvest / l.areaHa, 2) + ' t/ha' : '')}${kpi('Labores', fmt0(acts.length))}</div>
 <div class="list">${acts.sort((a, b) => b.date.localeCompare(a.date)).map((a) => `<a class="item" href="#/p/${pid}/e/activity/${a.id}"><b>${esc(a.type)}</b><small>${dateStr(a.date)} · ${esc(a.product)} · $${fmt0(a.costCOP)}</small></a>`).join('') || empty('Registra labores en «Labores y costos» y asígnalas a este lote.')}</div></section>`,
@@ -472,6 +477,7 @@ ${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(
         if (pts.length && pts.length < 3) return toast('El borde necesita al menos 3 vértices.');
         l.boundaryJSON = JSON.stringify(pts); await save(l); toast(`Lote guardado · ${fmt(l.areaHa, 3)} ha`); location.hash = `#/p/${pid}/lote/${l.id}`;
       });
+      on(root, '[data-sharelot]', 'click', async () => (await import('./views-agro.js')).shareLot(l.id));
       on(root, '[data-del]', 'click', async () => { if (await confirmBox('¿Eliminar este lote?')) { await remove(get(l.id)); location.hash = `#/p/${pid}/lotes`; } });
       const poly2 = () => pts.map(([lat, lon]) => ({ lat, lon }));
       on(root, '[data-ndvi]', 'click', async () => {

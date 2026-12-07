@@ -56,6 +56,7 @@ export const TOOL_GROUPS = [
     ['#/t/densidad', '🌱', 'Densidad de siembra', 'Plantas por hectárea en cuadro o tresbolillo'],
     ['#/t/rgb', '🍃', 'Índices RGB de foto', 'Cobertura, ExG, VARI y GLI'],
     ['#/t/muestra', '🎯', 'Tamaño de muestra', 'Población finita, nivel de confianza y error'],
+    ['#/t/ia', '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja → enfermedad y manejo (sin señal)'],
   ]],
   ['Agua y aplicación', [
     ['#/t/etc', '☔', 'Riego (ETc)', 'FAO-56: ETc, lámina bruta, volumen y caudal'],
