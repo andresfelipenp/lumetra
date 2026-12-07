@@ -22,8 +22,8 @@
  },
  "prueba": {
   "n": 595,
-  "exactitud": 1.0,
-  "top2": 1.0,
+  "exactitud": 0.995,
+  "top2": 0.9972,
   "por_clase": {
    "antracnosis": {
     "n": 97,
@@ -33,27 +33,27 @@
    "cancro_bacteriano": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 0.9901
+    "precision": 0.9804
    },
    "fumagina": {
     "n": 100,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9804
    },
    "muerte_descendente": {
     "n": 98,
-    "sensibilidad": 1.0,
+    "sensibilidad": 0.9898,
     "precision": 1.0
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9922,
+    "sensibilidad": 0.9844,
     "precision": 1.0
    },
    "oidio": {
     "n": 100,
-    "sensibilidad": 1.0,
-    "precision": 1.0
+    "sensibilidad": 0.98,
+    "precision": 0.9899
    },
    "sana": {
     "n": 100,
@@ -93,27 +93,27 @@
     0,
     0,
     0,
-    98,
-    0,
-    0,
-    0
-   ],
-   [
+    97,
     0,
     1,
+    0
+   ],
+   [
+    0,
+    2,
     0,
     0,
-    127,
+    126,
     0,
     0
    ],
    [
     0,
     0,
+    2,
     0,
     0,
-    0,
-    100,
+    98,
     0
    ],
    [
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0053
+  "ece": 0.0076
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 4.3,
+ "minutos": 4.5,
  "fuentes": [
   "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
   "Fotos que no son plantas (DTD, texturas)"

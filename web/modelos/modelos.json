@@ -1,1 +1,1082 @@
-[]
+[
+ {
+  "clave": "cafe",
+  "cultivo": "Café",
+  "clases": [
+   "arana_roja",
+   "mancha_de_hierro",
+   "minador",
+   "no_planta",
+   "phoma",
+   "roya",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "arana_roja": 399,
+   "mancha_de_hierro": 723,
+   "minador": 1578,
+   "no_planta": 516,
+   "phoma": 1263,
+   "roya": 1800,
+   "sana": 1800
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "JMuBEN 1 y 2 – café arábica (Jepkoech et al. 2021, espejo Hugging Face Project-AgML)",
+   "RoCoLe (Parraga-Alava et al. 2019)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 629,
+   "exactitud": 0.9189,
+   "top2": 0.9841,
+   "por_clase": {
+    "arana_roja": {
+     "n": 33,
+     "sensibilidad": 0.7576,
+     "precision": 0.5556
+    },
+    "mancha_de_hierro": {
+     "n": 60,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "minador": {
+     "n": 131,
+     "sensibilidad": 1.0,
+     "precision": 0.985
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9922,
+     "precision": 1.0
+    },
+    "phoma": {
+     "n": 105,
+     "sensibilidad": 0.981,
+     "precision": 1.0
+    },
+    "roya": {
+     "n": 150,
+     "sensibilidad": 0.8133,
+     "precision": 0.8652
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.9133,
+     "precision": 0.9257
+    }
+   },
+   "confusion": [
+    [
+     25,
+     0,
+     0,
+     0,
+     0,
+     7,
+     1
+    ],
+    [
+     0,
+     60,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     131,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     127,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     2,
+     0,
+     103,
+     0,
+     0
+    ],
+    [
+     18,
+     0,
+     0,
+     0,
+     0,
+     122,
+     10
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0,
+     11,
+     137
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0167
+  },
+  "prueba_campo": null,
+  "bytes": 2337791
+ },
+ {
+  "clave": "cacao",
+  "cultivo": "Cacao",
+  "clases": [
+   "mazorca_negra",
+   "monilia",
+   "no_planta",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mazorca_negra": 906,
+   "monilia": 888,
+   "no_planta": 516,
+   "sana": 906
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Cacao: monilia, mazorca negra y sanas (Hugging Face Raliuga)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 223,
+   "exactitud": 0.9372,
+   "top2": 0.9943,
+   "por_clase": {
+    "mazorca_negra": {
+     "n": 75,
+     "sensibilidad": 0.9333,
+     "precision": 0.8861
+    },
+    "monilia": {
+     "n": 73,
+     "sensibilidad": 0.9589,
+     "precision": 0.9859
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9922,
+     "precision": 1.0
+    },
+    "sana": {
+     "n": 75,
+     "sensibilidad": 0.92,
+     "precision": 0.9324
+    }
+   },
+   "confusion": [
+    [
+     70,
+     0,
+     0,
+     5
+    ],
+    [
+     3,
+     70,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     127,
+     0
+    ],
+    [
+     6,
+     0,
+     0,
+     69
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0281
+  },
+  "prueba_campo": null,
+  "bytes": 2322960
+ },
+ {
+  "clave": "platano",
+  "cultivo": "Plátano",
+  "clases": [
+   "fusarium",
+   "moko",
+   "no_planta",
+   "sana",
+   "sigatoka_amarilla",
+   "sigatoka_negra",
+   "virus_bract"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "fusarium": 1800,
+   "moko": 264,
+   "no_planta": 516,
+   "sana": 1800,
+   "sigatoka_amarilla": 264,
+   "sigatoka_negra": 1800,
+   "virus_bract": 264
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
+   "Enfermedades de banano (as-cle-bert)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 516,
+   "exactitud": 0.9787,
+   "top2": 0.9953,
+   "por_clase": {
+    "fusarium": {
+     "n": 150,
+     "sensibilidad": 0.9867,
+     "precision": 0.9548
+    },
+    "moko": {
+     "n": 22,
+     "sensibilidad": 1.0,
+     "precision": 0.88
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9688,
+     "precision": 1.0
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.9867,
+     "precision": 0.9867
+    },
+    "sigatoka_amarilla": {
+     "n": 22,
+     "sensibilidad": 1.0,
+     "precision": 0.9167
+    },
+    "sigatoka_negra": {
+     "n": 150,
+     "sensibilidad": 0.9533,
+     "precision": 1.0
+    },
+    "virus_bract": {
+     "n": 22,
+     "sensibilidad": 1.0,
+     "precision": 0.9565
+    }
+   },
+   "confusion": [
+    [
+     148,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     22,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     3,
+     124,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     148,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     22,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     0,
+     0,
+     1,
+     143,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     22
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 0.9984,
+   "ece": 0.0144
+  },
+  "prueba_campo": null,
+  "bytes": 2327739
+ },
+ {
+  "clave": "arroz",
+  "cultivo": "Arroz",
+  "clases": [
+   "anublo_bacteriano",
+   "anublo_vaina",
+   "hoja_blanca",
+   "mancha_parda",
+   "no_planta",
+   "piricularia",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "anublo_bacteriano": 1800,
+   "anublo_vaina": 1674,
+   "hoja_blanca": 1800,
+   "mancha_parda": 1800,
+   "no_planta": 516,
+   "piricularia": 1800,
+   "sana": 1800
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
+   "Dhan-Shomadhan: arroz en campo (Project-AgML)",
+   "Hojas de arroz (Project-AgML)",
+   "Arroz de India (Project-AgML)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 900,
+   "exactitud": 0.95,
+   "top2": 0.9883,
+   "por_clase": {
+    "anublo_bacteriano": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 0.9803
+    },
+    "anublo_vaina": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 0.9613
+    },
+    "hoja_blanca": {
+     "n": 150,
+     "sensibilidad": 0.9267,
+     "precision": 1.0
+    },
+    "mancha_parda": {
+     "n": 150,
+     "sensibilidad": 0.92,
+     "precision": 0.8903
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "piricularia": {
+     "n": 150,
+     "sensibilidad": 0.88,
+     "precision": 0.9103
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.9867,
+     "precision": 0.961
+    }
+   },
+   "confusion": [
+    [
+     149,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     149,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     139,
+     4,
+     0,
+     6,
+     1
+    ],
+    [
+     2,
+     2,
+     0,
+     138,
+     0,
+     5,
+     3
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     128,
+     0,
+     0
+    ],
+    [
+     1,
+     3,
+     0,
+     13,
+     0,
+     132,
+     1
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     148
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0093
+  },
+  "prueba_campo": null,
+  "bytes": 2337997
+ },
+ {
+  "clave": "mango",
+  "cultivo": "Mango",
+  "clases": [
+   "antracnosis",
+   "cancro_bacteriano",
+   "fumagina",
+   "muerte_descendente",
+   "no_planta",
+   "oidio",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "antracnosis": 389,
+   "cancro_bacteriano": 400,
+   "fumagina": 400,
+   "muerte_descendente": 395,
+   "no_planta": 516,
+   "oidio": 400,
+   "sana": 400
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "MangoLeafBD (Ahmed et al. 2023, Mendeley hxsnvwty3r)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 595,
+   "exactitud": 0.995,
+   "top2": 0.9972,
+   "por_clase": {
+    "antracnosis": {
+     "n": 97,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "cancro_bacteriano": {
+     "n": 100,
+     "sensibilidad": 1.0,
+     "precision": 0.9804
+    },
+    "fumagina": {
+     "n": 100,
+     "sensibilidad": 1.0,
+     "precision": 0.9804
+    },
+    "muerte_descendente": {
+     "n": 98,
+     "sensibilidad": 0.9898,
+     "precision": 1.0
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9844,
+     "precision": 1.0
+    },
+    "oidio": {
+     "n": 100,
+     "sensibilidad": 0.98,
+     "precision": 0.9899
+    },
+    "sana": {
+     "n": 100,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    }
+   },
+   "confusion": [
+    [
+     97,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     100,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     100,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     97,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     2,
+     0,
+     0,
+     126,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     2,
+     0,
+     0,
+     98,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     100
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0076
+  },
+  "prueba_campo": null,
+  "bytes": 2337690
+ },
+ {
+  "clave": "frijol",
+  "cultivo": "Fríjol",
+  "clases": [
+   "mancha_angular",
+   "no_planta",
+   "roya",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mancha_angular": 1038,
+   "no_planta": 516,
+   "roya": 1047,
+   "sana": 1026
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 258,
+   "exactitud": 0.9535,
+   "top2": 0.9974,
+   "por_clase": {
+    "mancha_angular": {
+     "n": 86,
+     "sensibilidad": 0.9651,
+     "precision": 0.9222
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "roya": {
+     "n": 87,
+     "sensibilidad": 0.9195,
+     "precision": 0.9412
+    },
+    "sana": {
+     "n": 85,
+     "sensibilidad": 0.9765,
+     "precision": 1.0
+    }
+   },
+   "confusion": [
+    [
+     83,
+     0,
+     3,
+     0
+    ],
+    [
+     0,
+     128,
+     0,
+     0
+    ],
+    [
+     7,
+     0,
+     80,
+     0
+    ],
+    [
+     0,
+     0,
+     2,
+     83
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0149
+  },
+  "prueba_campo": null,
+  "bytes": 2322944
+ },
+ {
+  "clave": "cana",
+  "cultivo": "Caña de azúcar y panelera",
+  "clases": [
+   "carbon",
+   "hoja_amarilla",
+   "mancha_parda",
+   "no_planta",
+   "pokkah_boeng",
+   "roya",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "carbon": 495,
+   "hoja_amarilla": 1800,
+   "mancha_parda": 1800,
+   "no_planta": 516,
+   "pokkah_boeng": 714,
+   "roya": 684,
+   "sana": 1032
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Sugarcane Leaf Dataset (2024, 11 clases)",
+   "Hojas de caña (Project-AgML)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 542,
+   "exactitud": 0.952,
+   "top2": 0.9955,
+   "por_clase": {
+    "carbon": {
+     "n": 41,
+     "sensibilidad": 0.9756,
+     "precision": 0.9756
+    },
+    "hoja_amarilla": {
+     "n": 150,
+     "sensibilidad": 0.94,
+     "precision": 0.9216
+    },
+    "mancha_parda": {
+     "n": 150,
+     "sensibilidad": 0.9133,
+     "precision": 0.9928
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9922,
+     "precision": 1.0
+    },
+    "pokkah_boeng": {
+     "n": 59,
+     "sensibilidad": 1.0,
+     "precision": 0.9672
+    },
+    "roya": {
+     "n": 56,
+     "sensibilidad": 0.9464,
+     "precision": 0.8548
+    },
+    "sana": {
+     "n": 86,
+     "sensibilidad": 1.0,
+     "precision": 0.9773
+    }
+   },
+   "confusion": [
+    [
+     40,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     141,
+     1,
+     0,
+     0,
+     7,
+     0
+    ],
+    [
+     0,
+     8,
+     137,
+     0,
+     1,
+     2,
+     2
+    ],
+    [
+     0,
+     1,
+     0,
+     127,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     59,
+     0,
+     0
+    ],
+    [
+     0,
+     3,
+     0,
+     0,
+     0,
+     53,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     86
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0139
+  },
+  "prueba_campo": null,
+  "bytes": 2327677
+ },
+ {
+  "clave": "fresa",
+  "cultivo": "Fresa",
+  "clases": [
+   "no_planta",
+   "quemadura_foliar",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "no_planta": 516,
+   "quemadura_foliar": 600,
+   "sana": 576
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 258,
+   "exactitud": 0.9961,
+   "top2": 1.0,
+   "por_clase": {
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 0.9922,
+     "precision": 0.9922
+    },
+    "quemadura_foliar": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 0.9933
+    },
+    "sana": {
+     "n": 108,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    }
+   },
+   "confusion": [
+    [
+     127,
+     1,
+     0
+    ],
+    [
+     1,
+     149,
+     0
+    ],
+    [
+     0,
+     0,
+     108
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0039
+  },
+  "prueba_campo": null,
+  "bytes": 2321429
+ },
+ {
+  "clave": "papaya",
+  "cultivo": "Papaya",
+  "clases": [
+   "curl",
+   "mealybug",
+   "mite",
+   "mosaic",
+   "no_planta",
+   "ring_spot",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "curl": 1800,
+   "mealybug": 1800,
+   "mite": 1800,
+   "mosaic": 1800,
+   "no_planta": 516,
+   "ring_spot": 1800,
+   "sana": 1800
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Hojas de papaya (Project-AgML, Bangladés)",
+   "Fotos que no son plantas (DTD, texturas)"
+  ],
+  "prueba": {
+   "n": 900,
+   "exactitud": 0.9956,
+   "top2": 0.999,
+   "por_clase": {
+    "curl": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 1.0
+    },
+    "mealybug": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 0.9934
+    },
+    "mite": {
+     "n": 150,
+     "sensibilidad": 0.9867,
+     "precision": 1.0
+    },
+    "mosaic": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 0.9868
+    },
+    "no_planta": {
+     "n": 128,
+     "sensibilidad": 1.0,
+     "precision": 0.9922
+    },
+    "ring_spot": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    }
+   },
+   "confusion": [
+    [
+     149,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     148,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     149,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     128,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0051
+  },
+  "prueba_campo": null,
+  "bytes": 2337585
+ }
+]
