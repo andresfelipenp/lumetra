@@ -27,7 +27,7 @@ jobs:
   web:
     runs-on: ubuntu-latest
     # la web es rápida: la corrida nueva reemplaza a la anterior
-    concurrency: { group: "probar-web-${{ github.ref }}", cancel-in-progress: true }
+    concurrency: { group: "probar-web-${{ inputs.ref || github.ref }}", cancel-in-progress: true }
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -100,7 +100,7 @@ jobs:
         runner: [macos-15, macos-26]
     runs-on: ${{ matrix.runner }}
     # el simulador es lento: no se cancela la corrida en curso (la siguiente espera)
-    concurrency: { group: "probar-ios-${{ matrix.runner }}-${{ github.ref }}", cancel-in-progress: false }
+    concurrency: { group: "probar-ios-${{ matrix.runner }}-${{ inputs.ref || github.ref }}", cancel-in-progress: false }
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
