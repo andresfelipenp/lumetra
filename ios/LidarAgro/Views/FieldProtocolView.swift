@@ -62,7 +62,7 @@ struct FieldProtocolView: View {
                     Text("Todos").tag(0); Text("Muestra").tag(1); Text("Pendientes").tag(2)
                 }.pickerStyle(.segmented)
                 ForEach(shown) { t in
-                    NavigationLink { FieldMeasureView(tree: t) } label: { TreeRow(tree: t) }
+                    NavigationLink { Lazy(FieldMeasureView(tree: t)) } label: { TreeRow(tree: t) }
                         .swipeActions { Button(role: .destructive) { t.removed = true; t.touch() } label: { Label("Eliminar", systemImage: "trash") } }
                 }
             } header: { Text("3 · Mediciones de campo") }

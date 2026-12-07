@@ -38,6 +38,7 @@ enum Keychain {
 // MARK: - GPS
 
 final class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
+    static let shared = LocationService()
     private let manager = CLLocationManager()
     @Published var location: CLLocation?
 

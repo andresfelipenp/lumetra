@@ -61,7 +61,7 @@ struct SettingsView: View {
                 }
                 if auth.user?.isAdmin == true {
                     Section {
-                        NavigationLink { AdminView() } label: { Label("Administración de cuentas", systemImage: "person.badge.shield.checkmark") }
+                        NavigationLink { Lazy(AdminView()) } label: { Label("Administración de cuentas", systemImage: "person.badge.shield.checkmark") }
                     }
                 }
                 Section("Seguridad") {

@@ -70,7 +70,7 @@ struct LotsMapView: View {
             List {
                 Section {
                     ForEach(lots) { lot in
-                        NavigationLink { LotDetailView(lot: lot, project: project) } label: {
+                        NavigationLink { Lazy(LotDetailView(lot: lot, project: project)) } label: {
                             HStack {
                                 RoundedRectangle(cornerRadius: 3).fill(Color(hex: lot.colorHex)).frame(width: 14, height: 14)
                                 VStack(alignment: .leading) {

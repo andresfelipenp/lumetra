@@ -29,7 +29,7 @@ struct Scanner3DView: View {
                                 Button("Guardar PLY") { askName = true }.buttonStyle(.borderedProminent).disabled(meshCount == 0)
                                 if let url = lastFile {
                                     ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }.buttonStyle(.bordered)
-                                    NavigationLink { PointCloudViewer(initialURL: url) } label: { Image(systemName: "rotate.3d") }.buttonStyle(.bordered)
+                                    NavigationLink { Lazy(PointCloudViewer(initialURL: url)) } label: { Image(systemName: "rotate.3d") }.buttonStyle(.bordered)
                                 }
                             }
                         }

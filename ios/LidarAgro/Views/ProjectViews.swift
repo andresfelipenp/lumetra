@@ -18,7 +18,7 @@ struct ProjectsView: View {
                                            description: Text("Crea un proyecto por finca, cliente o estudio (ej. Tesis mango – Finca X)."))
                 }
                 ForEach(projects) { p in
-                    NavigationLink { ProjectDetailView(project: p) } label: {
+                    NavigationLink { Lazy(ProjectDetailView(project: p)) } label: {
                         VStack(alignment: .leading) {
                             Text(p.name).bold()
                             Text(p.location.isEmpty ? p.createdAt.formatted(date: .abbreviated, time: .omitted) : p.location)
@@ -78,27 +78,27 @@ struct ProjectDetailView: View {
             }
 
             Section("Campo") {
-                NavigationLink { LotsMapView(project: project) } label: { Label("Lotes y mapa", systemImage: "map") }
-                NavigationLink { CropHealthView(project: project) } label: { Label("Cultivo y sanidad (foto + índices)", systemImage: "leaf") }
+                NavigationLink { Lazy(LotsMapView(project: project)) } label: { Label("Lotes y mapa", systemImage: "map") }
+                NavigationLink { Lazy(CropHealthView(project: project)) } label: { Label("Cultivo y sanidad (foto + índices)", systemImage: "leaf") }
             }
 
             Section("Tesis y análisis de nubes de puntos") {
-                NavigationLink { AdvisorView(project: project) } label: { Label("Consejos", systemImage: "lightbulb") }
-                NavigationLink { FieldProtocolView(project: project) } label: { Label("Protocolo de campo (inventario, muestra, GCP)", systemImage: "list.clipboard") }
-                NavigationLink { FlightPlannerView(project: project) } label: { Label("Planificación de vuelo (LiDAR, foto, aspersión)", systemImage: "airplane") }
-                NavigationLink { ResultsImportView(project: project) } label: { Label("Importar resultados del análisis", systemImage: "square.and.arrow.down") }
-                NavigationLink { PointCloudViewer() } label: { Label("Visor de nubes (LAS/PLY)", systemImage: "cube.transparent.fill") }
-                NavigationLink { MeasureMapView() } label: { Label("Medir distancia y área en el mapa", systemImage: "ruler") }
+                NavigationLink { Lazy(AdvisorView(project: project)) } label: { Label("Consejos", systemImage: "lightbulb") }
+                NavigationLink { Lazy(FieldProtocolView(project: project)) } label: { Label("Protocolo de campo (inventario, muestra, GCP)", systemImage: "list.clipboard") }
+                NavigationLink { Lazy(FlightPlannerView(project: project)) } label: { Label("Planificación de vuelo (LiDAR, foto, aspersión)", systemImage: "airplane") }
+                NavigationLink { Lazy(ResultsImportView(project: project)) } label: { Label("Importar resultados del análisis", systemImage: "square.and.arrow.down") }
+                NavigationLink { Lazy(PointCloudViewer()) } label: { Label("Visor de nubes (LAS/PLY)", systemImage: "cube.transparent.fill") }
+                NavigationLink { Lazy(MeasureMapView()) } label: { Label("Medir distancia y área en el mapa", systemImage: "ruler") }
                 ExportButton(make: { GISExport.shapefilePoints(trees: trees, name: project.name) }) { Label("Exportar Shapefile de árboles (ArcGIS, QGIS)", systemImage: "square.and.arrow.up") }
                 ExportButton(make: { GISExport.shapefileLots(lots: lots, name: project.name) }) { Label("Exportar Shapefile de lotes", systemImage: "square.and.arrow.up") }
                 ExportButton(single: { GISExport.kml(lots: lots, trees: trees, name: project.name) }) { Label("Exportar KML (Google Earth)", systemImage: "square.and.arrow.up") }
             }
 
             Section("Herramientas LiDAR") {
-                NavigationLink { TreeMeasureView(project: project) } label: { Label("Medir árbol (DAP, altura, CO₂)", systemImage: "tree") }
-                NavigationLink { StockpileView(project: project) } label: { Label("Volumen de acopio", systemImage: "cone") }
-                NavigationLink { SectionView(project: project) } label: { Label("Sección de surco / canal", systemImage: "water.waves") }
-                NavigationLink { Scanner3DView(project: project) } label: { Label("Escáner 3D (malla PLY)", systemImage: "cube.transparent") }
+                NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { Label("Medir árbol (DAP, altura, CO₂)", systemImage: "tree") }
+                NavigationLink { Lazy(StockpileView(project: project)) } label: { Label("Volumen de acopio", systemImage: "cone") }
+                NavigationLink { Lazy(SectionView(project: project)) } label: { Label("Sección de surco / canal", systemImage: "water.waves") }
+                NavigationLink { Lazy(Scanner3DView(project: project)) } label: { Label("Escáner 3D (malla PLY)", systemImage: "cube.transparent") }
             }
 
             if !trees.isEmpty {
