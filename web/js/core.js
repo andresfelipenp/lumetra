@@ -91,7 +91,44 @@ export function permissionHelp(what) {
 /** Abre la cámara del teléfono (en PC: la cámara web o elegir archivo). */
 export const takePhoto = () => pickFiles('image/*');
 
+/**
+ * Receptor GNSS externo (RTK por Bluetooth/USB, ver #/dispositivos): última posición NMEA recibida.
+ * getGPS la prefiere si llegó hace menos de 3 s y tiene solución; así todos los registros usan el RTK sin cambios.
+ */
+export const extGNSS = { fix: null, device: '', listeners: new Set(),
+  set(f) { this.fix = f; this.listeners.forEach((fn) => { try { fn(f); } catch {} }); },
+  fresh(maxAgeMs = 3000) { const f = this.fix; return f && f.quality > 0 && Number.isFinite(f.lat) && Date.now() - f.t < maxAgeMs ? f : null; },
+  on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); } };
+
+/**
+ * Posición promediada (método validado en analisis/simulacion: 30 s → 2,0 m RMS a cielo abierto vs 3,7 m de una
+ * sola lectura). Usa el RTK externo si está conectado. onUpdate(avg, segundos). Devuelve {lat, lon, alt, r95, n, method, ext}.
+ */
+export function collectFix({ seconds = 30, maxAcc = 25, onUpdate, signal } = {}) {
+  return new Promise((res, rej) => {
+    const fixes = [], t0 = Date.now(); let wid = null, offExt = null, tick = null, done = false;
+    const finish = (err) => {
+      if (done) return; done = true; clearInterval(tick); offExt?.(); if (wid != null) navigator.geolocation.clearWatch(wid);
+      if (err && !fixes.length) return rej(err);
+      const a = averageFixes(fixes, { maxAcc }); if (!a) return rej(err || new Error('No llegó ninguna lectura de GPS.'));
+      const ext = fixes.some((f) => f.ext);
+      res({ ...a, ext, method: ext ? `RTK externo (${fixes.at(-1).src}) promedio ${Math.round((Date.now() - t0) / 1000)} s` : `GPS promedio ${Math.round((Date.now() - t0) / 1000)} s (${a.nUsed} lecturas)` });
+    };
+    const add = (f) => { fixes.push(f); const a = averageFixes(fixes, { maxAcc }); if (a) onUpdate?.(a, Math.round((Date.now() - t0) / 1000)); };
+    offExt = extGNSS.on((x) => { if (x.quality > 0 && Number.isFinite(x.lat)) add({ lat: x.lat, lon: x.lon, alt: x.alt, acc: x.acc, t: Date.now(), ext: true, src: x.qualityText }); });
+    if (navigator.geolocation) wid = navigator.geolocation.watchPosition(
+      (p) => { if (!extGNSS.fresh()) add({ lat: p.coords.latitude, lon: p.coords.longitude, alt: p.coords.altitude, acc: p.coords.accuracy, t: p.timestamp || Date.now() }); },
+      (e) => { if (e.code === 1) finish(new Error(permissionHelp('ubicación'))); },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    else if (!extGNSS.fresh()) return rej(new Error('Este navegador no da ubicación.'));
+    tick = setInterval(() => { if (Date.now() - t0 > seconds * 1000) finish(fixes.length ? null : new Error('No se obtuvo la ubicación GPS. Sal a cielo abierto e inténtalo de nuevo.')); }, 250);
+    signal?.addEventListener('abort', () => finish(new Error('Cancelado')));
+  });
+}
+
 export function getGPS(timeout = 15000) {
+  const x = extGNSS.fresh();
+  if (x) return Promise.resolve({ lat: x.lat, lon: x.lon, acc: x.acc, alt: x.alt, src: x.qualityText, ext: true });
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error('Este navegador no da ubicación.'));
     navigator.geolocation.getCurrentPosition(
@@ -222,7 +259,7 @@ export function defaults(kind, projectID) {
     case 'tree': return { ...b, lotID: '', treeNumber: 0, variety: '', inSample: false, repeatSelected: false, quadrant: '', source: 'campo',
       heightClinoM: 0, crownAxisMajorM: 0, crownAxisMinorM: 0, stemsJSON: '[]', rep2HeightM: 0, rep2DbhCm: 0, rep2CrownM: 0,
       code: '', species: 'Mangifera indica', latitude: 0, longitude: 0, dbhCm: 0, dbhTapeCm: 0, measureHeightM: 1.3, heightM: 0, crownDiameterM: 0,
-      woodDensity: 0.55, rootShoot: 0.24, carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, agbKg: 0, co2Kg: 0,
+      woodDensity: 0.55, rootShoot: 0.334, rsZone: 'tropical-seco', carbonFraction: 0.47, equation: 'chave2014', coefA: 0.1, coefB: 2.4, branchDiamCm: 0, agbKg: 0, co2Kg: 0, co2LoKg: 0, co2HiKg: 0, dbhSigmaCm: 0, gpsR95M: 0, gpsMethod: '', crownBaseM: 0, rowNumber: 0,
       fitRmseMm: 0, arcCoverage: 0, pointCount: 0, plotID: '', notes: '' };
     case 'lot': return { ...b, name: '', code: '', crop: 'Café', variety: '', plantSpacing: '', irrigation: 'Ninguno', soilType: '', colorHex: '2E9E4F',
       boundaryJSON: '[]', areaHa: 0, perimeterM: 0, centerLat: 0, centerLon: 0, baseTempC: 10, kc: 0.95, notes: '' };
@@ -282,6 +319,21 @@ export function defaults(kind, projectID) {
 
 // cálculos que se rehacen al guardar (mismas fórmulas que la app iOS)
 import { Allometry, Hydraulics, GeoMath } from './calc.js';
+import { treeCarbon, EQUATIONS } from './alometria.js';
+import { averageFixes } from './gnss.js';
+/** Incertidumbre de medición por método (σ, 1 desviación). Valores de la simulación Monte Carlo (analisis/simulacion). */
+export function measurementSigma(t) {
+  const D = t.dbhCm || 0, H = t.heightM > 0 ? t.heightM : t.heightClinoM || 0;
+  const sD = t.dbhSigmaCm > 0 ? t.dbhSigmaCm : t.fitRmseMm > 0 ? 1.4 : 0.3 + 0.01 * D; // LiDAR v2: RMSE 1,4 cm · cinta: ±(0,3 cm + 1 %)
+  const sH = t.heightM > 0 ? 0.05 * H + 0.15 : 0.08 * H + 0.2; // LiDAR/clinómetro AR con corrección de copa · clinómetro manual
+  return { sD, sH };
+}
+/** CO₂ del árbol con IC95 % (ecuación, R:S y FC con fuente; ver carbon.js). */
+export function treeCarbonOf(t, n = 600) {
+  const H = t.heightM > 0 ? t.heightM : t.heightClinoM, { sD, sH } = measurementSigma(t);
+  const eq = EQUATIONS[t.equation] ? t.equation : 'chave2014';
+  return treeCarbon({ eq, D: t.dbhCm, sD, H, sH, rho: t.woodDensity, sRho: 0.05, Dbranch: t.branchDiamCm, sDbranch: 0.5 + 0.02 * (t.branchDiamCm || 0), a: t.coefA, b: t.coefB, R: t.rootShoot, sR: 0.04, CF: t.carbonFraction, sCF: 0.0128, n, seed: 11 });
+}
 export const KINDS = {
   project: { label: 'Proyecto' },
   tree: {
@@ -291,8 +343,8 @@ export const KINDS = {
       if (stems.length) t.dbhCm = Math.round(Math.sqrt(stems.reduce((a, d) => a + d * d, 0)) * 10) / 10;
       if (t.source !== 'UAV-LiDAR' || !(t.agbKg > 0)) {
         const H = t.heightM > 0 ? t.heightM : t.heightClinoM;
-        t.agbKg = Allometry.agb(t.equation, t.dbhCm, H, t.woodDensity, t.coefA, t.coefB);
-        t.co2Kg = Allometry.co2(t.agbKg, t.rootShoot, t.carbonFraction);
+        const c = treeCarbonOf(t);
+        t.agbKg = c.agbKg; t.co2Kg = c.co2Kg; t.co2LoKg = c.lo95; t.co2HiKg = c.hi95;
       }
     },
   },
