@@ -311,14 +311,38 @@ export async function cdseToken() {
   return cdseTok.t;
 }
 const CRS = 'http://www.opengis.net/def/crs/OGC/1.3/CRS84';
-const geom = (pts) => { const ring = pts.map((p) => [p.lon, p.lat]); ring.push(ring[0]); return { type: 'Polygon', coordinates: [ring] }; };
+/** Polígono GeoJSON limpio: sin puntos repetidos seguidos, cerrado una sola vez y en sentido antihorario (RFC 7946). */
+const geom = (pts) => {
+  const ring = [];
+  for (const p of pts) { const q = [+(+p.lon).toFixed(7), +(+p.lat).toFixed(7)]; const l = ring[ring.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) ring.push(q); }
+  if (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ring.pop();
+  let a = 0; for (let i = 0; i < ring.length; i++) { const [x1, y1] = ring[i], [x2, y2] = ring[(i + 1) % ring.length]; a += x1 * y2 - x2 * y1; }
+  if (a < 0) ring.reverse();
+  ring.push(ring[0]);
+  return { type: 'Polygon', coordinates: [ring] };
+};
+/** Rectángulo que encierra el lote (respaldo si Copernicus no rasteriza el polígono). */
+const boxGeom = (pts) => {
+  const xs = pts.map((p) => +p.lon), ys = pts.map((p) => +p.lat), w = Math.min(...xs), e = Math.max(...xs), so = Math.min(...ys), n = Math.max(...ys);
+  return { type: 'Polygon', coordinates: [[[w, so], [e, so], [e, n], [w, n], [w, so]]] };
+};
 /** Sin credenciales de Copernicus se usa Planetary Computer (gratis, sin cuenta). */
 export const useFree = () => !(cfg.cdseId && cfg.cdseSecret) && !useServer();
-export const satSourceName = () => (useFree() ? 'Sentinel-2 L2A · Microsoft Planetary Computer' : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
+export const satSourceName = () => (useFree() ? (FREE.freeProvider() === 'es' ? 'Sentinel-2 L2A · Earth Search (AWS)' : 'Sentinel-2 L2A · Microsoft Planetary Computer') : useServer() ? 'Sentinel-2 L2A · Copernicus Data Space (cuenta de Lumetra)' : 'Sentinel-2 L2A · Copernicus Data Space (tu cuenta)');
 export async function ndviSeries(pts, days = 365) {
   if (useFree()) return (await satSeries(pts, 'NDVI', days)).filter((x) => x.validPct >= 60);
-  const all = await shStatsSeries(pts, SAT_INDEX.NDVI.expr, days, 80, ['B04', 'B08']);
+  let all = await shStatsSeries(pts, SAT_INDEX.NDVI.expr, days, 80, ['B04', 'B08']);
+  if (allNoData(all)) all = await freeFallback(pts, 'NDVI', days, all.diag);
   const out = all.filter((x) => x.validPct >= 60); out.diag = all.diag; return out;
+}
+/** Copernicus respondió pero sin un solo píxel con dato en ninguna fecha. */
+const allNoData = (a) => !a.length && a.diag && a.diag.fechas > 0 && a.diag.sinDato === a.diag.fechas;
+/** Si Copernicus no da dato del lote, la serie sale de Planetary Computer (misma Sentinel-2 L2A, gratis). */
+async function freeFallback(pts, index, days, diag) {
+  try {
+    const G = satGrid(pts), r = await FREE.freeSeries(pts, G, FREE.polyMask(G, pts), SAT_INDEX[index].expr, days);
+    Object.defineProperty(r, 'diag', { value: { ...diag, via: 'gratis' }, enumerable: false, configurable: true }); return r;
+  } catch { const r = []; Object.defineProperty(r, 'diag', { value: diag, enumerable: false, configurable: true }); return r; }
 }
 /**
  * Serie de un índice con la API estadística de Sentinel Hub.
@@ -331,14 +355,22 @@ export async function shStatsSeries(pts, expr, days = 365, maxCloud = 90, bands 
 function setup(){return{input:[{bands:${JSON.stringify([...bands, 'SCL', 'dataMask'])}}],output:[{id:"v",bands:1,sampleType:"FLOAT32"},{id:"clear",bands:1,sampleType:"FLOAT32"},{id:"lo",bands:1,sampleType:"FLOAT32"},{id:"hi",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]};}
 function evaluatePixel(s){var x=${expr};var ok=isFinite(x);var c=(ok&&${BAD_SCL}.indexOf(s.SCL)<0)?1:0;return{v:[c?x:0],clear:[c],lo:[c?x:9],hi:[c?x:-9],dataMask:[s.dataMask]};}`;
   const to = new Date(), from = new Date(Date.now() - days * 864e5);
-  const body = { input: { bounds: { geometry: geom(pts), properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: maxCloud } }] },
-    aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
-  let r;
-  try { r = await shFetch('statistics', body, 'application/json'); }
-  catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
-  return parseStats(d);
+  const ask = async (g) => {
+    const body = { input: { bounds: { geometry: g, properties: { crs: CRS } }, data: [{ type: 'sentinel-2-l2a', dataFilter: { maxCloudCoverage: maxCloud } }] },
+      aggregation: { timeRange: { from: from.toISOString(), to: to.toISOString() }, aggregationInterval: { of: 'P1D' }, evalscript: script, resx: 0.0001, resy: 0.0001 } };
+    let r;
+    try { r = await shFetch('statistics', body, 'application/json'); }
+    catch (e) { throw e instanceof TypeError ? new Error('Sin conexión con Copernicus.') : e; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d?.error?.message || 'Error del servicio satelital');
+    return parseStats(d);
+  };
+  const out = await ask(geom(pts));
+  if (!allNoData(out)) return out;
+  // ningún píxel con dato dentro del polígono: se prueba con el rectángulo del lote (dice si el problema es el polígono)
+  const box = await ask(boxGeom(pts));
+  if (!allNoData(box)) Object.defineProperty(box, 'diag', { value: { ...box.diag, via: 'caja' }, enumerable: false, configurable: true });
+  return allNoData(box) ? out : box;
 }
 /** Convierte la respuesta de la API estadística (salidas v, clear, dataMask) en la serie del lote despejado. */
 export function parseStats(d) {
@@ -358,12 +390,19 @@ export function parseStats(d) {
     out.push({ date: it.interval.from, mean: mu, min: Number.isFinite(lo) && lo < 9 ? lo : mu, max: Number.isFinite(hi) && hi > -9 ? hi : mu, std: sd, validPct: cover * cm * 100 });
   }
   out.sort((a, b) => a.date.localeCompare(b.date));
-  Object.defineProperty(out, 'diag', { value: diag, enumerable: false });
+  Object.defineProperty(out, 'diag', { value: diag, enumerable: false, configurable: true });
   return out;
+}
+/** Nota cuando la serie no salió del polígono en Copernicus. */
+export function seriesNote(a) {
+  const v = a?.diag?.via;
+  return v === 'gratis' ? '⚠️ Copernicus no trajo dato de este lote: la serie sale de Planetary Computer (la misma Sentinel-2 L2A).'
+    : v === 'caja' ? 'ℹ️ Serie calculada con el rectángulo que encierra el lote (Copernicus no leyó el polígono).' : '';
 }
 /** Texto para cuando no quedan fechas útiles: dice si fue falta de dato o nubes. */
 export function statsDiagText(diag) {
   if (!diag || !diag.fechas) return 'Copernicus no encontró imágenes del lote en el periodo.';
+  if (diag.via === 'gratis') return `Copernicus no dio dato del lote (${diag.fechas} fechas vacías) y la fuente gratuita tampoco encontró fechas con el 60 % despejado.`;
   return `Copernicus trajo ${diag.fechas} fechas: ${diag.nubladas} nubladas sobre el lote, ${diag.sinDato} sin dato del satélite${diag.errores ? `, ${diag.errores} con error` : ''}. Ninguna tuvo el 60 % del lote despejado.`;
 }
 let lastNdvi = null;
@@ -471,7 +510,8 @@ function inside(poly, lat, lon) { let c = false; for (let i = 0, j = poly.length
 export async function satSeries(pts, index = 'NDVI', days = 365) {
   const I = SAT_INDEX[index];
   if (useFree()) { const G = satGrid(pts); return FREE.freeSeries(pts, G, FREE.polyMask(G, pts), I.expr, days); }
-  return shStatsSeries(pts, I.expr, days, 90);
+  const out = await shStatsSeries(pts, I.expr, days, 90);
+  return allNoData(out) ? freeFallback(pts, index, days, out.diag) : out;
 }
 /** Color real (B04, B03, B02) de una fecha. */
 export async function satTrueColor(pts, from, to) {

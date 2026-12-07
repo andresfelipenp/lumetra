@@ -2,7 +2,7 @@
 // zonas débiles recurrentes, zonas de productividad multianuales, prescripción de dosis variable y muestreo de suelo por zonas.
 import { esc, fmt, fmt0, dateStr, num, toast, list, get, save, saveMany, defaults, kv, toCSV, download, OPERATIONS } from './core.js';
 import { kpi, empty, on, lineChart, card } from './ui.js';
-import { SAT_INDEX, satData, satSeries, satTrueColor, cfg, useFree, satSourceName, statsDiagText } from './cloud.js';
+import { SAT_INDEX, satData, satSeries, satTrueColor, cfg, useFree, satSourceName, statsDiagText, seriesNote } from './cloud.js';
 import { access } from './plans.js';
 import { smooth, classify, zoneStats, zonePolygons, samplePoints, gridImage, vegRamp, divRamp, ZONE_COLORS, ZONE_NAMES, prescribe, vraPotential, vraEconomics, packCls, unpackCls, cellLatLon } from './zones.js';
 import { quantile, linreg } from './calc.js';
@@ -142,7 +142,7 @@ export async function satLot({ pid, lid }) {
           series = all.filter((x) => x.validPct >= 60);
           if (series.length) { kv.set(`sat_${idx}_${lid}`, { series, at: Date.now() }); if (idx === 'NDVI') kv.set('ndvi_' + lid, { series, at: Date.now() }); }
           if (!series.length) return (out.innerHTML = empty(all.diag ? statsDiagText(all.diag) : 'No hubo fechas con al menos 60 % del lote despejado.'));
-          out.innerHTML = `${lineChart([{ name: SAT_INDEX[idx].name, color: '#30d158', dots: true, pts: series.map((x) => [Date.parse(x.date), x.mean]) }], { yLabel: SAT_INDEX[idx].name, xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }) })}
+          out.innerHTML = `${seriesNote(all) ? `<p class="muted">${esc(seriesNote(all))}</p>` : ''}${lineChart([{ name: SAT_INDEX[idx].name, color: '#30d158', dots: true, pts: series.map((x) => [Date.parse(x.date), x.mean]) }], { yLabel: SAT_INDEX[idx].name, xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }) })}
 <div class="chips">${series.slice().reverse().map((x) => `<button class="chip" data-d="${x.date}">${dateStr(x.date)} · ${fmt(x.mean, 2)} <small>${fmt0(x.validPct)} %</small></button>`).join('')}</div>`;
           const opts = series.map((x) => `<option value="${x.date}">${dateStr(x.date)}</option>`).join('');
           $('[data-da]').innerHTML = opts; $('[data-db]').innerHTML = opts; $('[data-db]').selectedIndex = series.length - 1; $('[data-da]').selectedIndex = Math.max(0, series.length - 2);

@@ -76,3 +76,38 @@ test('todos los índices usan la misma serie (NDRE, NDMI…) y aceptan la petici
     if (checkRequest) assert.equal(checkRequest('statistics', captured[0]), null, k);
   }
 });
+
+test('polígono limpio: sin cierre repetido y antihorario', async () => {
+  const captured = [];
+  globalThis.fetch = fakeApi([{ date: '2026-09-01', px: px(20, () => ({ B04: 0.05, B08: 0.4, SCL: 4, dataMask: 1 })) }], captured);
+  // horario y con el primer punto repetido al final
+  const cw = [{ lat: 2.93, lon: -75.28 }, { lat: 2.931, lon: -75.28 }, { lat: 2.931, lon: -75.279 }, { lat: 2.93, lon: -75.279 }, { lat: 2.93, lon: -75.28 }];
+  await C.ndviSeries(cw);
+  const ring = captured[0].input.bounds.geometry.coordinates[0];
+  assert.equal(ring.length, 5, 'cuatro vértices + cierre');
+  assert.deepEqual(ring[0], ring[4]);
+  let a = 0; for (let i = 0; i < 4; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  assert.ok(a > 0, 'antihorario');
+  assert.equal(captured[0].input.bounds.properties.crs, 'http://www.opengis.net/def/crs/OGC/1.3/CRS84');
+  assert.ok(ring.every(([x, y]) => x < -75 && y > 2), 'lon, lat (no lat, lon)');
+});
+
+test('si el polígono sale todo «sin dato», reintenta con el rectángulo del lote', async () => {
+  const captured = [];
+  const ok = fakeApi([{ date: '2026-09-01', px: px(40, () => ({ B04: 0.05, B08: 0.4, SCL: 4, dataMask: 1 })) }], captured);
+  const vacio = fakeApi([{ date: '2026-09-01', px: px(40, () => ({ B04: 0, B08: 0, SCL: 0, dataMask: 0 })) }], captured);
+  globalThis.fetch = (url, init) => (url.includes('token') ? ok(url, init) : JSON.parse(init.body).input.bounds.geometry.coordinates[0].length === 6 ? vacio(url, init) : ok(url, init));
+  const penta = [{ lat: 2.93, lon: -75.28 }, { lat: 2.9312, lon: -75.2801 }, { lat: 2.9315, lon: -75.2794 }, { lat: 2.9305, lon: -75.2788 }, { lat: 2.9299, lon: -75.2795 }];
+  const s = await C.ndviSeries(penta);
+  assert.equal(s.length, 1); assert.equal(s.diag.via, 'caja');
+  assert.match(C.seriesNote(s), /rectángulo/);
+  assert.equal(captured.length, 2);
+});
+
+test('si Copernicus no trae dato ni con el rectángulo, no se rompe y explica', async () => {
+  const captured = [];
+  globalThis.fetch = fakeApi([{ date: '2026-09-01', px: px(40, () => ({ B04: 0, B08: 0, SCL: 0, dataMask: 0 })) }], captured);
+  const s = await C.ndviSeries(LOTE);
+  assert.equal(s.length, 0); assert.equal(s.diag.sinDato, 1);
+  assert.ok(C.statsDiagText(s.diag).length > 10);
+});
