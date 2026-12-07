@@ -108,6 +108,14 @@ await verificar('Satélite: mapa del índice en una fecha', null, { tocar: ['#ma
       await guardar();
     }
   } });
+// NDVI contrastado (estiramiento de colores) sobre la misma fecha
+await verificar('Satélite: NDVI contrastado', null, { tocar: ['[data-stretch]'], dentro: '[data-info]', bueno: /media\s+\d/, espera: 90000 });
+await verificar('Satélite: color real', null, { tocar: ['[data-tc]'], dentro: '[data-info]', bueno: /color|real|\d{4}/i, espera: 90000 });
+await verificar('Satélite: comparar dos fechas', null, { tocar: ['[data-cmp]'], dentro: '[data-cmpout]', bueno: /\d,\d/, espera: 150000 });
+await verificar('Satélite: zonas débiles', null, { tocar: ['[data-t="deb"]', '[data-deb]'], dentro: '[data-debout]', bueno: /\d/, espera: 180000 });
+await verificar('Satélite: zonas de productividad', null, { tocar: ['[data-t="zon"]', '[data-zrun]'], dentro: '[data-zout]', bueno: /\d,\d|\d+\s*ha/, espera: 240000 });
+await verificar('Satélite: dosis variable (prescripción)', null, { tocar: ['[data-t="rx"]', '[data-rcalc]'], dentro: '[data-rout]', bueno: /\d/, espera: 60000 });
+await verificar('Satélite: puntos de muestreo por zona', null, { tocar: ['[data-t="mue"]', '[data-mrun]'], dentro: '#main', bueno: /punto/i, espera: 60000 });
 await verificar('Suelo SoilGrids (pH, textura, carbono)', `#/p/${pid}/suelo/${lid}`, { tocar: ['[data-q]'], dentro: '[data-out]', bueno: /\d+,\d/, espera: 120000 });
 await verificar('Comparar fechas guardadas', `#/p/${pid}/comparar/${lid}`, { bueno: /\d+,\d/, espera: 60000 });
 await verificar('Fecha probable de cosecha', `#/p/${pid}/cosecha`, { bueno: /\d{1,2} (de )?[a-zé]{3,}|20\d\d/i, espera: 60000 });
