@@ -36,7 +36,14 @@ struct HybridRootView: View {
                 default: break
                 }
             }
+            .onOpenURL { url in
+                // «Abrir en Lumetra LiDAR» (un archivo) o lumetra://compartido (desde la extensión)
+                if url.isFileURL { IncomingFiles.accept(url) }
+                IncomingFiles.collect()
+                ctl.deliverShared()
+            }
             .task {
+                ctl.onLoaded = { IncomingFiles.collect(); ctl.deliverShared() }
                 // permisos al primer uso: cámara (fotos, clinómetro, LiDAR) y ubicación (GPS de cada registro)
                 if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
                     _ = await AVCaptureDevice.requestAccess(for: .video)
@@ -47,6 +54,7 @@ struct HybridRootView: View {
             }
             .onChange(of: phase) { _, p in
                 guard p == .active else { return }
+                if IncomingFiles.collect() > 0 { ctl.deliverShared() }
                 if newWeb {
                     // versión nueva de la interfaz descargada: se aplica al volver a la app
                     newWeb = false

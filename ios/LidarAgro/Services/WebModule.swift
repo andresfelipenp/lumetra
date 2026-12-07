@@ -80,7 +80,13 @@ final class LocalWebServer {
         path = path.removingPercentEncoding ?? path
         if path.hasSuffix("/") { path += "index.html" }
         var status = "200 OK", type = "text/plain; charset=utf-8", body = Data()
-        if let root, !path.contains(".."),
+        if path == "/compartido-nativo/lista.json" {
+            body = IncomingFiles.listJSON(); type = "application/json"
+        } else if path.hasPrefix("/compartido-nativo/"), let f = IncomingFiles.file(String(path.dropFirst("/compartido-nativo/".count))),
+                  let d = try? Data(contentsOf: f, options: .alwaysMapped) {
+            // archivos compartidos desde Fotos, Archivos o DJI Fly (pueden pesar mucho: lectura mapeada)
+            body = d; type = IncomingFiles.mime(f.lastPathComponent)
+        } else if let root, !path.contains(".."),
            let d = try? Data(contentsOf: root.appendingPathComponent(String(path.dropFirst()))) {
             body = d; type = Self.mime(path)
         } else {
@@ -123,6 +129,9 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
     var route = ""
     var query = "embed=1"
     @Published var nativeRequest: NativeRequest?
+    /// La página terminó de cargar (para entregarle archivos compartidos).
+    var loaded = false
+    var onLoaded: (() -> Void)?
     private var observers: [NSKeyValueObservation] = []
     private var retries = 0
     private var lastDownload: URL?
@@ -221,6 +230,8 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": "session"])
         case "logout", "local":
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
+        case "sharedTaken":
+            IncomingFiles.remove(d["names"] as? [String] ?? [])
         case "device":
             DeviceHub.shared.handle(d)
         case "settings":
@@ -257,6 +268,17 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
     func webSync() { webView?.evaluateJavaScript("window.dispatchEvent(new Event('online'))", completionHandler: nil) }
 
     // MARK: Navegación
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        onLoaded?()
+    }
+
+    /// Entrega a la web los archivos que llegaron por «Compartir», «Abrir en…» o la carpeta Importar.
+    func deliverShared() {
+        guard loaded, !IncomingFiles.list().isEmpty else { return }
+        webView?.evaluateJavaScript(IncomingFiles.deliverScript, completionHandler: nil)
+    }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         guard retries < 3 else { return }
