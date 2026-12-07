@@ -55,8 +55,8 @@ jobs:
           open(p, "w").write(s)
           PY
 
-      - name: Instalar XcodeGen
-        run: brew install xcodegen
+      - name: Instalar XcodeGen y ldid
+        run: brew install xcodegen ldid
 
       - name: Generar proyecto Xcode
         working-directory: ios
@@ -87,19 +87,29 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/LidarAgro.app Payload/
+          APP=Payload/LidarAgro.app
+          test -d "$APP/PlugIns/LumetraShare.appex"
+          # sin firma real, pero con los entitlements (App Group) dentro del binario para que iloader/SideStore
+          # registren el grupo al firmar con el Apple ID gratis
+          ldid -SLumetraShare/LumetraShare.entitlements "$APP/PlugIns/LumetraShare.appex/LumetraShare"
+          ldid -SLidarAgro/LidarAgro.entitlements "$APP/LidarAgro"
+          ldid -e "$APP/LidarAgro" | grep -q application-groups
           zip -qry Lumetra.ipa Payload
+          # respaldo: la misma app sin la extensión de compartir (por si el instalador no acepta extensiones)
+          rm -rf "$APP/PlugIns"
+          zip -qry Lumetra-sin-extension.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
           name: Lumetra-ipa
-          path: ios/Lumetra.ipa
+          path: ios/Lumetra*.ipa
           retention-days: 30
 
       - name: Publicar prueba (rama, prerelease)
         if: github.ref != 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "prueba-${{ github.run_number }}" ios/Lumetra.ipa --title "Prueba ${{ github.run_number }} (${{ github.ref_name }})" --notes "Compilación de prueba" --prerelease --target "${{ github.sha }}"
+        run: gh release create "prueba-${{ github.run_number }}" ios/Lumetra.ipa ios/Lumetra-sin-extension.ipa --title "Prueba ${{ github.run_number }} (${{ github.ref_name }})" --notes "Compilación de prueba" --prerelease --target "${{ github.sha }}"
 
       - name: Publicar versión (GitHub Releases)
         if: github.ref == 'refs/heads/main'
@@ -139,4 +149,4 @@ jobs:
           }
           json.dump(fuente, open("fuente.json", "w"), ensure_ascii=False, indent=1)
           PY
-          gh release create "$TAG" ios/Lumetra.ipa fuente.json --title "Lumetra $TAG" --notes "$NOTAS" --latest
+          gh release create "$TAG" ios/Lumetra.ipa ios/Lumetra-sin-extension.ipa fuente.json --title "Lumetra $TAG" --notes "$NOTAS" --latest

@@ -15,10 +15,18 @@ targets:
     platform: iOS
     sources:
       - path: LidarAgro
+      - path: Shared
       # app web empaquetada: las herramientas de la web se abren dentro de la app, sin internet
       - path: ../web
         type: folder
         buildPhase: resources
+    dependencies:
+      # «Compartir → Lumetra» desde Fotos, Archivos y DJI Fly
+      - target: LumetraShare
+    entitlements:
+      path: LidarAgro/LidarAgro.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.andres.lumetra]
     scheme: {}
     settings:
       base:
@@ -45,3 +53,42 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
+        # lumetra://compartido: la extensión abre la app después de copiar los archivos
+        CFBundleURLTypes:
+          - CFBundleURLName: com.andres.lumetra
+            CFBundleURLSchemes: [lumetra]
+        # «Abrir en Lumetra LiDAR» / «Copiar a…» para fotos, videos, ZIP, KMZ, MRK, SRT y cualquier archivo
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Fotos, videos y archivos de dron
+            LSHandlerRank: Alternate
+            CFBundleTypeRole: Viewer
+            LSItemContentTypes: [public.image, public.movie, public.zip-archive, com.google.earth.kmz, com.google.earth.kml, public.plain-text, public.data, public.content, public.item]
+        # Archivos → En mi iPhone → Lumetra LiDAR (carpeta Importar)
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+  LumetraShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LumetraShare
+      - path: Shared
+    entitlements:
+      path: LumetraShare/LumetraShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.andres.lumetra]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.andres.lumetra.share
+        PRODUCT_NAME: LumetraShare
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: LumetraShare/Info.plist
+      properties:
+        CFBundleDisplayName: Lumetra
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: "SUBQUERY(extensionItems, $extensionItem, SUBQUERY($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.item\").@count >= 1).@count >= 1"
