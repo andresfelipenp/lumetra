@@ -123,8 +123,11 @@ export async function projectHome({ pid }) {
 <h2>1 · Lotes y mapa</h2><div class="cards menu">
 ${card(`#/p/${pid}/lotes`, '🗺️', 'Lotes', `${lots.length} lotes · ${fmt(area, 2)} ha · clima, NDVI y suelo SoilGrids`)}
 ${card(`#/p/${pid}/mapa`, '🧭', 'Mapa del proyecto', 'Lotes, árboles, GCP, suelos y medición')}
+${card(`#/p/${pid}/rotacion`, '🔄', 'Rotación de cultivos', `${c('season')} temporadas · aviso de monocultivo y siguiente cultivo`)}
 </div>
 <h2>2 · Medir en campo</h2><div class="cards menu">
+${card(`#/p/${pid}/notas`, '📝', 'Notas de campo', `${list('note', pid).filter((n) => n.status === 'abierta').length} abiertas · foto, GPS y ruta para visitarlas`)}
+${card(`#/p/${pid}/ia`, '🤖', 'Diagnóstico de enfermedades con IA', 'Foto de la hoja → enfermedad probable y manejo')}
 ${card(`#/p/${pid}/l/tree`, '🌳', 'Árboles y carbono', `${trees.length} árboles · DAP, altura con clinómetro, copa y CO₂`)}
 ${card(`#/p/${pid}/nativa/arbol`, '📱', 'Medir árbol con LiDAR', 'DAP y altura con el sensor del iPhone', 'App')}
 ${card(`#/p/${pid}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', `${c('stockpile')} acopios`, 'App')}
@@ -140,14 +143,19 @@ ${card('#/monitor', '📡', 'Monitor en vivo', 'Sigue en el mapa el celular que 
 ${card(`#/p/${pid}/l/harvest`, '⚖️', 'Pesajes de cosecha', `${c('harvest')} pesajes con GPS`)}
 ${card(`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento', 'IDW, zonas de manejo y validación cruzada')}
 ${card(`#/p/${pid}/l/activity`, '🧑‍🌾', 'Labores y costos', `${c('activity')} registros`)}
+${card(`#/p/${pid}/cosecha`, '📅', 'Fecha y orden de cosecha', 'Por curva NDVI o siembra + ciclo')}
+${card(`#/p/${pid}/ensayos`, '🧪', 'Ensayos en franjas', `${c('trial')} ensayos · dosis o variedades con ANOVA`)}
 </div>
 <h2>4 · Satélite y drones</h2><div class="cards menu">
 ${card(`#/p/${pid}/sat`, '🛰️', 'Satélite, zonas y dosis variable', 'Índices por fecha, zonas débiles, productividad, prescripción y muestreo')}
+${card(`#/p/${pid}/capas`, '🧫', 'Capas de suelo y EC → zonas', 'Análisis de suelo o sensor EC → mapa → dosis variable')}
 ${card(`#/p/${pid}/piedras`, '🌡️', 'Inspección térmica con dron', `${c('stone')} hallazgos · piedras, paneles, fugas de riego y animales`)}
 ${card(`#/p/${pid}/vuelo`, '🚁', 'Planificación de vuelo', 'L2, fotogrametría, aspersión y KML')}
 ${card(`#/p/${pid}/l/scan`, '☁️', 'Nubes de puntos', `${c('scan')} archivos · visor LAS/PLY`)}
 </div>
 <h2>5 · Análisis y entrega</h2><div class="cards menu">
+${card(`#/p/${pid}/informe`, '📋', 'Informe semanal', 'Lo urgente de cada lote: NDVI, clima, notas, cosecha')}
+${card(`#/p/${pid}/historial`, '📈', 'Historial y comparación', 'Cualquier dato contra fechas y años anteriores · mapas lado a lado')}
 ${card(`#/p/${pid}/consejos`, '💡', 'Consejos', 'Reglas de la app + análisis en R', crit ? `${crit}` : '')}
 ${card(`#/p/${pid}/modelos`, '📈', 'Estadística y modelos', 'DAP–copa, altura, carbono por lote, validación')}
 ${card(`#/p/${pid}/protocolo`, '📋', 'Protocolo de campo (tesis)', 'Inventario, muestreo, repetición, GCP y exportación')}
@@ -400,8 +408,8 @@ export async function lotDetail({ pid, rid }) {
 <div class="toolbar"><button class="btn" data-draw>✏️ Dibujar tocando</button><button class="btn" data-walk>🚶 Agregar mi posición</button><button class="btn" data-undo>↶ Deshacer</button><button class="btn" data-clear>Borrar borde</button></div>
 <p class="muted" data-area></p>
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
-<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
-<section data-p="clima" hidden><div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
+<section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn" data-sharelot>🔗 Compartir lote</button><button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
+<section data-p="clima" hidden>${isNew ? '' : `<div class="toolbar"><a class="btn primary" href="#/p/${pid}/clima/${l.id}">🌦️ Lluvia próximas 4 h, acumulados desde la siembra y grados-día</a></div>`}<div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
 <section data-p="ndvi" hidden><p class="muted">NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Requiere tu cuenta gratuita de Copernicus (Perfil → Conexiones).</p><div class="btns"><button class="btn" data-ndvi>Serie de NDVI (12 meses)</button><button class="btn" data-ndvimg>Mapa NDVI reciente</button>${isNew ? '' : `<a class="btn primary" href="#/p/${pid}/sat/${l.id}">🛰️ Más índices, zonas y dosis variable</a>`}${isNew ? '' : `<a class="btn" href="#/p/${pid}/suelo/${l.id}">🌍 Suelo del lote (SoilGrids)</a>`}</div><div data-nd></div></section>
 <section data-p="eco" hidden><div class="kpis">${kpi('Costos registrados', '$' + fmt0(cost))}${kpi('Costo por ha', l.areaHa ? '$' + fmt0(cost / l.areaHa) : '—')}${kpi('Producción', fmt(harvest, 2) + ' t', l.areaHa && harvest ? fmt(harvest / l.areaHa, 2) + ' t/ha' : '')}${kpi('Labores', fmt0(acts.length))}</div>
 <div class="list">${acts.sort((a, b) => b.date.localeCompare(a.date)).map((a) => `<a class="item" href="#/p/${pid}/e/activity/${a.id}"><b>${esc(a.type)}</b><small>${dateStr(a.date)} · ${esc(a.product)} · $${fmt0(a.costCOP)}</small></a>`).join('') || empty('Registra labores en «Labores y costos» y asígnalas a este lote.')}</div></section>`,
@@ -431,6 +439,7 @@ export async function lotDetail({ pid, rid }) {
         if (pts.length && pts.length < 3) return toast('El borde necesita al menos 3 vértices.');
         l.boundaryJSON = JSON.stringify(pts); await save(l); toast(`Lote guardado · ${fmt(l.areaHa, 3)} ha`); location.hash = `#/p/${pid}/lote/${l.id}`;
       });
+      on(root, '[data-sharelot]', 'click', async () => (await import('./views-agro.js')).shareLot(l.id));
       on(root, '[data-del]', 'click', async () => { if (await confirmBox('¿Eliminar este lote?')) { await remove(get(l.id)); location.hash = `#/p/${pid}/lotes`; } });
       const poly2 = () => pts.map(([lat, lon]) => ({ lat, lon }));
       on(root, '[data-ndvi]', 'click', async () => {

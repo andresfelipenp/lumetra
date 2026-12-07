@@ -10,6 +10,9 @@ import * as SV from './views-sat.js';
 import * as ST from './views-stones.js';
 import * as SO from './views-soil.js';
 import * as MV from './views-map.js';
+import * as AG from './views-agro.js';
+import * as CM from './views-compare.js';
+import * as IA from './views-ia.js';
 
 const routes = [
   [/^#\/?$/, home],
@@ -34,6 +37,14 @@ const routes = [
   [/^#\/p\/([^/]+)\/rendimiento$/, (m) => FV.yieldView({ pid: m[1] })],
   [/^#\/monitor$/, () => FV.monitorView({})], [/^#\/monitor\/(\w+)$/, (m) => FV.monitorView({ code: m[1] })],
   [/^#\/p\/([^/]+)\/vuelo$/, (m) => T.flightTool({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/notas$/, (m) => AG.notesView({ pid: m[1] })], [/^#\/p\/([^/]+)\/nota\/([^/]+)$/, (m) => AG.noteDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/rotacion$/, (m) => AG.rotationView({ pid: m[1] })], [/^#\/p\/([^/]+)\/clima\/([^/]+)$/, (m) => AG.climaLot({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/cosecha$/, (m) => AG.harvestView({ pid: m[1] })], [/^#\/p\/([^/]+)\/capas$/, (m) => AG.layersView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/ensayos$/, (m) => AG.trialsView({ pid: m[1] })], [/^#\/p\/([^/]+)\/ensayo\/([^/]+)$/, (m) => AG.trialDetail({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/informe$/, (m) => AG.reportView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/historial$/, (m) => CM.historyView({ pid: m[1] })], [/^#\/p\/([^/]+)\/comparar\/([^/]+)$/, (m) => CM.mapCompare({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/ia$/, (m) => IA.iaView({ pid: m[1] })], [/^#\/t\/ia$/, () => IA.iaView({})],
+  [/^#\/ver\/([\w-]+)$/, (m) => AG.sharedView({ data: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
   [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
@@ -47,7 +58,7 @@ async function render() {
   if (rendering) { pendingRender = true; return; }
   rendering = true;
   try {
-    if (!session.loggedIn) return renderWelcome();
+    if (!session.loggedIn && !/^#\/ver\//.test(location.hash)) return renderWelcome();
     const h = location.hash || '#/';
     const pm = h.match(/^#\/p\/([^/]+)/); if (pm) kv.set('lastProject', pm[1]);
     const r = routes.find(([re]) => re.test(h));
@@ -242,13 +253,14 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\//.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/rotacion|\/informe|\/ver\//.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });
   // pide almacenamiento persistente para que el sistema no borre los datos guardados sin señal
   navigator.storage?.persist?.().then((ok) => kv.set('persist', !!ok)).catch(() => {});
   await render();
+  setTimeout(() => AG.checkNewImages().catch(() => {}), 15000);
   // splash
   setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
   if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
