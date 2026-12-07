@@ -12,7 +12,7 @@ export const FEATURES = {
   dron:       { name: 'Dron (vuelos, fotos, piedras)', ic: '🛸', re: /\/vuelo$|\/piedras$|\/dron(\/|$)/ },
   sig:        { name: 'SIG tipo ArcGIS', ic: '🗺️', re: /\/sig(\/|$)/ },
   gps:        { name: 'Ubicación precisa y dispositivos (RTK, NTRIP)', ic: '📍', re: /\/ubicacion$|\/marco$|\/poligonal$|\/amarre$|\/control$|^#\/dispositivos$|\/gps$/ },
-  agricola:   { name: 'Ingeniería agrícola (riego, fertilización, erosión, costos)', ic: '💧', re: /\/eto(\/|$)|\/balance(\/|$)|\/riego$|^#\/t\/disenoriego$|\/fertil(\/|$)|\/erosion(\/|$)|\/costos(\/|$)/ },
+  agricola:   { name: 'Ingeniería agrícola (riego, fertilización, erosión, costos, gemelo 3D)', ic: '💧', re: /\/eto(\/|$)|\/balance(\/|$)|\/riego$|^#\/t\/disenoriego$|\/fertil(\/|$)|\/erosion(\/|$)|\/costos(\/|$)|\/gemelo(\/|$)/ },
   civil:      { name: 'Obra civil', ic: '🏗️', re: /\/civil\/|^#\/b\/6$/ },
   carbono:    { name: 'Carbono MRV', ic: '🌳', re: /\/carbono(\/|$)|\/parcela\/|\/monitoreo\// },
   informes:   { name: 'Informes PDF y Excel', ic: '📄', re: /\/reporte(\/|$)|\/excel|\/informe$/ },
