@@ -7,10 +7,6 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "fusarium": {
-   "train": 600,
-   "prueba": 150
-  },
   "sana": {
    "train": 600,
    "prueba": 150
@@ -19,15 +15,19 @@
    "train": 600,
    "prueba": 150
   },
+  "fusarium": {
+   "train": 600,
+   "prueba": 150
+  },
   "sigatoka_amarilla": {
    "train": 88,
    "prueba": 22
   },
-  "virus_bract": {
+  "moko": {
    "train": 88,
    "prueba": 22
   },
-  "moko": {
+  "virus_bract": {
    "train": 88,
    "prueba": 22
   },

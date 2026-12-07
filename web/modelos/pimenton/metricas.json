@@ -14,13 +14,13 @@
  },
  "prueba": {
   "n": 300,
-  "exactitud": 0.9633,
+  "exactitud": 0.96,
   "top2": 0.9977,
   "por_clase": {
    "mancha_foliar": {
     "n": 150,
-    "sensibilidad": 0.94,
-    "precision": 0.9792
+    "sensibilidad": 0.9467,
+    "precision": 0.966
    },
    "no_planta": {
     "n": 128,
@@ -29,15 +29,15 @@
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9427
+    "sensibilidad": 0.9733,
+    "precision": 0.9481
    }
   },
   "confusion": [
    [
-    141,
+    142,
     0,
-    9
+    8
    ],
    [
     1,
@@ -45,29 +45,29 @@
     0
    ],
    [
-    2,
+    4,
     0,
-    148
+    146
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0157
+  "ece": 0.0101
  },
  "prueba_campo": {
   "n": 17,
-  "exactitud": 0.8824,
-  "top2": 0.9412,
+  "exactitud": 0.7647,
+  "top2": 1.0,
   "por_clase": {
    "mancha_foliar": {
     "n": 9,
     "sensibilidad": 0.7778,
-    "precision": 1.0
+    "precision": 0.7778
    },
    "sana": {
     "n": 8,
-    "sensibilidad": 1.0,
-    "precision": 0.8889
+    "sensibilidad": 0.75,
+    "precision": 0.8571
    }
   },
   "confusion": [
@@ -82,22 +82,29 @@
     0
    ],
    [
+    2,
     0,
-    0,
-    8
+    6
    ]
   ],
   "umbral": 0.97,
   "cobertura": 0.4118,
-  "ece": 0.1654
+  "ece": 0.1779
  },
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
  "fecha": "2026-12-07",
- "minutos": 6.0,
+ "minutos": 9.0,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento",
   "PlantDoc – prueba en campo",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 1.0,
+  "exactitud_keras": 0.9634,
+  "exactitud_tfjs": 0.9634,
+  "no_planta_tfjs": 0.3167
+ }
 }
