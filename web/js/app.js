@@ -289,7 +289,9 @@ async function start() {
   await render();
   setTimeout(() => AG.checkNewImages().catch(() => {}), 15000);
   // splash
-  setTimeout(() => $('#splash')?.classList.add('out'), 900); setTimeout(() => $('#splash')?.remove(), 1500);
+  // dura lo mismo que en la app nativa (2,3 s desde que se abrió la página), aunque cargue al instante
+  const wait = Math.max(0, 2300 - performance.now());
+  setTimeout(() => $('#splash')?.classList.add('out'), wait); setTimeout(() => $('#splash')?.remove(), wait + 600);
   if (session.loggedIn && !session.local) { sync().catch(() => {}); loadGlobalMsg(); refreshProfile().catch(() => {}); }
   if (!EMBED && !APPMODE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { const b = document.createElement('div'); b.className = 'update'; b.innerHTML = 'Nueva versión de Lumetra disponible <button>Actualizar</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); } }); });

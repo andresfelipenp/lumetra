@@ -12,12 +12,22 @@ h1, h2, h3 { margin: .6em 0 .4em; line-height: 1.2; } h2 { font-size: 1.1rem; co
 .muted { color: var(--mut); font-size: .88rem; } .center { text-align: center; padding: 2rem 1rem; }
 .red { color: var(--red); } .orange { color: var(--orange); } .blue { color: var(--blue); } .green { color: var(--acc); }
 
-/* splash */
-#splash { position: fixed; inset: 0; z-index: 99; background: radial-gradient(circle at 50% 40%, #1e7542, #0b1a11 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; transition: opacity .5s; }
-#splash img { width: 120px; height: 120px; border-radius: 28px; animation: pulse 1.2s ease-in-out infinite; box-shadow: 0 0 60px #34c75966; }
-#splash b { font-size: 2rem; letter-spacing: .08em; margin-top: .8rem; } #splash span { color: var(--mut); font-size: .9rem; padding: 0 2rem; text-align: center; }
+/* splash: misma animación que la app nativa (logo entra girando con rebote, ondas LiDAR, título sube) */
+#splash { position: fixed; inset: 0; z-index: 99; overflow: hidden; background: linear-gradient(#0a3324, #1e7542); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding-bottom: 120px; transition: opacity .45s; }
+#splash img { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 10px 36px #0008; opacity: 0; animation: logoIn .75s cubic-bezier(.34,1.56,.64,1) forwards, pulse 1.6s ease-in-out .9s infinite; }
+#splash b { font-size: 2.1rem; font-weight: 800; letter-spacing: .04em; margin-top: 1rem; } #splash span { color: #ffffffcc; font-size: .9rem; padding: 0 2rem; text-align: center; }
+#splash b, #splash span { opacity: 0; animation: titleUp .6s ease-out .45s forwards; }
+#splash small { position: absolute; bottom: calc(24px + var(--safe-b, 0px)); color: #ffffffb3; font-size: .8rem; opacity: 0; animation: titleUp .6s ease-out .45s forwards; }
+#splash .w { position: absolute; left: 50%; top: 62%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 6px solid #99e6bf; opacity: 0; animation: wave 1.6s ease-out 2; }
+#splash .w:nth-child(2) { animation-delay: .35s; } #splash .w:nth-child(3) { animation-delay: .7s; }
+#splash .dot { position: absolute; left: 50%; top: 62%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ed5438; opacity: 0; animation: titleUp .4s ease-out .2s forwards; }
 #splash.out { opacity: 0; pointer-events: none; }
-@keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 0 90px #34c759aa; } }
+@keyframes logoIn { from { opacity: 0; transform: scale(.55) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes titleUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes wave { 0% { opacity: .55; transform: scale(.2); } 100% { opacity: 0; transform: scale(9); } }
+@keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 0 70px #34c759aa; } }
+@media (prefers-reduced-motion: reduce) { #splash *, #splash { animation: none !important; opacity: 1; } #splash .w { display: none; } }
+.hero .logo { animation: pulse 2.4s ease-in-out infinite; }
 
 /* barra superior y navegación */
 header.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .5rem; padding: calc(var(--safe-t) + .55rem) 1rem .55rem; background: #0b1a11ee; backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
