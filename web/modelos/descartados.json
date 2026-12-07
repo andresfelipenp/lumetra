@@ -1,14 +1,8 @@
 [
  {
-  "clave": "citricos",
-  "cultivo": "Cítricos",
-  "motivo": "exactitud 0.6558 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
-  "clave": "tomate",
-  "cultivo": "Tomate",
-  "motivo": "exactitud 0.8311 < 0.9",
+  "clave": "cana",
+  "cultivo": "Caña de azúcar y panelera",
+  "motivo": "exactitud 0.8786 < 0.9",
   "fecha": "2026-12-07"
  },
  {
@@ -18,21 +12,27 @@
   "fecha": "2026-12-07"
  },
  {
-  "clave": "cana",
-  "cultivo": "Caña de azúcar y panelera",
-  "motivo": "exactitud 0.8786 < 0.9",
-  "fecha": "2026-12-07"
- },
- {
   "clave": "yuca",
   "cultivo": "Yuca",
   "motivo": "exactitud 0.6312 < 0.9",
   "fecha": "2026-12-07"
  },
  {
+  "clave": "citricos",
+  "cultivo": "Cítricos",
+  "motivo": "exactitud 0.6558 < 0.9",
+  "fecha": "2026-12-07"
+ },
+ {
   "clave": "papa",
   "cultivo": "Papa",
   "motivo": "en fotos de campo acierta 58.3 % (< 90 %)",
+  "fecha": "2026-12-07"
+ },
+ {
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "motivo": "exactitud 0.8311 < 0.9",
   "fecha": "2026-12-07"
  },
  {
