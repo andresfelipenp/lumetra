@@ -10,12 +10,13 @@ import * as SV from './views-sat.js';
 import * as ST from './views-stones.js';
 import * as SO from './views-soil.js';
 import * as MV from './views-map.js';
+import * as HB from './views-hub.js';
 
 const routes = [
   [/^#\/?$/, dashboard], [/^#\/proyectos$/, home],
   [/^#\/p\/([^/]+)$/, (m) => P.projectHome({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/l\/(\w+)$/, (m) => P.recordList({ pid: m[1], kind: m[2] })],
-  [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/]+)$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3] })],
+  [/^#\/p\/([^/]+)\/e\/(\w+)\/([^/?]+)(?:\?lote=([^/]+))?$/, (m) => P.recordEdit({ pid: m[1], kind: m[2], rid: m[3], lot: m[4] })],
   [/^#\/p\/([^/]+)\/lotes$/, (m) => P.lotsList({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/lote\/([^/]+)$/, (m) => P.lotDetail({ pid: m[1], rid: m[2] })],
   [/^#\/p\/([^/]+)\/protocolo$/, (m) => P.fieldProtocol({ pid: m[1] })],
@@ -35,7 +36,7 @@ const routes = [
   [/^#\/monitor$/, () => FV.monitorView({})], [/^#\/monitor\/(\w+)$/, (m) => FV.monitorView({ code: m[1] })],
   [/^#\/p\/([^/]+)\/vuelo$/, (m) => T.flightTool({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/nativa\/(\w+)$/, (m) => nativeOnly(m[2], m[1])], [/^#\/nativa\/(\w+)$/, (m) => nativeOnly(m[1])],
-  [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
+  [/^#\/b\/([1-5])$/, (m) => HB.blockHub({ n: m[1] })], [/^#\/mapa$/, MV.globalMap], [/^#\/t\/medir$/, MV.measureTool], [/^#\/t\/etc$/, T.etcTool], [/^#\/t\/densidad$/, T.densityTool],
   [/^#\/t$/, T.toolsHome], [/^#\/t\/clino$/, T.clinoTool], [/^#\/t\/co2$/, T.co2Tool], [/^#\/t\/vuelo$/, () => T.flightTool({})], [/^#\/t\/canal$/, T.channelTool],
   [/^#\/t\/riego$/, T.dripTool], [/^#\/t\/calib$/, T.calibTool], [/^#\/t\/rgb$/, T.rgbTool], [/^#\/t\/muestra$/, T.sampleTool], [/^#\/t\/coords$/, T.coordsTool],
   [/^#\/visor$/, () => T.viewerView({})], [/^#\/visor\/([^/]+)$/, (m) => T.viewerView({ id: m[1] })],
@@ -57,12 +58,13 @@ async function render() {
     const main = freshMain();
     $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
     // botón ‹ Atrás en toda pantalla que no sea una pestaña principal
-    const isTab = !view.back && /^#\/?$|^#\/(mapa|t|perfil|proyectos)$/.test(h);
+    const isTab = !view.back && /^#\/?$|^#\/(mapa|t|perfil|proyectos)$|^#\/b\/\d$/.test(h);
     $('#back').hidden = isTab; $('#back').href = view.back || (h.match(/^#\/p\/([^/]+)\//) ? `#/p/${h.split('/')[2]}` : h.startsWith('#/t/') ? '#/t' : '#/');
     document.body.classList.toggle('fullview', !!view.full);
     main.innerHTML = view.html; main.scrollTop = 0; if (!view.keepScroll) window.scrollTo(0, 0);
     const c = view.mount?.(main); cleanup = c instanceof Promise ? null : c; if (c instanceof Promise) c.then((f) => (cleanup = f));
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', h === a.getAttribute('href') || (a.dataset.match && new RegExp(a.dataset.match).test(h))));
+    document.querySelectorAll('.topicons a').forEach((a) => a.classList.toggle('on', new RegExp(a.dataset.top).test(h)));
     updateSyncBadge();
   } catch (e) { console.error(e); $('#main').innerHTML = `<div class="panel"><p class="red">Error: ${esc(e.message)}</p></div>`; }
   finally { rendering = false; if (pendingRender) { pendingRender = false; render(); } }

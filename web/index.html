@@ -20,12 +20,13 @@
 </head>
 <body>
 <div id="splash"><img src="icons/logo.png" alt=""><b>Lumetra</b><span>Agricultura de precisión con LiDAR, satélite e IA</span></div>
-<header class="top"><a id="back" href="#/" hidden aria-label="Atrás">‹ Atrás</a><h1 id="title">Lumetra</h1><button id="syncb" hidden></button></header>
+<header class="top"><a id="back" href="#/" hidden aria-label="Atrás">‹ Atrás</a><h1 id="title">Lumetra</h1><button id="syncb" hidden></button><nav class="topicons"><a href="#/" title="Inicio" data-top="^#/?$|^#/proyectos|^#/p/[^/]+$">🏠</a><a href="#/t" title="Herramientas" data-top="^#/t">🧰</a><a href="#/perfil" title="Perfil" data-top="^#/(perfil|admin|instalar|acerca)">👤</a></nav></header>
 <nav class="nav">
-  <a href="#/" data-match="^#/?$|^#/p/|^#/proyectos"><i>🏠</i><span>Inicio</span></a>
-  <a href="#/mapa" data-match="^#/mapa|^#/monitor"><i>🗺️</i><span>Mapa</span></a>
-  <a href="#/t" data-match="^#/t|^#/visor"><i>🧰</i><span>Herramientas</span></a>
-  <a href="#/perfil" data-match="^#/perfil|^#/admin|^#/instalar|^#/acerca|^#/nube"><i>👤</i><span>Perfil</span></a>
+  <a href="#/b/1" data-match="^#/b/1|/lotes?(/|$)|/suelo/|^#/mapa"><i>🗺️</i><span>Lotes</span></a>
+  <a href="#/b/2" data-match="^#/b/2|/l/(tree|crop|soil|stockpile|section|gcp)|/e/(tree|crop|soil|stockpile|section|gcp)|/nativa/"><i>📏</i><span>Campo</span></a>
+  <a href="#/b/3" data-match="^#/b/3|/recorrido|^#/monitor|/l/(harvest|activity)|/e/(harvest|activity)|/rendimiento"><i>🚜</i><span>Maquinaria</span></a>
+  <a href="#/b/4" data-match="^#/b/4|/sat|/piedras|/vuelo|/l/scan|^#/visor"><i>🛰️</i><span>Satélite</span></a>
+  <a href="#/b/5" data-match="^#/b/5|/consejos|/modelos|/protocolo|/importar|/sig"><i>📊</i><span>Análisis</span></a>
 </nav>
 <main id="main"></main>
 <noscript>Lumetra necesita JavaScript.</noscript>

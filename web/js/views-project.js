@@ -139,6 +139,20 @@ export function projectBlocks(pid) {
   ];
 }
 
+/** Herramientas de un lote (panel inferior del mapa y ficha del lote), como en OneSoil/FieldView. */
+export const lotTools = (pid, lid) => [
+  [`#/p/${pid}/sat/${lid}`, '🛰️', 'Satélite y zonas'], [`#/p/${pid}/lote/${lid}`, '🌦️', 'Clima y NDVI'],
+  [`#/p/${pid}/suelo/${lid}`, '🟫', 'Suelo SoilGrids'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Foto / nota de campo'],
+  [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
+  [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
+];
+
+/** Acciones frecuentes a un toque (barra del tablero). */
+export const quickActions = (pid) => [
+  [`#/p/${pid}/e/crop/nuevo`, '📷', 'Foto de campo'], [`#/p/${pid}/e/tree/nuevo`, '🌳', 'Árbol'],
+  [`#/p/${pid}/e/harvest/nuevo`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
+];
+
 /** Rejilla de accesos con ícono (tablero). */
 export const tiles = (items, col = '') => `<div class="tiles ${col}">${items.map(([h, i, t, n, app]) =>
   `<a class="tile" href="${h}"><span class="ti">${i}</span><span class="tl">${esc(t)}</span>${n ? `<span class="tn">${n > 999 ? '999+' : n}</span>` : ''}${app ? '<span class="tapp">📱</span>' : ''}</a>`).join('')}</div>`;
@@ -156,6 +170,7 @@ export async function projectHome({ pid, dashboard = false }) {
     html: `<div class="projbar"><div><small>Proyecto activo</small><b>${esc(p.name || 'Sin nombre')}</b>${p.location ? `<small>${esc(p.location)}</small>` : ''}</div><a class="btn" href="#/proyectos">⇄ ${others ? 'Cambiar' : 'Proyectos'}</a></div>
 <div class="kpis summary">${kpi('Área', fmt(area, 1) + ' ha', `${lots.length} lotes`)}${kpi('Árboles', fmt0(trees.length))}${kpi('CO₂', fmt(co2, 1) + ' t')}${kpi('Alertas', fmt0(crit.length))}${kpi('Nube', session.local ? 'local' : nPend ? '☁︎ ' + fmt0(nPend) : '✓')}</div>
 ${crit.length ? `<a class="alertbar" href="#/p/${pid}/consejos">⚠️ ${crit.length} alerta${crit.length > 1 ? 's' : ''}: ${esc(`${crit[0].topic}: ${crit[0].message}`.slice(0, 90))}</a>` : ''}
+<div class="quick">${quickActions(pid).map(([h, i, t]) => `<a href="${h}"><span>${i}</span>${esc(t)}</a>`).join('')}</div>
 ${projectBlocks(pid).map((b) => `<section class="block ${b.col}"><h2><span class="bn">${b.n}</span>${b.t}</h2>${tiles(b.items)}</section>`).join('')}
 <div class="btns"><button class="btn" data-edit>✎ Editar proyecto</button><button class="btn danger ghost" data-del>Eliminar</button></div>`,
     mount(root) {
@@ -227,14 +242,15 @@ function soilSummary(rows, pid) {
 }
 
 // ---------- editor de registro ----------
-export async function recordEdit({ pid, kind, rid }) {
+export async function recordEdit({ pid, kind, rid, lot }) {
   const isNew = rid === 'nuevo';
   const rec = isNew ? defaults(kind, pid) : structuredClone(get(rid));
   if (!rec) return { title: 'Registro', html: empty('Registro no encontrado.') };
   if (kind === 'lot') return lotDetail({ pid, rid: isNew ? null : rid });
   if (kind === 'scan') { location.hash = `#/visor/${rid}`; return { title: '', html: '' }; }
   if (isNew && kind === 'tree') { const ts = list('tree', pid); rec.treeNumber = 0; const sp = ts[0]?.species; if (sp) rec.species = sp; }
-  if (isNew && kind === 'crop') { const l = list('lot', pid)[0]; if (l) { rec.crop = l.crop; rec.lotID = l.id; } }
+  if (isNew && kind === 'crop') { const l = (lot && get(lot)) || list('lot', pid)[0]; if (l) { rec.crop = l.crop; rec.lotID = l.id; } }
+  if (isNew && lot && get(lot)) rec.lotID = lot;
   const f = SCHEMA[kind];
   const info = KIND_INFO[kind];
   const extra = {
@@ -255,7 +271,7 @@ export async function recordEdit({ pid, kind, rid }) {
   }[kind]?.() || '';
   const photos = kind === 'crop' || kind === 'scan' ? '' : `<div class="panel"><h3>📷 Fotos</h3><div class="btns"><button class="btn primary" data-addphoto>📷 Tomar foto</button></div><div class="thumbs" data-thumbs></div><p class="muted">Se guardan en el teléfono y suben a tu nube cuando hay señal.</p></div>`;
   return {
-    title: isNew ? 'Nuevo · ' + info.title : info.name(rec), back: `#/p/${pid}/l/${kind}`,
+    title: isNew ? 'Nuevo · ' + info.title : info.name(rec), back: lot ? `#/p/${pid}/lote/${lot}` : `#/p/${pid}/l/${kind}`,
     html: `<form class="frm" data-f>${form(f, rec)}</form>${extra}${photos}<div class="btns sticky"><button class="btn primary" data-save>Guardar</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div>`,
     mount(root) {
       const F = root.querySelector('[data-f]');
@@ -423,6 +439,7 @@ export async function lotDetail({ pid, rid }) {
     html: `<div class="map tall" data-map></div>
 <div class="toolbar"><button class="btn" data-draw>✏️ Dibujar tocando</button><button class="btn" data-walk>🚶 Agregar mi posición</button><button class="btn" data-undo>↶ Deshacer</button><button class="btn" data-clear>Borrar borde</button></div>
 <p class="muted" data-area></p>
+${isNew ? '' : `<section class="block b1"><h2>Herramientas del lote</h2>${tiles(lotTools(pid, l.id))}</section>`}
 <div class="tabs"><button class="on" data-t="datos">Datos</button><button data-t="clima">Clima y riego</button><button data-t="ndvi">NDVI satelital</button><button data-t="eco">Economía</button></div>
 <section data-p="datos"><form class="frm" data-f>${form(SCHEMA.lot, l)}</form><div class="btns sticky"><button class="btn primary" data-save>Guardar lote</button>${isNew ? '' : '<button class="btn danger ghost" data-del>Eliminar</button>'}</div></section>
 <section data-p="clima" hidden><div data-w>${isNew ? empty('Guarda el lote para ver el clima.') : '<p class="muted">Cargando clima…</p>'}</div></section>
