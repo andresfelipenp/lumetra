@@ -36,10 +36,13 @@ export async function esScenes(pts, from, to, maxCloud = 80, limit = 200) {
     const d = await r.json();
     for (const f of d.features || []) {
       const p = f.properties || {}, assets = {};
+      // Earth Search ya restó los 1000 ND de la línea base 04.00+ en estos COG («earthsearch:boa_offset_applied»),
+      // pero deja offset −0,1 en raster:bands: aplicarlo dejaba el rojo negativo y el NDVI > 1.
+      const offOk = p['earthsearch:boa_offset_applied'] !== true;
       for (const [b, k] of Object.entries(ASSET)) {
         const a = f.assets?.[k]; if (!a?.href) continue;
         const rb = a['raster:bands']?.[0] || {};
-        assets[b] = { href: a.href, scale: b === 'SCL' ? 1 : rb.scale ?? 1e-4, offset: b === 'SCL' ? 0 : rb.offset ?? 0, nodata: rb.nodata ?? 0 };
+        assets[b] = { href: a.href, scale: b === 'SCL' ? 1 : rb.scale ?? 1e-4, offset: b === 'SCL' || !offOk ? 0 : rb.offset ?? 0, nodata: rb.nodata ?? 0 };
       }
       const epsg = p['proj:epsg'] || (p['proj:code'] ? +String(p['proj:code']).split(':')[1] : null) || f.assets?.red?.['proj:epsg'];
       if (epsg && assets.B04) out.push({ id: f.id, date: p.datetime, cloud: p['eo:cloud_cover'], epsg, assets, provider: 'es' });
