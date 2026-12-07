@@ -183,6 +183,20 @@ def fuente_parquet(f):
     yield from etiquetas_genericas(dest)
 
 
+def fuente_hf(f):
+    """Dataset de Hugging Face por su nombre: el servidor de datasets da los parquet y los nombres de las clases."""
+    ds = f["dataset"]
+    info = leer_json(f"https://datasets-server.huggingface.co/info?dataset={ds}")
+    cfg = info["dataset_info"].get(f.get("config", "default")) or next(iter(info["dataset_info"].values()))
+    feats = cfg["features"]
+    ce = f.get("col_etiqueta") or next(k for k, v in feats.items() if isinstance(v, dict) and v.get("_type") == "ClassLabel")
+    ci = f.get("col_imagen") or next(k for k, v in feats.items() if isinstance(v, dict) and v.get("_type") == "Image")
+    urls = [x["url"] for x in leer_json(f"https://datasets-server.huggingface.co/parquet?dataset={ds}")["parquet_files"]
+            if x.get("config", "default") == f.get("config", x.get("config")) and (not f.get("splits") or x.get("split") in f["splits"])]
+    g = dict(f, urls=urls, etiquetas=feats[ce]["names"], col_etiqueta=ce, col_imagen=ci, max_por_clase=f.get("max_por_clase", 900))
+    yield from fuente_parquet(g)
+
+
 def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
     sin_imagenes(dest)
@@ -352,7 +366,19 @@ def CLAVE(nombre):
 
 
 # ------------------------------------------------------------------ armado de conjuntos
+def clase_auto(etiqueta):
+    """Clase a partir de la etiqueta original del dataset (reglas «auto»): minúsculas, sin tildes, con _."""
+    import unicodedata
+    e = unicodedata.normalize("NFD", etiqueta.lower()).encode("ascii", "ignore").decode()
+    e = re.sub(r"^(leaf|fruit|plant)[ _-]+|[ _-]+(leaf|leaves|disease)$", "", e.strip())
+    if re.search(r"(?<!un)health|sana|sano|normal|fresh", e):
+        return "sana"
+    return re.sub(r"[^a-z0-9]+", "_", e).strip("_")[:40] or None
+
+
 def clase_de(etiqueta, reglas):
+    if reglas == "auto":
+        return clase_auto(etiqueta)
     formas = [etiqueta.lower().strip(), etiqueta.lower().replace("_", " ").strip()]
     for clase, patron in reglas:
         if any(re.search(patron, e, re.I) for e in formas):
@@ -388,6 +414,8 @@ def preparar(c, maximo):
                 gen = fuente_zip(f)
             elif f["tipo"] == "parquet":
                 gen = fuente_parquet(f)
+            elif f["tipo"] == "hf":
+                gen = fuente_hf(f)
             elif f["tipo"] == "propias":
                 gen = fuente_propias(f, clave)
             else:

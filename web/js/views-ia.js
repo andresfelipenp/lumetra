@@ -105,6 +105,24 @@ export const DIAG = {
     mancha_parda: ['Mancha parda', 'Enfermedad', 'Nutrición balanceada y variedad tolerante.'],
     pokkah_boeng: ['Pokkah boeng (Fusarium)', 'Enfermedad', 'Suele ser leve: variedad tolerante; fungicida solo en focos graves.'],
   },
+  papaya: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Revisa el envés cada semana por ácaros y pulgones (vectores de virus).'],
+    anthracnose: ['Antracnosis (Colletotrichum)', 'Enfermedad', 'Cosecha a tiempo, retira frutos y hojas afectadas y mejora la aireación; confirma con un agrónomo antes de aplicar fungicida.'],
+    ringspot: ['Mancha anillada (virus PRSV)', 'Enfermedad', 'Sin cura: elimina plantas con síntomas, controla pulgones vectores y usa semilla o plántulas sanas. Repórtalo al ICA.'],
+    ring_spot: ['Mancha anillada (virus PRSV)', 'Enfermedad', 'Sin cura: elimina plantas con síntomas, controla pulgones vectores y usa semilla o plántulas sanas. Repórtalo al ICA.'],
+    curl: ['Enrollamiento de hoja (virus)', 'Enfermedad', 'Elimina plantas afectadas y controla mosca blanca; usa plántulas de vivero certificado.'],
+    mosaic: ['Mosaico (virus)', 'Enfermedad', 'Elimina plantas afectadas y controla pulgones; desinfecta herramientas.'],
+    mite_disease: ['Ácaros', 'Plaga', 'Revisa el envés; favorece enemigos naturales y usa acaricida solo en focos.'],
+    mealybug: ['Cochinilla harinosa', 'Plaga', 'Retira partes muy infestadas y favorece enemigos naturales; controla hormigas que la protegen.'],
+  },
+  guayaba: {
+    sana: ['Sana', 'Ninguno', 'Sin síntomas. Monitorea mosca de la fruta con trampas.'],
+    anthracnose: ['Antracnosis (Colletotrichum)', 'Enfermedad', 'Poda de aireación, recoge frutos caídos y cosecha a tiempo; confirma con un agrónomo antes de aplicar fungicida.'],
+    canker: ['Cancro (Pestalotiopsis)', 'Enfermedad', 'Poda y destruye ramas y frutos con lesiones; evita heridas.'],
+    rust: ['Roya (Austropuccinia psidii)', 'Enfermedad', 'Retira brotes afectados y mejora aireación; confirma con el ICA.'],
+    scab: ['Sarna', 'Enfermedad', 'Recoge frutos afectados y mejora la aireación del árbol.'],
+    fruit_fly: ['Mosca de la fruta (Anastrepha)', 'Plaga', 'Trampas McPhail, recolección y entierro de frutos caídos y embolsado de frutos.'],
+  },
   citricos: {
     sana: ['Sana', 'Ninguno', 'Sin síntomas. Monitorea Diaphorina citri en brotes nuevos.'],
     hlb: ['HLB / Huanglongbing (sospecha)', 'Enfermedad', 'Plaga de control oficial: reporta la sospecha al ICA para confirmación de laboratorio, controla Diaphorina citri y no muevas material vegetal. Los árboles positivos se erradican según protocolo.'],
@@ -143,8 +161,11 @@ export const DIAG_SRC = {
   frijol: 'Agrosavia, ICA y CIAT (Alianza Bioversity-CIAT)', yuca: 'Agrosavia, ICA y CIAT', cana: 'Cenicaña e ICA', citricos: 'ICA (HLB y cancro son de control oficial) y Agrosavia',
   palma: 'Cenipalma (Fedepalma) e ICA', fresa: 'ICA y Agrosavia', flores: 'Asocolflores (Ceniflores) e ICA',
 };
-const CROP_NAME = { cafe: 'Café', maiz: 'Maíz', tomate: 'Tomate', papa: 'Papa', pimenton: 'Pimentón', cacao: 'Cacao', platano: 'Plátano', arroz: 'Arroz', mango: 'Mango', aguacate: 'Aguacate', frijol: 'Fríjol', yuca: 'Yuca', cana: 'Caña', citricos: 'Cítricos', palma: 'Palma de aceite', fresa: 'Fresa', flores: 'Flores' };
-export const diagInfo = (clave, clase) => DIAG[clave]?.[clase] || [clase.replace(/_/g, ' '), 'Enfermedad', 'Confirma con un agrónomo.'];
+const CROP_NAME = { cafe: 'Café', maiz: 'Maíz', tomate: 'Tomate', papa: 'Papa', pimenton: 'Pimentón', cacao: 'Cacao', platano: 'Plátano', arroz: 'Arroz', mango: 'Mango', aguacate: 'Aguacate', frijol: 'Fríjol', yuca: 'Yuca', cana: 'Caña', citricos: 'Cítricos', palma: 'Palma de aceite', fresa: 'Fresa', flores: 'Flores', papaya: 'Papaya', guayaba: 'Guayaba' };
+// Clases que vienen con el nombre original del dataset (cultivos con reglas «auto»): se traducen palabra por palabra
+const EN_ES = { anthracnose: 'antracnosis', bacterial: 'bacteriana', spot: 'mancha', blight: 'tizón', leaf: 'hoja', curl: 'enrollamiento', mosaic: 'mosaico', ring: 'anillada', ringspot: 'mancha anillada', mite: 'ácaro', mites: 'ácaros', mealybug: 'cochinilla harinosa', canker: 'cancro', dot: 'punteado', rust: 'roya', scab: 'sarna', rot: 'pudrición', fruit: 'fruto', fly: 'mosca', powdery: 'polvosa', mildew: 'mildiú', downy: 'velloso', disease: '', virus: 'virus', wilt: 'marchitez', black: 'negra', brown: 'marrón', yellow: 'amarilla', red: 'roja', algal: 'algas', styler: 'estilar', end: 'apical', insect: 'insecto', pest: 'plaga', damage: 'daño', nutrient: 'nutricional', deficiency: 'deficiencia', healthy: 'sana', die: 'muerte', back: 'descendente', dieback: 'muerte descendente', sooty: 'fumagina', mould: '', mold: 'moho', phytophthora: 'Phytophthora', fungal: 'hongo', whitefly: 'mosca blanca', aphids: 'áfidos', thrips: 'trips' };
+const traducir = (clase) => clase.split('_').map((w) => EN_ES[w] ?? w).filter(Boolean).join(' ').replace(/^./, (c) => c.toUpperCase());
+export const diagInfo = (clave, clase) => DIAG[clave]?.[clase] || [traducir(clase), /mite|mealybug|fly|insect|pest|aphid|thrips|weevil|borer/.test(clase) ? 'Plaga' : /deficien|nutrient/.test(clase) ? 'Deficiencia nutricional' : 'Enfermedad', 'Diagnóstico orientativo: confirma con un agrónomo o el ICA antes de aplicar cualquier producto.'];
 
 let tfReady = null;
 function loadTF() {
@@ -211,7 +232,7 @@ export async function iaView({ pid } = {}) {
 <h3 class="sec">2. Toma o sube la foto de una hoja o fruto</h3>
 ${cameraButtons()}
 <div data-out></div>
-<details class="panel"><summary>¿Qué tan confiable es?</summary><p class="muted">Cada modelo es una red MobileNetV2 entrenada con fotos públicas (BRACOL, RoCoLe, PlantVillage, PlantDoc, MangoLeafBD, bancos de cacao, banano y arroz de Mendeley Data) y con tus fotos confirmadas en campo. La <b>exactitud en prueba</b> se mide con fotos que el modelo no vio; la <b>exactitud en campo</b>, con fotos tomadas en finca, que es la cifra realista. Es una ayuda para priorizar, no reemplaza la confirmación de un agrónomo ni el análisis de laboratorio. Marca «Confirmado en campo» y tus fotos entran al reentrenamiento mensual.</p>${pend.length ? `<p class="muted">Sin modelo todavía (no hay fotos públicas accesibles; se entrena con tus fotos confirmadas): ${pend.map((k) => CROP_NAME[k]).join(', ')}.</p>` : ''}</details>`
+<details class="panel"><summary>¿Qué tan confiable es?</summary><p class="muted">Cada modelo es una red MobileNetV2 entrenada con fotos públicas (BRACOL, RoCoLe, PlantVillage, PlantDoc, MangoLeafBD, bancos de cacao, banano, arroz, yuca, cítricos, papaya y guayaba de Mendeley Data y Hugging Face) y con tus fotos confirmadas en campo. La <b>exactitud en prueba</b> se mide con fotos que el modelo no vio; la <b>exactitud en campo</b>, con fotos tomadas en finca, que es la cifra realista. Es una ayuda para priorizar, no reemplaza la confirmación de un agrónomo ni el análisis de laboratorio. Marca «Confirmado en campo» y tus fotos entran al reentrenamiento mensual.</p>${pend.length ? `<p class="muted">Sin modelo todavía (no hay fotos públicas accesibles; se entrena con tus fotos confirmadas): ${pend.map((k) => CROP_NAME[k]).join(', ')}.</p>` : ''}</details>`
       : `<div class="panel"><p class="orange">Los modelos de IA se están entrenando en GitHub con fotos públicas (café primero). Cuando terminen aparecen aquí solos; no hay que reinstalar nada.</p><p class="muted">Mientras tanto registra la sanidad a mano en Proyecto → Cultivo y sanidad.</p></div>`,
     mount(root) {
       if (!cat.length) return;

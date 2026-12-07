@@ -8,7 +8,7 @@
 //   gris:    fracción de píxeles casi sin color (saturación < 0,12): suelo, grava, cemento, cielo nublado.
 
 /** Cultivos cuyo modelo también se entrenó con frutos o mazorcas (pueden tener poco verde). */
-export const CON_FRUTO = new Set(['cacao', 'tomate', 'fresa', 'mango', 'citricos', 'pimenton', 'cafe']);
+export const CON_FRUTO = new Set(['papaya', 'guayaba', 'cacao', 'tomate', 'fresa', 'mango', 'citricos', 'pimenton', 'cafe']);
 
 export const UMBRALES = { brilloMin: 0.16, nitidezMin: 18, verdeMin: 0.22, verdeFruto: 0.08, colorFruto: 0.3, grisMax: 0.62 };
 
