@@ -182,7 +182,7 @@ body.inapp #splash { display: none !important; }
 .projbar .btn { white-space: nowrap; background: #ffffff1f; border-color: #ffffff33; color: #fff; }
 .alertbar { display: block; background: #4a1d1a; border: 1px solid #ff453a66; color: #ffd6d3; border-radius: var(--r); padding: .55rem .8rem; font-size: .85rem; text-decoration: none; margin-bottom: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block { --bc: #30d158; margin: 1rem 0 .4rem; }
-.block.b2 { --bc: #ffd60a; } .block.b3 { --bc: #ff9f0a; } .block.b4 { --bc: #0a84ff; } .block.b5 { --bc: #bf5af2; }
+.block.b2 { --bc: #ffd60a; } .block.b3 { --bc: #ff9f0a; } .block.b4 { --bc: #0a84ff; } .block.b5 { --bc: #bf5af2; } .block.b6 { --bc: #ff6b35; }
 .block h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .5rem; }
 .block h2 .bn { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--bc); color: #0b1a11; font-size: .8rem; font-weight: 800; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
@@ -221,3 +221,6 @@ h3.sub { margin: 1rem 0 .4rem; color: var(--mut); font-size: .85rem; text-transf
 .hubtabs button { padding: .4rem .2rem; font-size: .85rem; }
 .kpis.summary4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: .7rem; }
 .kpis.summary4 .kpi { padding: .45rem .3rem; text-align: center; min-width: 0; } .kpis.summary4 .kpi b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kpis.summary4 .kpi span { font-size: .66rem; }
+
+/* obra civil */
+.tbl td input { width: 100%; min-width: 4.5rem; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: .3rem; text-align: right; }
