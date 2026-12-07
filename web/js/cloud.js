@@ -182,7 +182,7 @@ export const admin = {
 
 // ---------- Copernicus (NDVI Sentinel-2) ----------
 let cdseTok = null;
-async function cdseToken() {
+export async function cdseToken() {
   if (cdseTok && cdseTok.exp > Date.now()) return cdseTok.t;
   if (!cfg.cdseId || !cfg.cdseSecret) throw new Error('Configura tu cuenta gratuita de Copernicus en Perfil → Conexiones.');
   let r;

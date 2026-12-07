@@ -239,6 +239,9 @@ export function defaults(kind, projectID) {
       latitude: 0, longitude: 0, accuracyM: 0, notes: '' };
     case 'stone': return { ...b, type: 'piedra', code: '', deltaT: 0, severity: '', lotID: '', latitude: 0, longitude: 0, sizeM: 0, score: 0, source: '', picked: false, pickedAt: '', notes: '' };
     case 'soilgrid': return { ...b, lotID: '', latitude: 0, longitude: 0, source: 'ISRIC SoilGrids 2.0 (250 m)', layersJSON: '{}', fetchedAt: '', notes: '' };
+    case 'note': return { ...b, lotID: '', category: 'plaga', title: '', text: '', severity: 1, status: 'abierta', date: nowISO(), latitude: 0, longitude: 0, accuracyM: 0, photosJSON: '[]' };
+    case 'season': return { ...b, lotID: '', year: new Date().getFullYear(), season: 'A', crop: '', variety: '', sowingDate: '', harvestDate: '', yieldTHa: 0, notes: '' };
+    case 'trial': return { ...b, name: '', lotID: '', product: '', unit: 'kg/ha', reps: 3, widthM: 12, heading: 0, treatmentsJSON: '[]', stripsJSON: '[]', resultsJSON: '{}', priceInput: 0, priceCrop: 0, status: 'diseñado', notes: '' };
     case 'scan': return { ...b, name: '', scanKind: 'nube', fileName: '', pointCount: 0, faceCount: 0 };
     default: return b;
   }
@@ -289,6 +292,7 @@ export const KINDS = {
   harvest: { label: 'Pesaje', compute(h) { h.kg = (h.amount || 0) * (h.unitKg || 0); } },
   track: { label: 'Recorrido' }, zonemap: { label: 'Mapa de zonas' }, stone: { label: 'Piedra' }, soilgrid: { label: 'Suelo SoilGrids' },
   crop: { label: 'Monitoreo' }, activity: { label: 'Labor' }, soil: { label: 'Muestra de suelo' }, gcp: { label: 'Punto de control' }, scan: { label: 'Nube / escaneo' },
+  note: { label: 'Nota de campo' }, season: { label: 'Temporada' }, trial: { label: 'Ensayo en franjas' },
 };
 
 export const treeHeight = (t) => (t.heightClinoM > 0 ? t.heightClinoM : t.heightM);
