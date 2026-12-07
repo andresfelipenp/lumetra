@@ -10,6 +10,12 @@
   "background_color": "#0f2a1b",
   "theme_color": "#0f2a1b",
   "categories": ["productivity", "utilities", "education"],
+  "share_target": {
+    "action": "./compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "titulo", "text": "texto", "files": [{ "name": "archivos", "accept": ["image/*", "video/*", ".jpg", ".jpeg", ".tif", ".tiff", ".heic", ".dng", ".mrk", ".srt", ".kmz", ".kml", ".zip", ".obs", "application/zip", "application/vnd.google-earth.kmz", "*/*"] }]
+  },
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

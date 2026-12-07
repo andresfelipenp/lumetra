@@ -38,12 +38,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0178
+  "ece": 0.0094
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 1.2,
+ "minutos": 1.7,
  "fuentes": [
   "PlantVillage",
   "PlantDoc – entrenamiento"

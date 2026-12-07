@@ -243,19 +243,29 @@ export async function ndviSeries(pts, days = 365) {
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
-export async function ndviImage(pts, days = 45) {
+let lastNdvi = null;
+export async function ndviImage(pts, days = 45, { contrast = false } = {}) {
   if (useFree()) {
-    const G = satGrid(pts), to = new Date(), from = new Date(Date.now() - days * 864e5);
+    const G = satGrid(pts), to = new Date(), from = new Date(Date.now() - days * 864e5), key = JSON.stringify(pts) + days;
+    let best = lastNdvi?.key === key ? lastNdvi.best : null;
+    if (!best) {
     const sc = (await FREE.scenes(pts, from, to, 60, 30)).sort((a, b) => a.cloud - b.cloud).slice(0, 4);
     if (!sc.length) throw new Error('No hay imagen despejada reciente para este lote.');
-    let best = null;
-    for (const x of sc) { const r = await satData(pts, { index: 'NDVI', from: x.date.slice(0, 10) + 'T00:00:00Z', to: x.date.slice(0, 10) + 'T23:59:59Z' }); const n = r.vals.reduce((a, v) => a + (Number.isFinite(v) ? 1 : 0), 0); if (!best || n > best.n) best = { r, n }; if (n > r.vals.length * 0.5) break; }
+    for (const x of sc) { let r; try { r = await satData(pts, { index: 'NDVI', from: x.date.slice(0, 10) + 'T00:00:00Z', to: x.date.slice(0, 10) + 'T23:59:59Z' }); } catch { continue; } const n = r.vals.reduce((a, v) => a + (Number.isFinite(v) ? 1 : 0), 0); if (!best || n > best.n) best = { r, n }; if (n > r.vals.length * 0.5) break; }
+    if (!best) throw new Error('No se pudo descargar ninguna imagen reciente del lote. Revisa la señal e inténtalo de nuevo.');
+    lastNdvi = { key, best };
+    }
+    const fin = [...best.r.vals].filter(Number.isFinite).sort((a, b) => a - b);
+    if (!fin.length) throw new Error('La imagen más despejada no tiene píxeles sin nube sobre el lote.');
+    const q = (f) => fin[Math.min(fin.length - 1, Math.floor(f * (fin.length - 1)))];
+    const lo = contrast ? q(0.02) : -0.2, hi = contrast ? Math.max(q(0.98), lo + 0.01) : 0.8, map = (v) => -0.2 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 1.0;
     const ramp = [[-0.2, [160, 82, 45]], [0.1, [210, 180, 140]], [0.25, [244, 224, 77]], [0.4, [166, 217, 106]], [0.6, [76, 175, 80]], [0.8, [27, 94, 32]]];
     const col = (v) => { if (v <= ramp[0][0]) return ramp[0][1]; for (let i = 1; i < ramp.length; i++) if (v <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], t = (v - a) / (b - a); return ca.map((c, k) => c + (cb[k] - c) * t); } return ramp.at(-1)[1]; };
     const cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h; const g = cv.getContext('2d'), im = g.createImageData(G.w, G.h);
-    best.r.vals.forEach((v, k) => { const c = Number.isFinite(v) ? col(v) : [217, 217, 217]; im.data.set([c[0], c[1], c[2], Number.isFinite(v) ? 255 : 90], k * 4); });
+    best.r.vals.forEach((v, k) => { const c = Number.isFinite(v) ? col(map(v)) : [217, 217, 217]; im.data.set([c[0], c[1], c[2], Number.isFinite(v) ? 255 : 90], k * 4); });
     g.putImageData(im, 0, 0);
-    return { blob: await new Promise((res) => cv.toBlob(res, 'image/png')), bounds: G.bounds, date: best.r.date };
+    const mean = fin.reduce((a, b) => a + b, 0) / fin.length;
+    return { blob: await new Promise((res) => cv.toBlob(res, 'image/png')), bounds: G.bounds, date: best.r.date, lo, hi, mean, min: fin[0], max: fin.at(-1), n: fin.length, contrast };
   }
   const script = `//VERSION=3
 function setup(){return{input:["B04","B08","SCL","dataMask"],output:{bands:4}};}

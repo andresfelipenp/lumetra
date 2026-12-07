@@ -3,36 +3,37 @@
  "clave": "citricos",
  "fuentes": [
   "BDLemonLeaf (2025)",
-  "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)"
+  "Citrus Fruits and Leaves Dataset (Rauf et al. 2019)",
+  "Lemon Leaf Dataset (2025)"
  ],
  "clases": {
   "sana": {
-   "train": 241,
-   "prueba": 60
+   "train": 600,
+   "prueba": 150
   },
   "hlb": {
    "train": 600,
    "prueba": 150
   },
   "antracnosis": {
-   "train": 220,
-   "prueba": 55
+   "train": 600,
+   "prueba": 150
   },
   "mancha_negra": {
    "train": 269,
    "prueba": 67
   },
   "cancro": {
-   "train": 408,
-   "prueba": 101
+   "train": 600,
+   "prueba": 150
   },
   "melanosis": {
    "train": 152,
    "prueba": 37
   },
   "minador": {
-   "train": 93,
-   "prueba": 23
+   "train": 600,
+   "prueba": 150
   },
   "sarna": {
    "train": 12,
