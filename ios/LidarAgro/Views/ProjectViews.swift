@@ -67,16 +67,23 @@ struct ProjectDetailView: View {
 
     private var co2t: Double { trees.reduce(0) { $0 + $1.co2Kg } / 1000 }
     private var pendingHere: Int {
-        trees.filter { !$0.synced }.count + crops.filter { !$0.synced }.count + piles.filter { !$0.synced }.count
-            + sections.filter { !$0.synced }.count + lots.filter { !$0.synced }.count + (project.synced ? 0 : 1)
+        var n: Int = project.synced ? 0 : 1
+        n += trees.filter { !$0.synced }.count
+        n += crops.filter { !$0.synced }.count
+        n += piles.filter { !$0.synced }.count
+        n += sections.filter { !$0.synced }.count
+        n += lots.filter { !$0.synced }.count
+        return n
     }
+    private var areaHa: Double { lots.reduce(0.0) { $0 + $1.areaHa } }
+    private var alerts: Int { crops.filter { $0.severity >= 3 }.count }
 
     @ViewBuilder private var summaryBlock: some View {
         Section {
             HStack {
-                Stat(title: "Área", value: String(format: "%.2f ha", lots.reduce(0) { $0 + $1.areaHa }), sub: "\(lots.count) lotes")
+                Stat(title: "Área", value: String(format: "%.2f ha", areaHa), sub: "\(lots.count) lotes")
                 Stat(title: "Árboles", value: "\(trees.count)", sub: String(format: "%.2f t CO₂", co2t))
-                Stat(title: "Alertas", value: "\(crops.filter { $0.severity >= 3 }.count)", sub: "\(crops.count) monitoreos")
+                Stat(title: "Alertas", value: "\(alerts)", sub: "\(crops.count) monitoreos")
                 Stat(title: "Nube", value: pendingHere == 0 ? "✓" : "\(pendingHere)", sub: pendingHere == 0 ? "respaldado" : "sin respaldar")
             }
     }
@@ -85,7 +92,7 @@ struct ProjectDetailView: View {
 
     @ViewBuilder private var block1: some View {
         Section("1 · Lotes y mapa") {
-            NavigationLink { Lazy(LotsMapView(project: project)) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
+            NavigationLink { Lazy(LotsMapView(project: project)) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, areaHa), icon: "🗺️") }
             web("mapa", "Mapa del proyecto", "Lotes, árboles, GCP, suelos y medición", "🧭")
     }
 
