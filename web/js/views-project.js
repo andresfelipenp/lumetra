@@ -1,4 +1,5 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
+import { civilItems } from './views-civil.js';
 import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
@@ -16,6 +17,7 @@ export const SCHEMA = {
   tree: [
     { k: 'code', l: 'Código', h: 'El análisis en R empareja por código (ej. M001).' }, { k: 'treeNumber', l: 'Número de inventario', t: 'int' },
     { k: 'species', l: 'Especie', list: SPECIES }, { k: 'variety', l: 'Variedad' }, { k: 'lotID', l: 'Lote', t: 'lot' },
+    { k: 'plotID', l: 'Parcela permanente (carbono)', t: 'sel', o: (r) => [['', '— Ninguna (o por GPS dentro del radio) —'], ...list('cplot', r.projectID).sort((a, b) => String(a.code).localeCompare(String(b.code))).map((q) => [q.id, `${q.code || 'Parcela'}${q.stratum ? ' · ' + q.stratum : ''}`])] },
     { k: 'source', l: 'Fuente', t: 'sel', o: ['campo', 'iPhone LiDAR', 'UAV-LiDAR'] },
     { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' },
     { sec: 'Mediciones de campo' },
@@ -116,19 +118,25 @@ export function projectBlocks(pid) {
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
       [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
-      [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')] ] },
+      [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
+      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')],
+      [`${P_}/calendario`, '📅', 'Calendario agrícola'] ] },
     { n: 2, t: 'Medir en campo', col: 'b2', items: [
       [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
       [`${P_}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', c('stockpile'), 1], [`${P_}/nativa/seccion`, '🌊', 'Canal con LiDAR', c('section'), 1],
       [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/ia`, '🤖', 'IA de enfermedades'],
       [`${P_}/notas`, '📝', 'Notas de campo', list('note', pid).filter((n) => n.status === 'abierta').length],
-      [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')] ] },
+      [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')],
+      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')],
+      [`${P_}/carbono`, '🌍', 'Carbono MRV y créditos', c('cplot')], [`${P_}/tareas`, '✅', 'Tareas de campo', list('task', pid).filter((t) => ['pendiente', 'en curso', 'rechazada'].includes(t.status)).length],
+      [`${P_}/voz`, '🎙️', 'Notas de voz', c('voice')], [`${P_}/formularios`, '🧾', 'Formularios propios', c('formdef')] ] },
     { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
       [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
       [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
       [`${P_}/l/activity`, '🧑‍🌾', 'Labores y costos', c('activity')], ['#/t/calib', '🧴', 'Calibrar aspersora'],
-      ['#/t/riego', '💧', 'Riego por goteo'], ['#/t/etc', '☔', 'Riego (ETc)'],
-      [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')] ] },
+      [`${P_}/riego`, '💧', 'Diseño de riego', c('irrdesign')], [`${P_}/eto`, '☀️', 'ET₀ FAO-56'], [`${P_}/costos`, '💰', 'Costos por lote', c('costplan')],
+      [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')],
+      [`${P_}/maquinaria`, '🛠️', 'Maquinaria y mantenimiento', c('machine')], [`${P_}/inventario`, '📦', 'Inventario de insumos', c('input')] ] },
     { n: 4, t: 'Satélite y drones', col: 'b4', items: [
       [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/historial`, '🗓️', 'Comparar fechas e historial'],
       [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'], [`${P_}/capas`, '🧫', 'Capas suelo/EC → zonas'],
@@ -139,7 +147,11 @@ export function projectBlocks(pid) {
       [`${P_}/consejos`, '💡', 'Consejos', crit], [`${P_}/modelos`, '📈', 'Estadística'],
       [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
       ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
-      [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'] ] },
+      [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'],
+      [`${P_}/reporte`, '📄', 'Informe PDF con logo'], [`${P_}/excel`, '📊', 'Exportar a Excel'], [`${P_}/carbono`, '🌍', 'Proyecto de carbono'],
+      [`${P_}/equipo`, '👥', 'Equipo y roles'], [`${P_}/alertas`, '🔔', 'Alertas'], [`${P_}/tareas`, '✅', 'Tareas y aprobación'] ] },
+    // civil: bloque 6 (views-civil.js)
+    { n: 6, t: 'Obra civil', col: 'b6', items: civilItems(pid, c) },
   ];
 }
 
@@ -150,6 +162,8 @@ export const lotTools = (pid, lid) => [
   [`#/p/${pid}/comparar/${lid}`, '🗺️', 'Comparar mapas'], [`#/p/${pid}/e/crop/nuevo?lote=${lid}`, '📷', 'Sanidad con foto'],
   [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
   [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
+  [`#/p/${pid}/balance/${lid}`, '💧', '¿Cuándo regar?'], [`#/p/${pid}/erosion/${lid}`, '⛰️', 'Erosión y curvas'], [`#/p/${pid}/costos/${lid}`, '💰', 'Costos del lote'], [`#/p/${pid}/eto/${lid}`, '☀️', 'ET₀ del lote'],
+  [`#/p/${pid}/reporte/lote/${lid}`, '📄', 'Informe PDF del lote'], [`#/p/${pid}/tareas`, '✅', 'Tareas'],
 ];
 
 /** Acciones frecuentes a un toque (barra del tablero). */
