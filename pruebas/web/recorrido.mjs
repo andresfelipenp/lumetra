@@ -17,7 +17,7 @@ fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 const fallos = [], pantallas = [], avisos = [];
 const lento = 3000;          // ms: pantalla lenta
 const colgado = 10000;       // ms: se considera colgada
-const PELIGRO = /eliminar|borrar|salir|cerrar sesi|restaurar|restablec|subir|sincroniz|ingresar|crear cuenta|actualizar|grabar|iniciar|detener|compartir|enviar|descargar copia/i;
+const PELIGRO = /promediar|conectar|bluetooth|puerto serie|dictar|micr[oó]fono|imprimir|eliminar|borrar|salir|cerrar sesi|restaurar|restablec|subir|sincroniz|ingresar|crear cuenta|actualizar|grabar|iniciar|detener|compartir|enviar|descargar copia/i;
 
 const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const ctx = await browser.newContext({
@@ -97,7 +97,7 @@ async function probarBotones(hash) {
   const total = await page.evaluate(() => document.querySelectorAll('#main button').length);
   for (let i = 0; i < Math.min(total, 25); i++) {
     errs = [];
-    const txt = await page.evaluate((i) => { const b = document.querySelectorAll('#main button')[i]; return b ? (b.innerText || b.getAttribute('aria-label') || '').trim() : null; }, i);
+    const txt = await page.evaluate((i) => { const b = document.querySelectorAll('#main button')[i]; if (!b) return null; if (b.matches('[data-go],[data-a],[data-b],[data-con]')) return 'Promediar/Conectar (omitido)'; return (b.innerText || b.getAttribute('aria-label') || '').trim(); }, i);
     if (txt === null || PELIGRO.test(txt)) continue;
     const b = (await page.$$('#main button'))[i];
     if (!b || !(await b.isVisible().catch(() => false))) continue;
