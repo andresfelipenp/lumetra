@@ -25,8 +25,33 @@ const res = await p.evaluate(async () => {
   return out;
 });
 console.log(JSON.stringify(res, null, 1));
+// ---- interfaz real: lote de Neiva en modo local, pestaña NDVI y módulo Satélite ----
+const ui = {};
+const ids = await p.evaluate(async () => {
+  const C = await import('./js/cloud.js'), K = await import('./js/core.js');
+  C.useLocally();
+  const pr = K.defaults('project'); pr.name = 'Prueba Neiva'; await K.save(pr);
+  const l = K.defaults('lot', pr.id); l.name = 'Lote Neiva'; l.crop = 'Café'; l.boundaryJSON = JSON.stringify([[2.9885, -75.304], [2.9885, -75.302], [2.9905, -75.302], [2.9905, -75.304]]); l.centerLat = 2.9895; l.centerLon = -75.303; await K.save(l);
+  return { pid: pr.id, lid: l.id };
+});
+await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/lote/${ids.lid}`); await p.waitForTimeout(3500);
+await p.click('[data-t="ndvi"]');
+try { await p.waitForSelector('[data-ndm] .kpis', { timeout: 60000 }); ui.mapaNdvi = await p.textContent('[data-ndm]'); } catch { ui.mapaNdvi = 'FALLA: ' + (await p.textContent('[data-ndm]').catch(() => '')); }
+try { await p.waitForSelector('[data-nd] .kpis', { timeout: 90000 }); ui.serieNdvi = (await p.textContent('[data-nd] .kpis')); } catch { ui.serieNdvi = 'FALLA: ' + (await p.textContent('[data-nd]').catch(() => '')); }
+ui.overlay = await p.locator('.leaflet-image-layer').count();
+await p.screenshot({ path: 'lote-ndvi.png', fullPage: true });
+await p.check('[data-ndcon]'); await p.waitForTimeout(1500);
+try { await p.waitForFunction(() => /contrastado/.test(document.querySelector('[data-ndm]')?.textContent || ''), null, { timeout: 30000 }); ui.contrastado = (await p.textContent('[data-ndm] p')).slice(0, 160); } catch { ui.contrastado = 'FALLA: ' + (await p.textContent('[data-ndm]').catch(() => '')); }
+await p.screenshot({ path: 'lote-ndvi-contrastado.png', fullPage: true });
+await p.goto(`http://localhost:8812/index.html#/p/${ids.pid}/sat/${ids.lid}`); await p.waitForTimeout(1000);
+try { await p.waitForFunction(() => /media/.test(document.querySelector('[data-info]')?.textContent || ''), null, { timeout: 90000 }); ui.satelite = await p.textContent('[data-info]'); } catch { ui.satelite = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')) + ' | ' + (await p.textContent('[data-series]').catch(() => '')); }
+ui.fechas = await p.locator('[data-d]').count();
+await p.screenshot({ path: 'satelite.png', fullPage: true });
+await p.selectOption('[data-idx]', 'NDMI');
+try { await p.waitForFunction(() => /NDMI.*media/.test(document.querySelector('[data-info]')?.textContent || ''), null, { timeout: 90000 }); ui.ndmi = await p.textContent('[data-info]'); } catch { ui.ndmi = 'FALLA: ' + (await p.textContent('[data-info]').catch(() => '')); }
+console.log('INTERFAZ', JSON.stringify(ui, null, 1));
+const uiFalla = Object.values(ui).some((v) => String(v).startsWith('FALLA')) || !ui.overlay || !ui.fechas;
 console.log('Red:\n' + [...new Set(net)].slice(0, 40).join('\n'));
-await p.screenshot({ path: 'ndvi.png' });
 await b.close(); srv.close();
-if (res.errSerie || res.errMapa || res.errImagen || !res.mapa?.pixeles) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
+if (res.errSerie || res.errMapa || res.errImagen || !res.mapa?.pixeles || uiFalla) { console.error('✗ FALLA: el NDVI no trae datos reales'); process.exit(1); }
 console.log('✓ NDVI real OK');
