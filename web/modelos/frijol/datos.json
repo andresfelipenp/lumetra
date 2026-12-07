@@ -1,0 +1,21 @@
+{
+ "cultivo": "Fríjol",
+ "clave": "frijol",
+ "fuentes": [
+  "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)"
+ ],
+ "clases": {
+  "sana": {
+   "train": 342,
+   "prueba": 85
+  },
+  "mancha_angular": {
+   "train": 346,
+   "prueba": 86
+  },
+  "roya": {
+   "train": 349,
+   "prueba": 87
+  }
+ }
+}

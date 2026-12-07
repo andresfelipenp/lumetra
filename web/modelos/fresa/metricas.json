@@ -1,0 +1,51 @@
+{
+ "clave": "fresa",
+ "cultivo": "Fresa",
+ "clases": [
+  "quemadura_foliar",
+  "sana"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "quemadura_foliar": 600,
+  "sana": 436
+ },
+ "prueba": {
+  "n": 258,
+  "exactitud": 0.9922,
+  "top2": 1.0,
+  "por_clase": {
+   "quemadura_foliar": {
+    "n": 150,
+    "sensibilidad": 1.0,
+    "precision": 0.9868
+   },
+   "sana": {
+    "n": 108,
+    "sensibilidad": 0.9815,
+    "precision": 1.0
+   }
+  },
+  "confusion": [
+   [
+    150,
+    0
+   ],
+   [
+    2,
+    106
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0178
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 1.2,
+ "fuentes": [
+  "PlantVillage",
+  "PlantDoc – entrenamiento"
+ ]
+}

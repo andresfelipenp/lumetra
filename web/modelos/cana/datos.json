@@ -1,0 +1,34 @@
+{
+ "cultivo": "Caña de azúcar y panelera",
+ "clave": "cana",
+ "fuentes": [
+  "Sugarcane Leaf Disease Dataset (Daphal & Koli 2022)",
+  "Sugarcane Leaf Dataset (2024, 11 clases)"
+ ],
+ "clases": {
+  "hoja_amarilla": {
+   "train": 360,
+   "prueba": 89
+  },
+  "sana": {
+   "train": 360,
+   "prueba": 90
+  },
+  "mosaico": {
+   "train": 276,
+   "prueba": 68
+  },
+  "pudricion_roja": {
+   "train": 394,
+   "prueba": 98
+  },
+  "roya": {
+   "train": 338,
+   "prueba": 84
+  },
+  "mancha_parda": {
+   "train": 600,
+   "prueba": 150
+  }
+ }
+}

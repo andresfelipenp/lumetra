@@ -1,0 +1,65 @@
+{
+ "clave": "platano",
+ "cultivo": "Plátano",
+ "clases": [
+  "cordana",
+  "sana",
+  "sigatoka_negra"
+ ],
+ "tam": 224,
+ "entrenamiento": {
+  "cordana": 600,
+  "sana": 558,
+  "sigatoka_negra": 600
+ },
+ "prueba": {
+  "n": 439,
+  "exactitud": 0.9408,
+  "top2": 0.9954,
+  "por_clase": {
+   "cordana": {
+    "n": 150,
+    "sensibilidad": 0.9333,
+    "precision": 0.9211
+   },
+   "sana": {
+    "n": 139,
+    "sensibilidad": 0.964,
+    "precision": 0.9504
+   },
+   "sigatoka_negra": {
+    "n": 150,
+    "sensibilidad": 0.9267,
+    "precision": 0.9521
+   }
+  },
+  "confusion": [
+   [
+    140,
+    4,
+    6
+   ],
+   [
+    4,
+    134,
+    1
+   ],
+   [
+    8,
+    3,
+    139
+   ]
+  ],
+  "umbral": 0.3,
+  "cobertura": 1.0,
+  "ece": 0.0162
+ },
+ "prueba_campo": null,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+ "fecha": "2026-12-07",
+ "minutos": 6.7,
+ "fuentes": [
+  "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
+  "Banana Leaf Disease Images (Mendeley rjykr62kdh)"
+ ]
+}

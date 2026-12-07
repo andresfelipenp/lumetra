@@ -1,5 +1,319 @@
 [
  {
+  "clave": "maiz",
+  "cultivo": "Maíz",
+  "clases": [
+   "mancha_gris",
+   "roya_comun",
+   "sana",
+   "tizon_foliar"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mancha_gris": 462,
+   "roya_comun": 600,
+   "sana": 600,
+   "tizon_foliar": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage (Hughes & Salathé 2015)",
+   "PlantDoc (Singh et al. 2020) – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 565,
+   "exactitud": 0.8796,
+   "top2": 0.9823,
+   "por_clase": {
+    "mancha_gris": {
+     "n": 115,
+     "sensibilidad": 0.8783,
+     "precision": 0.7014
+    },
+    "roya_comun": {
+     "n": 150,
+     "sensibilidad": 0.9467,
+     "precision": 0.9221
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 1.0
+    },
+    "tizon_foliar": {
+     "n": 150,
+     "sensibilidad": 0.6933,
+     "precision": 0.8889
+    }
+   },
+   "confusion": [
+    [
+     101,
+     5,
+     0,
+     9
+    ],
+    [
+     4,
+     142,
+     0,
+     4
+    ],
+    [
+     0,
+     0,
+     150,
+     0
+    ],
+    [
+     39,
+     7,
+     0,
+     104
+    ]
+   ],
+   "umbral": 0.53,
+   "cobertura": 0.9628,
+   "ece": 0.0301
+  },
+  "prueba_campo": {
+   "n": 23,
+   "exactitud": 0.6957,
+   "top2": 0.8696,
+   "umbral": 0.99,
+   "cobertura": 0.0
+  },
+  "bytes": 2333702
+ },
+ {
+  "clave": "tomate",
+  "cultivo": "Tomate",
+  "clases": [
+   "acaro",
+   "mancha_bacteriana",
+   "mancha_diana",
+   "moho_foliar",
+   "sana",
+   "septoria",
+   "tizon_tardio",
+   "tizon_temprano",
+   "virus_hoja_amarilla",
+   "virus_mosaico"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "acaro": 600,
+   "mancha_bacteriana": 600,
+   "mancha_diana": 600,
+   "moho_foliar": 600,
+   "sana": 600,
+   "septoria": 600,
+   "tizon_tardio": 600,
+   "tizon_temprano": 600,
+   "virus_hoja_amarilla": 600,
+   "virus_mosaico": 334
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 1433,
+   "exactitud": 0.8241,
+   "top2": 0.9204,
+   "por_clase": {
+    "acaro": {
+     "n": 150,
+     "sensibilidad": 0.8467,
+     "precision": 0.8699
+    },
+    "mancha_bacteriana": {
+     "n": 150,
+     "sensibilidad": 0.8333,
+     "precision": 0.7622
+    },
+    "mancha_diana": {
+     "n": 150,
+     "sensibilidad": 0.8133,
+     "precision": 0.7262
+    },
+    "moho_foliar": {
+     "n": 150,
+     "sensibilidad": 0.8533,
+     "precision": 0.8101
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.98,
+     "precision": 0.8212
+    },
+    "septoria": {
+     "n": 150,
+     "sensibilidad": 0.7267,
+     "precision": 0.8015
+    },
+    "tizon_tardio": {
+     "n": 150,
+     "sensibilidad": 0.74,
+     "precision": 0.8346
+    },
+    "tizon_temprano": {
+     "n": 150,
+     "sensibilidad": 0.6667,
+     "precision": 0.8197
+    },
+    "virus_hoja_amarilla": {
+     "n": 150,
+     "sensibilidad": 0.9333,
+     "precision": 0.9333
+    },
+    "virus_mosaico": {
+     "n": 83,
+     "sensibilidad": 0.8675,
+     "precision": 0.9351
+    }
+   },
+   "confusion": [
+    [
+     127,
+     0,
+     14,
+     2,
+     4,
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     125,
+     1,
+     3,
+     2,
+     10,
+     6,
+     3,
+     0,
+     0
+    ],
+    [
+     4,
+     5,
+     122,
+     0,
+     14,
+     2,
+     1,
+     1,
+     1,
+     0
+    ],
+    [
+     6,
+     5,
+     2,
+     128,
+     2,
+     0,
+     3,
+     2,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     147,
+     0,
+     0,
+     1,
+     2,
+     0
+    ],
+    [
+     1,
+     17,
+     9,
+     4,
+     2,
+     109,
+     2,
+     4,
+     1,
+     1
+    ],
+    [
+     4,
+     4,
+     5,
+     10,
+     2,
+     4,
+     111,
+     9,
+     1,
+     0
+    ],
+    [
+     2,
+     7,
+     15,
+     8,
+     3,
+     8,
+     7,
+     100,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     2,
+     2,
+     1,
+     0,
+     1,
+     140,
+     2
+    ],
+    [
+     1,
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     1,
+     3,
+     72
+    ]
+   ],
+   "umbral": 0.58,
+   "cobertura": 0.8137,
+   "ece": 0.0237
+  },
+  "prueba_campo": {
+   "n": 66,
+   "exactitud": 0.3333,
+   "top2": 0.5,
+   "umbral": 0.99,
+   "cobertura": 0.0
+  },
+  "bytes": 2344314
+ },
+ {
   "clave": "papa",
   "cultivo": "Papa",
   "clases": [
@@ -22,30 +336,30 @@
   ],
   "prueba": {
    "n": 330,
-   "exactitud": 0.8697,
+   "exactitud": 0.9121,
    "top2": 1.0,
    "por_clase": {
     "gota_tizon_tardio": {
      "n": 150,
-     "sensibilidad": 0.8,
-     "precision": 0.916
+     "sensibilidad": 0.9133,
+     "precision": 0.9013
     },
     "sana": {
      "n": 30,
      "sensibilidad": 1.0,
-     "precision": 0.6
+     "precision": 0.7895
     },
     "tizon_temprano": {
      "n": 150,
-     "sensibilidad": 0.9133,
-     "precision": 0.9195
+     "sensibilidad": 0.8933,
+     "precision": 0.9571
     }
    },
    "confusion": [
     [
-     120,
-     18,
-     12
+     137,
+     7,
+     6
     ],
     [
      0,
@@ -53,22 +367,460 @@
      0
     ],
     [
-     11,
-     2,
-     137
+     15,
+     1,
+     134
     ]
    ],
-   "umbral": 0.65,
-   "cobertura": 0.9333,
-   "ece": 0.0401
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0144
   },
   "prueba_campo": {
    "n": 12,
-   "exactitud": 0.75,
+   "exactitud": 0.5833,
    "top2": 0.9167,
-   "umbral": 0.62,
-   "cobertura": 0.8333
+   "umbral": 0.99,
+   "cobertura": 0.0
   },
-  "bytes": 2331946
+  "bytes": 2331943
+ },
+ {
+  "clave": "pimenton",
+  "cultivo": "Pimentón",
+  "clases": [
+   "mancha_foliar",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mancha_foliar": 600,
+   "sana": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento",
+   "PlantDoc – prueba en campo"
+  ],
+  "prueba": {
+   "n": 300,
+   "exactitud": 0.97,
+   "top2": 1.0,
+   "por_clase": {
+    "mancha_foliar": {
+     "n": 150,
+     "sensibilidad": 0.9667,
+     "precision": 0.9732
+    },
+    "sana": {
+     "n": 150,
+     "sensibilidad": 0.9733,
+     "precision": 0.9669
+    }
+   },
+   "confusion": [
+    [
+     145,
+     5
+    ],
+    [
+     4,
+     146
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0229
+  },
+  "prueba_campo": {
+   "n": 17,
+   "exactitud": 0.8824,
+   "top2": 1.0,
+   "umbral": 0.55,
+   "cobertura": 0.9412
+  },
+  "bytes": 2330353
+ },
+ {
+  "clave": "platano",
+  "cultivo": "Plátano",
+  "clases": [
+   "cordana",
+   "sana",
+   "sigatoka_negra"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "cordana": 600,
+   "sana": 558,
+   "sigatoka_negra": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Hojas de banano: sigatoka, cordana y sanas (Mendeley hzttvh774g)",
+   "Banana Leaf Disease Images (Mendeley rjykr62kdh)"
+  ],
+  "prueba": {
+   "n": 439,
+   "exactitud": 0.9408,
+   "top2": 0.9954,
+   "por_clase": {
+    "cordana": {
+     "n": 150,
+     "sensibilidad": 0.9333,
+     "precision": 0.9211
+    },
+    "sana": {
+     "n": 139,
+     "sensibilidad": 0.964,
+     "precision": 0.9504
+    },
+    "sigatoka_negra": {
+     "n": 150,
+     "sensibilidad": 0.9267,
+     "precision": 0.9521
+    }
+   },
+   "confusion": [
+    [
+     140,
+     4,
+     6
+    ],
+    [
+     4,
+     134,
+     1
+    ],
+    [
+     8,
+     3,
+     139
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0162
+  },
+  "prueba_campo": null,
+  "bytes": 2321482
+ },
+ {
+  "clave": "arroz",
+  "cultivo": "Arroz",
+  "clases": [
+   "anublo_bacteriano",
+   "hoja_blanca",
+   "mancha_parda",
+   "piricularia"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "anublo_bacteriano": 600,
+   "hoja_blanca": 600,
+   "mancha_parda": 600,
+   "piricularia": 600
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Rice Leaf Disease Image Dataset multiclase (Mendeley n8jpkpfz5p)",
+   "Rice Leaf Diseases (Sethy 2020, Mendeley fwcj7stb8r)"
+  ],
+  "prueba": {
+   "n": 600,
+   "exactitud": 0.9483,
+   "top2": 0.9967,
+   "por_clase": {
+    "anublo_bacteriano": {
+     "n": 150,
+     "sensibilidad": 0.98,
+     "precision": 0.8647
+    },
+    "hoja_blanca": {
+     "n": 150,
+     "sensibilidad": 0.9933,
+     "precision": 1.0
+    },
+    "mancha_parda": {
+     "n": 150,
+     "sensibilidad": 0.9333,
+     "precision": 0.9859
+    },
+    "piricularia": {
+     "n": 150,
+     "sensibilidad": 0.8867,
+     "precision": 0.9568
+    }
+   },
+   "confusion": [
+    [
+     147,
+     0,
+     1,
+     2
+    ],
+    [
+     1,
+     149,
+     0,
+     0
+    ],
+    [
+     6,
+     0,
+     140,
+     4
+    ],
+    [
+     16,
+     0,
+     1,
+     133
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0129
+  },
+  "prueba_campo": null,
+  "bytes": 2333134
+ },
+ {
+  "clave": "frijol",
+  "cultivo": "Fríjol",
+  "clases": [
+   "mancha_angular",
+   "roya",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "mancha_angular": 346,
+   "roya": 349,
+   "sana": 342
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)"
+  ],
+  "prueba": {
+   "n": 258,
+   "exactitud": 0.9147,
+   "top2": 0.9922,
+   "por_clase": {
+    "mancha_angular": {
+     "n": 86,
+     "sensibilidad": 0.8837,
+     "precision": 0.95
+    },
+    "roya": {
+     "n": 87,
+     "sensibilidad": 0.908,
+     "precision": 0.8681
+    },
+    "sana": {
+     "n": 85,
+     "sensibilidad": 0.9529,
+     "precision": 0.931
+    }
+   },
+   "confusion": [
+    [
+     76,
+     8,
+     2
+    ],
+    [
+     4,
+     79,
+     4
+    ],
+    [
+     0,
+     4,
+     81
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0417
+  },
+  "prueba_campo": null,
+  "bytes": 2331390
+ },
+ {
+  "clave": "cana",
+  "cultivo": "Caña de azúcar y panelera",
+  "clases": [
+   "hoja_amarilla",
+   "mancha_parda",
+   "mosaico",
+   "pudricion_roja",
+   "roya",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "hoja_amarilla": 360,
+   "mancha_parda": 600,
+   "mosaico": 276,
+   "pudricion_roja": 394,
+   "roya": 338,
+   "sana": 360
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "Sugarcane Leaf Disease Dataset (Daphal & Koli 2022)",
+   "Sugarcane Leaf Dataset (2024, 11 clases)"
+  ],
+  "prueba": {
+   "n": 579,
+   "exactitud": 0.8618,
+   "top2": 0.9516,
+   "por_clase": {
+    "hoja_amarilla": {
+     "n": 89,
+     "sensibilidad": 0.7079,
+     "precision": 0.9403
+    },
+    "mancha_parda": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 0.9317
+    },
+    "mosaico": {
+     "n": 68,
+     "sensibilidad": 0.8088,
+     "precision": 0.8871
+    },
+    "pudricion_roja": {
+     "n": 98,
+     "sensibilidad": 0.7041,
+     "precision": 0.9324
+    },
+    "roya": {
+     "n": 84,
+     "sensibilidad": 0.9167,
+     "precision": 0.7549
+    },
+    "sana": {
+     "n": 90,
+     "sensibilidad": 0.9444,
+     "precision": 0.7522
+    }
+   },
+   "confusion": [
+    [
+     63,
+     2,
+     4,
+     1,
+     4,
+     15
+    ],
+    [
+     0,
+     150,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     55,
+     1,
+     2,
+     9
+    ],
+    [
+     2,
+     8,
+     0,
+     69,
+     17,
+     2
+    ],
+    [
+     0,
+     1,
+     1,
+     3,
+     77,
+     2
+    ],
+    [
+     1,
+     0,
+     2,
+     0,
+     2,
+     85
+    ]
+   ],
+   "umbral": 0.55,
+   "cobertura": 0.8912,
+   "ece": 0.0267
+  },
+  "prueba_campo": null,
+  "bytes": 2336155
+ },
+ {
+  "clave": "fresa",
+  "cultivo": "Fresa",
+  "clases": [
+   "quemadura_foliar",
+   "sana"
+  ],
+  "tam": 224,
+  "entrenamiento": {
+   "quemadura_foliar": 600,
+   "sana": 436
+  },
+  "fecha": "2026-12-07",
+  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
+  "fuentes": [
+   "PlantVillage",
+   "PlantDoc – entrenamiento"
+  ],
+  "prueba": {
+   "n": 258,
+   "exactitud": 0.9922,
+   "top2": 1.0,
+   "por_clase": {
+    "quemadura_foliar": {
+     "n": 150,
+     "sensibilidad": 1.0,
+     "precision": 0.9868
+    },
+    "sana": {
+     "n": 108,
+     "sensibilidad": 0.9815,
+     "precision": 1.0
+    }
+   },
+   "confusion": [
+    [
+     150,
+     0
+    ],
+    [
+     2,
+     106
+    ]
+   ],
+   "umbral": 0.3,
+   "cobertura": 1.0,
+   "ece": 0.0178
+  },
+  "prueba_campo": null,
+  "bytes": 2329894
  }
 ]
