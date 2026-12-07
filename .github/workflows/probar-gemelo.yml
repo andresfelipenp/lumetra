@@ -23,7 +23,10 @@ jobs:
       - name: Pruebas de cálculo
         run: node --test web/tests/gemelo.test.mjs
       - name: Navegador
-        run: cd pruebas/gemelo && npm i -s playwright@1.49.1 && npx playwright install --with-deps chromium webkit >/dev/null
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
+          echo NODE_PATH=/tmp/pw/node_modules >> $GITHUB_ENV
       - name: Servidor local
         run: (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
       - name: Gemelo 3D con red real (Chromium, como Safari web)
