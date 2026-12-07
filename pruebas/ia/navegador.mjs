@@ -26,9 +26,8 @@ const r = await p.evaluate(async ({ noPlanta, planta }) => {
       const ev = F.evaluar(F.medir(bmp), m.clave);
       if (!ev.ok) continue;
       out.pasanFiltroNoPlanta.push(`${m.clave}:${f}`);
-      const res = await IA.classify(m.clave, bmp, m), top = res[0];
-      const umbral = Math.max(0.7, m.prueba?.umbral ?? 0.85), low = top.p < umbral || top.p - (res[1]?.p || 0) < 0.25;
-      if (!low && IA.diagInfo(m.clave, top.clase)[1] !== 'Ninguno') out.diagnosticosFalsos.push(`${m.clave}:${f} → ${top.clase} ${(top.p * 100).toFixed(1)} %`);
+      const res = await IA.classify(m.clave, bmp, m), dec = IA.decidir(m, res), top = dec.top;
+      if (dec.estado === 'diagnostico' && IA.diagInfo(m.clave, top.clase)[1] !== 'Ninguno') out.diagnosticosFalsos.push(`${m.clave}:${f} → ${top.clase} ${(top.p * 100).toFixed(1)} %`);
     }
   }
   for (const f of planta) {

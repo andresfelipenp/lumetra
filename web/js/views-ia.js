@@ -168,6 +168,14 @@ const CROP_NAME = { cafe: 'Café', maiz: 'Maíz', tomate: 'Tomate', papa: 'Papa'
 // Clases que vienen con el nombre original del dataset (cultivos con reglas «auto»): se traducen palabra por palabra
 const EN_ES = { anthracnose: 'antracnosis', bacterial: 'bacteriana', spot: 'mancha', blight: 'tizón', leaf: 'hoja', curl: 'enrollamiento', mosaic: 'mosaico', ring: 'anillada', ringspot: 'mancha anillada', mite: 'ácaro', mites: 'ácaros', mealybug: 'cochinilla harinosa', canker: 'cancro', dot: 'punteado', rust: 'roya', scab: 'sarna', rot: 'pudrición', fruit: 'fruto', fly: 'mosca', powdery: 'polvosa', mildew: 'mildiú', downy: 'velloso', disease: '', virus: 'virus', wilt: 'marchitez', black: 'negra', brown: 'marrón', yellow: 'amarilla', red: 'roja', algal: 'algas', styler: 'estilar', end: 'apical', insect: 'insecto', pest: 'plaga', damage: 'daño', nutrient: 'nutricional', deficiency: 'deficiencia', healthy: 'sana', die: 'muerte', back: 'descendente', dieback: 'muerte descendente', sooty: 'fumagina', mould: '', mold: 'moho', phytophthora: 'Phytophthora', fungal: 'hongo', whitefly: 'mosca blanca', aphids: 'áfidos', thrips: 'trips' };
 const traducir = (clase) => clase.split('_').map((w) => EN_ES[w] ?? w).filter(Boolean).join(' ').replace(/^./, (c) => c.toUpperCase());
+// Decisión única (la usa la pantalla y la prueba pruebas/ia/navegador.mjs): no_planta, no_seguro o diagnóstico
+export function decidir(m, res) {
+  const top = res[0], pNo = res.find((r) => r.clase === 'no_planta')?.p || 0;
+  if (top.clase === 'no_planta' || pNo >= 0.2) return { estado: 'no_planta', top };
+  const hojas = res.filter((r) => r.clase !== 'no_planta'), t = hojas[0];
+  const umbral = Math.max(0.9, m.prueba?.umbral ?? 0.9), margen = t.p - (hojas[1]?.p || 0);
+  return { estado: t.p < umbral || margen < 0.25 ? 'no_seguro' : 'diagnostico', top: t, umbral, margen };
+}
 export const diagInfo = (clave, clase) => DIAG[clave]?.[clase] || [traducir(clase), /mite|mealybug|fly|insect|pest|aphid|thrips|weevil|borer/.test(clase) ? 'Plaga' : /deficien|nutrient/.test(clase) ? 'Deficiencia nutricional' : 'Enfermedad', 'Diagnóstico orientativo: confirma con un agrónomo o el ICA antes de aplicar cualquier producto.'];
 
 let tfReady = null;
@@ -264,16 +272,13 @@ ${cf.map((row, i) => `<tr><th>${esc(nm(m.clases[i]))}</th>${row.map((v, j) => `<
             out.innerHTML = `<div class="panel diag"><h3>🚫 Foto no apta para diagnóstico</h3><p class="orange">${esc(filtro.motivo)}</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. La IA solo sirve con fotos de ${esc(CROP_NAME[m.clave] || m.cultivo)}: una hoja o fruto, de cerca, de día. (Brillo ${fmt0(filtro.m.brillo * 100)} %, vegetación ${fmt0(filtro.m.verde * 100)} %, nitidez ${fmt0(filtro.m.nitidez)}.)</p><img src="${prev}" alt="foto" class="thumb"></div>`;
             out.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
           }
-          const res = await classify(m.clave, bmp, m), top = res[0], [name, type, advice] = diagInfo(m.clave, top.clase);
+          const res = await classify(m.clave, bmp, m), dec = decidir(m, res), top = dec.top, [name, type, advice] = diagInfo(m.clave, top.clase);
           // el modelo tiene una clase «no_planta» (texturas, suelo, grava…): si gana, o pesa ≥ 20 %, no se diagnostica
-          const pNo = res.find((r) => r.clase === 'no_planta')?.p || 0;
-          if (top.clase === 'no_planta' || pNo >= 0.2) {
+          if (dec.estado === 'no_planta') {
             out.innerHTML = `<div class="panel diag"><h3>🚫 Foto no apta para diagnóstico</h3><p class="orange">La IA no reconoce una hoja ni un fruto de ${esc(CROP_NAME[m.clave] || m.cultivo)} en la foto.</p><p class="muted">No se muestra ningún diagnóstico ni recomendación. Toma la foto de cerca, de una sola hoja o fruto, de día.</p><img src="${prev}" alt="foto" class="thumb"></div>`;
             out.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
           }
-          // umbral validado del modelo (≥ 90 % de aciertos por encima); sin validación se exige 85 %. Nunca menos de 70 %.
-          const umbral = Math.max(0.9, m.prueba?.umbral ?? 0.9), margen = top.p - (res[1]?.p || 0);
-          const low = top.p < umbral || margen < 0.25;
+          const umbral = dec.umbral, low = dec.estado === 'no_seguro';
           out.innerHTML = `<div class="panel diag"><h3>${low ? '⚠️ No seguro' : `${esc(name)} <small>${pct(top.p)}</small>`}</h3>
 ${low ? `<p class="orange">${top.p < umbral ? `La confianza (${pct(top.p)}) está por debajo del umbral validado de este modelo (${pct(umbral)})` : 'Las dos primeras opciones están muy cerca'}. No se da recomendación de manejo: toma otra foto más cerca, con buena luz, de una sola hoja, o confirma con un agrónomo.</p>` : `<p>${esc(advice)}</p>`}
 <img src="${prev}" alt="foto" class="thumb">
