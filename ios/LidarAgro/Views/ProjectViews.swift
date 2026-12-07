@@ -71,6 +71,73 @@ struct ProjectDetailView: View {
             + sections.filter { !$0.synced }.count + lots.filter { !$0.synced }.count + (project.synced ? 0 : 1)
     }
 
+    @ViewBuilder private var summaryBlock: some View {
+        Section {
+            HStack {
+                Stat(title: "Área", value: String(format: "%.2f ha", lots.reduce(0) { $0 + $1.areaHa }), sub: "\(lots.count) lotes")
+                Stat(title: "Árboles", value: "\(trees.count)", sub: String(format: "%.2f t CO₂", co2t))
+                Stat(title: "Alertas", value: "\(crops.filter { $0.severity >= 3 }.count)", sub: "\(crops.count) monitoreos")
+                Stat(title: "Nube", value: pendingHere == 0 ? "✓" : "\(pendingHere)", sub: pendingHere == 0 ? "respaldado" : "sin respaldar")
+            }
+    }
+
+    }
+
+    @ViewBuilder private var block1: some View {
+        Section("1 · Lotes y mapa") {
+            NavigationLink { Lazy(LotsMapView(project: project)) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
+            web("mapa", "Mapa del proyecto", "Lotes, árboles, GCP, suelos y medición", "🧭")
+    }
+
+    }
+
+    @ViewBuilder private var block2: some View {
+        Section("2 · Medir en campo") {
+            NavigationLink { Lazy(TreeListView(project: project)) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
+            NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
+            NavigationLink { Lazy(StockpileView(project: project)) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
+            NavigationLink { Lazy(SectionView(project: project)) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
+            NavigationLink { Lazy(Scanner3DView(project: project)) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
+            NavigationLink { Lazy(CropHealthView(project: project)) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
+            web("l/soil", "Muestras de suelo", "Resultados de laboratorio por lote", "🧪")
+            web("l/gcp", "Puntos de control (GCP)", "Control y validación con GNSS", "📍")
+    }
+
+    }
+
+    @ViewBuilder private var block3: some View {
+        Section("3 · Maquinaria y cosecha") {
+            web("recorridos", "Recorridos del tractor", "Cobertura y traslapes", "🚜")
+            webAbs("#/monitor", "Monitor en vivo", "Sigue en el mapa el celular que va en el tractor", "📡")
+            web("l/harvest", "Pesajes de cosecha", "Pesajes con GPS", "⚖️")
+            web("rendimiento", "Mapa de rendimiento", "IDW, zonas de manejo y validación cruzada", "🌽")
+            web("l/activity", "Labores y costos", "Aplicaciones, mano de obra y costos", "🧑‍🌾")
+    }
+
+    }
+
+    @ViewBuilder private var block4: some View {
+        Section("4 · Satélite y drones") {
+            web("sat", "Satélite, zonas y dosis variable", "Índices por fecha, zonas, prescripción y muestreo", "🛰️")
+            web("piedras", "Inspección térmica con dron", "Piedras, paneles, fugas de riego y animales", "🌡️")
+            NavigationLink { Lazy(FlightPlannerView(project: project)) } label: { MenuRow(title: "Planificación de vuelo", sub: "L2, fotogrametría, aspersión y KML", icon: "🚁") }
+            NavigationLink { Lazy(PointCloudViewer()) } label: { MenuRow(title: "Nubes de puntos", sub: "\(scans.count) archivos · visor LAS/PLY", icon: "☁️") }
+    }
+
+    }
+
+    @ViewBuilder private var block5: some View {
+        Section {
+            NavigationLink { Lazy(AdvisorView(project: project)) } label: { MenuRow(title: "Consejos", sub: "Reglas de la app + análisis en R", icon: "💡") }
+            web("modelos", "Estadística y modelos", "DAP–copa, altura, carbono por lote, validación", "📈")
+            NavigationLink { Lazy(FieldProtocolView(project: project)) } label: { MenuRow(title: "Protocolo de campo (tesis)", sub: "Inventario, muestreo, repetición, GCP y exportación", icon: "📋") }
+            NavigationLink { Lazy(ResultsImportView(project: project)) } label: { MenuRow(title: "Importar resultados", sub: "arboles_app.csv y consejos.csv del análisis", icon: "📥") }
+            NavigationLink { Lazy(GISExportView(project: project, trees: trees, lots: lots, crops: crops)) } label: { MenuRow(title: "Exportar a SIG", sub: "Shapefile, KML, GeoJSON y CSV", icon: "🗂️") }
+        } header: { Text("5 · Análisis y entrega") } footer: {
+            Text("Las herramientas de los bloques 3 y 4 y algunas de los bloques 1, 2 y 5 son las mismas de la versión web, abiertas dentro de la app. Funcionan sin señal; lo que se mide en el teléfono se cruza con ellas al sincronizar.")
+    }
+    }
+
     /// Herramienta de la versión web abierta dentro de la app (misma ruta que en la web).
     private func web(_ path: String, _ title: String, _ sub: String, _ icon: String) -> some View {
         webAbs("#/p/\(project.id.uuidString)/\(path)", title, sub, icon)
@@ -81,55 +148,12 @@ struct ProjectDetailView: View {
 
     var body: some View {
         List {
-            Section {
-                HStack {
-                    Stat(title: "Área", value: String(format: "%.2f ha", lots.reduce(0) { $0 + $1.areaHa }), sub: "\(lots.count) lotes")
-                    Stat(title: "Árboles", value: "\(trees.count)", sub: String(format: "%.2f t CO₂", co2t))
-                    Stat(title: "Alertas", value: "\(crops.filter { $0.severity >= 3 }.count)", sub: "\(crops.count) monitoreos")
-                    Stat(title: "Nube", value: pendingHere == 0 ? "✓" : "\(pendingHere)", sub: pendingHere == 0 ? "respaldado" : "sin respaldar")
-                }
-            }
-
-            Section("1 · Lotes y mapa") {
-                NavigationLink { Lazy(LotsMapView(project: project)) } label: { MenuRow(title: "Lotes", sub: String(format: "%d lotes · %.2f ha · clima, NDVI y suelo SoilGrids", lots.count, lots.reduce(0) { $0 + $1.areaHa }), icon: "🗺️") }
-                web("mapa", "Mapa del proyecto", "Lotes, árboles, GCP, suelos y medición", "🧭")
-            }
-
-            Section("2 · Medir en campo") {
-                NavigationLink { Lazy(TreeListView(project: project)) } label: { MenuRow(title: "Árboles y carbono", sub: "\(trees.count) árboles · DAP, altura, copa y CO₂", icon: "🌳") }
-                NavigationLink { Lazy(TreeMeasureView(project: project)) } label: { MenuRow(title: "Medir árbol con LiDAR", sub: "DAP y altura con el sensor del iPhone", icon: "📱") }
-                NavigationLink { Lazy(StockpileView(project: project)) } label: { MenuRow(title: "Volumen de acopio con LiDAR", sub: "\(piles.count) acopios", icon: "⛰️") }
-                NavigationLink { Lazy(SectionView(project: project)) } label: { MenuRow(title: "Sección de surco / canal con LiDAR", sub: "\(sections.count) secciones", icon: "🌊") }
-                NavigationLink { Lazy(Scanner3DView(project: project)) } label: { MenuRow(title: "Escáner 3D (malla PLY)", sub: "Escaneo LiDAR del entorno", icon: "🧊") }
-                NavigationLink { Lazy(CropHealthView(project: project)) } label: { MenuRow(title: "Cultivo y sanidad", sub: "\(crops.count) registros · foto, índices e IA de enfermedades", icon: "🌱") }
-                web("l/soil", "Muestras de suelo", "Resultados de laboratorio por lote", "🧪")
-                web("l/gcp", "Puntos de control (GCP)", "Control y validación con GNSS", "📍")
-            }
-
-            Section("3 · Maquinaria y cosecha") {
-                web("recorridos", "Recorridos del tractor", "Cobertura y traslapes", "🚜")
-                webAbs("#/monitor", "Monitor en vivo", "Sigue en el mapa el celular que va en el tractor", "📡")
-                web("l/harvest", "Pesajes de cosecha", "Pesajes con GPS", "⚖️")
-                web("rendimiento", "Mapa de rendimiento", "IDW, zonas de manejo y validación cruzada", "🌽")
-                web("l/activity", "Labores y costos", "Aplicaciones, mano de obra y costos", "🧑‍🌾")
-            }
-
-            Section("4 · Satélite y drones") {
-                web("sat", "Satélite, zonas y dosis variable", "Índices por fecha, zonas, prescripción y muestreo", "🛰️")
-                web("piedras", "Inspección térmica con dron", "Piedras, paneles, fugas de riego y animales", "🌡️")
-                NavigationLink { Lazy(FlightPlannerView(project: project)) } label: { MenuRow(title: "Planificación de vuelo", sub: "L2, fotogrametría, aspersión y KML", icon: "🚁") }
-                NavigationLink { Lazy(PointCloudViewer()) } label: { MenuRow(title: "Nubes de puntos", sub: "\(scans.count) archivos · visor LAS/PLY", icon: "☁️") }
-            }
-
-            Section {
-                NavigationLink { Lazy(AdvisorView(project: project)) } label: { MenuRow(title: "Consejos", sub: "Reglas de la app + análisis en R", icon: "💡") }
-                web("modelos", "Estadística y modelos", "DAP–copa, altura, carbono por lote, validación", "📈")
-                NavigationLink { Lazy(FieldProtocolView(project: project)) } label: { MenuRow(title: "Protocolo de campo (tesis)", sub: "Inventario, muestreo, repetición, GCP y exportación", icon: "📋") }
-                NavigationLink { Lazy(ResultsImportView(project: project)) } label: { MenuRow(title: "Importar resultados", sub: "arboles_app.csv y consejos.csv del análisis", icon: "📥") }
-                NavigationLink { Lazy(GISExportView(project: project, trees: trees, lots: lots, crops: crops)) } label: { MenuRow(title: "Exportar a SIG", sub: "Shapefile, KML, GeoJSON y CSV", icon: "🗂️") }
-            } header: { Text("5 · Análisis y entrega") } footer: {
-                Text("Las herramientas de los bloques 3 y 4 y algunas de los bloques 1, 2 y 5 son las mismas de la versión web, abiertas dentro de la app. Funcionan sin señal; lo que se mide en el teléfono se cruza con ellas al sincronizar.")
-            }
+            summaryBlock
+            block1
+            block2
+            block3
+            block4
+            block5
 
             if !crops.isEmpty {
                 Section {
