@@ -530,6 +530,22 @@
      "campo_real": true
     },
     {
+     "tipo": "parquet",
+     "urls": [
+      "https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/train-00000-of-00001.parquet",
+      "https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/validation-00000-of-00001.parquet",
+      "https://huggingface.co/datasets/AI-Lab-Makerere/beans/resolve/main/data/test-00000-of-00001.parquet"
+     ],
+     "etiquetas": [
+      "angular_leaf_spot",
+      "bean_rust",
+      "healthy"
+     ],
+     "nombre": "iBeans espejo Hugging Face (AI-Lab-Makerere/beans)",
+     "uso": "train",
+     "campo_real": true
+    },
+    {
      "tipo": "propias",
      "nombre": "Fotos confirmadas en campo (Lumetra)",
      "uso": "train"

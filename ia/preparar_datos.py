@@ -12,7 +12,7 @@ Salida por cultivo:
 Cada fuente es opcional: si una descarga falla se registra y se sigue con las demás.
 Uso: python3 preparar_datos.py [--solo cafe,maiz] [--max 600]
 """
-import argparse, csv, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+import argparse, csv, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -27,10 +27,34 @@ def log(*a):
 
 
 # ------------------------------------------------------------------ descargas
-def descargar(url, destino, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "Lumetra/1.0", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=300) as r, open(destino, "wb") as f:
-        shutil.copyfileobj(r, f)
+def descargar(url, destino, headers=None, intentos=4):
+    """Descarga con reintentos: Mendeley responde a veces 502/503 por unos segundos."""
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Lumetra/1.0", **(headers or {})})
+            with urllib.request.urlopen(req, timeout=300) as r, open(destino, "wb") as f:
+                shutil.copyfileobj(r, f)
+            return
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == intentos - 1:
+                raise
+            log(f"   reintento {i + 1} ({e.code})")
+            time.sleep(10 * (i + 1))
+
+
+def leer_json(url, intentos=4):
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == intentos - 1:
+                raise
+            time.sleep(10 * (i + 1))
+
+
+def lista_valida(x):
+    return isinstance(x, list) and len(x) > 0 and isinstance(x[0], dict)
 
 
 def extraer_zips(carpeta):
@@ -93,14 +117,49 @@ def fuente_gdrive(f):
 def fuente_zip(f):
     """Archivos comprimidos públicos por URL directa (p. ej. los de TensorFlow Datasets)."""
     dest = CACHE / ("zip_" + re.sub(r"\W+", "_", f["nombre"])[:40])
-    if not dest.exists():
-        dest.mkdir(parents=True)
+    if not dest.exists():  # se arma en una carpeta temporal: si falla no queda una caché vacía
+        tmp = dest.with_name(dest.name + ".parcial")
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
         for url in f["urls"]:
-            out = dest / url.rstrip("/").split("/")[-1]
+            out = tmp / url.rstrip("/").split("/")[-1]
             log("   ↓", out.name)
             descargar(url, out)
-        extraer_zips(dest)
+        extraer_zips(tmp)
+        reducir_imagenes(tmp)
+        tmp.rename(dest)
+    yield from etiquetas_genericas(dest)
+
+
+def fuente_parquet(f):
+    """Datasets de Hugging Face en parquet (columna de imagen en bytes + etiqueta entera)."""
+    dest = CACHE / ("pq_" + re.sub(r"\W+", "_", f["nombre"])[:40])
+    if not dest.exists():
+        import pyarrow.parquet as pq
+        final, dest = dest, dest.with_name(dest.name + ".parcial")
+        shutil.rmtree(dest, ignore_errors=True)
+        dest.mkdir(parents=True)
+        nombres = f["etiquetas"]
+        n = 0
+        for url in f["urls"]:
+            tmp = dest / "tmp.parquet"
+            log("   ↓", url.split("/")[-1])
+            descargar(url, tmp)
+            t = pq.read_table(tmp).to_pylist()
+            for fila in t:
+                img = fila.get(f.get("col_imagen", "image")) or {}
+                b = img.get("bytes") if isinstance(img, dict) else img
+                lab = fila.get(f.get("col_etiqueta", "labels"))
+                if not b or lab is None:
+                    continue
+                carpeta = dest / nombres[int(lab)]
+                carpeta.mkdir(exist_ok=True)
+                (carpeta / f"{n}.jpg").write_bytes(b)
+                n += 1
+            tmp.unlink()
         reducir_imagenes(dest)
+        dest.rename(final)
+        dest = final
     yield from etiquetas_genericas(dest)
 
 
@@ -108,17 +167,11 @@ def fuente_mendeley(f):
     dest = CACHE / f"mendeley_{f['id']}"
     if not dest.exists():
         dest.mkdir(parents=True)
-        if "version" not in f:  # versión desconocida: usa la más reciente que responda con archivos
+        if "version" not in f:  # versión desconocida: usa la más reciente que tenga archivos o carpetas
             for v in range(6, 0, -1):
                 try:
-                    req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={v}",
-                                                 headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-                    hay = json.load(urllib.request.urlopen(req, timeout=60))
-                    if not hay:
-                        req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{v}",
-                                                     headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-                        hay = json.load(urllib.request.urlopen(req, timeout=60))
-                    if hay:
+                    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
+                    if lista_valida(leer_json(f"{base}/files?folder_id=root&version={v}")) or lista_valida(leer_json(f"{base}/folders/{v}")):
                         f["version"] = v
                         break
                 except Exception:
@@ -127,8 +180,9 @@ def fuente_mendeley(f):
         api = f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id=root&version={f.get('version', 1)}"
 
         def listar(url, carpeta):
-            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-            items = json.load(urllib.request.urlopen(req, timeout=120))
+            items = leer_json(url)
+            if not lista_valida(items):
+                return []
             for it in items:
                 cd = it.get("content_details") or {}
                 link = cd.get("download_url") or it.get("download_url")
@@ -145,9 +199,8 @@ def fuente_mendeley(f):
 
         listar(api, dest)
         try:
-            req = urllib.request.Request(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}",
-                                         headers={"Accept": "application/json", "User-Agent": "Lumetra/1.0"})
-            for fo in json.load(urllib.request.urlopen(req, timeout=120)):
+            carpetas = leer_json(f"https://data.mendeley.com/public-api/datasets/{f['id']}/folders/{f.get('version', 1)}")
+            for fo in (carpetas if lista_valida(carpetas) else []):
                 sub = dest / fo.get("name", fo["id"])
                 sub.mkdir(exist_ok=True)
                 listar(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files?folder_id={fo['id']}&version={f.get('version', 1)}", sub)
@@ -296,6 +349,8 @@ def preparar(c, maximo):
                 gen = fuente_mendeley(f)
             elif f["tipo"] == "zip":
                 gen = fuente_zip(f)
+            elif f["tipo"] == "parquet":
+                gen = fuente_parquet(f)
             elif f["tipo"] == "propias":
                 gen = fuente_propias(f, clave)
             else:
