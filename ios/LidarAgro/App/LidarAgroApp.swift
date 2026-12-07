@@ -29,7 +29,7 @@ struct LidarAgroApp: App {
             .environmentObject(location)
             .tint(Brand.green)
             .onAppear { lock.lockIfEnabled() }
-            .onChange(of: phase) { _, p in if p == .background { lock.lockIfEnabled() } }
+            .onChange(of: phase) { _, p in if p == .background { lock.lockIfEnabled(); location.stop() } }
         }
         .modelContainer(for: [Project.self, TreeRecord.self, StockpileRecord.self, SectionRecord.self,
                               CropObservation.self, ScanRecord.self, Lot.self, FieldActivity.self, SoilSample.self, ControlPoint.self])

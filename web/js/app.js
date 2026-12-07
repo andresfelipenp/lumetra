@@ -94,7 +94,7 @@ async function home() {
   const msg = kv.get('globalMsg'); const u = session.user;
   return {
     title: APP.name,
-    html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
+    html: `${msg ? `<div class="banner">📢 ${esc(msg)}</div>` : ''}<p class="hello">Hola${u?.name && !session.local ? ', ' + esc(u.name.split(' ')[0]) : ''} 👋</p>
 <div class="toolbar"><button class="btn primary" data-new>＋ Nuevo proyecto</button>${!session.local ? '<button class="btn" data-sync>⟳ Sincronizar</button>' : ''}</div>
 <div class="cards">${projects.length ? projects.map((p) => { const a = evaluate(p.id), crit = a.filter((x) => x.priority === 0).length; return card(`#/p/${p.id}`, '📁', p.name || 'Sin nombre', `${esc(p.location || '')} · ${list('tree', p.id).length} árboles · ${list('lot', p.id).length} lotes`, crit ? String(crit) : ''); }).join('') : empty('Crea tu primer proyecto (finca, tesis o cliente) para empezar.')}</div>
 <h2>Herramientas rápidas</h2><div class="cards grid2">${card('#/t/clino', '📐', 'Clinómetro')}${card('#/t/co2', '🌳', 'Biomasa y CO₂')}${card('#/visor', '🛰️', 'Visor de nubes')}${card('#/t/vuelo', '🚁', 'Vuelo')}${card('#/t/canal', '🌊', 'Canal')}${card('#/t', '🧰', 'Todas')}</div>`,

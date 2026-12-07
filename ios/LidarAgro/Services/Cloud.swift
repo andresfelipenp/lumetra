@@ -348,6 +348,8 @@ final class SyncService: ObservableObject {
             // 3. Descargar cambios de otros dispositivos
             var since = UserDefaults.standard.string(forKey: "lastPull") ?? "1970-01-01T00:00:00Z"
             var nIn = 0
+            index = [:]
+            defer { index = [:] }
             while true {
                 let q = since.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? since
                 let r = try await SupabaseClient.shared.authed(
@@ -394,10 +396,23 @@ final class SyncService: ObservableObject {
         }
     }
 
+    /// Registros locales por tipo e id, leídos una sola vez por sincronización (antes se leía toda la tabla por cada fila).
+    private var index: [ObjectIdentifier: [UUID: any PersistentModel]] = [:]
+
+    private func lookup<T: PersistentModel & SyncableRecord>(_ t: T.Type, _ id: UUID, _ ctx: ModelContext) throws -> T? {
+        let key = ObjectIdentifier(t)
+        if index[key] == nil {
+            var m: [UUID: any PersistentModel] = [:]
+            for r in try ctx.fetch(FetchDescriptor<T>()) { m[r.id] = r }
+            index[key] = m
+        }
+        return index[key]?[id] as? T
+    }
+
     private func merge<T: PersistentModel & SyncableRecord>(_ t: T.Type, _ d: [String: Any], _ id: UUID,
                                                             _ ctx: ModelContext, make: () -> T) throws -> Bool {
         let remoteDate = ISO.date(d["updatedAt"]) ?? Date()
-        if let existing = try ctx.fetch(FetchDescriptor<T>()).first(where: { $0.id == id }) {
+        if let existing = try lookup(t, id, ctx) {
             if existing.updatedAt >= remoteDate || !existing.synced { return false }
             existing.apply(d)
             existing.removed = d.bool("removed") ?? existing.removed
@@ -411,6 +426,7 @@ final class SyncService: ObservableObject {
         obj.updatedAt = remoteDate
         obj.synced = true
         ctx.insert(obj)
+        index[ObjectIdentifier(t), default: [:]][id] = obj
         return true
     }
 }

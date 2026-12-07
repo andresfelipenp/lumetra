@@ -31,11 +31,14 @@ async function req(path, { method = 'GET', json, token, headers = {}, body, raw 
   if (!cfg.ok) throw new Error('Falta conectar la nube (Perfil → Conexiones).');
   const h = { apikey: cfg.key, Authorization: 'Bearer ' + (token || cfg.key), ...headers };
   if (json !== undefined) { h['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
+  // con señal débil una petición puede quedar colgada minutos: se corta y queda para la próxima sincronización
+  const ctl = new AbortController(), tmo = setTimeout(() => ctl.abort(), body instanceof Blob || raw ? 180000 : 30000);
   let r;
-  try { r = await fetch(cfg.url + path, { method, headers: h, body }); }
-  catch (e) { throw new Error(translate(e.message)); }
-  if (raw) { if (!r.ok) throw new Error('Archivo no disponible en la nube.'); return r; }
-  const txt = await r.text();
+  try { r = await fetch(cfg.url + path, { method, headers: h, body, signal: ctl.signal }); }
+  catch (e) { clearTimeout(tmo); throw new Error(e.name === 'AbortError' ? 'La conexión es muy lenta. Los datos quedan guardados y se suben solos cuando mejore la señal.' : translate(e.message)); }
+  if (raw) { clearTimeout(tmo); if (!r.ok) throw new Error('Archivo no disponible en la nube.'); return r; }
+  let txt;
+  try { txt = await r.text(); } catch { throw new Error('La conexión es muy lenta. Los datos quedan guardados y se suben solos cuando mejore la señal.'); } finally { clearTimeout(tmo); }
   let d = null; try { d = txt ? JSON.parse(txt) : null; } catch { d = txt; }
   if (!r.ok) throw new Error(translate((d && (d.msg || d.message || d.error_description || d.error)) || 'Error ' + r.status));
   return d;
