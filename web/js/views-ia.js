@@ -173,7 +173,9 @@ export function decidir(m, res) {
   const top = res[0], pNo = res.find((r) => r.clase === 'no_planta')?.p || 0;
   if (top.clase === 'no_planta' || pNo >= 0.2) return { estado: 'no_planta', top };
   const hojas = res.filter((r) => r.clase !== 'no_planta'), t = hojas[0];
-  const umbral = Math.max(0.9, m.prueba?.umbral ?? 0.9), margen = t.p - (hojas[1]?.p || 0);
+  // plagas de control oficial (ICA): un falso positivo asusta y moviliza al ICA → exigen 97 % de certeza
+  const oficial = /fusarium|moko|hlb|cancro|estria_marron|mosaico_africano/.test(t.clase);
+  const umbral = Math.max(oficial ? 0.97 : 0.9, m.prueba?.umbral ?? 0.9), margen = t.p - (hojas[1]?.p || 0);
   return { estado: t.p < umbral || margen < 0.25 ? 'no_seguro' : 'diagnostico', top: t, umbral, margen };
 }
 export const diagInfo = (clave, clase) => DIAG[clave]?.[clase] || [traducir(clase), /mite|mealybug|fly|insect|pest|aphid|thrips|weevil|borer/.test(clase) ? 'Plaga' : /deficien|nutrient/.test(clase) ? 'Deficiencia nutricional' : 'Enfermedad', 'Diagnóstico orientativo: confirma con un agrónomo o el ICA antes de aplicar cualquier producto.'];
