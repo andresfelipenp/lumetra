@@ -101,6 +101,8 @@ try {
   await ir(`#/p/${pid}/notas`);
   await foto('[data-new]', FOTO);
   await page.waitForFunction(() => /\/nota\//.test(location.hash) && document.querySelectorAll('#main img').length > 0, null, { timeout: 25000 });
+  // al guardarse sola, la nota pasa de /nota/nuevo a /nota/<id> y la pantalla se vuelve a dibujar: esperar a que quede quieta
+  await page.waitForTimeout(1500); await page.waitForFunction(() => document.querySelectorAll('#main img').length > 0, null, { timeout: 15000 }).catch(() => {});
   const imgs = await page.evaluate(() => document.querySelectorAll('#main img').length);
   await reg('Nota de campo con foto' + ETQ, imgs > 0, `${imgs} fotos visibles en la nota, con GPS: ${await page.evaluate(() => /Sin GPS/.test(document.querySelector('#main').innerText) ? 'no' : 'sí')}`);
 } catch (e) { await reg('Nota de campo con foto' + ETQ, false, e.message.split('\n')[0]); }
