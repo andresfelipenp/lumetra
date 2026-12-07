@@ -22,118 +22,118 @@
  },
  "prueba": {
   "n": 516,
-  "exactitud": 0.9787,
-  "top2": 0.9953,
+  "exactitud": 0.9574,
+  "top2": 0.9876,
   "por_clase": {
    "fusarium": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9548
+    "sensibilidad": 0.94,
+    "precision": 0.9276
    },
    "moko": {
     "n": 22,
-    "sensibilidad": 1.0,
-    "precision": 0.88
+    "sensibilidad": 0.9545,
+    "precision": 0.913
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9688,
-    "precision": 1.0
+    "sensibilidad": 0.9375,
+    "precision": 0.9917
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9867,
-    "precision": 0.9867
+    "sensibilidad": 0.9667,
+    "precision": 0.9797
    },
    "sigatoka_amarilla": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 0.9167
+    "precision": 0.8148
    },
    "sigatoka_negra": {
     "n": 150,
-    "sensibilidad": 0.9533,
-    "precision": 1.0
+    "sensibilidad": 0.96,
+    "precision": 0.9664
    },
    "virus_bract": {
     "n": 22,
-    "sensibilidad": 1.0,
-    "precision": 0.9565
+    "sensibilidad": 0.9545,
+    "precision": 0.875
    }
   },
   "confusion": [
    [
-    148,
-    0,
+    141,
     0,
     1,
     1,
-    0,
-    0
-   ],
-   [
-    0,
-    22,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    3,
-    124,
-    1,
-    0,
-    0,
-    0
-   ],
-   [
     2,
-    0,
-    0,
-    148,
-    0,
-    0,
-    0
+    4,
+    1
    ],
    [
     0,
+    21,
     0,
     0,
     0,
-    22,
     0,
+    1
+   ],
+   [
+    3,
+    1,
+    120,
+    2,
+    1,
+    1,
     0
    ],
    [
     5,
     0,
     0,
+    145,
     0,
-    1,
-    143,
-    1
+    0,
+    0
    ],
    [
     0,
     0,
     0,
     0,
+    22,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
     0,
     0,
-    22
+    2,
+    144,
+    1
+   ],
+   [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    21
    ]
   ],
   "umbral": 0.3,
-  "cobertura": 0.9984,
-  "ece": 0.0144
+  "cobertura": 1.0,
+  "ece": 0.0174
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
- "minutos": 41.5,
+ "minutos": 11.1,
  "fuentes": [
   "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
   "Enfermedades de banano (as-cle-bert)",

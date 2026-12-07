@@ -16,28 +16,28 @@
  },
  "prueba": {
   "n": 370,
-  "exactitud": 0.9595,
-  "top2": 0.996,
+  "exactitud": 0.9622,
+  "top2": 0.998,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 150,
     "sensibilidad": 0.96,
-    "precision": 0.9412
+    "precision": 0.9536
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9766,
+    "sensibilidad": 0.9844,
     "precision": 1.0
    },
    "sana": {
     "n": 70,
-    "sensibilidad": 0.9286,
-    "precision": 1.0
+    "sensibilidad": 0.9857,
+    "precision": 0.9857
    },
    "tizon_temprano": {
     "n": 150,
-    "sensibilidad": 0.9733,
-    "precision": 0.9419
+    "sensibilidad": 0.9533,
+    "precision": 0.947
    }
   },
   "confusion": [
@@ -49,72 +49,72 @@
    ],
    [
     0,
-    125,
+    126,
     0,
-    3
+    2
    ],
    [
-    5,
+    1,
     0,
-    65,
+    69,
     0
    ],
    [
-    4,
+    6,
     0,
-    0,
-    146
+    1,
+    143
    ]
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.0158
+  "ece": 0.0154
  },
  "prueba_campo": {
   "n": 12,
-  "exactitud": 0.75,
-  "top2": 0.9167,
+  "exactitud": 0.5,
+  "top2": 0.8333,
   "por_clase": {
    "gota_tizon_tardio": {
     "n": 5,
-    "sensibilidad": 0.8,
-    "precision": 0.6667
+    "sensibilidad": 0.4,
+    "precision": 0.4
    },
    "tizon_temprano": {
     "n": 7,
-    "sensibilidad": 0.7143,
-    "precision": 0.8333
+    "sensibilidad": 0.5714,
+    "precision": 0.6667
    }
   },
   "confusion": [
    [
-    4,
-    0,
-    0,
-    1
-   ],
-   [
-    0,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    0
-   ],
-   [
     2,
     0,
+    1,
+    2
+   ],
+   [
     0,
-    5
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0,
+    4
    ]
   ],
-  "umbral": 0.52,
-  "cobertura": 0.8333,
-  "ece": 0.2896
+  "umbral": 0.99,
+  "cobertura": 0.0,
+  "ece": 0.2417
  },
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
  "fecha": "2026-12-07",
