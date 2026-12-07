@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     # la web es rápida: la corrida nueva reemplaza a la anterior
     concurrency: { group: "probar-web-${{ inputs.ref || github.ref }}", cancel-in-progress: true }
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref || github.ref }}" }
@@ -74,9 +74,13 @@ jobs:
           # SIG de punta a punta: lote nuevo en Caldas + datos importados + cada geoproceso (DEM Copernicus con red real)
           node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-app app | tee out-sig-app.txt; g=${PIPESTATUS[0]}
           MOTOR=webkit node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-webkit app | tee out-sig-webkit.txt; g=$((g+PIPESTATUS[0]))
+          # cada herramienta con su flujo y el resultado comparado con el cálculo hecho aparte
+          FOTOS=fotos node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-app app | tee out-herr-app.txt; h=${PIPESTATUS[0]}
+          FOTOS=fotos MOTOR=webkit node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-webkit app | tee out-herr-webkit.txt; h=$((h+PIPESTATUS[0]))
+          FOTOS=fotos node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-web web | tee out-herr-web.txt; h=$((h+PIPESTATUS[0]))
           { echo "## Web en iPhone emulado"; echo '```'; cat out-*.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mv out-*.txt out/
-          echo "fallo=$((a+b+c+d+f+g))" >> "$GITHUB_OUTPUT"
+          echo "fallo=$((a+b+c+d+f+g+h))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()

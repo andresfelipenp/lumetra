@@ -94,7 +94,7 @@ const routes = [
   [/^#\/perfil$/, profile], [/^#\/admin$/, adminView], [/^#\/mensajes$/, inboxView], [/^#\/instalar$/, installView], [/^#\/acerca$/, aboutView],
 ];
 
-let cleanup = null, rendering = false, pendingRender = false;
+let cleanup = null, rendering = false, pendingRender = false, lastHash = null;
 async function render() {
   if (rendering) { pendingRender = true; return; }
   rendering = true;
@@ -106,6 +106,8 @@ async function render() {
     const blk = access.blocked();
     const view = blk && !/^#\/(perfil|acerca)$/.test(h) ? blockedView(blk) : !allowed(h) ? lockedView(featureFor(h)) : r ? await r[1](h.match(r[0])) : { title: 'No encontrado', html: empty('Página no encontrada.') };
     if (typeof cleanup === 'function') { try { cleanup(); } catch {} } cleanup = null;
+    // al cambiar de pantalla (Atrás o gesto de volver) se cierran las ventanas abiertas de la anterior
+    if (h !== lastHash) document.querySelectorAll('body > .modal').forEach((m) => m.remove()); lastHash = h;
     // contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
     const main = freshMain();
     $('#title').textContent = view.title || APP.name; document.title = view.title || APP.name;
