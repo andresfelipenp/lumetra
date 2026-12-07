@@ -41,6 +41,9 @@ targets:
         NSFaceIDUsageDescription: Face ID protege el acceso a tus datos en Lumetra.
         NSPhotoLibraryUsageDescription: Puedes elegir fotos de cultivos desde tu galería.
         NSPhotoLibraryAddUsageDescription: Lumetra guarda en tu galería las fotos y capturas que exportes.
+        NSBluetoothAlwaysUsageDescription: Bluetooth conecta receptores GNSS/RTK, balizas, básculas y sensores de campo.
+        NSMicrophoneUsageDescription: El micrófono graba notas de voz de campo.
+        NSSpeechRecognitionUsageDescription: El dictado convierte tus notas de voz en texto.
         NSMotionUsageDescription: El clinómetro usa el sensor de inclinación para medir la altura de los árboles.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true

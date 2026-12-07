@@ -1,8 +1,10 @@
 // Pantallas de proyecto: resumen, registros, lotes, protocolo de campo, consejos, importación, SIG, mapa y modelos.
 import { civilItems } from './views-civil.js';
-import { esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
+import { collectFix, treeCarbonOf, measurementSigma, esc, fmt, fmt0, dateStr, num, uid, toast, getGPS, takePhoto, list, get, save, saveMany, remove, defaults, kv, toCSV, parseCSV, pickFiles, shareOrDownload, download,
   pending, CROPS, crop, PROBLEM_TYPES, SEVERITY, ACTIVITY_TYPES, HARVEST_UNITS, treeHeight, fieldCrown, onChange } from './core.js';
+import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO } from './alometria.js';
 import { form, read, modal, confirmBox, kpi, card, empty, lineChart, barChart, scatter, on } from './ui.js';
+import { accuracyLabel } from './gnss.js';
 import { sampleSize, shuffle, relDiff, stats, powerFit, linreg, pHClass, alSat, soilNotes, rgbIndices, ndviClass, toOrigenNacional, MANNING_N, Hydraulics, GeoMath } from './calc.js';
 import { evaluate, LABELS, imported, prioFrom, repeatFails } from './advisor.js';
 import { weather, ndviSeries, ndviImage, uploadFile, loadFile, session } from './cloud.js';
@@ -15,20 +17,25 @@ const SPECIES = ['Mangifera indica', 'Coffea arabica', 'Theobroma cacao', 'Perse
 export const SCHEMA = {
   project: [{ k: 'name', l: 'Nombre' }, { k: 'location', l: 'Ubicación (finca, vereda, municipio)' }, { k: 'notes', l: 'Notas', t: 'area' }],
   tree: [
-    { k: 'code', l: 'Código', h: 'El análisis en R empareja por código (ej. M001).' }, { k: 'treeNumber', l: 'Número de inventario', t: 'int' },
+    { k: 'code', l: 'Código', h: 'El análisis en R empareja por código (ej. M001).' }, { k: 'treeNumber', l: 'Número de inventario (árbol en la hilera)', t: 'int' },
+    { k: 'rowNumber', l: 'Hilera', t: 'int', h: 'Con hilera y número, Ubicación precisa → Marco de plantación da la coordenada (≈1,8 m bajo dosel).' },
     { k: 'species', l: 'Especie', list: SPECIES }, { k: 'variety', l: 'Variedad' }, { k: 'lotID', l: 'Lote', t: 'lot' },
+    { k: 'plotID', l: 'Parcela permanente (carbono)', t: 'sel', o: (r) => [['', '— Ninguna (o por GPS dentro del radio) —'], ...list('cplot', r.projectID).sort((a, b) => String(a.code).localeCompare(String(b.code))).map((q) => [q.id, `${q.code || 'Parcela'}${q.stratum ? ' · ' + q.stratum : ''}`])] },
     { k: 'source', l: 'Fuente', t: 'sel', o: ['campo', 'iPhone LiDAR', 'UAV-LiDAR'] },
     { k: 'latitude', l: 'Latitud', t: 'num', u: '°' }, { k: 'longitude', l: 'Longitud', t: 'num', u: '°' },
+    { k: 'gpsR95M', l: 'Error de posición (95 %)', t: 'num', u: 'm', ro: true }, { k: 'gpsMethod', l: 'Método de posición', ro: true },
     { sec: 'Mediciones de campo' },
     { k: 'dbhCm', l: 'DAP', t: 'num', u: 'cm', h: 'Si escribes fustes arriba, se calcula solo (√Σd²).' }, { k: 'dbhTapeCm', l: 'DAP con cinta (referencia)', t: 'num', u: 'cm' },
     { k: 'measureHeightM', l: 'Altura de medición del DAP', t: 'num', u: 'm' },
-    { k: 'heightClinoM', l: 'Altura con clinómetro', t: 'num', u: 'm' }, { k: 'heightM', l: 'Altura (LiDAR u otra)', t: 'num', u: 'm' },
+    { k: 'heightClinoM', l: 'Altura con clinómetro', t: 'num', u: 'm', h: 'Con el clinómetro se corrige el sesgo de copa ancha (mango): mide la base de copa.' }, { k: 'crownBaseM', l: 'Altura de la base de la copa', t: 'num', u: 'm' }, { k: 'heightM', l: 'Altura (LiDAR u otra)', t: 'num', u: 'm' },
     { k: 'crownAxisMajorM', l: 'Copa: eje mayor', t: 'num', u: 'm' }, { k: 'crownAxisMinorM', l: 'Copa: eje menor', t: 'num', u: 'm' }, { k: 'crownDiameterM', l: 'Diámetro de copa (directo)', t: 'num', u: 'm' },
     { sec: 'Muestreo y repetición (2.º operador)' },
     { k: 'inSample', l: 'En la muestra', t: 'bool' }, { k: 'repeatSelected', l: 'Elegido para la repetición (20 %)', t: 'bool' }, { k: 'quadrant', l: 'Cuadrante', t: 'sel', o: ['', 'NE', 'NO', 'SE', 'SO'] },
     { k: 'rep2DbhCm', l: 'DAP 2.º operador', t: 'num', u: 'cm' }, { k: 'rep2HeightM', l: 'Altura 2.º operador', t: 'num', u: 'm' }, { k: 'rep2CrownM', l: 'Copa 2.º operador', t: 'num', u: 'm' },
     { sec: 'Biomasa y carbono' },
-    { k: 'equation', l: 'Ecuación', t: 'sel', o: [['chave2014', 'Chave et al. (2014) pantropical'], ['potencia', 'Potencial propia a·D^b']] },
+    { k: 'equation', l: 'Ecuación', t: 'sel', o: Object.entries(EQUATIONS).map(([k, e]) => [k, e.label]) },
+    { k: 'branchDiamCm', l: 'Diámetro medio de ramas primarias μDPB (solo Kuyah 2024)', t: 'num', u: 'cm' },
+    { k: 'rsZone', l: 'Zona ecológica (R:S, IPCC 2019)', t: 'sel', o: Object.entries(ROOT_SHOOT).map(([k, z]) => [k, `${z.label} · R = ${z.R}`]) },
     { k: 'woodDensity', l: 'Densidad de madera ρ', t: 'num', u: 'g/cm³' }, { k: 'coefA', l: 'Coeficiente a', t: 'num' }, { k: 'coefB', l: 'Coeficiente b', t: 'num' },
     { k: 'rootShoot', l: 'Relación raíz:tallo (R:S)', t: 'num' }, { k: 'carbonFraction', l: 'Fracción de carbono (FC)', t: 'num' },
     { k: 'notes', l: 'Notas', t: 'area' },
@@ -115,34 +122,40 @@ export function projectBlocks(pid) {
   const lots = list('lot', pid), crit = evaluate(pid).filter((a) => a.priority === 0).length;
   return [
     { n: 1, t: 'Lotes y mapa', col: 'b1', items: [
-      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'],
+      [`${P_}/lotes`, '🗺️', 'Lotes', lots.length], [`${P_}/mapa`, '🧭', 'Mapa del proyecto'], [`${P_}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos', c('gislayer')],
       [`${P_}/lotes`, '🌦️', 'Clima y NDVI'], [`${P_}/lotes`, '🟫', 'Suelo SoilGrids'],
       [`${P_}/rotacion`, '🔄', 'Rotación de cultivos', c('season')],
-      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')] ] },
+      [`${P_}/balance`, '💧', 'Balance hídrico y riego', c('waterbal')], [`${P_}/erosion`, '⛰️', 'Erosión y curvas de nivel', c('erosion')],
+      [`${P_}/calendario`, '📅', 'Calendario agrícola'] ] },
     { n: 2, t: 'Medir en campo', col: 'b2', items: [
       [`${P_}/l/tree`, '🌳', 'Árboles y CO₂', c('tree')], [`${P_}/nativa/arbol`, '📏', 'Árbol con LiDAR', 0, 1],
       [`${P_}/nativa/acopio`, '⛰️', 'Acopio con LiDAR', c('stockpile'), 1], [`${P_}/nativa/seccion`, '🌊', 'Canal con LiDAR', c('section'), 1],
       [`${P_}/nativa/escaner`, '🧊', 'Escáner 3D', 0, 1], [`${P_}/ia`, '🤖', 'IA de enfermedades'],
       [`${P_}/notas`, '📝', 'Notas de campo', list('note', pid).filter((n) => n.status === 'abierta').length],
       [`${P_}/l/crop`, '🌱', 'Cultivo y sanidad', c('crop')], [`${P_}/l/soil`, '🧪', 'Muestras de suelo', c('soil')],
-      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')] ] },
+      [`${P_}/fertil`, '🌾', 'Fertilización y cal', c('fertplan')], [`${P_}/ubicacion`, '📡', 'Ubicación precisa sin RTK'],
+      [`${P_}/carbono`, '🌍', 'Carbono MRV y créditos', c('cplot')], [`${P_}/tareas`, '✅', 'Tareas de campo', list('task', pid).filter((t) => ['pendiente', 'en curso', 'rechazada'].includes(t.status)).length],
+      [`${P_}/voz`, '🎙️', 'Notas de voz', c('voice')], [`${P_}/formularios`, '🧾', 'Formularios propios', c('formdef')] ] },
     { n: 3, t: 'Maquinaria y cosecha', col: 'b3', items: [
       [`${P_}/recorridos`, '🚜', 'Recorridos', c('track')], ['#/monitor', '📡', 'Monitor en vivo'],
       [`${P_}/l/harvest`, '⚖️', 'Pesajes', c('harvest')], [`${P_}/rendimiento`, '🌽', 'Rendimiento'],
       [`${P_}/l/activity`, '🧑‍🌾', 'Labores y costos', c('activity')], ['#/t/calib', '🧴', 'Calibrar aspersora'],
       [`${P_}/riego`, '💧', 'Diseño de riego', c('irrdesign')], [`${P_}/eto`, '☀️', 'ET₀ FAO-56'], [`${P_}/costos`, '💰', 'Costos por lote', c('costplan')],
-      [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')] ] },
+      [`${P_}/cosecha`, '📅', 'Fecha de cosecha'], [`${P_}/ensayos`, '🧪', 'Ensayos en franjas', c('trial')],
+      [`${P_}/maquinaria`, '🛠️', 'Maquinaria y mantenimiento', c('machine')], [`${P_}/inventario`, '📦', 'Inventario de insumos', c('input')] ] },
     { n: 4, t: 'Satélite y drones', col: 'b4', items: [
       [`${P_}/sat`, '🛰️', 'Satélite e índices'], [`${P_}/historial`, '🗓️', 'Comparar fechas e historial'],
       [`${P_}/sat`, '🎯', 'Zonas de manejo'], [`${P_}/sat`, '💊', 'Dosis variable'], [`${P_}/capas`, '🧫', 'Capas suelo/EC → zonas'],
       [`${P_}/piedras`, '🌡️', 'Térmica con dron', c('stone')], [`${P_}/vuelo`, '🚁', 'Plan de vuelo'],
       [`${P_}/l/scan`, '☁️', 'Nubes de puntos', c('scan')], ['#/visor', '🔭', 'Visor 3D'] ] },
     { n: 5, t: 'Análisis y entrega', col: 'b5', items: [
-      [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
+      [`${P_}/sig/mapa`, '🌐', 'SIG tipo ArcGIS', c('gislayer')], [`${P_}/informe`, '📋', 'Informe semanal'], [`${P_}/historial`, '📈', 'Historial y comparación'],
       [`${P_}/consejos`, '💡', 'Consejos', crit], [`${P_}/modelos`, '📈', 'Estadística'],
       [`${P_}/protocolo`, '📋', 'Protocolo tesis'], [`${P_}/l/gcp`, '📍', 'Puntos GCP', c('gcp')],
       ['#/t/co2', '🌳', 'Biomasa y CO₂'], ['#/t/muestra', '🧮', 'Tamaño de muestra'],
-      [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'] ] },
+      [`${P_}/importar`, '📥', 'Importar resultados'], [`${P_}/sig`, '🗂️', 'Exportar a SIG'],
+      [`${P_}/reporte`, '📄', 'Informe PDF con logo'], [`${P_}/excel`, '📊', 'Exportar a Excel'], [`${P_}/carbono`, '🌍', 'Proyecto de carbono'],
+      [`${P_}/equipo`, '👥', 'Equipo y roles'], [`${P_}/alertas`, '🔔', 'Alertas'], [`${P_}/tareas`, '✅', 'Tareas y aprobación'] ] },
     // civil: bloque 6 (views-civil.js)
     { n: 6, t: 'Obra civil', col: 'b6', items: civilItems(pid, c) },
   ];
@@ -156,6 +169,7 @@ export const lotTools = (pid, lid) => [
   [`#/p/${pid}/e/soil/nuevo?lote=${lid}`, '🧪', 'Muestra de suelo'], [`#/p/${pid}/e/activity/nuevo?lote=${lid}`, '🧑‍🌾', 'Labor o aplicación'],
   [`#/p/${pid}/e/harvest/nuevo?lote=${lid}`, '⚖️', 'Pesaje'], [`#/p/${pid}/recorrido/nuevo`, '🚜', 'Recorrido'],
   [`#/p/${pid}/balance/${lid}`, '💧', '¿Cuándo regar?'], [`#/p/${pid}/erosion/${lid}`, '⛰️', 'Erosión y curvas'], [`#/p/${pid}/costos/${lid}`, '💰', 'Costos del lote'], [`#/p/${pid}/eto/${lid}`, '☀️', 'ET₀ del lote'],
+  [`#/p/${pid}/reporte/lote/${lid}`, '📄', 'Informe PDF del lote'], [`#/p/${pid}/tareas`, '✅', 'Tareas'],
 ];
 
 /** Acciones frecuentes a un toque (barra del tablero). */
@@ -288,7 +302,16 @@ export async function recordEdit({ pid, kind, rid, lot }) {
       const F = root.querySelector('[data-f]');
       const sync = () => read(F, f, rec);
       const setVal = (k, v) => { const el = F.querySelector(`[name="${k}"]`); if (el) el.value = Number.isFinite(v) ? +v.toFixed(8) : v; };
-      const gps = async () => { toast('Buscando GPS…'); try { const g = await getGPS(); setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', Math.round(g.acc)); rec.accuracyM = Math.round(g.acc); toast(`GPS ±${g.acc.toFixed(0)} m`); } catch (e) { toast(e.message); } };
+      // GPS promediado 20 s (o RTK externo si está conectado): queda el error al 95 % en cada registro
+      const gps = async (e, btn) => {
+        const b = btn || root.querySelector('[data-gps]'), txt = b?.textContent;
+        try {
+          const g = await collectFix({ seconds: 20, onUpdate: (a, s) => { if (b) b.textContent = `📡 ${s} s · n ${a.nUsed} · ±${a.r95.toFixed(1)} m`; } });
+          setVal('latitude', g.lat); setVal('longitude', g.lon); setVal('accuracyM', +g.r95.toFixed(2)); setVal('gpsR95M', +g.r95.toFixed(2)); setVal('gpsMethod', g.method);
+          Object.assign(rec, { accuracyM: +g.r95.toFixed(2), gpsR95M: +g.r95.toFixed(2), gpsMethod: g.method });
+          toast(accuracyLabel(g.r95, g.ext ? 'RTK' : 'GPS'), 3500);
+        } catch (err) { toast(err.message, 5000); } finally { if (b) b.textContent = txt; }
+      };
       on(root, '[data-gps]', 'click', gps);
       // fotos de cualquier registro
       const th = root.querySelector('[data-thumbs]');
@@ -331,13 +354,18 @@ export async function recordEdit({ pid, kind, rid, lot }) {
           if (st.length) { const d = Math.sqrt(st.reduce((a, x) => a + x * x, 0)); root.querySelector('[data-deq]').textContent = `DAP equivalente = √(${st.map((x) => x + '²').join(' + ')}) = ${fmt(d, 1)} cm`; setVal('dbhCm', Math.round(d * 10) / 10); rec.dbhCm = Math.round(d * 10) / 10; }
           const t = { ...rec }; rec.stemsJSON = JSON.stringify(st);
           const H = t.heightM > 0 ? t.heightM : t.heightClinoM;
-          const agb = t.equation === 'potencia' ? (t.dbhCm > 0 ? t.coefA * Math.pow(t.dbhCm, t.coefB) : 0) : (t.dbhCm > 0 && H > 0 && t.woodDensity > 0 ? 0.0673 * Math.pow(t.woodDensity * t.dbhCm ** 2 * H, 0.976) : 0);
-          const co2 = agb * (1 + t.rootShoot) * t.carbonFraction * 44 / 12;
-          root.querySelector('[data-co2]').innerHTML = `<h3>Resultado</h3><div class="kpis">${kpi('Biomasa aérea', fmt(agb, 1) + ' kg')}${kpi('CO₂ equivalente', fmt(co2, 1) + ' kg')}${kpi('Copa de campo', fmt(fieldCrown(t), 2) + ' m', 'media geométrica de ejes')}</div>
-            <p class="muted">${t.equation === 'potencia' ? `AGB = ${t.coefA}·D^${t.coefB}` : `AGB = 0,0673·(ρ·D²·H)^0,976 (Chave et al., 2014) con ρ = ${t.woodDensity}, D = ${fmt(t.dbhCm, 1)} cm, H = ${fmt(H, 2)} m`}. CO₂ = AGB·(1 + R:S)·FC·44/12.</p>`;
+          // R:S según la zona ecológica elegida (IPCC 2019, Tabla 4.4), si el usuario cambia la zona
+          if (zoneChanged && ROOT_SHOOT[t.rsZone]) { setVal('rootShoot', ROOT_SHOOT[t.rsZone].R); rec.rootShoot = t.rootShoot = ROOT_SHOOT[t.rsZone].R; } zoneChanged = false;
+          const c = treeCarbonOf(t), E = EQUATIONS[t.equation] || EQUATIONS.chave2014, sh = c.shares, { sD, sH } = measurementSigma(t);
+          const top = Object.entries(sh).sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 0.02).map(([k, v]) => `${{ D: 'DAP', H: 'altura', rho: 'densidad ρ', modelo: 'ecuación', R: 'R:S', CF: 'FC' }[k]} ${fmt0(v * 100)} %`).join(' · ');
+          root.querySelector('[data-co2]').innerHTML = `<h3>Resultado</h3><div class="kpis">${kpi('Biomasa aérea', fmt(c.agbKg, 1) + ' kg')}${kpi('CO₂ equivalente', fmt(c.co2Kg, 1) + ' kg', c.co2Kg > 0 ? `IC95 % ${fmt(c.lo95, 0)}–${fmt(c.hi95, 0)} kg (±${fmt0(c.relPct)} %)` : '')}${kpi('Copa de campo', fmt(fieldCrown(t), 2) + ' m', 'media geométrica de ejes')}</div>
+            <p class="muted"><b>${esc(E.formula)}</b> con D = ${fmt(t.dbhCm, 1)} ± ${fmt(sD, 1)} cm, H = ${fmt(H, 2)} ± ${fmt(sH, 2)} m${E.needs.includes('rho') ? `, ρ = ${t.woodDensity} g/cm³` : ''}${E.needs.includes('Dbranch') ? `, μDPB = ${fmt(t.branchDiamCm, 1)} cm` : ''}. CO₂ = AGB·(1 + R)·FC·44/12 con R = ${t.rootShoot} y FC = ${t.carbonFraction}.</p>
+            <p class="muted">Fuente: ${esc(E.source)} Error de la ecuación: ${esc(E.sigmaNote)}. R: ${esc(ROOT_SHOOT_SOURCE)} FC: ${esc(CARBON_FRACTION.source)} Densidad: ${esc(MANGO_RHO.source)}</p>
+            ${top ? `<p class="muted">Aporte a la incertidumbre: ${top}. IC por Monte Carlo (IPCC 2006, Vol. 1, Cap. 3, Enfoque 2).</p>` : ''}`;
           const diffs = [['Altura', treeHeight(t), t.rep2HeightM], ['DAP', t.dbhCm, t.rep2DbhCm], ['Copa', fieldCrown(t), t.rep2CrownM]].map(([n, a, b]) => [n, relDiff(a, b)]).filter(([, d]) => d !== null);
           root.querySelector('[data-rep]').innerHTML = diffs.length ? `<div class="panel"><h3>Control de calidad entre operadores (±5 %)</h3>${diffs.map(([n, d]) => `<p>${n}: <b class="${d > 0.05 ? 'red' : 'green'}">${fmt(d * 100, 1)} %</b></p>`).join('')}${repeatFails(t) ? '<p class="red">Diferencia mayor a ±5 %: repite la medición.</p>' : ''}</div>` : '';
         };
+        let zoneChanged = false; on(root, '[name="rsZone"]', 'change', () => { zoneChanged = true; });
         root.addEventListener('input', upd); root.addEventListener('change', upd); upd();
         on(root, '[data-clino]', 'click', () => clinometerDialog((h) => { setVal('heightClinoM', +h.toFixed(2)); upd(); }));
       }
@@ -657,7 +685,7 @@ export async function gisView({ pid }) {
   const lotProps = (l) => ({ nombre: l.name, codigo: l.code, cultivo: l.crop, variedad: l.variety, area_ha: +l.areaHa.toFixed(4), perim_m: +l.perimeterM.toFixed(1), riego: l.irrigation });
   return {
     title: 'Exportar a SIG', back: `#/p/${pid}`,
-    html: `<div class="kpis">${kpi('Árboles', fmt0(trees.length))}${kpi('Lotes', fmt0(lots.length))}${kpi('GCP', fmt0(gcps.length))}${kpi('Suelos', fmt0(soils.length))}${kpi('Monitoreos', fmt0(crops.length))}</div>
+    html: `<a class="card" href="#/p/${pid}/sig/mapa"><span class="ic">🌐</span><span class="tx"><b>Abrir el SIG</b><small>Capas, importar SHP/KML/GPKG/GeoTIFF, geoprocesos, interpolación, mapas en PDF</small></span><span class="chev">›</span></a><div class="kpis">${kpi('Árboles', fmt0(trees.length))}${kpi('Lotes', fmt0(lots.length))}${kpi('GCP', fmt0(gcps.length))}${kpi('Suelos', fmt0(soils.length))}${kpi('Monitoreos', fmt0(crops.length))}</div>
 <div class="cards"><button class="card" data-x="shp"><span class="ic">🗂️</span><span class="tx"><b>Shapefile (ZIP)</b><small>Árboles, lotes, GCP, suelos y monitoreos · WGS84 · abre en ArcGIS y QGIS</small></span></button>
 <button class="card" data-x="kml"><span class="ic">🌍</span><span class="tx"><b>KML</b><small>Google Earth y DJI Pilot 2 (lotes y árboles)</small></span></button>
 <button class="card" data-x="geojson"><span class="ic">🧩</span><span class="tx"><b>GeoJSON</b><small>QGIS, web y Python</small></span></button>

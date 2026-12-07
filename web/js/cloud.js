@@ -118,6 +118,13 @@ export async function sync() {
       await markSynced(chunk.map(([r]) => [r.id, r._rev || 0]));
     }
     if (up.length) addLog(`Subidos ${up.length} registros`);
+    // proyectos compartidos conmigo: si aparece uno nuevo se descarga todo su historial
+    try {
+      const mine = (await team.myProjects()) || [], known = kv.get('teamProjects', []), ids = mine.map((m) => String(m.project_id).toUpperCase());
+      kv.set('teamRoles', Object.fromEntries(mine.map((m) => [String(m.project_id).toUpperCase(), m.role])));
+      if (ids.some((id) => !known.includes(id))) { kv.del('lastPull'); addLog('Proyecto compartido nuevo: descargando su historial'); }
+      kv.set('teamProjects', ids);
+    } catch { /* migración de equipo aún no aplicada en Supabase */ }
     let since = kv.get('lastPull') || '1970-01-01T00:00:00Z', nIn = 0;
     for (;;) {
       const rows = await authed(`/rest/v1/records?select=data,updated_at&updated_at=gt.${encodeURIComponent(since)}&order=updated_at.asc&limit=500`);
@@ -168,6 +175,19 @@ export async function loadFile(name) {
 }
 
 // ---------- administración (solo el dueño) ----------
+// ---------- equipo por proyecto (supabase/migracion_equipo.sql) ----------
+const U = (v) => String(v || '').toLowerCase();
+export const team = {
+  myProjects: () => authed('/rest/v1/rpc/team_my_projects', { method: 'POST', json: {} }),
+  members: (pid) => authed('/rest/v1/rpc/team_members', { method: 'POST', json: { pid: U(pid) } }),
+  invite: (pid, mail, rol, nombre = '') => authed('/rest/v1/rpc/team_invite', { method: 'POST', json: { pid: U(pid), mail, rol, nombre } }),
+  remove: (pid, mail) => authed('/rest/v1/rpc/team_remove', { method: 'POST', json: { pid: U(pid), mail } }),
+  /** Rol en el proyecto: 'dueno' si es mío o trabajo sin cuenta; si no, el de la invitación. */
+  role(pid) { const r = kv.get('teamRoles', {})[String(pid).toUpperCase()]; return r || 'dueno'; },
+  canManage(pid) { return ['dueno', 'admin'].includes(team.role(pid)); },
+  canEdit(pid) { return team.role(pid) !== 'lector'; },
+};
+
 export const admin = {
   users: () => authed('/rest/v1/rpc/admin_list_users', { method: 'POST', json: {} }),
   setStatus: (id, suspended) => authed('/rest/v1/rpc/admin_set_status', { method: 'POST', json: { target: id, nuevo: suspended ? 'suspended' : 'active' } }),

@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import Network
+import UserNotifications
 
 // MARK: - Módulos web dentro de la app nativa
 //
@@ -9,6 +10,15 @@ import Network
 // La carpeta web/ va empaquetada dentro de la app y la sirve un servidor HTTP mínimo en 127.0.0.1:
 // funciona sin internet, con módulos ES, IndexedDB, GPS y cámara (localhost es contexto seguro).
 // La sesión de Supabase se comparte con la web, así que los datos se cruzan por la nube.
+
+/// Muestra las notificaciones también con la app abierta (por defecto iOS las oculta en primer plano).
+final class ForegroundNotifications: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ForegroundNotifications()
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound, .list])
+    }
+}
 
 final class LocalWebServer {
     static let shared = LocalWebServer()
@@ -148,6 +158,12 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             },
         ]
         webView = wv
+        if query.contains("app=1") {
+            // receptores RTK, NTRIP y balizas (Perfil → Dispositivos) entregan sus datos a la web
+            DeviceHub.shared.send = { [weak self] js in
+                Task { @MainActor in self?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        }
         return wv
     }
 
@@ -205,8 +221,31 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": "session"])
         case "logout", "local":
             NotificationCenter.default.post(name: .lumetraBridge, object: nil, userInfo: ["type": type])
+        case "device":
+            DeviceHub.shared.handle(d)
         case "settings":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        case "print":
+            // Informe PDF: hoja de impresión de iOS (usa @media print); desde ahí se guarda o comparte como PDF
+            guard let wv = webView else { return }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = d["title"] as? String ?? "Lumetra"
+            let pc = UIPrintInteractionController.shared
+            pc.printInfo = info
+            pc.printFormatter = wv.viewPrintFormatter()
+            pc.present(animated: true, completionHandler: nil)
+        case "notify":
+            // Alertas del proyecto como notificación local (clima, plagas, tareas, inventario…)
+            let title = d["title"] as? String ?? "Lumetra", body = d["body"] as? String ?? ""
+            let center = UNUserNotificationCenter.current()
+            center.delegate = ForegroundNotifications.shared
+            center.requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
+                guard ok else { return }
+                let c = UNMutableNotificationContent()
+                c.title = title; c.body = body; c.sound = .default
+                center.add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
+            }
         case "open":
             nativeRequest = NativeRequest(key: d["key"] as? String ?? "", pid: d["pid"] as? String ?? "",
                                           projectName: d["projectName"] as? String ?? "")

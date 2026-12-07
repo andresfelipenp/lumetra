@@ -17,16 +17,16 @@ export function activeProject() {
 
 const HIST = {
   1: ['lot', 'waterbal', 'erosion'],
-  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan'],
-  3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan'],
+  2: ['tree', 'crop', 'soil', 'stockpile', 'section', 'gcp', 'scan', 'fertplan', 'cplot', 'task', 'voice', 'formrec'],
+  3: ['track', 'harvest', 'activity', 'irrdesign', 'costplan', 'machine', 'machlog', 'input', 'stockmove'],
   4: ['zonemap', 'stone', 'scan'],
-  5: [],
+  5: ['cmonitor'],
   6: ['survey', 'earthwork', 'road', 'hydro', 'civlog', 'crack', 'aggregate', 'lab'], // civil
 };
-const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote' };
+const KLABEL = { lot: 'Lote', track: 'Recorrido', zonemap: 'Mapa de zonas', stone: 'Hallazgo térmico', waterbal: 'Balance hídrico', erosion: 'Erosión USLE', fertplan: 'Plan de fertilización', irrdesign: 'Diseño de riego', costplan: 'Costos del lote', cplot: 'Parcela de carbono', cmonitor: 'Monitoreo de carbono', task: 'Tarea', voice: 'Nota de voz', formrec: 'Formulario', machine: 'Máquina', machlog: 'Bitácora de máquina', input: 'Insumo', stockmove: 'Movimiento de inventario' };
 const civ = (r) => CIVIL_INFO[r.kind]; // civil
-const link = (pid, r) => (SEG[r.kind] ? `#/p/${pid}/civil/${SEG[r.kind]}/${r.id}` : null) || ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
-const rname = (r) => { try { if (civ(r)) return civ(r)[2](r); return KIND_INFO[r.kind]?.name(r) || r.name || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
+const link = (pid, r) => (SEG[r.kind] ? `#/p/${pid}/civil/${SEG[r.kind]}/${r.id}` : null) || ({ lot: `#/p/${pid}/lote/${r.id}`, track: `#/p/${pid}/recorrido/${r.id}`, zonemap: `#/p/${pid}/sat`, stone: `#/p/${pid}/piedras`, waterbal: `#/p/${pid}/balance/${r.lotID}`, erosion: `#/p/${pid}/erosion/${r.lotID}`, fertplan: `#/p/${pid}/fertil`, irrdesign: `#/p/${pid}/riego`, cplot: `#/p/${pid}/parcela/${r.id}`, cmonitor: `#/p/${pid}/monitoreo/${r.id}`, task: `#/p/${pid}/tarea/${r.id}`, voice: `#/p/${pid}/voz/${r.id}`, formrec: `#/p/${pid}/respuesta/${r.id}`, machine: `#/p/${pid}/maquina/${r.id}`, machlog: `#/p/${pid}/maquina/${r.machineID}`, input: `#/p/${pid}/insumo/${r.id}`, stockmove: `#/p/${pid}/insumo/${r.inputID}`, costplan: `#/p/${pid}/costos/${r.lotID}` }[r.kind] || `#/p/${pid}/e/${r.kind}/${r.id}`);
+const rname = (r) => { try { if (civ(r)) return civ(r)[2](r); return KIND_INFO[r.kind]?.name(r) || r.name || r.title || r.code || r.label || (KLABEL[r.kind] ? KLABEL[r.kind] + (r.lotID ? ' · ' + (list('lot').find((l) => l.id === r.lotID)?.name || '') : '') : r.kind); } catch { return r.name || r.kind; } };
 const rtype = (r) => civ(r)?.[1] || KIND_INFO[r.kind]?.title || KLABEL[r.kind] || r.kind;
 
 function summary(n, pid) {
@@ -40,12 +40,12 @@ function summary(n, pid) {
 }
 
 const EXTRA = (n, pid) => ({
-  1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
+  1: [[`#/p/${pid}/lote/nuevo`, '✏️', 'Dibujar lote nuevo'], [`#/p/${pid}/lotes`, '📥', 'Importar KML / GeoJSON'], ['#/t/medir', '📏', 'Medir distancia y área'], [`#/p/${pid}/sig/mapa`, '🌐', 'SIG: capas y geoprocesos'], [`#/p/${pid}/sig`, '🗂️', 'Exportar lotes']],
   2: [[`#/p/${pid}/protocolo`, '📋', 'Protocolo de muestreo'], ['#/t/clino', '📐', 'Clinómetro'], ['#/t/co2', '🧮', 'Calculadora de CO₂'], [`#/p/${pid}/sig`, '🗂️', 'Exportar CSV / SHP']],
   3: [['#/monitor', '📡', 'Monitor en vivo'], ['#/t/calib', '🧴', 'Calibrar aspersora'], ['#/t/riego', '💧', 'Riego por goteo (rápido)'], ['#/t/etc', '☔', 'Riego (ETc) rápido'], [`#/p/${pid}/rendimiento`, '🌽', 'Mapa de rendimiento']],
   4: [['#/perfil', '🔌', 'Conexión Copernicus'], [`#/p/${pid}/vuelo`, '🚁', 'Plan de vuelo'], ['#/visor', '🔭', 'Visor 3D'], [`#/p/${pid}/sig`, '🗂️', 'Exportar prescripción']],
   6: [[`#/p/${pid}/civil/historial`, '📈', 'Historial y comparación'], [`#/p/${pid}/civil/lab`, '🧪', 'Laboratorio'], [`#/p/${pid}/civil/topo`, '📥', 'Importar CSV de topografía'], ['#/perfil', '💾', 'Copia de seguridad']],
-  5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
+  5: [[`#/p/${pid}/importar`, '📥', 'Importar análisis en R'], [`#/p/${pid}/sig/mapa`, '🌐', 'SIG tipo ArcGIS'], [`#/p/${pid}/sig`, '🗂️', 'Exportar a SIG'], ['#/t/muestra', '🧮', 'Tamaño de muestra'], ['#/perfil', '💾', 'Copia de seguridad']],
 }[n]);
 
 export async function blockHub({ n }) {
