@@ -346,7 +346,7 @@ ${r.odmStatus ? `<p class="muted">Estado: ${esc(r.odmStatus)}</p>` : ''}
       Object.assign(over, { 'Fotos y ruta': pts, 'Huellas de las fotos': fps }); if (mj.length) { over['Misión (KMZ)'] = mis; mis.addTo(map); }
       list('lot', pid).forEach((l) => { const b = JSON.parse(l.boundaryJSON || '[]'); if (b.length > 2) L.polygon(b, { color: '#' + (l.colorHex || '2E9E4F'), weight: 2, fillOpacity: 0 }).bindTooltip(l.name).addTo(map); });
       L.control.layers(base, over, { position: 'topright', collapsed: true }).addTo(map);
-      const hull = JSON.parse(r.hullJSON || '[]'); if (hull.length > 2) map.fitBounds(hull, { padding: [10, 10] }); else if (route.length) map.fitBounds(route, { maxZoom: 18 });
+      const hull = JSON.parse(r.hullJSON || '[]'); if (r.odmBounds) map.fitBounds(JSON.parse(r.odmBounds)); else if (hull.length > 2) map.fitBounds(hull, { padding: [10, 10] }); else if (route.length) map.fitBounds(route, { maxZoom: 18 });
       // pestañas
       on(root, '[data-t]', 'click', (e, t) => { root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); root.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t.dataset.t)); if (t.dataset.t === 'fotos') grid(); });
       // ubicar fotos sin GPS tocando el mapa
@@ -501,12 +501,13 @@ async function markGcp(r, ph, g) {
 async function loadResults(r, files) {
   const lim = files.find((f) => /limites.*\.json$|bounds.*\.json$/i.test(f.name));
   let bounds = null;
-  if (lim) { try { const j = JSON.parse(await lim.text()); bounds = j.ortomosaico || j.bounds || j; } catch {} }
+  let mdsB = null;
+  if (lim) { try { const j = JSON.parse(await lim.text()); bounds = j.ortomosaico || j.bounds || (Array.isArray(j) ? j : null); mdsB = j.mds || bounds; } catch {} }
   let n = 0;
   for (const f of files) {
     const name = `dron/${r.id}/odm_${f.name}`;
-    if (/ortomosaico_web\.(png|jpg)$/i.test(f.name) && bounds) { await putFile(name, f); uploadFile(name, f).catch(() => {}); r.odmFile = name; r.odmBounds = JSON.stringify(bounds.ortomosaico || bounds); n++; }
-    else if (/mds_web\.(png|jpg)$/i.test(f.name) && bounds) { await putFile(name, f); uploadFile(name, f).catch(() => {}); r.dsmFile = name; r.dsmBounds = JSON.stringify(bounds.mds || bounds.ortomosaico || bounds); n++; }
+    if (/ortomosaico_web\.(png|jpg)$/i.test(f.name) && bounds) { await putFile(name, f); uploadFile(name, f).catch(() => {}); r.odmFile = name; r.odmBounds = JSON.stringify(bounds); n++; }
+    else if (/mds_web\.(png|jpg)$/i.test(f.name) && bounds) { await putFile(name, f); uploadFile(name, f).catch(() => {}); r.dsmFile = name; r.dsmBounds = JSON.stringify(mdsB); n++; }
     else if (/\.(tif|tiff|laz|las|obj|pdf)$/i.test(f.name)) { await putFile(name, f); if (f.size < 48e6) uploadFile(name, f).catch(() => {}); const ex = JSON.parse(r.odmFilesJSON || '[]'); ex.push(name); r.odmFilesJSON = JSON.stringify([...new Set(ex)]); n++; }
   }
   if (!bounds && files.some((f) => /_web\.(png|jpg)$/i.test(f.name))) return toast('Falta limites.json: cárgalo junto con las imágenes.', 4000);
