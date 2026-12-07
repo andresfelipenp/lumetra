@@ -143,7 +143,8 @@ if (pid) await page.evaluate(async (pid) => {
 
 // ---------- recorrido por anchura ----------
 const vistos = new Set();
-const cola = ['#/', '#/mapa', '#/t', '#/perfil', ...(pid ? [`#/p/${pid}`] : [])];
+const barra = await page.evaluate(() => [...document.querySelectorAll('nav a[href^="#/"], header a[href^="#/"]:not(#back)')].map((a) => a.getAttribute('href')));
+const cola = [...new Set(['#/', ...barra, '#/mapa', '#/t', '#/perfil', ...(pid ? [`#/p/${pid}`] : [])])];
 const limite = Number(process.env.LIMITE || 260);
 while (cola.length && vistos.size < limite) {
   const h = cola.shift();

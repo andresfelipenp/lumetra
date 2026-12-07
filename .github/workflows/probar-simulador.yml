@@ -1,0 +1,198 @@
+name: Probar en iPhone simulado
+
+# Ensayo completo antes de instalar: compila la app híbrida para el Simulador de iOS (iPhone Pro),
+# la recorre con XCUITest tocando cada pestaña, bloque y herramienta (ida y vuelta), y prueba la web
+# con Playwright en un iPhone emulado, con y sin red. Publica las capturas y el informe en la
+# prerelease «simulador-<runner>» (se reemplaza en cada ejecución).
+# El simulador no tiene LiDAR ni cámara real: en esas pantallas se verifica que abran sin colgarse
+# y que muestren el aviso.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Rama o commit a probar (vacío = la rama elegida arriba)"
+        required: false
+        default: ""
+  push:
+    branches: ["claude/project-thread-lghqmj"]
+    paths: ["pruebas/**", "web/**", "ios/**", ".github/workflows/probar-simulador.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probar-simulador-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || github.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Instalar Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Recorrido web (Safari y modo app)
+        run: |
+          (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          sleep 1
+          export NODE_PATH=/tmp/pw/node_modules
+          set +e
+          node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/web web | tee out-web.txt; a=${PIPESTATUS[0]}
+          node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ out/app app | tee out-app.txt; b=${PIPESTATUS[0]}
+          { echo "## Web en iPhone emulado"; echo '```'; cat out-web.txt out-app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mv out-web.txt out-app.txt out/
+          echo "fallo=$((a+b))" >> "$GITHUB_OUTPUT"
+        id: rec
+      - name: Publicar capturas (prerelease simulador-web)
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd out && zip -qr ../capturas-web.zip . && cd ..
+          gh release delete simulador-web -y --cleanup-tag 2>/dev/null || true
+          gh release create simulador-web capturas-web.zip out/out-web.txt out/out-app.txt --prerelease \
+            --title "Prueba web en iPhone emulado ($(git rev-parse --short HEAD))" --notes "Recorrido automático. Commit $(git rev-parse HEAD)" --target "$(git rev-parse HEAD)"
+      - name: Resultado
+        run: test "${{ steps.rec.outputs.fallo }}" = "0"
+
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || github.ref }}" }
+
+      - name: Insertar configuración (igual que la compilación real)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os
+          for p, q in [("ios/LidarAgro/App/Config.swift", '"'), ("web/js/config.js", "'")]:
+              s = open(p).read()
+              for k, env in [("__SUPABASE_URL__", "SUPABASE_URL"), ("__SUPABASE_ANON_KEY__", "SUPABASE_ANON_KEY"), ("__GITHUB_REPO__", "REPO")]:
+                  v = os.environ.get(env, "").strip().replace("\\", "").replace(q, "")
+                  if v: s = s.replace(k, v)
+              open(p, "w").write(s)
+          PY
+
+      - name: Añadir el objetivo de pruebas de interfaz (solo en esta copia)
+        run: |
+          cp -R pruebas/ios/UITests ios/UITests
+          python3 - <<'PY'
+          p = "ios/project.yml"; s = open(p).read()
+          assert "    scheme: {}" in s, "project.yml cambió: revisar el bloque scheme"
+          s = s.replace("    scheme: {}", "    scheme:\n      testTargets: [LidarAgroUITests]", 1)
+          s = s.rstrip("\n") + """
+            LidarAgroUITests:
+              type: bundle.ui-testing
+              platform: iOS
+              sources: [UITests]
+              dependencies:
+                - target: LidarAgro
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.andres.lumetra.uitests
+                  GENERATE_INFOPLIST_FILE: YES
+                  TEST_TARGET_NAME: LidarAgro
+                  CODE_SIGNING_ALLOWED: NO
+          """
+          open(p, "w").write(s + "\n")
+          PY
+          tail -20 ios/project.yml
+
+      - name: XcodeGen
+        run: brew install xcodegen >/dev/null && cd ios && xcodegen generate
+
+      - name: Elegir el iPhone Pro más reciente
+        id: sim
+        run: |
+          xcodebuild -version
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess, re
+          d = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          best = None
+          for rt, devs in d.items():
+              m = re.search(r"iOS-(\d+)-(\d+)", rt)
+              if not m: continue
+              ver = (int(m[1]), int(m[2]))
+              for x in devs:
+                  n = re.fullmatch(r"iPhone (\d+) Pro", x["name"])
+                  if n:
+                      k = (ver, int(n[1]))
+                      if best is None or k > best[0]: best = (k, x["udid"], x["name"], f"{ver[0]}.{ver[1]}")
+          print(f"udid={best[1]}"); print(f"name={best[2]} (iOS {best[3]})")
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      - name: Arrancar el simulador (GPS en Neiva, permisos concedidos)
+        run: |
+          U=${{ steps.sim.outputs.udid }}
+          xcrun simctl boot "$U" || true
+          xcrun simctl bootstatus "$U" -b
+          xcrun simctl location "$U" set 2.9273,-75.2819 || true
+          xcrun simctl privacy "$U" grant location com.andres.lumetra || true
+          xcrun simctl privacy "$U" grant camera com.andres.lumetra || true
+          xcrun simctl privacy "$U" grant photos com.andres.lumetra || true
+
+      - name: Compilar y recorrer la app con XCUITest
+        id: test
+        working-directory: ios
+        run: |
+          mkdir -p ../out/capturas
+          set +e
+          set -o pipefail
+          TEST_RUNNER_CAPTURAS="$PWD/../out/capturas" xcodebuild test \
+            -project LidarAgro.xcodeproj -scheme LidarAgro -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            -resultBundlePath ../out/resultado.xcresult \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.1.${{ github.run_number }} \
+            2>&1 | tee ../out/xcodebuild.log | grep -E "error:|RECORRIDO:|Test Case|TEST (SUCCEEDED|FAILED)|\*\* "
+          echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Informe, capturas y registros de cierre
+        if: always()
+        run: |
+          cd out
+          grep "RECORRIDO:" xcodebuild.log | sed 's/.*RECORRIDO: //' > recorrido.txt || true
+          grep -E "error:" xcodebuild.log | sort -u | head -60 > errores-compilacion.txt || true
+          mkdir -p cierres
+          cp ~/Library/Logs/DiagnosticReports/*LidarAgro* cierres/ 2>/dev/null || true
+          find ~/Library/Logs/DiagnosticReports -name "*LidarAgro*" -newer xcodebuild.log 2>/dev/null | head
+          xcrun xcresulttool export attachments --path resultado.xcresult --output-path adjuntos >/dev/null 2>&1 || true
+          ls capturas | wc -l
+          {
+            echo "## iPhone simulado: ${{ steps.sim.outputs.name }} · ${{ matrix.runner }}"
+            echo '```'; cat recorrido.txt | tail -400; echo '```'
+            echo "Cierres registrados: $(ls cierres | wc -l)"
+            if [ -s errores-compilacion.txt ]; then echo '### Errores de compilación'; echo '```'; cat errores-compilacion.txt; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar capturas (prerelease simulador-${{ matrix.runner }})
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          T=simulador-${{ matrix.runner }}
+          rm -rf out/resultado.xcresult
+          (cd out && zip -qr ../capturas-ios.zip .)
+          gh release delete "$T" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$T" capturas-ios.zip out/recorrido.txt out/errores-compilacion.txt --prerelease \
+            --title "iPhone simulado ${{ steps.sim.outputs.name }} ($(git rev-parse --short HEAD))" \
+            --notes "Recorrido XCUITest en ${{ matrix.runner }}. Commit $(git rev-parse HEAD). Código de salida: ${{ steps.test.outputs.codigo }}" \
+            --target "$(git rev-parse HEAD)"
+
+      - name: Resultado
+        run: test "${{ steps.test.outputs.codigo }}" = "0"
