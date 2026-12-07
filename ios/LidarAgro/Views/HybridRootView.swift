@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import AVFoundation
 
 // MARK: - App híbrida
 //
@@ -36,6 +37,11 @@ struct HybridRootView: View {
                 }
             }
             .task {
+                // permisos al primer uso: cámara (fotos, clinómetro, LiDAR) y ubicación (GPS de cada registro)
+                if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+                    _ = await AVCaptureDevice.requestAccess(for: .video)
+                }
+                LocationService.shared.requestPermission()
                 newWeb = await WebBundle.update()
                 if auth.isLoggedIn && !auth.isLocalMode { await sync.autoSync(ctx) }
             }

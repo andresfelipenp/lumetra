@@ -125,6 +125,7 @@ export async function sync() {
       if (!rows || rows.length < 500) break;
     }
     if (nIn) addLog(`Descargados ${nIn} registros`);
+    await flushFiles();
     kv.set('lastSync', new Date().toISOString());
     addLog('Sincronización completa ✅');
     refreshProfile().catch(() => {});
@@ -138,12 +139,26 @@ export async function testConnection() {
 
 // ---------- archivos (bucket privado «archivos/<uid>/…») ----------
 const path = (name) => `${kv.get('sb')?.uid}/${encodeURIComponent(name)}`;
+async function sendFile(name, blob) {
+  await authed('/storage/v1/object/archivos/' + path(name), { method: 'POST', body: blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } });
+}
+const fileQueue = { get: () => kv.get('pendingFiles') || [], add(n) { const q = this.get(); if (!q.includes(n)) { q.push(n); kv.set('pendingFiles', q); } }, del(n) { kv.set('pendingFiles', this.get().filter((x) => x !== n)); } };
 export async function uploadFile(name, blob) {
   await putFile(name, blob);
   if (!session.loggedIn || session.local || !cfg.ok) return false;
   if (blob.size > 48 * 1024 * 1024) throw new Error('El archivo supera 48 MB: queda solo en este dispositivo.');
-  await authed('/storage/v1/object/archivos/' + path(name), { method: 'POST', body: blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' } });
-  return true;
+  // sin señal (o si falla) queda en cola y sube en la próxima sincronización
+  if (!navigator.onLine) { fileQueue.add(name); return false; }
+  try { await sendFile(name, blob); return true; } catch { fileQueue.add(name); return false; }
+}
+async function flushFiles() {
+  let n = 0;
+  for (const name of fileQueue.get()) {
+    const b = await getFile(name).catch(() => null);
+    if (!b) { fileQueue.del(name); continue; }
+    try { await sendFile(name, b); fileQueue.del(name); n++; } catch { break; }
+  }
+  if (n) addLog(`Subidos ${n} archivos (fotos o nubes)`);
 }
 export async function loadFile(name) {
   const local = await getFile(name); if (local) return local;
