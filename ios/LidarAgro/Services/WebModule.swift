@@ -242,6 +242,9 @@ final class WebModuleController: NSObject, ObservableObject, WKNavigationDelegat
             DeviceHub.shared.handle(d)
         case "settings":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        case "haptic":
+            // Censo palma a palma: vibra al llegar a la planta (funciona aunque Safari no tenga navigator.vibrate)
+            let g = UINotificationFeedbackGenerator(); g.prepare(); g.notificationOccurred(.success)
         case "print":
             // Informe PDF: hoja de impresión de iOS (usa @media print); desde ahí se guarda o comparte como PDF
             guard let wv = webView else { return }

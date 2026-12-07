@@ -1,0 +1,84 @@
+name: Probar herramientas de los reels con red real
+# Telemetría con 18 fotos DJI reales, conteo de copas NEON y de palmas + censo con flecha, análisis de imagen,
+# georreferenciación, plan 3D, y satélite (3 índices, cambios, Esri) con red real, en un iPhone emulado
+# (Chromium y WebKit, web y app). Además, recorrido completo en WebKit. Resultados en la rama resultados/reels.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['web/js/imagen.js', 'web/js/views-imagen.js', 'web/js/telemetria.js', 'web/js/teledet.js', 'web/js/views-teledet.js', 'pruebas/web/reels.mjs', '.github/workflows/probar-reels.yml']
+concurrency:
+  group: probar-reels-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: write }
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Pruebas de cálculo
+        run: node --test web/tests/*.test.mjs
+      - name: Navegador
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
+          echo NODE_PATH=/tmp/pw/node_modules >> $GITHUB_ENV
+      - name: Fotos DJI reales (Brighton Beach, Phantom 3, licencia abierta)
+        run: |
+          mkdir -p /tmp/brighton && cd /tmp/brighton
+          for i in $(seq 18 35); do n=$(printf "DJI_%04d.JPG" $i); curl -sfL -o $n "https://raw.githubusercontent.com/pierotofy/drone_dataset_brighton_beach/master/images/$n"; done; ls | wc -l
+      - name: Servidor local
+        run: (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
+      - name: Reels con red real (Chromium, web)
+        id: chromium
+        continue-on-error: true
+        env: { RED: '1' }
+        run: node pruebas/web/reels.mjs http://127.0.0.1:8080/ salida/chromium web /tmp/brighton 2>&1 | tee salida-chromium.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Reels con red real (WebKit, como la app del iPhone)
+        id: webkit
+        continue-on-error: true
+        env: { RED: '1', MOTOR: webkit }
+        run: node pruebas/web/reels.mjs http://127.0.0.1:8080/ salida/webkit app /tmp/brighton 2>&1 | tee salida-webkit.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Reels en WebKit web (Safari)
+        id: webkitweb
+        continue-on-error: true
+        env: { RED: '1', MOTOR: webkit }
+        run: node pruebas/web/reels.mjs http://127.0.0.1:8080/ salida/webkit-web web /tmp/brighton 2>&1 | tee salida-webkit-web.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Recorrido completo en WebKit (web y app)
+        id: recorrido
+        continue-on-error: true
+        env: { MOTOR: webkit }
+        shell: bash
+        run: |
+          node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ salida/rec-web web > salida-rec-web.txt 2>&1; a=$?
+          node pruebas/web/recorrido.mjs http://127.0.0.1:8080/ salida/rec-app app > salida-rec-app.txt 2>&1; b=$?
+          grep -hE "^(Modo|FALLO)" salida-rec-*.txt | head -40; exit $((a + b))
+      - name: SIG en WebKit (incluye encharcamiento y escurrimiento con DEM real)
+        id: sig
+        continue-on-error: true
+        env: { MOTOR: webkit }
+        shell: bash
+        run: node pruebas/web/sig.mjs http://127.0.0.1:8080/ salida/sig app > salida-sig.txt 2>&1; s=$?; grep -E "^(OK|FALLA)" salida-sig.txt | head -60; exit $s
+      - name: Resumen en anotaciones
+        if: always()
+        run: |
+          for f in salida-*.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLA|FALLO|REELS|Modo)' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
+      - name: Guardar resultados en la rama resultados/reels
+        if: always()
+        run: |
+          D=$(mktemp -d); mkdir -p "$D/salida"; cp salida-*.txt "$D/" 2>/dev/null || true
+          for d in salida/*; do [ -d "$d" ] && mkdir -p "$D/$d" && cp "$d"/resultado.json "$D/$d/" 2>/dev/null; cp -r "$d/capturas" "$D/$d/" 2>/dev/null; done; true
+          cd "$D" && git init -q && git checkout -q -b r
+          git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
+          echo "${{ github.sha }}" > commit.txt
+          git add -A && git commit -qm "Resultados ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/reels
+      - name: Resultado
+        if: steps.chromium.outcome == 'failure' || steps.webkit.outcome == 'failure' || steps.webkitweb.outcome == 'failure' || steps.recorrido.outcome == 'failure' || steps.sig.outcome == 'failure'
+        run: exit 1

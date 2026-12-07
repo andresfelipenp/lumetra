@@ -5,11 +5,11 @@ import { kv } from './core.js';
 
 /** Catálogo: clave → nombre, ícono y rutas que abre. Debe coincidir con app_config.funciones. */
 export const FEATURES = {
-  satelite:   { name: 'Satélite (NDVI, zonas, comparar fechas)', ic: '🛰️', re: /\/sat(\/|$)|\/comparar\/|\/capas$|\/cosecha$/ },
+  satelite:   { name: 'Satélite (NDVI, zonas, comparar fechas)', ic: '🛰️', re: /\/sat(\/|$)|\/comparar\/|\/capas$|\/cosecha$|\/indices3(\/|$)|\/resolucion(\/|$)|\/cambios(\/|$)/ },
   maquinaria: { name: 'Maquinaria (recorridos, monitor, rendimiento)', ic: '🚜', re: /\/recorrido|^#\/monitor|\/rendimiento$|\/maquinaria$|\/maquina\// },
   ia:         { name: 'Diagnóstico con IA', ic: '🤖', re: /\/ia$|\/nativa\/ia$/ },
   lidar:      { name: 'Mediciones LiDAR (árbol, acopio, sección, escáner)', ic: '📡', re: /\/nativa\/(arbol|acopio|seccion|escaner)$/ },
-  dron:       { name: 'Dron (vuelos, fotos, piedras)', ic: '🛸', re: /\/vuelo$|\/piedras$|\/dron(\/|$)/ },
+  dron:       { name: 'Dron (vuelos, fotos, piedras)', ic: '🛸', re: /\/vuelo$|\/piedras$|\/dron(\/|$)|\/conteo(\/|$)|\/imagen$/ },
   sig:        { name: 'SIG tipo ArcGIS', ic: '🗺️', re: /\/sig(\/|$)/ },
   gps:        { name: 'Ubicación precisa y dispositivos (RTK, NTRIP)', ic: '📍', re: /\/ubicacion$|\/marco$|\/poligonal$|\/amarre$|\/control$|^#\/dispositivos$|\/gps$/ },
   agricola:   { name: 'Ingeniería agrícola (riego, fertilización, erosión, costos, gemelo 3D)', ic: '💧', re: /\/eto(\/|$)|\/balance(\/|$)|\/riego$|^#\/t\/disenoriego$|\/fertil(\/|$)|\/erosion(\/|$)|\/costos(\/|$)|\/gemelo(\/|$)/ },

@@ -398,7 +398,7 @@ export const KINDS = {
   cproject: { label: 'Proyecto de carbono' }, cplot: { label: 'Parcela permanente' }, cmonitor: { label: 'Monitoreo de carbono' },
   task: { label: 'Tarea' }, voice: { label: 'Nota de voz' }, input: { label: 'Insumo' }, stockmove: { label: 'Movimiento de inventario' },
   machine: { label: 'Máquina' }, machlog: { label: 'Bitácora de máquina' }, formdef: { label: 'Formulario' }, formrec: { label: 'Respuesta de formulario' },
-  waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' }, gemelo: { label: 'Gemelo 3D (reservorio / quebradas)' },
+  waterbal: { label: 'Balance hídrico' }, irrdesign: { label: 'Diseño de riego' }, fertplan: { label: 'Plan de fertilización' }, erosion: { label: 'Erosión USLE' }, costplan: { label: 'Costos del lote' }, costitem: { label: 'Costo' }, gemelo: { label: 'Gemelo 3D (reservorio / quebradas)' }, plantmap: { label: 'Conteo de plantas' }, imgstat: { label: 'Análisis de imagen' }, sat3: { label: 'Diagnóstico NDVI·NDMI·NDRE' }, cambio: { label: 'Cambios entre fechas' },
   // obra civil
   survey: { label: 'Levantamiento' }, earthwork: { label: 'Corte y relleno' }, road: { label: 'Vía' }, hydro: { label: 'Cuenca' }, civlog: { label: 'Bitácora de obra' }, crack: { label: 'Fisura' }, aggregate: { label: 'Agregados' }, lab: { label: 'Ensayo de laboratorio' },
 };

@@ -73,6 +73,14 @@ const routes = [
   [/^#\/t\/disenoriego$/, () => AGR.irrigationDesign({})], [/^#\/p\/([^/]+)\/riego$/, (m) => AGR.irrigationDesign({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/fertil(?:\/([^/]+))?$/, (m) => AGR.fertView({ pid: m[1], sid: m[2] })],
   [/^#\/p\/([^/]+)\/erosion(?:\/([^/]+))?$/, (m) => AGR.erosionView({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/indices3(?:\/([^/?]+))?$/, async (m) => (await import('./views-teledet.js')).indices3({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/resolucion(?:\/([^/?]+))?$/, async (m) => (await import('./views-teledet.js')).resolutionView({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/cambios(?:\/([^/?]+))?$/, async (m) => (await import('./views-teledet.js')).changeView({ pid: m[1], lid: m[2] })],
+  [/^#\/p\/([^/]+)\/conteo$/, async (m) => (await import('./views-imagen.js')).conteoList({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/conteo\/nuevo(?:\?.*)?$/, async (m) => (await import('./views-imagen.js')).conteoNew({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/conteo\/([^/?]+)$/, async (m) => (await import('./views-imagen.js')).conteoView({ pid: m[1], rid: m[2] })],
+  [/^#\/p\/([^/]+)\/imagen$/, async (m) => (await import('./views-imagen.js')).imagenView({ pid: m[1] })],
+  [/^#\/p\/([^/]+)\/sig\/georef$/, async (m) => (await import('./views-imagen.js')).georefView({ pid: m[1] })],
   [/^#\/p\/([^/]+)\/gemelo(?:\/([^/]+))?$/, async (m) => (await import('./views-gemelo.js')).gemeloView({ pid: m[1], lid: m[2] })],
   [/^#\/p\/([^/]+)\/costos(?:\/([^/]+))?$/, (m) => AGR.costsView({ pid: m[1], lid: m[2] })],
   // ubicación precisa y dispositivos
@@ -570,7 +578,7 @@ async function start() {
   await openDB();
   $('#syncb').addEventListener('click', doSync);
   window.addEventListener('hashchange', render);
-  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/dron|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa|\/gemelo|^#\/admin$/.test(location.hash)) render(); }, 150); });
+  let t; onChange(() => { updateSyncBadge(); clearTimeout(t); t = setTimeout(() => { if (!document.querySelector('.modal') && !document.activeElement?.matches('input,textarea,select') && !/\/e\/|\/lote\/|\/visor|\/t\/|\/recorrido|\/monitor|\/rendimiento|\/sat|\/piedras|\/suelo\/|\/nota|\/ensayo|\/capas|\/historial|\/comparar|\/clima\/|\/ia$|\/dron|\/rotacion|\/informe|\/ver\/|\/eto|\/balance|\/riego|\/fertil|\/erosion|\/costos|\/civil\/|\/carbono|\/parcela\/|\/monitoreo\/|\/reporte|\/excel|\/marca|\/equipo|\/tarea|\/calendario|\/alertas|\/voz|\/inventario|\/insumo\/|\/maquina|\/formulario|\/respuesta\/|\/gps|\/ubicacion|\/marco|\/poligonal|\/amarre|\/control$|\/dispositivos|\/sig\/mapa|\/gemelo|\/indices3|\/resolucion|\/cambios|\/conteo|\/imagen$|\/sig\/georef|^#\/admin$/.test(location.hash)) render(); }, 150); });
   window.addEventListener('online', () => sync().catch(() => {}));
   setInterval(() => { if (pending().length) sync().catch(() => {}); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pending().length) sync().catch(() => {}); });

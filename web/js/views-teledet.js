@@ -81,7 +81,7 @@ ${TD.DIAG.filter((_, i) => i && d.n[i]).map((x) => `<p class="small">${sw(x.c)} 
           const { lineChart } = await import('./ui.js');
           const col = ['#30d158', '#0a84ff', '#ff9f0a'];
           el.innerHTML = `<h3 class="sec">Los 3 índices en cada pasada</h3>${lineChart(S.map((s, i) => ({ name: TRIO[i][0], color: col[i], pts: s.map((x) => [Date.parse(x.date), x.mean]) })), { h: 200, xFmt: (x) => new Date(x).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) })}<p class="small">${TRIO.map((t, i) => `<span style="color:${col[i]}">● ${t[0]}</span>`).join(' ')} · ${S[0].length} pasadas despejadas</p>`;
-        } catch (e) { el.innerHTML = `<p class="red">Error: ${esc(e.message)}</p>`; }
+        } catch (e) { el.innerHTML = `<p class="red">Error: ${esc(e.message)}</p><div class="btns"><button class="btn" data-ser>Reintentar</button></div>`; }
       });
       setTimeout(run, 300); // carga sola al abrir
     },
@@ -173,7 +173,7 @@ ${prev.length ? `<h3 class="sec">Análisis guardados</h3><div class="list">${pre
           $('[data-tab]').innerHTML = `<h3 class="sec">Matriz de cambio (ha)</h3><div class="scroll"><table class="tbl small"><tr><th>A \\ B</th>${TD.COVER.map((c) => `<th>${sw(c.c)} ${esc(c.n)}</th>`).join('')}</tr>${m.M.map((r, i) => `<tr><td>${sw(TD.COVER[i].c)} ${esc(TD.COVER[i].n)}</td>${r.map((v, j) => `<td${i === j ? ' class="muted"' : ''}>${fmt(v, 2)}</td>`).join('')}</tr>`).join('')}</table></div>
 <div class="btns"><button class="btn" data-save>💾 Guardar análisis</button><button class="btn" data-csv>📄 Matriz (CSV)</button></div>`;
           res = { m, dateA: na.date || A.to, dateB: nb.date || B.to, buf };
-        } catch (err) { out.innerHTML = `<p class="red">Error: ${esc(err.message)}</p>`; }
+        } catch (err) { out.innerHTML = `<p class="red">Error: ${esc(err.message)}</p><div class="btns"><button class="btn" data-go>Reintentar</button></div>`; }
         btn.disabled = false;
       });
       on(root, '[data-save]', 'click', async (e, b) => {

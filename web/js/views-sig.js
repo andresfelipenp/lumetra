@@ -16,6 +16,7 @@ import * as GE from './sig/geo.js';
 import * as AN from './sig/analysis.js';
 import { readGeoTIFF, writeGeoTIFF, tiffInfo } from './sig/geotiff.js';
 import { demCopernicus } from './sig/dem.js';
+import { fillDepressions, flowD8, flowAccumulation } from './gemelo.js';
 import { composeSheet, sheetToPDF, PAPERS, SCALES, mercX, mercY } from './sig/print.js';
 
 const cssOnce = () => { if (!document.querySelector('link[data-sigcss]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/sig.css'; l.dataset.sigcss = '1'; document.head.appendChild(l); } };
@@ -59,7 +60,7 @@ async function layerData(rec) {
   if (rec.type === 'raster' && rec.bandNames) data.raster.names = rec.bandNames;
   cache.set(rec.id, { file: rec.file, data }); return data;
 }
-function newRec(pid, name, type, extra = {}) {
+export function newRec(pid, name, type, extra = {}) {
   const r = Object.assign(defaults('gislayer', pid), { name, type, geom: 'none', file: '', fileRev: 0, crs: 4326, count: 0, fields: [], style: {}, labels: {}, visible: true, opacity: type === 'raster' ? 0.85 : 1, order: Date.now() / 1e3, bbox: null, source: '' }, extra);
   return r;
 }
@@ -73,7 +74,7 @@ async function storeVector(rec, features, fields) {
   await save(rec);
   return rec;
 }
-async function storeRaster(rec, raster, tifBlob) {
+export async function storeRaster(rec, raster, tifBlob) {
   rec.fileRev = (rec.fileRev || 0) + 1; rec.file = `sig_${rec.id}_${rec.fileRev}.tif`;
   const blob = tifBlob || await writeGeoTIFF(raster);
   const s = AN.stats(raster.bands[0]);
@@ -598,7 +599,7 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
   const TOOLS = [
     ['Vectorial', [['buffer', '⭕', 'Buffer (área de influencia)'], ['intersect', '∩', 'Intersección'], ['union', '∪', 'Unión'], ['clip', '✂️', 'Recortar'], ['erase', '⌫', 'Borrar (diferencia)'], ['dissolve', '🫧', 'Disolver'], ['hull', '🔷', 'Envolvente convexa'], ['centroids', '⊙', 'Centroides'], ['simplify', '〽️', 'Simplificar'], ['count', '🔢', 'Contar puntos en polígonos'], ['grid', '▦', 'Malla de muestreo'], ['merge', '🧩', 'Fusionar capas']]],
     ['Interpolación', [['idw', '🌡️', 'IDW'], ['kriging', '🎯', 'Kriging ordinario']]],
-    ['Ráster y terreno', [['dem', '🌐', 'Descargar DEM (Copernicus 30 m)'], ['contours', '〰️', 'Curvas de nivel'], ['algebra', '🧮', 'Álgebra de mapas'], ['slope', '📐', 'Pendiente'], ['aspect', '🧭', 'Orientación'], ['hillshade', '⛰️', 'Sombreado'], ['reclass', '🎚️', 'Reclasificar'], ['zonal', '📊', 'Estadística zonal'], ['vectorize', '🔲', 'Ráster a polígonos'], ['profile', '📈', 'Perfil de elevación'], ['sample', '📌', 'Extraer valores a puntos']]],
+    ['Ráster y terreno', [['dem', '🌐', 'Descargar DEM (Copernicus 30 m)'], ['contours', '〰️', 'Curvas de nivel'], ['algebra', '🧮', 'Álgebra de mapas'], ['slope', '📐', 'Pendiente'], ['aspect', '🧭', 'Orientación'], ['hillshade', '⛰️', 'Sombreado'], ['sinks', '💧', 'Zonas donde se encharca'], ['flow', '🌊', 'Escurrimiento (por dónde corre el agua)'], ['reclass', '🎚️', 'Reclasificar'], ['zonal', '📊', 'Estadística zonal'], ['vectorize', '🔲', 'Ráster a polígonos'], ['profile', '📈', 'Perfil de elevación'], ['sample', '📌', 'Extraer valores a puntos']]],
   ];
   function showTools() {
     const sh = openSheet('Geoprocesos y análisis', TOOLS.map(([g, ts]) => `<h4>${g}</h4><div class="sg-tools">${ts.map(([k, i, t]) => `<button data-t="${k}"><i>${i}</i>${t}</button>`).join('')}</div>`).join('') + '<p class="muted">Se calcula en el teléfono, sin señal, en MAGNA-SIRGAS Origen Nacional (EPSG:9377) para que las distancias y áreas sean en metros reales. Cada resultado queda como una capa nueva.</p>');
@@ -630,6 +631,8 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
       algebra: `<p class="muted">Rásteres disponibles: ${R.map((r, i) => `<b>${String.fromCharCode(65 + i)}</b> = ${esc(r.name)}`).join(' · ') || 'ninguno'}. Usa A, B… y A.2 para la banda 2.</p><textarea data-e rows="3" placeholder="(A.4 - A.3) / (A.4 + A.3)   ·   si(A > 600, 1, 0)   ·   A - B"></textarea><label class="fld"><span>Nombre del resultado</span><input data-n value="Álgebra"></label>`,
       slope: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}<label class="fld"><span>Unidades</span><select data-x>${opts([['0', 'Grados'], ['1', 'Porcentaje']], '0')}</select></label>`,
       aspect: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}`,
+      sinks: `<p class="muted">Rellena las depresiones del modelo (Barnes 2014) y deja la profundidad de agua que se quedaría quieta en cada hondonada. Con el MDT/MDS del dron (ODM, cm) ve charcos dentro del lote; con el DEM de 30 m, solo hondonadas grandes.</p>${sel1('Modelo de elevación (DEM, MDT o MDS del vuelo)', RD)}${AREA}<label class="fld"><span>Profundidad mínima (m)</span><input data-d inputmode="decimal" value="0.05"></label>`,
+      flow: `<p class="muted">Dirección D8 y acumulación de flujo: cada celda dice cuántos m² de terreno le drenan. Las líneas claras son por donde corre el agua al llover (cárcavas, desagües naturales).</p>${sel1('Modelo de elevación (DEM, MDT o MDS del vuelo)', RD)}${AREA}`,
       hillshade: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}<div class="two"><label class="fld"><span>Azimut del sol (°)</span><input data-p inputmode="decimal" value="315"></label><label class="fld"><span>Altura del sol (°)</span><input data-d inputmode="decimal" value="45"></label></div>`,
       reclass: `${sel1('Ráster', R)}<label class="fld"><span>Tabla: desde, hasta, nuevo (una por línea)</span><textarea data-e rows="4" placeholder="0, 3, 1\n3, 12, 2\n12, 25, 3\n25, 90, 4"></textarea></label>`,
       zonal: `${sel1('Ráster', R)}${sel1('Zonas (polígonos)', Vpoly(), 'b')}`,
@@ -714,6 +717,25 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
       }
       case 'slope': need(ra, 'Elige el DEM'); await addRaster(`Pendiente · ${La.name}`, AN.terrain(ra, 'slope', { percent: val(sh, 'x') === '1' })); break;
       case 'aspect': need(ra, 'Elige el DEM'); await addRaster(`Orientación · ${La.name}`, AN.terrain(ra, 'aspect')); break;
+      case 'sinks': case 'flow': {
+        need(ra, 'Elige el DEM'); const { w, h } = ra, Z = ra.bands[0];
+        const geo = isGeographic(ra.crs || 4326), lat = ra.oy - (h * ra.py) / 2, dx = geo ? ra.px * 111320 * Math.cos(lat * Math.PI / 180) : ra.px, dy = geo ? ra.py * 110574 : ra.py;
+        const F = fillDepressions(Z, w, h, k === 'sinks' ? 0 : 1e-4), base = { ...ra, crs: ra.crs || 4326, names: [k === 'sinks' ? 'profundidad_m' : 'area_aporte_m2'] };
+        if (k === 'sinks') {
+          const min = numv(sh, 'd', 0.05), D = new Float32Array(w * h).fill(NaN); let n = 0, vol = 0;
+          for (let i = 0; i < w * h; i++) { const d = F[i] - Z[i]; if (Number.isFinite(d) && d >= min) { D[i] = d; n++; vol += d * dx * dy; } }
+          if (!n) { out.innerHTML = `<p class="green">✅ No hay hondonadas de más de ${n2(min, 2)} m: el agua corre sola fuera del área (no se creó capa).</p>`; break; }
+          const r = await addRaster(`Encharcamiento · ${La.name}`, { ...base, bands: [D] }); if (r) { r.style = { mode: 'ramp', band: 0, ramp: 'azules', min, max: Math.max(...D.filter(Number.isFinite)) }; await save(r, { silent: true }); await refresh(); }
+          out.innerHTML = `<table><tr><td>Área que se encharca</td><td><b>${n2(n * dx * dy / 1e4, 3)} ha</b> (${fmt0(n)} celdas de ${n2(dx, 2)} × ${n2(dy, 2)} m)</td></tr><tr><td>Agua retenida</td><td><b>${fmt0(vol)} m³</b></td></tr></table><p class="muted">Capa azul: más oscuro = más hondo. Úsala para drenajes o para no sembrar ahí.</p>`;
+        } else {
+          const { acc } = flowAccumulation(flowD8(F, w, h, dx, dy), w, h), A = new Float32Array(w * h).fill(NaN); let mx = 0;
+          for (let i = 0; i < w * h; i++) if (Number.isFinite(Z[i])) { A[i] = Math.log10(acc[i] * dx * dy); if (A[i] > mx) mx = A[i]; }
+          base.names = ['log10_area_aporte_m2'];
+          const r = await addRaster(`Escurrimiento · ${La.name}`, { ...base, bands: [A] }); if (r) { r.style = { mode: 'ramp', band: 0, ramp: 'azules', min: Math.log10(dx * dy * 20), max: mx }; await save(r, { silent: true }); await refresh(); }
+          out.innerHTML = `<p>Mayor área que drena a un punto: <b>${n2(10 ** mx / 1e4, 2)} ha</b>. Escala logarítmica (log₁₀ m²): azul fuerte = cauce, claro o vacío = ladera.</p>`;
+        }
+        break;
+      }
       case 'hillshade': need(ra, 'Elige el DEM'); await addRaster(`Sombreado · ${La.name}`, AN.terrain(ra, 'hillshade', { az: numv(sh, 'p', 315), alt: numv(sh, 'd', 45) })); break;
       case 'reclass': {
         need(ra, 'Elige el ráster'); const tb = (val(sh, 'e') || '').split('\n').map((l) => l.split(/[;,\s]+/).filter(Boolean).map((x) => +x.replace(',', '.'))).filter((r) => r.length >= 3 && r.every(Number.isFinite));

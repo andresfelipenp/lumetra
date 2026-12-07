@@ -5,6 +5,7 @@ import { Allometry, Hydraulics, MANNING_N, flightPlan, sampleSize, rgbIndices, t
 import { parseLAS, parsePLY, mountViewer, CLASS_NAMES } from './viewer.js';
 import { loadFile, uploadFile } from './cloud.js';
 import { kml } from './gis.js';
+import * as TL from './telemetria.js';
 import { EQUATIONS, ROOT_SHOOT, ROOT_SHOOT_SOURCE, CARBON_FRACTION, MANGO_RHO, treeCarbon } from './alometria.js';
 
 // ---------- clinómetro con la cámara y el sensor de inclinación ----------
@@ -122,6 +123,9 @@ export async function flightTool({ pid } = {}) {
 <div class="panel"><h3>LiDAR (DJI Zenmuse L2)</h3><div class="grid3">${numIn('altura', 'Altura de vuelo', 50, 'm')}${numIn('velocidad', 'Velocidad', 5, 'm/s')}${numIn('traslape', 'Traslape lateral', 75, '%')}${numIn('fov', 'FOV horizontal', 70, '°')}${numIn('tasa', 'Tasa de puntos', 240000, 'pts/s')}<label class="row check"><input type="checkbox" data-k="cruzada" checked> Malla cruzada</label></div><div data-l class="result"></div></div>
 <div class="panel"><h3>Fotogrametría (RGB)</h3><div class="grid3">${numIn('sensorMm', 'Ancho del sensor', 17.3, 'mm')}${numIn('focalMm', 'Distancia focal', 12.3, 'mm')}${numIn('imgW', 'Ancho de imagen', 5280, 'px')}${numIn('imgH', 'Alto de imagen', 3956, 'px')}${numIn('frontal', 'Traslape frontal', 80, '%')}${numIn('lateral', 'Traslape lateral', 70, '%')}</div><div data-f class="result"></div></div>
 <div class="panel"><h3>Aspersión (tipo Agras)</h3><div class="grid3">${numIn('dosis', 'Volumen de aplicación', 20, 'L/ha')}${numIn('ancho', 'Ancho de aplicación', 7, 'm')}${numIn('velAplic', 'Velocidad', 5, 'm/s')}${numIn('tanque', 'Tanque', 40, 'L')}${numIn('eficiencia', 'Eficiencia de campo', 70, '%')}</div><div data-a class="result"></div></div>
+<div class="panel"><h3>Modelo 3D con DJI Mini (cuadrícula + órbita)</h3><p class="muted small">Para sacar un modelo 3D de una casa, un árbol, un acopio o un talud: primero una cuadrícula de ida y vuelta con la cámara a −90° y después una órbita con la cámara inclinada. Con traslapes de 80/70 % ODM o Metashape arman la malla con textura.</p>
+<div class="grid3"><label class="fld"><span>Dron</span><select data-m3="dr">${TL.MINI.map((d, i) => `<option value="${i}" ${/4 Pro/.test(d.m) ? 'selected' : ''}>${d.m}</option>`).join('')}</select></label>${numIn('h3', 'Altura de la cuadrícula', 40, 'm')}${numIn('obj3', 'Altura del objeto', 8, 'm')}${numIn('w3', 'Ancho del área', 60, 'm')}${numIn('l3', 'Largo del área', 60, 'm')}${numIn('v3', 'Velocidad', 4, 'm/s')}</div><div data-3d></div>
+<div class="btns"><button class="btn" data-orb ${lots.length ? '' : 'disabled'}>KML de la órbita sobre el centro del lote</button></div></div>
 <div class="btns"><button class="btn primary" data-kml ${lots.length ? '' : 'disabled'}>KML del lote + líneas de vuelo (DJI Pilot 2)</button></div><p class="muted">Las líneas son de referencia. La ruta definitiva la genera DJI Pilot 2 a partir del polígono del lote.</p>`,
     mount(root) {
       const areaIn = root.querySelector('[data-k=areaHa]');
@@ -132,6 +136,12 @@ export async function flightTool({ pid } = {}) {
         root.querySelector('[data-f]').innerHTML = `<div class="kpis">${kpi('GSD', fmt(r.gsd, 2) + ' cm/px')}${kpi('Huella', `${fmt(r.hw, 0)} × ${fmt(r.hh, 0)} m`)}${kpi('Fotos', fmt0(r.fotos))}</div><p class="muted">GSD = ancho del sensor·H / (focal·ancho de imagen).</p>`;
         root.querySelector('[data-a]').innerHTML = `<div class="kpis">${kpi('Caudal de bombas', fmt(r.caudal, 2) + ' L/min')}${kpi('Rendimiento', fmt(r.haH, 2) + ' ha/h')}${kpi('Mezcla total', fmt(r.litros, 0) + ' L', `${r.tanques} tanques`)}${kpi('Tiempo', fmt(r.horas, 2) + ' h')}</div><p class="muted">Caudal = volumen·ancho·velocidad·60/10 000.</p>`;
       });
+      const p3 = () => { const v = vals(root), d = TL.MINI[+root.querySelector('[data-m3=dr]').value], P = TL.plan3D({ sensor: d.sensor, H: v.h3, objH: v.obj3, areaW: v.w3, areaH: v.l3, speedMs: v.v3 });
+        root.querySelector('[data-3d]').innerHTML = `<div class="kpis">${kpi('GSD', fmt(P.gsdCm, 2) + ' cm/px')}${kpi('Cuadrícula', `${P.lines} líneas × ${P.perLine}`, `${fmt0(P.gridPhotos)} fotos, una cada ${fmt(P.along, 1)} m`)}${kpi('Órbita', `radio ${fmt0(P.radius)} m`, `${fmt0(P.orbitPhotos)} fotos cada ${fmt(P.stepDeg, 0)}°, cámara ${fmt0(P.tiltDeg)}°`)}${kpi('Tiempo', fmt(P.timeMin, 0) + ' min', `${P.batteries} batería${P.batteries > 1 ? 's' : ''}`)}</div>
+<p class="small"><b>${d.wp ? '✅' : '⛔'} ${esc(d.m)}:</b> ${esc(d.how)}</p><p class="muted small">Separación entre líneas ${fmt(P.across, 1)} m · huella ${fmt(P.fpW, 0)} × ${fmt(P.fpH, 0)} m · intervalo de disparo ${fmt(P.intervalS, 1)} s. Sin app de misiones: vuela a mano con la cuadrícula de DJI Fly a ${fmt0(v.h3)} m y dispara por tiempo, luego la órbita con «Point of Interest».</p>`; };
+      root.addEventListener('input', p3); root.addEventListener('change', p3); p3();
+      on(root, '[data-orb]', 'click', () => { const v = vals(root), l = v.lot ? get(v.lot) : lots[0]; if (!l) return; const P = TL.plan3D({ sensor: TL.MINI[+root.querySelector('[data-m3=dr]').value].sensor, H: v.h3, objH: v.obj3, areaW: v.w3, areaH: v.l3 });
+        const pts = TL.orbitPoints(l.centerLat, l.centerLon, P.radius, P.stepDeg); download(`orbita_${l.name.replace(/\s+/g, '_')}.kml`, kml(`Órbita ${l.name}`, pts.map((q, i) => ({ name: `Foto ${i + 1} · rumbo ${Math.round(q.heading)}°`, lat: q.lat, lon: q.lon })), [], [{ name: 'Órbita', pts: [...pts, pts[0]] }]), 'application/vnd.google-earth.kml+xml'); });
       on(root, '[data-kml]', 'click', () => {
         const v = vals(root), l = v.lot ? get(v.lot) : lots[0]; if (!l) return;
         const pts = JSON.parse(l.boundaryJSON).map(([lat, lon]) => ({ lat, lon })); const r = flightPlan({ ...v, areaHa: l.areaHa });

@@ -135,6 +135,8 @@ await herramienta('algebra', 'Álgebra de mapas', { e: 'A * 1', n: 'Álgebra pru
 const pend = await herramienta('slope', 'Pendiente', { a: DEM });
 await herramienta('aspect', 'Orientación', { a: DEM });
 await herramienta('hillshade', 'Sombreado', { a: DEM });
+await herramienta('sinks', 'Zonas donde se encharca (relleno de depresiones)', { a: DEM, d: 0.05 }, { quiere: (nv, o) => nv.some((c) => c.type === 'raster' && /Encharcamiento/.test(c.name)) || /No hay hondonadas/.test(o) });
+await herramienta('flow', 'Escurrimiento (D8 + acumulación)', { a: DEM }, { quiere: (nv) => nv.some((c) => c.type === 'raster' && /Escurrimiento/.test(c.name)) });
 const recl = await herramienta('reclass', 'Reclasificar (pendiente en 4 clases)', { a: pend[0]?.name || 'Pendiente', e: '0, 3, 1\n3, 12, 2\n12, 25, 3\n25, 90, 4' });
 await herramienta('zonal', 'Estadística zonal (DEM por zona)', { a: DEM, b: Z });
 await herramienta('vectorize', 'Ráster a polígonos', { a: recl[0]?.name || 'Reclasificado' }, { espera: 120000 });
