@@ -101,6 +101,8 @@ try {
   await ir(`#/p/${pid}/notas`);
   await foto('[data-new]', FOTO);
   await page.waitForFunction(() => /\/nota\//.test(location.hash) && document.querySelectorAll('#main img').length > 0, null, { timeout: 25000 });
+  // al guardarse sola, la nota pasa de /nota/nuevo a /nota/<id> y la pantalla se vuelve a dibujar: esperar a que quede quieta
+  await page.waitForTimeout(1500); await page.waitForFunction(() => document.querySelectorAll('#main img').length > 0, null, { timeout: 15000 }).catch(() => {});
   const imgs = await page.evaluate(() => document.querySelectorAll('#main img').length);
   await reg('Nota de campo con foto' + ETQ, imgs > 0, `${imgs} fotos visibles en la nota, con GPS: ${await page.evaluate(() => /Sin GPS/.test(document.querySelector('#main').innerText) ? 'no' : 'sí')}`);
 } catch (e) { await reg('Nota de campo con foto' + ETQ, false, e.message.split('\n')[0]); }
@@ -133,7 +135,7 @@ if (publicados) for (const f of hojasIA) {
   const probs = await page.evaluate(async ({ b64, c }) => { try { const ia = await import('./js/views-ia.js'); const cat = await ia.models(); const m = cat.find((x) => x.clave === c);
       const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob(); const bmp = await createImageBitmap(blob); const r = await ia.classify(c, bmp, m);
       return r.slice(0, 3).map((x) => `${x.clase} ${(x.p * 100).toFixed(1)}%`).join(', '); } catch (e) { return 'sin probs: ' + e.message; } }, { b64: fs.readFileSync(f).toString('base64'), c: cultivoDe(f) }).catch((e) => 'sin probs: ' + e.message);
-  try { const h = await iaFoto(f, cultivoDe(f)); iaRes.push(`${path.basename(f)} [${probs}] → ${h.t}${h.visible ? '' : ' (NO a la vista)'}${h.ancho ? '' : ' (DESBORDA)'}`); if (iaRes.length <= 2) await shot('IA ' + path.basename(f)); }
+  try { const h = await iaFoto(f, cultivoDe(f)); if (h.sin) { iaRes.push(`${path.basename(f)}: ${h.t} (en entrenamiento)`); continue; } iaRes.push(`${path.basename(f)} [${probs}] → ${h.t}${h.visible ? '' : ' (NO a la vista)'}${h.ancho ? '' : ' (DESBORDA)'}`); if (iaRes.length <= 2) await shot('IA ' + path.basename(f)); }
   catch (e) { iaRes.push(`${path.basename(f)} → FALLA ${e.message.split('\n')[0]}`); }
 }
 // Una hoja de un cultivo en entrenamiento: la IA no debe ofrecerlo (chip deshabilitado).

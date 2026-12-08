@@ -1,0 +1,62 @@
+name: Probar gemelo 3D con red real
+# Terreno Copernicus GLO-30, imagen Sentinel-2 y lluvia de Open-Meteo de verdad, en un iPhone emulado
+# (Chromium y WebKit). Los resultados y capturas quedan en la rama resultados/gemelo.
+on:
+  workflow_dispatch:
+    inputs:
+      lote: { description: 'Lote S,O,N,E (grados)', required: false, default: '' }
+  push:
+    branches: ['claude/**']
+    paths: ['web/js/gemelo.js', 'web/js/views-gemelo.js', 'pruebas/gemelo/**', '.github/workflows/probar-gemelo.yml']
+concurrency:
+  group: probar-gemelo-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: write }
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Pruebas de cálculo
+        run: node --test web/tests/gemelo.test.mjs
+      - name: Navegador
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium webkit >/dev/null
+          echo NODE_PATH=/tmp/pw/node_modules >> $GITHUB_ENV
+      - name: Servidor local
+        run: (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
+      - name: Gemelo 3D con red real (Chromium, como Safari web)
+        id: chromium
+        continue-on-error: true
+        shell: bash
+        env:
+          LOTE: ${{ github.event.inputs.lote }}
+        run: cd pruebas/gemelo && node navegador.mjs http://127.0.0.1:8080/ ../../salida/chromium web 2>&1 | tee ../../salida-chromium.txt
+      - name: Gemelo 3D con red real (WebKit, motor del iPhone y de la app)
+        id: webkit
+        continue-on-error: true
+        shell: bash
+        env:
+          LOTE: ${{ github.event.inputs.lote }}
+          MOTOR: webkit
+        run: cd pruebas/gemelo && node navegador.mjs http://127.0.0.1:8080/ ../../salida/webkit app 2>&1 | tee ../../salida-webkit.txt
+      - name: Resumen en anotaciones
+        if: always()
+        run: |
+          for f in salida-chromium.txt salida-webkit.txt; do [ -f "$f" ] || continue; grep -E '^(OK|FALLO|BIEN|FALLÓ)|^       ' "$f" | head -60 | while IFS= read -r l; do echo "::notice title=$f::$l"; done; done
+      - name: Guardar resultados en la rama resultados/gemelo
+        if: always()
+        run: |
+          D=$(mktemp -d); cp -r salida "$D/" 2>/dev/null || true; cp salida-*.txt "$D/" 2>/dev/null || true
+          cd "$D" && git init -q && git checkout -q -b r
+          git config user.name "Lumetra pruebas" && git config user.email "pruebas@users.noreply.github.com"
+          echo "${{ github.sha }}" > commit.txt
+          git add -A && git commit -qm "Resultados ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/gemelo
+      - name: Resultado
+        if: steps.chromium.outcome == 'failure' || steps.webkit.outcome == 'failure'
+        run: exit 1

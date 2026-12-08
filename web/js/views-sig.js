@@ -15,6 +15,8 @@ import * as FM from './sig/formats.js';
 import * as GE from './sig/geo.js';
 import * as AN from './sig/analysis.js';
 import { readGeoTIFF, writeGeoTIFF, tiffInfo } from './sig/geotiff.js';
+import { demCopernicus } from './sig/dem.js';
+import { fillDepressions, flowD8, flowAccumulation } from './gemelo.js';
 import { composeSheet, sheetToPDF, PAPERS, SCALES, mercX, mercY } from './sig/print.js';
 
 const cssOnce = () => { if (!document.querySelector('link[data-sigcss]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/sig.css'; l.dataset.sigcss = '1'; document.head.appendChild(l); } };
@@ -58,11 +60,11 @@ async function layerData(rec) {
   if (rec.type === 'raster' && rec.bandNames) data.raster.names = rec.bandNames;
   cache.set(rec.id, { file: rec.file, data }); return data;
 }
-function newRec(pid, name, type, extra = {}) {
+export function newRec(pid, name, type, extra = {}) {
   const r = Object.assign(defaults('gislayer', pid), { name, type, geom: 'none', file: '', fileRev: 0, crs: 4326, count: 0, fields: [], style: {}, labels: {}, visible: true, opacity: type === 'raster' ? 0.85 : 1, order: Date.now() / 1e3, bbox: null, source: '' }, extra);
   return r;
 }
-async function storeVector(rec, features, fields) {
+export async function storeVector(rec, features, fields) {
   rec.fileRev = (rec.fileRev || 0) + 1; rec.file = `sig_${rec.id}_${rec.fileRev}.geojson`;
   const blob = new Blob([JSON.stringify(FM.FC(features))], { type: 'application/geo+json' });
   const fl = fields || FM.inferFields(features);
@@ -72,7 +74,7 @@ async function storeVector(rec, features, fields) {
   await save(rec);
   return rec;
 }
-async function storeRaster(rec, raster, tifBlob) {
+export async function storeRaster(rec, raster, tifBlob) {
   rec.fileRev = (rec.fileRev || 0) + 1; rec.file = `sig_${rec.id}_${rec.fileRev}.tif`;
   const blob = tifBlob || await writeGeoTIFF(raster);
   const s = AN.stats(raster.bands[0]);
@@ -154,7 +156,7 @@ export async function sigView({ pid }) {
     title: 'SIG · ' + (P?.name || 'Proyecto'), back: `#/p/${pid}`, full: true,
     html: `<div class="sg"><div class="map full" data-map></div><div class="sg-cross" data-cross hidden></div>
 <div class="sg-coord" data-coord title="Cambiar sistema de coordenadas">—</div>
-<div class="sg-bar">${[['capas', '🗂️', 'Capas'], ['add', '➕', 'Añadir'], ['tools', '🧰', 'Geoproc.'], ['edit', '✏️', 'Editar'], ['measure', '📏', 'Medir'], ['info', '🎯', 'Identificar'], ['gps', '📡', 'GPS'], ['print', '🖨️', 'Imprimir']].map(([k, i, t]) => `<button data-mode="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
+<div class="sg-bar">${[['capas', '🗂️', 'Capas'], ['add', '➕', 'Añadir'], ['tools', '🧰', 'Geoproc.'], ['edit', '✏️', 'Editar'], ['measure', '📏', 'Medir'], ['info', '🎯', 'Consultar'], ['gps', '📡', 'GPS'], ['print', '🖨️', 'Imprimir']].map(([k, i, t]) => `<button data-mode="${k}"><i>${i}</i>${t}</button>`).join('')}</div>
 <div class="sg-sheet" data-sheet hidden></div></div>`,
     mount: (root) => mountSIG(root, pid),
   };
@@ -597,7 +599,7 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
   const TOOLS = [
     ['Vectorial', [['buffer', '⭕', 'Buffer (área de influencia)'], ['intersect', '∩', 'Intersección'], ['union', '∪', 'Unión'], ['clip', '✂️', 'Recortar'], ['erase', '⌫', 'Borrar (diferencia)'], ['dissolve', '🫧', 'Disolver'], ['hull', '🔷', 'Envolvente convexa'], ['centroids', '⊙', 'Centroides'], ['simplify', '〽️', 'Simplificar'], ['count', '🔢', 'Contar puntos en polígonos'], ['grid', '▦', 'Malla de muestreo'], ['merge', '🧩', 'Fusionar capas']]],
     ['Interpolación', [['idw', '🌡️', 'IDW'], ['kriging', '🎯', 'Kriging ordinario']]],
-    ['Ráster y terreno', [['algebra', '🧮', 'Álgebra de mapas'], ['slope', '📐', 'Pendiente'], ['aspect', '🧭', 'Orientación'], ['hillshade', '⛰️', 'Sombreado'], ['reclass', '🎚️', 'Reclasificar'], ['zonal', '📊', 'Estadística zonal'], ['vectorize', '🔲', 'Ráster a polígonos'], ['profile', '📈', 'Perfil de elevación'], ['sample', '📌', 'Extraer valores a puntos']]],
+    ['Ráster y terreno', [['dem', '🌐', 'Descargar DEM (Copernicus 30 m)'], ['contours', '〰️', 'Curvas de nivel'], ['algebra', '🧮', 'Álgebra de mapas'], ['slope', '📐', 'Pendiente'], ['aspect', '🧭', 'Orientación'], ['hillshade', '⛰️', 'Sombreado'], ['sinks', '💧', 'Zonas donde se encharca'], ['flow', '🌊', 'Escurrimiento (por dónde corre el agua)'], ['reclass', '🎚️', 'Reclasificar'], ['zonal', '📊', 'Estadística zonal'], ['vectorize', '🔲', 'Ráster a polígonos'], ['profile', '📈', 'Perfil de elevación'], ['sample', '📌', 'Extraer valores a puntos']]],
   ];
   function showTools() {
     const sh = openSheet('Geoprocesos y análisis', TOOLS.map(([g, ts]) => `<h4>${g}</h4><div class="sg-tools">${ts.map(([k, i, t]) => `<button data-t="${k}"><i>${i}</i>${t}</button>`).join('')}</div>`).join('') + '<p class="muted">Se calcula en el teléfono, sin señal, en MAGNA-SIRGAS Origen Nacional (EPSG:9377) para que las distancias y áreas sean en metros reales. Cada resultado queda como una capa nueva.</p>');
@@ -607,7 +609,12 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
   const numFields = (L0) => (L0?.fields || []).filter((f) => f.type === 'int' || f.type === 'real');
   function toolForm(k) {
     const t = TOOLS.flatMap((g) => g[1]).find((x) => x[0] === k), sel1 = (lbl, arr, d = 'a') => `<label class="fld"><span>${lbl}</span><select data-${d}>${lyrOpts(arr)}</select></label>`;
-    const R = rasLayers(), body = {
+    const R = rasLayers(), DEMA = { id: '__dem', name: '🌐 Descargar DEM Copernicus 30 m del área (necesita señal)', geom: '' };
+    const RD = [...R.filter((r) => /elev|dem|mde|dsm|dtm/i.test(r.name)), ...R.filter((r) => !/elev|dem|mde|dsm|dtm/i.test(r.name)), DEMA];
+    const AREA = sel1('Área', [{ id: '__view', name: '🗺️ Lo que se ve en el mapa', geom: '' }, ...Vpoly(), ...V().filter((l) => l.geom !== 'polygon' && l.geom !== 'mixed')], 'g');
+    const body = {
+      dem: `<p class="muted">Modelo digital de elevación Copernicus GLO-30 (ESA, 30 m) para cualquier lugar del mundo, sin cuenta. Elige el área (el lote, una capa o lo que se ve en el mapa); se amplía un margen para calcular bien la pendiente en los bordes. Queda guardado como capa y sirve sin señal.</p>${AREA}`,
+      contours: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}<div class="two"><label class="fld"><span>Equidistancia (m)</span><input data-d inputmode="decimal" value="5"></label><label class="fld"><span>Curva índice cada</span><input data-k type="number" value="5"></label></div>`,
       buffer: `${sel1('Capa', V())}<div class="two"><label class="fld"><span>Distancia (m; negativa = hacia adentro)</span><input data-d inputmode="decimal" value="10"></label><label class="fld"><span>Resultado</span><select data-x>${opts([['0', 'Una entidad por cada una'], ['1', 'Disolver en una sola']], '0')}</select></label></div>`,
       intersect: `${sel1('Capa de entrada', V())}${sel1('Capa de intersección (polígonos)', Vpoly(), 'b')}`,
       union: `${sel1('Capa A (polígonos)', Vpoly())}${sel1('Capa B (polígonos)', Vpoly(), 'b')}`,
@@ -622,18 +629,20 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
       idw: `${sel1('Puntos', Vpt())}<label class="fld"><span>Campo a interpolar</span><select data-f></select></label>${sel1('Recortar al polígono (opcional)', [{ id: '', name: '— sin recorte —', geom: '' }, ...Vpoly()], 'b')}<div class="two"><label class="fld"><span>Celda (m)</span><input data-d inputmode="decimal" value="5"></label><label class="fld"><span>Potencia</span><input data-p inputmode="decimal" value="2"></label></div><label class="fld"><span>Vecinos</span><input data-k type="number" value="12"></label>`,
       kriging: `${sel1('Puntos', Vpt())}<label class="fld"><span>Campo a interpolar</span><select data-f></select></label>${sel1('Recortar al polígono (opcional)', [{ id: '', name: '— sin recorte —', geom: '' }, ...Vpoly()], 'b')}<div class="two"><label class="fld"><span>Celda (m)</span><input data-d inputmode="decimal" value="5"></label><label class="fld"><span>Modelo de variograma</span><select data-m>${opts([['esferico', 'Esférico'], ['exponencial', 'Exponencial'], ['gaussiano', 'Gaussiano']], 'esferico')}</select></label></div><label class="fld"><span>Vecinos</span><input data-k type="number" value="16"></label>`,
       algebra: `<p class="muted">Rásteres disponibles: ${R.map((r, i) => `<b>${String.fromCharCode(65 + i)}</b> = ${esc(r.name)}`).join(' · ') || 'ninguno'}. Usa A, B… y A.2 para la banda 2.</p><textarea data-e rows="3" placeholder="(A.4 - A.3) / (A.4 + A.3)   ·   si(A > 600, 1, 0)   ·   A - B"></textarea><label class="fld"><span>Nombre del resultado</span><input data-n value="Álgebra"></label>`,
-      slope: `${sel1('Modelo de elevación (DEM)', R)}<label class="fld"><span>Unidades</span><select data-x>${opts([['0', 'Grados'], ['1', 'Porcentaje']], '0')}</select></label>`,
-      aspect: sel1('Modelo de elevación (DEM)', R),
-      hillshade: `${sel1('Modelo de elevación (DEM)', R)}<div class="two"><label class="fld"><span>Azimut del sol (°)</span><input data-p inputmode="decimal" value="315"></label><label class="fld"><span>Altura del sol (°)</span><input data-d inputmode="decimal" value="45"></label></div>`,
+      slope: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}<label class="fld"><span>Unidades</span><select data-x>${opts([['0', 'Grados'], ['1', 'Porcentaje']], '0')}</select></label>`,
+      aspect: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}`,
+      sinks: `<p class="muted">Rellena las depresiones del modelo (Barnes 2014) y deja la profundidad de agua que se quedaría quieta en cada hondonada. Con el MDT/MDS del dron (ODM, cm) ve charcos dentro del lote; con el DEM de 30 m, solo hondonadas grandes.</p>${sel1('Modelo de elevación (DEM, MDT o MDS del vuelo)', RD)}${AREA}<label class="fld"><span>Profundidad mínima (m)</span><input data-d inputmode="decimal" value="0.05"></label>`,
+      flow: `<p class="muted">Dirección D8 y acumulación de flujo: cada celda dice cuántos m² de terreno le drenan. Las líneas claras son por donde corre el agua al llover (cárcavas, desagües naturales).</p>${sel1('Modelo de elevación (DEM, MDT o MDS del vuelo)', RD)}${AREA}`,
+      hillshade: `${sel1('Modelo de elevación (DEM)', RD)}${AREA}<div class="two"><label class="fld"><span>Azimut del sol (°)</span><input data-p inputmode="decimal" value="315"></label><label class="fld"><span>Altura del sol (°)</span><input data-d inputmode="decimal" value="45"></label></div>`,
       reclass: `${sel1('Ráster', R)}<label class="fld"><span>Tabla: desde, hasta, nuevo (una por línea)</span><textarea data-e rows="4" placeholder="0, 3, 1\n3, 12, 2\n12, 25, 3\n25, 90, 4"></textarea></label>`,
       zonal: `${sel1('Ráster', R)}${sel1('Zonas (polígonos)', Vpoly(), 'b')}`,
       vectorize: `${sel1('Ráster clasificado (p. ej. reclasificado)', R)}`,
-      profile: `<p class="muted">Dibuja la línea con 📏 Medir (toca 2 o más puntos) o elige una línea de una capa.</p>${sel1('Línea', [{ id: '', name: '— la medición actual —', geom: '' }, ...vecLayers().filter((l) => l.geom === 'line')])}${sel1('Elevación', [...R, { id: 'om', name: '🌐 Open-Meteo (Copernicus 90 m, necesita señal)', geom: '' }], 'b')}`,
+      profile: `<p class="muted">Dibuja la línea con 📏 Medir (toca 2 o más puntos) o elige una línea de una capa.</p>${sel1('Línea', [{ id: '', name: '— la medición actual —', geom: '' }, ...vecLayers().filter((l) => l.geom === 'line')])}${sel1('Elevación', [...RD.filter((x) => x.id !== '__dem'), { ...DEMA, name: '🌐 Descargar DEM Copernicus 30 m de la línea (necesita señal)' }, { id: 'om', name: '🌐 Open-Meteo (Copernicus 90 m, necesita señal)', geom: '' }], 'b')}`,
       sample: `${sel1('Puntos', Vpt())}${sel1('Ráster', R, 'b')}`,
     }[k];
     const sh = openSheet(t[2], `<div class="sg-form">${body}<div class="sg-acts"><button class="btn" data-back>‹ Herramientas</button><button class="btn primary" data-run>Ejecutar</button></div><div data-out class="sg-res"></div></div>`);
     const fsel = sh.querySelector('[data-f]');
-    const updF = () => { if (!fsel) return; const lid = (k === 'count' ? sh.querySelector('[data-b]') : sh.querySelector('[data-a]'))?.value, L0 = byId(lid); fsel.innerHTML = (k === 'dissolve' || k === 'count' ? '<option value="">—</option>' : '') + opts((k === 'dissolve' ? L0?.fields || [] : numFields(L0)).map((f) => [f.name, f.name])); };
+    const updF = () => { if (!fsel) return; const lid = (k === 'count' ? sh.querySelector('[data-b]') : sh.querySelector('[data-a]'))?.value, L0 = byId(lid); const prev = fsel.value; fsel.innerHTML = (k === 'dissolve' || k === 'count' ? '<option value="">—</option>' : '') + opts((k === 'dissolve' ? L0?.fields || [] : numFields(L0)).map((f) => [f.name, f.name]), prev); };
     sh.querySelector('[data-a]')?.addEventListener('change', updF); sh.querySelector('[data-b]')?.addEventListener('change', updF); updF();
     on(sh, '[data-back]', 'click', showTools);
     on(sh, '[data-run]', 'click', async (e, b) => { b.disabled = true; b.textContent = 'Calculando…'; await yieldUI(); try { await runTool(k, sh); } catch (err) { console.error(err); toast('Error: ' + err.message, 6000); } finally { b.disabled = false; b.textContent = 'Ejecutar'; } });
@@ -647,12 +656,40 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
     await storeVector(r, features); await refresh(); toast(`Capa «${name}» creada (${features.length} entidades)`); return r;
   }
   async function addRaster(name, raster) { const r = newRec(pid, name, 'raster', { source: 'Análisis' }); await storeRaster(r, raster); await refresh(); toast(`Ráster «${name}» creado`); return r; }
+  // DEM del área elegida (capa, lote o vista del mapa): se descarga una vez y queda como capa ráster reutilizable.
+  async function areaBBox(sh, extraPts) {
+    const id = val(sh, 'g'), La0 = id && id !== '__view' ? byId(id) : null;
+    if (La0) { const fs = (await layerData(La0)).features || []; if (fs.length) return GE.featuresBBox(fs); }
+    if (extraPts?.length) return GE.bbox(extraPts);
+    const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+  }
+  async function downloadDEM(bb, label) {
+    toast('Descargando el DEM Copernicus 30 m…', 4000); await yieldUI();
+    const dem = await demCopernicus(bb);
+    const rec = newRec(pid, `DEM Copernicus 30 m · ${label}`, 'raster', { source: dem.fuente });
+    await storeRaster(rec, dem); await refresh(); toast(`DEM listo: ${dem.w}×${dem.h} celdas de ${fmt(dem.cellM, 0)} m`); return { rec, raster: dem };
+  }
+  async function areaLabel(sh) { const id = val(sh, 'g'); return id && id !== '__view' ? byId(id)?.name || 'área' : 'vista del mapa'; }
   async function runTool(k, sh) {
-    const La = byId(val(sh, 'a')), Lb = byId(val(sh, 'b')), out = sh.querySelector('[data-out]');
+    const out = sh.querySelector('[data-out]');
+    for (const d of ['a', 'b']) {
+      const s0 = sh.querySelector(`[data-${d}]`);
+      if (s0?.value === '__dem' && k !== 'profile') { const { rec } = await downloadDEM(await areaBBox(sh), await areaLabel(sh)); s0.insertAdjacentHTML('afterbegin', `<option value="${rec.id}">${esc(rec.name)}</option>`); s0.value = rec.id; }
+    }
+    const La = byId(val(sh, 'a')), Lb = byId(val(sh, 'b'));
     const fa = La && La.type === 'vector' ? (await layerData(La)).features : null, fb = Lb && Lb.type === 'vector' ? (await layerData(Lb)).features : null;
     const ra = La?.type === 'raster' ? (await layerData(La)).raster : null, rb = Lb?.type === 'raster' ? (await layerData(Lb)).raster : null;
     const need = (x, m) => { if (!x) throw new Error(m); };
     switch (k) {
+      case 'dem': { const { raster } = await downloadDEM(await areaBBox(sh), await areaLabel(sh)); const st = AN.stats(raster.bands[0]);
+        out.innerHTML = `<table><tr><td>Celdas</td><td><b>${raster.w} × ${raster.h}</b> de ${n2(raster.cellM, 0)} m (resolución real 30 m)</td></tr><tr><td>Cota mín – máx</td><td>${n2(st.min, 1)} – ${n2(st.max, 1)} m</td></tr><tr><td>Fuente</td><td>${esc(raster.fuente)}</td></tr></table><p class="muted">Úsalo en Pendiente, Orientación, Sombreado, Curvas de nivel y Perfil.</p>`; break; }
+      case 'contours': {
+        need(ra, 'Elige el DEM'); const eq = numv(sh, 'd', 5); need(eq > 0, 'La equidistancia debe ser mayor que 0');
+        const fs = AN.contours(ra, eq, { indice: Math.max(1, numv(sh, 'k', 5) | 0) }); need(fs.length, 'No salió ninguna curva: el desnivel del DEM es menor que la equidistancia');
+        const r = await addResult(`Curvas ${eq} m · ${La.name}`, fs, { color: '#ffb347', weight: 1.4 });
+        if (r) { r.labels = { field: 'cota' }; await save(r, { silent: true }); await refresh(); }
+        out.innerHTML = `<p>${fs.length} curvas de ${n2(fs[0].properties.cota, 0)} a ${n2(fs.at(-1).properties.cota, 0)} m, cada ${n2(eq, 1)} m.</p>`; break;
+      }
       case 'buffer': { need(fa, 'Elige una capa'); const d = numv(sh, 'd', 10); await addResult(`Buffer ${d} m · ${La.name}`, GE.buffer(fa, d, { dissolve: val(sh, 'x') === '1' })); break; }
       case 'intersect': need(fa && fb, 'Elige las dos capas'); await addResult(`${La.name} ∩ ${Lb.name}`, GE.intersect(fa, fb)); break;
       case 'union': need(fa && fb, 'Elige las dos capas'); await addResult(`${La.name} ∪ ${Lb.name}`, GE.union(fa, fb)); break;
@@ -680,6 +717,25 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
       }
       case 'slope': need(ra, 'Elige el DEM'); await addRaster(`Pendiente · ${La.name}`, AN.terrain(ra, 'slope', { percent: val(sh, 'x') === '1' })); break;
       case 'aspect': need(ra, 'Elige el DEM'); await addRaster(`Orientación · ${La.name}`, AN.terrain(ra, 'aspect')); break;
+      case 'sinks': case 'flow': {
+        need(ra, 'Elige el DEM'); const { w, h } = ra, Z = ra.bands[0];
+        const geo = isGeographic(ra.crs || 4326), lat = ra.oy - (h * ra.py) / 2, dx = geo ? ra.px * 111320 * Math.cos(lat * Math.PI / 180) : ra.px, dy = geo ? ra.py * 110574 : ra.py;
+        const F = fillDepressions(Z, w, h, k === 'sinks' ? 0 : 1e-4), base = { ...ra, crs: ra.crs || 4326, names: [k === 'sinks' ? 'profundidad_m' : 'area_aporte_m2'] };
+        if (k === 'sinks') {
+          const min = numv(sh, 'd', 0.05), D = new Float32Array(w * h).fill(NaN); let n = 0, vol = 0;
+          for (let i = 0; i < w * h; i++) { const d = F[i] - Z[i]; if (Number.isFinite(d) && d >= min) { D[i] = d; n++; vol += d * dx * dy; } }
+          if (!n) { out.innerHTML = `<p class="green">✅ No hay hondonadas de más de ${n2(min, 2)} m: el agua corre sola fuera del área (no se creó capa).</p>`; break; }
+          const r = await addRaster(`Encharcamiento · ${La.name}`, { ...base, bands: [D] }); if (r) { r.style = { mode: 'ramp', band: 0, ramp: 'azules', min, max: Math.max(...D.filter(Number.isFinite)) }; await save(r, { silent: true }); await refresh(); }
+          out.innerHTML = `<table><tr><td>Área que se encharca</td><td><b>${n2(n * dx * dy / 1e4, 3)} ha</b> (${fmt0(n)} celdas de ${n2(dx, 2)} × ${n2(dy, 2)} m)</td></tr><tr><td>Agua retenida</td><td><b>${fmt0(vol)} m³</b></td></tr></table><p class="muted">Capa azul: más oscuro = más hondo. Úsala para drenajes o para no sembrar ahí.</p>`;
+        } else {
+          const { acc } = flowAccumulation(flowD8(F, w, h, dx, dy), w, h), A = new Float32Array(w * h).fill(NaN); let mx = 0;
+          for (let i = 0; i < w * h; i++) if (Number.isFinite(Z[i])) { A[i] = Math.log10(acc[i] * dx * dy); if (A[i] > mx) mx = A[i]; }
+          base.names = ['log10_area_aporte_m2'];
+          const r = await addRaster(`Escurrimiento · ${La.name}`, { ...base, bands: [A] }); if (r) { r.style = { mode: 'ramp', band: 0, ramp: 'azules', min: Math.log10(dx * dy * 20), max: mx }; await save(r, { silent: true }); await refresh(); }
+          out.innerHTML = `<p>Mayor área que drena a un punto: <b>${n2(10 ** mx / 1e4, 2)} ha</b>. Escala logarítmica (log₁₀ m²): azul fuerte = cauce, claro o vacío = ladera.</p>`;
+        }
+        break;
+      }
       case 'hillshade': need(ra, 'Elige el DEM'); await addRaster(`Sombreado · ${La.name}`, AN.terrain(ra, 'hillshade', { az: numv(sh, 'p', 315), alt: numv(sh, 'd', 45) })); break;
       case 'reclass': {
         need(ra, 'Elige el ráster'); const tb = (val(sh, 'e') || '').split('\n').map((l) => l.split(/[;,\s]+/).filter(Boolean).map((x) => +x.replace(',', '.'))).filter((r) => r.length >= 3 && r.every(Number.isFinite));
@@ -687,13 +743,11 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
       }
       case 'zonal': {
         need(ra && fb, 'Elige ráster y zonas'); const z = AN.zonalStats(ra, fb); await addResult(`Zonal ${La.name} · ${Lb.name}`, z);
-        out.innerHTML = `<table><tr><td><b>Zona</b></td><td>media</td><td>mín</td><td>máx</td><td>ha</td></tr>${z.slice(0, 30).map((f, i) => `<tr><td>${esc(f.properties.nombre ?? f.properties.name ?? i + 1)}</td><td>${n2(f.properties.z_media)}</td><td>${n2(f.properties.z_min)}</td><td>${n2(f.properties.z_max)}</td><td>${n2(f.properties.z_area_ha, 3)}</td></tr>`).join('')}</table>`;
+        out.innerHTML = `<table><tr><td><b>Zona</b></td><td>media</td><td>mín</td><td>máx</td><td>ha</td></tr>${z.slice(0, 30).map((f, i) => `<tr><td>${esc(f.properties.nombre ?? f.properties.name ?? Object.values(f.properties).find((v) => typeof v === 'string' && v) ?? i + 1)}</td><td>${n2(f.properties.z_media)}</td><td>${n2(f.properties.z_min)}</td><td>${n2(f.properties.z_max)}</td><td>${n2(f.properties.z_area_ha, 3)}</td></tr>`).join('')}</table>`;
         break;
       }
       case 'vectorize': {
-        need(ra, 'Elige el ráster'); const groups = AN.rasterToPolygons(ra);
-        if (groups.size > 50) throw new Error(`El ráster tiene ${groups.size} valores distintos: reclasifícalo primero`);
-        const fs = []; for (const [v, rects] of groups) { const g = GE.dissolve(rects.map((c) => ({ type: 'Feature', properties: {}, geometry: transformGeom({ type: 'Polygon', coordinates: c }, ra.crs || 4326, 4326) })), ''); g.forEach((f) => fs.push({ ...f, properties: { valor: v, area_ha: f.properties.area_ha } })); await yieldUI(); }
+        need(ra, 'Elige el ráster'); await yieldUI(); const fs = AN.rasterToFeatures(ra); const groups = new Map(fs.map((f) => [f.properties.valor, 1]));
         const r = await addResult(`Zonas · ${La.name}`, fs);
         if (r) { r.style = { mode: 'cat', field: 'valor', cats: Object.fromEntries([...groups.keys()].sort((a, b) => a - b).map((v, i, arr) => [String(v), AN.rgbHex(AN.rampColor('rojo_verde', arr.length > 1 ? i / (arr.length - 1) : 0.5))])), fillOpacity: 0.55, weight: 1 }; await save(r, { silent: true }); await refresh(); }
         break;
@@ -706,7 +760,7 @@ ${idx.slice(page * per, page * per + per).map((i) => { const f = fs[i]; const m 
           pr = AN.profile(null, line, 99);
           const q = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pr.map((p) => p.lat.toFixed(6)).join(',')}&longitude=${pr.map((p) => p.lon.toFixed(6)).join(',')}`).then((r) => r.json()).catch(() => null);
           need(q?.elevation, 'Sin señal: carga un DEM (GeoTIFF) para hacer perfiles sin conexión'); pr.forEach((p, i) => (p.z = q.elevation[i]));
-        } else { need(rb, 'Elige el DEM'); pr = AN.profile(rb, line, 200); }
+        } else { let rbb = rb; if (val(sh, 'b') === '__dem') rbb = (await downloadDEM(GE.bbox(line), 'perfil')).raster; need(rbb, 'Elige el DEM'); pr = AN.profile(rbb, line, 200); }
         const zs = pr.map((p) => p.z).filter(Number.isFinite); need(zs.length > 1, 'La línea queda fuera del DEM');
         let up = 0, dn = 0; for (let i = 1; i < pr.length; i++) { const d = pr[i].z - pr[i - 1].z; if (Number.isFinite(d)) d > 0 ? (up += d) : (dn -= d); }
         const fin = pr.filter((p) => Number.isFinite(p.z)), p0 = fin[0], p1 = fin.at(-1), L2 = pr.at(-1).d, sl = (p1.z - p0.z) / ((p1.d - p0.d) || 1) * 100;

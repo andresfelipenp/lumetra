@@ -135,7 +135,12 @@ export async function satLot({ pid, lid }) {
           $('[data-info]').innerHTML = `${I.name} · ${dateStr(d)} · media ${fmt(v.reduce((a, b) => a + b, 0) / v.length, 3)} · ${fmt0(v.length)} píxeles de ${fmt0(g.resM)} m. Toca el mapa para ver un valor o dejar una nota.`;
         } catch (e) { $('[data-info]').innerHTML = `<span class="red">${esc(e.message)}</span>`; }
       }
+      let buscando = null; // evita dos búsquedas iguales a la vez (la automática al abrir y un toque al botón)
       on(root, '[data-dates]', 'click', async () => {
+        const clave = $('[data-idx]').value + '|' + $('[data-days]').value; if (buscando === clave) return; buscando = clave;
+        try { await buscarFechas(); } finally { if (buscando === clave) buscando = null; }
+      });
+      const buscarFechas = async () => {
         const out = $('[data-series]'), idx = $('[data-idx]').value; busy(out, `Buscando fechas despejadas de ${SAT_INDEX[idx].name} (10–40 s)…`); $('[data-info]').textContent = '⏳ Cargando imagen satelital…';
         try {
           const all = await satSeries(pts, idx, +$('[data-days]').value);
@@ -148,7 +153,7 @@ export async function satLot({ pid, lid }) {
           $('[data-da]').innerHTML = opts; $('[data-db]').innerHTML = opts; $('[data-db]').selectedIndex = series.length - 1; $('[data-da]').selectedIndex = Math.max(0, series.length - 2);
           showDate(series.at(-1).date);
         } catch (e) { fail(out, e); $('[data-info]').innerHTML = `<span class="red">⚠️ ${esc(e.message)}</span>`; }
-      });
+      };
       on(root, '[data-d]', 'click', (e, b) => { root.querySelectorAll('[data-d]').forEach((x) => x.classList.toggle('on', x === b)); showDate(b.dataset.d); });
       on(root, '[data-stretch]', 'change', () => { const b = root.querySelector('[data-d].on') || root.querySelector('[data-d]'); if (b) showDate(b.dataset.d); });
       on(root, '[data-tc]', 'click', async () => {

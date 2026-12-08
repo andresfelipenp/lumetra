@@ -37,3 +37,9 @@
 .sg-prev { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .sg-legend { display: flex; flex-wrap: wrap; gap: .3rem .7rem; font-size: .76rem; color: var(--mut); margin: .2rem 0; } .sg-legend span { display: inline-flex; align-items: center; gap: .25rem; } .sg-legend i { width: 12px; height: 10px; border-radius: 2px; display: inline-block; }
 @media (min-width: 900px) { .sg-sheet { left: auto; right: .6rem; bottom: 4.2rem; width: 430px; max-height: calc(100% - 5rem); border-radius: 16px; border: 1px solid var(--line); } .sg-sheet.tall { width: 720px; } }
+/* iPhone: las 8 herramientas caben en la barra sin deslizar (antes «Imprimir» quedaba fuera de la pantalla) */
+@media (max-width: 520px) {
+  .sg-bar { left: .35rem; right: .35rem; transform: none; max-width: none; gap: 0; justify-content: space-between; padding: .2rem; }
+  .sg-bar button { flex: 1 1 0; min-width: 0; padding: .3rem 0; font-size: .56rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sg-bar button i { font-size: 1.05rem; }
+}

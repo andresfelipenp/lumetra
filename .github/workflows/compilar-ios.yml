@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "respaldo_pc/**", "supabase/**", ".github/workflows/publicar-web.yml"]
   workflow_dispatch:
+    inputs:
+      equipo:
+        description: "Mac de GitHub (macos-15-intel si los arm64 no tienen capacidad)"
+        default: macos-15
   workflow_run:
     workflows: ["Entrenar IA"]
     types: [completed]
@@ -18,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.equipo || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

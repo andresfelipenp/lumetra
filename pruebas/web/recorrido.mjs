@@ -19,6 +19,14 @@ fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
 const fallos = [], pantallas = [], avisos = [], calculos = {};
 const lento = 3000;          // ms: pantalla lenta
 const colgado = 10000;       // ms: se considera colgada
+// vigilante: si la página se bloquea (bucle en el hilo principal) page.evaluate no vuelve nunca → cortar con el último paso
+const ultimo = { t: Date.now(), donde: 'arranque' }; const paso = (d) => { ultimo.t = Date.now(); ultimo.donde = d; };
+setInterval(() => {
+  if (Date.now() - ultimo.t < 240000) return;
+  const f = `CUELGUE TOTAL: la página dejó de responder 4 min en «${ultimo.donde}»`; console.log('FALLO  ' + f);
+  try { fs.writeFileSync(path.join(OUT, 'resultado.json'), JSON.stringify({ modo: MODE, cortado: true, fallos: [f], lista: pantallas }, null, 1)); } catch {}
+  console.log(`Modo ${MODE}: ${pantallas.length} pantallas, 1 fallos (corrida cortada).`); process.exit(1);
+}, 15000).unref();
 const PELIGRO = /promediar|conectar|bluetooth|puerto serie|dictar|micr[oó]fono|imprimir|eliminar|borrar|salir|cerrar sesi|restaurar|restablec|subir|sincroniz|ingresar|crear cuenta|actualizar|grabar|iniciar|detener|compartir|enviar|descargar copia/i;
 
 // valores rotos que un usuario vería: NaN, undefined, Infinity, [object Object]
@@ -42,7 +50,9 @@ if (MODE === 'app') {
 }
 const page = await ctx.newPage();
 let errs = [];
-page.on('pageerror', (e) => errs.push('JS: ' + e.message));
+// WebKit informa como error de página cada fetch a otro dominio que se corta al navegar o recargar
+// («... due to access control checks»): no es un error de la app, que maneja el fallo de red en pantalla.
+page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) errs.push('JS: ' + e.message); });
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|tile|favicon/i.test(m.text())) errs.push('consola: ' + m.text()); });
 page.on('filechooser', () => {});
 page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -60,7 +70,7 @@ async function esperarRender(prevMain) {
 }
 
 async function ir(hash, etiqueta) {
-  errs = [];
+  paso(`abrir ${hash}`); errs = [];
   await cerrarModales();
   const old = await page.evaluateHandle(() => document.querySelector('#main'));
   const t0 = Date.now();
@@ -90,6 +100,9 @@ async function ir(hash, etiqueta) {
 }
 
 async function probarAtras(hash) {
+  // en la app, las pantallas nativas (IA, LiDAR, Face ID) abren la nativa y vuelven atrás solas a los 250 ms:
+  // esperar ese regreso; si ya volvió, no hay «Atrás» que probar
+  if (await page.$('#main .nativeonly')) { await page.waitForTimeout(800); if (await page.evaluate((x) => location.hash !== x, hash)) return; }
   const back = await page.$('#back:not([hidden])');
   if (!back) return;
   const href = await back.getAttribute('href');
@@ -118,7 +131,18 @@ async function llenarCampos() {
   }).catch(() => {});
 }
 async function probarBotones(hash) {
-  if (LLENAR) await llenarCampos();
+  if (LLENAR) {
+    // muchas calculadoras responden al escribir (sin botón): el resultado que aparece al llenar también cuenta
+    const t0 = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
+    await llenarCampos(); await page.waitForTimeout(900);
+    // los formularios que ya traen valores: cambiar el primer número (+20 %) y ver que el resultado se recalcule
+    await page.evaluate(() => { const el = [...document.querySelectorAll('#main input[type=number], #main input[inputmode=decimal]')].find((e) => e.offsetParent && !e.disabled && !e.readOnly && Number.isFinite(+String(e.value).replace(',', '.')) && +String(e.value).replace(',', '.') > 0);
+      if (!el) return; const v = +String(el.value).replace(',', '.') * 1.2; const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value'); d.set.call(el, String(+v.toFixed(3))); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }).catch(() => {});
+    await page.waitForTimeout(700);
+    const t1 = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');
+    const nuevo = t1.split('\n').filter((l) => l.trim() && /\d/.test(l) && !t0.includes(l)).join(' · ').slice(0, 240);
+    if (nuevo) (calculos[hash] ||= []).push({ boton: '(al escribir)', resultado: nuevo });
+  }
   const total = await page.evaluate(() => document.querySelectorAll('#main button').length);
   for (let i = 0; i < Math.min(total, 25); i++) {
     errs = [];
@@ -127,7 +151,7 @@ async function probarBotones(hash) {
     const b = (await page.$$('#main button'))[i];
     if (!b || !(await b.isVisible().catch(() => false))) continue;
     const antes = LLENAR ? await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '') : '';
-    await b.click({ timeout: 2000 }).catch(() => {});
+    paso(`${hash} · tocar «${txt}»`); await b.click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(LLENAR ? 1500 : 350);
     if (LLENAR && !(await page.$('.modal'))) {
       const despues = await page.evaluate(() => document.querySelector('#main')?.innerText || '').catch(() => '');

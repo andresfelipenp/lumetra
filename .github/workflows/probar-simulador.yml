@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     # la web es rápida: la corrida nueva reemplaza a la anterior
     concurrency: { group: "probar-web-${{ inputs.ref || github.ref }}", cancel-in-progress: true }
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref || github.ref }}" }
@@ -66,14 +66,21 @@ jobs:
           MOTOR=webkit node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-webkit app | tee out-fotos-webkit.txt; b=$((b+PIPESTATUS[0]))
           node pruebas/web/datos-reales.mjs http://127.0.0.1:8080/ out/datos web | tee out-datos.txt; c=${PIPESTATUS[0]}
           # la misma prueba con datos reales contra la web PUBLICADA (lo que abre el iPhone)
-          node pruebas/web/datos-reales.mjs https://andresfelipenp.github.io/lumetra/ out/datos-publicada web | tee out-datos-publicada.txt; d=${PIPESTATUS[0]}
+          CDSE_CAIDO=0 node pruebas/web/datos-reales.mjs https://andresfelipenp.github.io/lumetra/ out/datos-publicada web | tee out-datos-publicada.txt; d=${PIPESTATUS[0]}
           # en una rama la web publicada aún no tiene sus arreglos: informativo; en main sí cuenta
           [ "${{ inputs.ref || github.ref_name }}" = "main" ] || d=0
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-app app | tee out-fotos-app.txt; f=${PIPESTATUS[0]}
           node pruebas/web/fotos.mjs http://127.0.0.1:8080/ fotos out/fotos-web web | tee out-fotos-web.txt; f=$((f+PIPESTATUS[0]))
+          # SIG de punta a punta: lote nuevo en Caldas + datos importados + cada geoproceso (DEM Copernicus con red real)
+          node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-app app | tee out-sig-app.txt; g=${PIPESTATUS[0]}
+          MOTOR=webkit node pruebas/web/sig.mjs http://127.0.0.1:8080/ out/sig-webkit app | tee out-sig-webkit.txt; g=$((g+PIPESTATUS[0]))
+          # cada herramienta con su flujo y el resultado comparado con el cálculo hecho aparte
+          FOTOS=fotos node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-app app | tee out-herr-app.txt; h=${PIPESTATUS[0]}
+          FOTOS=fotos MOTOR=webkit node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-webkit app | tee out-herr-webkit.txt; h=$((h+PIPESTATUS[0]))
+          FOTOS=fotos node pruebas/web/herramientas.mjs http://127.0.0.1:8080/ out/herr-web web | tee out-herr-web.txt; h=$((h+PIPESTATUS[0]))
           { echo "## Web en iPhone emulado"; echo '```'; cat out-*.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           mv out-*.txt out/
-          echo "fallo=$((a+b+c+d+f))" >> "$GITHUB_OUTPUT"
+          echo "fallo=$((a+b+c+d+f+g+h))" >> "$GITHUB_OUTPUT"
         id: rec
       - name: Publicar capturas (prerelease simulador-web)
         if: always()

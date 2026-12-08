@@ -38,6 +38,7 @@ const unionAll = (polys) => {
   while (cur.length > 1) { const nx = []; for (let i = 0; i < cur.length; i += 8) nx.push(safe(pc.union, ...cur.slice(i, i + 8))); cur = nx; }
   return cur[0];
 };
+export { unionAll };
 export const pointInRing = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
 export const pointInPoly = (p, poly) => pointInRing(p, poly[0]) && !poly.slice(1).some((h) => pointInRing(p, h));
 export const pointInGeom = (p, g) => polysOf(g).some((poly) => pointInPoly(p, poly));

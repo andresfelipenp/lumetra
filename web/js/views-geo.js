@@ -6,7 +6,7 @@ import { accuracyLabel, gridFromCorners, bowditch, stepDetector, matchToDrone, t
 import { toOrigenNacional } from './calc.js';
 
 const f7 = (v) => (Number.isFinite(v) ? v.toFixed(7) : '—');
-const avgBox = (a) => a ? `<div class="kpis">${kpi('Error 95 %', a.r95 < 0.1 ? (a.r95 * 100).toFixed(0) + ' cm' : a.r95.toFixed(2) + ' m')}${kpi('Lecturas', `${a.nUsed}/${a.n}`)}${kpi('Precisión del equipo', '±' + fmt(a.accMedian, 1) + ' m')}${kpi('N efectivo', fmt(a.nEff, 1))}</div><p class="mono">${f7(a.lat)}, ${f7(a.lon)}</p>` : '<p class="muted">Sin lecturas aún.</p>';
+const avgBox = (a) => a ? `<div class="kpis">${kpi('Error 95 %', a.r95 < 0.1 ? fmt0(a.r95 * 100) + ' cm' : fmt(a.r95, 2) + ' m')}${kpi('Lecturas', `${a.nUsed}/${a.n}`)}${kpi('Precisión del equipo', '±' + fmt(a.accMedian, 1) + ' m')}${kpi('N efectivo', fmt(a.nEff, 1))}</div><p class="mono">${f7(a.lat)}, ${f7(a.lon)}</p>` : '<p class="muted">Sin lecturas aún.</p>';
 
 /** Botón «promediar» reutilizable: devuelve la posición promediada al terminar. */
 function averager(root, sel, seconds, onDone) {
@@ -15,7 +15,7 @@ function averager(root, sel, seconds, onDone) {
     if (ctl) { ctl.abort(); return; }
     ctl = new AbortController(); const txt = b.textContent, out = root.querySelector(b.dataset.out || '[data-avg]');
     try {
-      const a = await collectFix({ seconds: +(root.querySelector('[data-secs]')?.value || seconds), signal: ctl.signal, onUpdate: (x, s) => { b.textContent = `⏹ ${s} s · ±${x.r95.toFixed(2)} m`; if (out) out.innerHTML = avgBox(x); } });
+      const a = await collectFix({ seconds: +(root.querySelector('[data-secs]')?.value || seconds), signal: ctl.signal, onUpdate: (x, s) => { b.textContent = `⏹ ${s} s · ±${fmt(x.r95, 2)} m`; if (out) out.innerHTML = avgBox(x); } });
       if (out) out.innerHTML = avgBox(a); onDone?.(a);
     } catch (err) { toast(err.message, 5000); } finally { b.textContent = txt; ctl = null; }
   });
