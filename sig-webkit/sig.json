@@ -1,0 +1,167 @@
+[
+ {
+  "nombre": "Importar GeoJSON (puntos, línea, polígonos)",
+  "ok": true,
+  "detalle": "muestras_suelo (24), camino (1), zonas_manejo (2)"
+ },
+ {
+  "nombre": "Descargar DEM Copernicus del lote nuevo",
+  "ok": true,
+  "detalle": "DEM listo: 60×60 celdas de 10 m · capa: DEM Copernicus 30 m · Lotes (raster, 1) · Celdas 60 × 60 de 10 m (resolución real 30 m) Cota mín – máx 1.334,7 – 1.480,6 m Fuente Copernicus DEM GLO-30 (ESA), Planetary Computer Úsalo en Pendiente, Orie"
+ },
+ {
+  "nombre": "Buffer",
+  "ok": true,
+  "detalle": "Capa «Buffer 15 m · muestras_suelo» creada (24 entidades) · capa: Buffer 15 m · muestras_suelo (vector, 24)"
+ },
+ {
+  "nombre": "Intersección",
+  "ok": true,
+  "detalle": "Capa «muestras_suelo ∩ zonas_manejo» creada (30 entidades) · capa: muestras_suelo ∩ zonas_manejo (vector, 30)"
+ },
+ {
+  "nombre": "Unión",
+  "ok": true,
+  "detalle": "Capa «zonas_manejo ∪ Lotes» creada (4 entidades) · capa: zonas_manejo ∪ Lotes (vector, 4)"
+ },
+ {
+  "nombre": "Recortar",
+  "ok": true,
+  "detalle": "Capa «muestras_suelo recortada» creada (24 entidades) · capa: muestras_suelo recortada (vector, 24)"
+ },
+ {
+  "nombre": "Borrar (diferencia)",
+  "ok": true,
+  "detalle": "Capa «zonas_manejo − Lotes» creada (2 entidades) · capa: zonas_manejo − Lotes (vector, 2)"
+ },
+ {
+  "nombre": "Disolver",
+  "ok": true,
+  "detalle": "Capa «zonas_manejo disuelta» creada (1 entidades) · capa: zonas_manejo disuelta (vector, 1)"
+ },
+ {
+  "nombre": "Envolvente convexa",
+  "ok": true,
+  "detalle": "Capa «Envolvente · muestras_suelo» creada (1 entidades) · capa: Envolvente · muestras_suelo (vector, 1)"
+ },
+ {
+  "nombre": "Centroides",
+  "ok": true,
+  "detalle": "Capa «Centroides · zonas_manejo» creada (2 entidades) · capa: Centroides · zonas_manejo (vector, 2)"
+ },
+ {
+  "nombre": "Simplificar",
+  "ok": true,
+  "detalle": "Capa «camino simplificada» creada (1 entidades) · capa: camino simplificada (vector, 1)"
+ },
+ {
+  "nombre": "Contar puntos en polígonos",
+  "ok": true,
+  "detalle": "Capa «Conteo · zonas_manejo» creada (2 entidades) · capa: Conteo · zonas_manejo (vector, 2)"
+ },
+ {
+  "nombre": "Malla de muestreo",
+  "ok": true,
+  "detalle": "Capa «Malla 40 m · Lotes» creada (69 entidades) · capa: Malla 40 m · Lotes (vector, 69)"
+ },
+ {
+  "nombre": "Fusionar capas",
+  "ok": true,
+  "detalle": "Capa «zonas_manejo + Lotes» creada (3 entidades) · capa: zonas_manejo + Lotes (vector, 3)"
+ },
+ {
+  "nombre": "IDW (pH)",
+  "ok": true,
+  "detalle": "Ráster «IDW ph» creado · capa: IDW ph (raster, 1) · VALIDACIÓN CRUZADA (DEJANDO UNO FUERA) Puntos 24 RMSE 0,460 Error medio (sesgo) 0,018 Celdas 74 × 62 de 5 m"
+ },
+ {
+  "nombre": "Kriging ordinario (pH)",
+  "ok": true,
+  "detalle": "Ráster «Kriging ph» creado · capa: Kriging ph (raster, 2) · VALIDACIÓN CRUZADA (DEJANDO UNO FUERA) Puntos 24 RMSE 0,398 Error medio (sesgo) 0,025 Celdas 74 × 62 de 5 m SEMIVARIOGRAMA (ESFERICO) Pepita (C₀) 0,147 Meseta p"
+ },
+ {
+  "nombre": "Curvas de nivel",
+  "ok": true,
+  "detalle": "Capa «Curvas 5 m · DEM Copernicus 30 m · Lotes» creada (30 entidades) · capa: Curvas 5 m · DEM Copernicus 30 m · Lotes (vector, 30) · 30 curvas de 1.335 a 1.480 m, cada 5,0 m."
+ },
+ {
+  "nombre": "Álgebra de mapas",
+  "ok": true,
+  "detalle": "Ráster «Álgebra prueba» creado · capa: Álgebra prueba (raster, 1)"
+ },
+ {
+  "nombre": "Pendiente",
+  "ok": true,
+  "detalle": "Ráster «Pendiente · DEM Copernicus 30 m · Lotes» creado · capa: Pendiente · DEM Copernicus 30 m · Lotes (raster, 1)"
+ },
+ {
+  "nombre": "Orientación",
+  "ok": true,
+  "detalle": "Ráster «Orientación · DEM Copernicus 30 m · Lotes» creado · capa: Orientación · DEM Copernicus 30 m · Lotes (raster, 1)"
+ },
+ {
+  "nombre": "Sombreado",
+  "ok": true,
+  "detalle": "Ráster «Sombreado · DEM Copernicus 30 m · Lotes» creado · capa: Sombreado · DEM Copernicus 30 m · Lotes (raster, 1)"
+ },
+ {
+  "nombre": "Zonas donde se encharca (relleno de depresiones)",
+  "ok": true,
+  "detalle": "Ráster «Encharcamiento · DEM Copernicus 30 m · Lotes» creado · capa: Encharcamiento · DEM Copernicus 30 m · Lotes (raster, 1) · Área que se encharca 0,420 ha (42 celdas de 10,00 × 10,00 m) Agua retenida 3.718 m³ Capa azul: más oscuro = más hondo. Úsala para drenajes o para no sembrar ahí"
+ },
+ {
+  "nombre": "Escurrimiento (D8 + acumulación)",
+  "ok": true,
+  "detalle": "Ráster «Escurrimiento · DEM Copernicus 30 m · Lotes» creado · capa: Escurrimiento · DEM Copernicus 30 m · Lotes (raster, 1) · Mayor área que drena a un punto: 22,98 ha. Escala logarítmica (log₁₀ m²): azul fuerte = cauce, claro o vacío = ladera."
+ },
+ {
+  "nombre": "Reclasificar (pendiente en 4 clases)",
+  "ok": true,
+  "detalle": "Ráster «Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes» creado · capa: Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes (raster, 1)"
+ },
+ {
+  "nombre": "Estadística zonal (DEM por zona)",
+  "ok": true,
+  "detalle": "Capa «Zonal DEM Copernicus 30 m · Lotes · zonas_manejo» creada (2 entidades) · capa: Zonal DEM Copernicus 30 m · Lotes · zonas_manejo (vector, 2) · Zona media mín máx ha A 1.432,46 1.386,25 1.471,90 8,971 B 1.384,49 1.350,62 1.432,25 10,531"
+ },
+ {
+  "nombre": "Ráster a polígonos",
+  "ok": true,
+  "detalle": "Capa «Zonas · Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes» creada (4 entidades) · capa: Zonas · Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes (vector, 4)"
+ },
+ {
+  "nombre": "Perfil de elevación",
+  "ok": true,
+  "detalle": " · 1348 1370 1392 1414 1436 0 m 708 m Cota (m) Longitud 708,2 m Cota mín – máx 1.348,3 – 1.435,9 m Desnivel inicio → fin -73,7 m (pendiente media -10,41 %) Subida "
+ },
+ {
+  "nombre": "Extraer valores a puntos",
+  "ok": true,
+  "detalle": "Valores agregados a la tabla"
+ },
+ {
+  "nombre": "Orientación con DEM descargado desde la herramienta (zonas importadas)",
+  "ok": true,
+  "detalle": "Ráster «Orientación · DEM Copernicus 30 m · zonas_manejo» creado · capa: DEM Copernicus 30 m · zonas_manejo (raster, 1), Orientación · DEM Copernicus 30 m · zonas_manejo (raster, 1)"
+ },
+ {
+  "nombre": "Barra del SIG completa en pantalla",
+  "ok": true,
+  "detalle": "🗂️\nCapas · ➕\nAñadir · 🧰\nGeoproc. · ✏️\nEditar · 📏\nMedir · 🎯\nConsultar · 📡\nGPS · 🖨️\nImprimir"
+ },
+ {
+  "nombre": "Medir distancia",
+  "ok": true,
+  "detalle": "Distancia 381,36 m"
+ },
+ {
+  "nombre": "Imprimir mapa a PDF",
+  "ok": true,
+  "detalle": "Finca_ladera_Caldas.pdf · 353 KB"
+ },
+ {
+  "nombre": "Erosión: curvas del lote con DEM 30 m",
+  "ok": true,
+  "detalle": "Elevación 1.356–1.467 m (1147 puntos, DEM 30 m Copernicus). Pendiente media 30,3 %. Guardado para usar sin señal. · 2071 trazos"
+ }
+]

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Vuelo Lote prueba</name>
+<Style id="lote"><LineStyle><color>ff00ffff</color><width>2</width></LineStyle><PolyStyle><color>4000ff00</color></PolyStyle></Style>
+<Placemark><name>Lote prueba</name><styleUrl>#lote</styleUrl><ExtendedData><Data name="area_ha"><value>3.986</value></Data></ExtendedData><Polygon><outerBoundaryIs><LinearRing><coordinates>-75.280898311175,2.929101688825009,0 -75.27910168882501,2.929101688825009,0 -75.27910168882501,2.930898311174991,0 -75.280898311175,2.930898311174991,0 -75.280898311175,2.929101688825009,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>Línea 1</name><LineString><coordinates>-75.280898311175,2.9291804026872525,0 -75.27910168882501,2.9291804026872525,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 2</name><LineString><coordinates>-75.27910168882501,2.929337830411739,0 -75.280898311175,2.929337830411739,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 3</name><LineString><coordinates>-75.280898311175,2.929495258136225,0 -75.27910168882501,2.929495258136225,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 4</name><LineString><coordinates>-75.27910168882501,2.9296526858607113,0 -75.280898311175,2.9296526858607113,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 5</name><LineString><coordinates>-75.280898311175,2.929810113585198,0 -75.27910168882501,2.929810113585198,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 6</name><LineString><coordinates>-75.27910168882501,2.929967541309684,0 -75.280898311175,2.929967541309684,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 7</name><LineString><coordinates>-75.280898311175,2.9301249690341704,0 -75.27910168882501,2.9301249690341704,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 8</name><LineString><coordinates>-75.27910168882501,2.9302823967586566,0 -75.280898311175,2.9302823967586566,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 9</name><LineString><coordinates>-75.280898311175,2.9304398244831433,0 -75.27910168882501,2.9304398244831433,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 10</name><LineString><coordinates>-75.27910168882501,2.9305972522076296,0 -75.280898311175,2.9305972522076296,0</coordinates></LineString></Placemark>
+<Placemark><name>Línea 11</name><LineString><coordinates>-75.280898311175,2.930754679932116,0 -75.27910168882501,2.930754679932116,0</coordinates></LineString></Placemark>
+
+</Document></kml>

@@ -1,0 +1,4925 @@
+{
+ "modo": "web",
+ "pid": "55EAAC4B-58D7-455C-8A94-E3365164453C",
+ "lid": "A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+ "resultados": [
+  {
+   "nombre": "Mapa base (teselas satelitales)",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/mapa",
+   "ok": true,
+   "aviso": "",
+   "extracto": "18 de 18 teselas descargadas",
+   "captura": "01-mapa-base.png"
+  },
+  {
+   "nombre": "Clima del lote (pronóstico y riego)",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/lote/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "mar 7 a. m. · Próxima ventana de aspersión · viento 3–15 km/h, T < 30 °C, HR ≥ 50 %, sin lluvia · -10,7 mm · Balance 7 días · lluvia 19,6 − ETc 30,3 · -21,4 mm · Balance 30 días · lluvia 115 − ETc 136 · 1.812 °C·d · Grados-día desde siembra · 93 días, Tb 10 °C · solo últimos 92 días · ETc = Kc·ET₀ (FAO-56, ET₀ de Open-Meteo, Kc = 0.95). Balance negativo = déficit hídrico: lámina a reponer ≈ |balance| / eficiencia del riego. · Pronóstico 7 días",
+   "red": [
+    {
+     "host": "api.open-meteo.com",
+     "path": "/v1/forecast",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "02-Clima_del_lote_pron_stico_y_riego_.png"
+  },
+  {
+   "nombre": "Lluvia próximas 4 h y grados-día",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/clima/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Lluvia en las próximas 4 horas (cada 15 min) · 1,8 mm · Lluvia 4 h · 10:15 p. m. · Empieza · 0.2 · 10:15 p. m · 0.2 · 10:30 p. m · 0.2 · 10:45 p. m · 0.2 · 11:00 p. m · 0.1",
+   "red": [
+    {
+     "host": "api.open-meteo.com",
+     "path": "/v1/forecast",
+     "status": 200
+    },
+    {
+     "host": "archive-api.open-meteo.com",
+     "path": "/v1/archive",
+     "status": 200
+    },
+    {
+     "host": "api.open-meteo.com",
+     "path": "/v1/forecast",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "03-Lluvia_pr_ximas_4_h_y_grados-d_a.png"
+  },
+  {
+   "nombre": "NDVI: serie de 12 meses",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/lote/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 6,
+   "aviso": "",
+   "extracto": "0,71 · NDVI más reciente · 22 de nov de 2026 · Vegetación densa y vigorosa · Estado · 27 · Fechas útiles · 0.00 · 0.25 · 0.50 · 0.75 · 1.00 · dic de 25 · nov de 26",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "",
+     "path": "https://andresfelipenp.github.io/46f4dad0-407d-48f6-b4cb-093",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "04-NDVI_serie_de_12_meses.png"
+  },
+  {
+   "nombre": "NDVI: mapa reciente",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/lote/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "0,70 · NDVI medio del mapa · 15 de nov de 2026 · 0,21 – 0,94 · Mín – máx · 484 · Píxeles de 10 m · NDVI absoluto: café suelo desnudo · amarillo escaso · verde oscuro denso · gris nube. Imagen sobre el mapa de arriba.",
+   "red": [
+    {
+     "host": "",
+     "path": "https://andresfelipenp.github.io/8239110d-2ea5-4cab-81a4-15c",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "05-NDVI_mapa_reciente.png"
+  },
+  {
+   "nombre": "NDVI contrastado (pestaña NDVI del lote)",
+   "hash": null,
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "0,70 · NDVI medio del mapa · 15 de nov de 2026 · 0,21 – 0,94 · Mín – máx · 484 · Píxeles de 10 m · NDVI contrastado: la escala va de 0,34 (café) a 0,92 (verde oscuro) para resaltar diferencias dentro del lote. Imagen sobre el mapa de arriba.",
+   "red": [
+    {
+     "host": "",
+     "path": "https://andresfelipenp.github.io/68468600-5899-4c8b-a143-7e8",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "06-NDVI_contrastado_pesta_a_NDVI_del_lote_.png"
+  },
+  {
+   "nombre": "Satélite: buscar fechas despejadas",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/sat/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 2,
+   "aviso": "",
+   "extracto": "+ · − · ◎ · 100 m ·  Leaflet | Esri, Maxar · 0,41 · 0,88 NDVI · NDVI · 22 de nov de 2026 · media 0,712 · 484 píxeles de 10 m. Toca el mapa para ver un valor o dejar una nota. · Imágenes · Zonas débiles · Zonas de productividad · Dosis variable · Muestreo de suelo · NDVI",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "07-Sat_lite_buscar_fechas_despejadas.png"
+  },
+  {
+   "nombre": "Satélite: mapa del índice en una fecha",
+   "hash": null,
+   "ok": true,
+   "segundos": 8,
+   "aviso": "",
+   "extracto": "NDVI · 14 de nov de 2026 · media 0,699 · 484 píxeles de 10 m. Toca el mapa para ver un valor o dejar una nota.",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "08-Sat_lite_mapa_del_ndice_en_una_fecha.png"
+  },
+  {
+   "nombre": "Satélite: guardar 2 fechas como mapa",
+   "ok": true,
+   "aviso": "",
+   "segundos": 0,
+   "extracto": "",
+   "red": [],
+   "errores": []
+  },
+  {
+   "nombre": "Satélite: NDVI contrastado",
+   "hash": null,
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "NDVI · 14 de nov de 2026 · media 0,699 · 484 píxeles de 10 m. Toca el mapa para ver un valor o dejar una nota.",
+   "red": [],
+   "errores": [],
+   "captura": "09-Sat_lite_NDVI_contrastado.png"
+  },
+  {
+   "nombre": "Satélite: color real",
+   "hash": null,
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Color real · 14 de nov de 2026",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/44x44.n",
+     "status": 200
+    },
+    {
+     "host": "",
+     "path": "https://andresfelipenp.github.io/52a57145-14c2-4ee1-a78a-18e",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "10-Sat_lite_color_real.png"
+  },
+  {
+   "nombre": "Satélite: comparar dos fechas",
+   "hash": null,
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "+0,013 · Cambio medio · 6,0 % · Área que bajó > 0,05 · 23,1 % · Área que subió > 0,05 · Rojo: bajó de 14 de nov de 2026 a 22 de nov de 2026 · verde: subió. Cambios menores a ±0,05 suelen ser ruido (atmósfera, ángulo solar).",
+   "red": [],
+   "errores": [],
+   "captura": "11-Sat_lite_comparar_dos_fechas.png"
+  },
+  {
+   "nombre": "Satélite: zonas débiles",
+   "hash": null,
+   "ok": true,
+   "segundos": 2,
+   "aviso": "",
+   "extracto": "6 · Fechas analizadas · 25 de sept de 2026 – 22 de nov de 2026 · 0,93 ha · Área débil recurrente · 19,2 % del lote · 6 · Puntos para revisar · Débil = NDVI más de una desviación robusta por debajo de la mediana del lote en esa fecha. Los marcadores son los centros de las manchas más grandes: ve con el GPS y registra lo que encuentres. · Descargar puntos (KML)",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-icon.png",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-icon-2x.png",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-shadow.png",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "12-Sat_lite_zonas_d_biles.png"
+  },
+  {
+   "nombre": "Satélite: zonas de productividad",
+   "hash": null,
+   "ok": true,
+   "segundos": 6,
+   "aviso": "",
+   "extracto": "Zona\tÁrea\t%\tMedia · Baja\t1,62 ha\t33 %\t0,562 · Media\t1,67 ha\t34 %\t0,732 · Alta\t1,64 ha\t33 %\t0,824 · Medio · Potencial de dosis variable · contraste 37,1 % · tratable 66 % · Con 5 o más pesajes georreferenciados en este lote verás aquí la correlación entre las zonas y la cosecha real. · Guardar mapa de zonas",
+   "red": [
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/stac/v1/search",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "planetarycomputer.microsoft.com",
+     "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/leaflet.css",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/css/app.css",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/leaflet.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/app.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/icons/logo.png",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/core.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/cloud.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/plans.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/ui.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/advisor.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-project.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-tools.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-field.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-sat.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-stones.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-soil.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-map.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-agro.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-compare.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-ia.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-hub.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-agri.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-geo.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-carbon.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-office.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-inv.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-team.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-drone.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-civil.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/calc.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/alometria.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/gnss.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/config.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/sat-free.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/gis.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/maps.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/viewer.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/telemetria.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/local-link.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/zones.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/exif.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/ia-filtro.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/agri.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/carbon.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/views-kit.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/xlsx.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/drone.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/civil.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/sat-cog.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/sig/geotiff.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/js/sig/proj.js",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/layers-2x.png",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "13-Sat_lite_zonas_de_productividad.png"
+  },
+  {
+   "nombre": "Satélite: dosis variable (prescripción)",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/sat/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Zona\tÁrea\tDosis\tTotal · Baja\t1,62 ha\t180,0 kg/ha\t290,7 kg · Media\t1,67 ha\t200,0 kg/ha\t333,2 kg · Alta\t1,64 ha\t220,0 kg/ha\t359,8 kg · 983,8 kg · Total de producto · vs 983,4 con dosis fija · Medio · Potencial · contraste 37,1 % · Estimación simplificada: la respuesta real depende del cultivo, el clima y la máquina. Deja una franja de control con la dosis fija y compárala en la cosecha (pesajes) o con el NDVI. · Shapefile para el controlador · GeoJSON · KML",
+   "red": [],
+   "errores": [],
+   "captura": "14-Sat_lite_dosis_variable_prescripci_n_.png"
+  },
+  {
+   "nombre": "Satélite: puntos de muestreo por zona",
+   "hash": null,
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Z1-1 · Baja · 2.990182, -75.303136 · a 29 m del borde de la zona · Z1-2 · Baja · 2.990273, -75.302409 · a 20 m del borde de la zona · Z1-3 · Baja · 2.990182, -75.302864 · a 20 m del borde de la zona · Z2-1 · Media · 2.988818, -75.302318 · a 14 m del borde de la zona · Z2-2 · Media · 2.989182, -75.302227 · a 10 m del borde de la zona · Z2-3 · Media · 2.989364, -75.302864 · a 10 m del borde de la zona · Z3-1 · Alta · 2.989000, -75.303409 · a 34 m del borde de la zona",
+   "red": [
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-icon.png",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-icon-2x.png",
+     "status": 200
+    },
+    {
+     "host": "andresfelipenp.github.io",
+     "path": "/lumetra/lib/leaflet/images/marker-shadow.png",
+     "status": 200
+    }
+   ],
+   "errores": [],
+   "captura": "15-Sat_lite_puntos_de_muestreo_por_zona.png"
+  },
+  {
+   "nombre": "Suelo SoilGrids (pH, textura, carbono)",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/suelo/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": false,
+   "segundos": 241,
+   "aviso": "no hay datos",
+   "extracto": "Aún no hay datos de suelo para este lote. Pulsa «Consultar SoilGrids».",
+   "red": [
+    {
+     "host": "rest.isric.org",
+     "path": "/soilgrids/v2.0/properties/query",
+     "status": 504
+    }
+   ],
+   "errores": [],
+   "captura": "16-Suelo_SoilGrids_pH_textura_carbono_.png"
+  },
+  {
+   "nombre": "Comparar fechas guardadas",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/comparar/A386C278-2F2E-478B-96D1-A61EF75AD8E1",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Mapa A (izquierda / antes) · NDVI 22 de nov de 2026 · satélite · 7 de dic de 2026 · NDVI 14 de nov de 2026 · satélite · 7 de dic de 2026 · NDVI mediana 2023–2026 · satélite · 7 de dic de 2026 · Mapa B (derecha / después) · NDVI 22 de nov de 2026 · satélite · 7 de dic de 2026 · NDVI 14 de nov de 2026 · satélite · 7 de dic de 2026 · NDVI mediana 2023–2026 · satélite · 7 de dic de 2026 · Cortina A | B · Diferencia B − A · + · − · 100 m ·  Leaflet | Esri, Maxar",
+   "red": [],
+   "errores": [],
+   "captura": "17-Comparar_fechas_guardadas.png"
+  },
+  {
+   "nombre": "Fecha probable de cosecha",
+   "hash": "#/p/55EAAC4B-58D7-455C-8A94-E3365164453C/cosecha",
+   "ok": true,
+   "segundos": 0,
+   "aviso": "",
+   "extracto": "Ordena los lotes por fecha probable de cosecha. Usa la curva NDVI de Sentinel‑2 (pico de vigor y caída al madurar) cuando el lote tiene fechas guardadas en Satélite; si no, la fecha de siembra + ciclo del cultivo. · 1. Lote maíz Maíz · 📅 12 de ene de 2027 (36 días) · Se necesitan al menos 4 fechas despejadas en los últimos 8 meses. · por ciclo 12 de ene de 2027 · ·. Lote Neiva Café · Perenne: cosecha por floración y llenado (registra pesajes). · Estimación NDVI: regresión lineal de las fechas posteriores al pico hasta NDVI = máx(0,30; 55 % del pico). Verifica en campo (humedad de grano, color",
+   "red": [],
+   "errores": [],
+   "captura": "18-Fecha_probable_de_cosecha.png"
+  }
+ ],
+ "red": [
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/leaflet.css",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/css/app.css",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/icons/logo.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/leaflet.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/app.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-project.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-sat.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-tools.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-map.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/advisor.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-drone.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-civil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-compare.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/plans.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-inv.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-hub.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-carbon.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-ia.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-soil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-agro.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/cloud.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/alometria.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-stones.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/zones.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/gis.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/calc.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-agri.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/core.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/ui.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-office.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-team.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-kit.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/drone.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/telemetria.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/config.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/gnss.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/ia-filtro.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/carbon.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/exif.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/maps.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/civil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/agri.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-geo.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/viewer.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-field.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sat-free.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/xlsx.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/local-link.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sat-cog.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sig/geotiff.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sig/proj.js",
+   "status": 200
+  },
+  {
+   "host": "jddcqdfmhhfvsngeysiz.supabase.co",
+   "path": "/rest/v1/app_config",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/layers-2x.png",
+   "status": 200
+  },
+  {
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "status": 200
+  },
+  {
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "status": 200
+  },
+  {
+   "host": "archive-api.open-meteo.com",
+   "path": "/v1/archive",
+   "status": 200
+  },
+  {
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "",
+   "path": "https://andresfelipenp.github.io/46f4dad0-407d-48f6-b4cb-093",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "",
+   "path": "https://andresfelipenp.github.io/8239110d-2ea5-4cab-81a4-15c",
+   "status": 200
+  },
+  {
+   "host": "",
+   "path": "https://andresfelipenp.github.io/68468600-5899-4c8b-a143-7e8",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/44x44.n",
+   "status": 200
+  },
+  {
+   "host": "",
+   "path": "https://andresfelipenp.github.io/52a57145-14c2-4ee1-a78a-18e",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-icon.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-icon-2x.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-shadow.png",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/stac/v1/search",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "planetarycomputer.microsoft.com",
+   "path": "/api/data/v1/item/bbox/-75.304,2.9885,-75.302,2.9905/22x22.n",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/leaflet.css",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/css/app.css",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/leaflet.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/app.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/icons/logo.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/core.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/cloud.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/plans.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/ui.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/advisor.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-project.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-tools.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-field.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-sat.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-stones.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-soil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-map.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-agro.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-compare.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-ia.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-hub.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-agri.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-geo.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-carbon.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-office.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-inv.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-team.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-drone.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-civil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/calc.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/alometria.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/gnss.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/config.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sat-free.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/gis.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/maps.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/viewer.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/telemetria.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/local-link.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/zones.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/exif.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/ia-filtro.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/agri.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/carbon.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/views-kit.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/xlsx.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/drone.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/civil.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sat-cog.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sig/geotiff.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/js/sig/proj.js",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/layers-2x.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-icon.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-icon-2x.png",
+   "status": 200
+  },
+  {
+   "host": "andresfelipenp.github.io",
+   "path": "/lumetra/lib/leaflet/images/marker-shadow.png",
+   "status": 200
+  },
+  {
+   "host": "rest.isric.org",
+   "path": "/soilgrids/v2.0/properties/query",
+   "status": 504
+  }
+ ]
+}

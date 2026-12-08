@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"nombre":"camino"},"geometry":{"type":"LineString","coordinates":[[-75.62233560905499,4.98302371541502],[-75.62035932447,4.984820337765002],[-75.61919151994252,4.985538986704995],[-75.61748472871002,4.987155946819978]]}}]}

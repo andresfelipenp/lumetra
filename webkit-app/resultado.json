@@ -1,0 +1,2298 @@
+{
+ "modo": "app",
+ "arranqueMs": 2082,
+ "pantallas": 154,
+ "fallos": [],
+ "avisos": [],
+ "sinRed": "no aplica",
+ "calculos": {
+  "#/b/1": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "100 m"
+   },
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "Historial",
+    "resultado": "Lote · 7 de dic de 2026 · ☁︎ pendiente"
+   },
+   {
+    "boton": "Resumen",
+    "resultado": "Lotes · 1,23 ha · Área · Cultivos · Sin borde · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   },
+   {
+    "boton": "Más",
+    "resultado": "✏️ · Dibujar lote nuevo · 📥 · Importar KML / GeoJSON · Medir distancia y área · 🌐 · SIG: capas y geoprocesos · 🗂️ · Exportar lotes"
+   }
+  ],
+  "#/b/2": [
+   {
+    "boton": "Historial",
+    "resultado": "Suelos · 7 de dic de 2026 · ☁︎ pendiente · Árboles y carbono · 7 de dic de 2026 · ☁︎ pendiente"
+   },
+   {
+    "boton": "Resumen",
+    "resultado": "0,24 t · CO₂ · Alertas sanidad · 7,0 m · Altura media · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   }
+  ],
+  "#/b/3": [
+   {
+    "boton": "Resumen",
+    "resultado": "0 · Recorridos · 0,00 t · Cosecha pesada · 0 · Labores · $0 · Costos · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   }
+  ],
+  "#/b/4": [
+   {
+    "boton": "Resumen",
+    "resultado": "0 · Mapas de zonas · 0 · Hallazgos térmicos · 0 · Nubes de puntos · 1 · Lotes · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   },
+   {
+    "boton": "Más",
+    "resultado": "📸 · Importar fotos de dron · 🔌 · Conexión Copernicus · 🚁 · Plan de vuelo · 🔭 · Visor 3D · 🗂️ · Exportar prescripción"
+   }
+  ],
+  "#/b/6": [
+   {
+    "boton": "Resumen",
+    "resultado": "0 m³ · Corte · 0 m³ · Relleno · 0 · Fisuras · 0 % · Avance · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   }
+  ],
+  "#/b/5": [
+   {
+    "boton": "Resumen",
+    "resultado": "1 · Consejos · 0 · Críticos · 0 · Árboles en muestra · 0 · GCP · Compara entre proyectos cambiando el proyecto activo arriba. Por fechas: Satélite → Comparar fechas."
+   }
+  ],
+  "#/mapa": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "📏",
+    "resultado": "Distancia: 0,0 m · borrar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo": [
+   {
+    "boton": "📡 Usar mi GPS",
+    "resultado": "📡 0 s · n 1 · ±12.2 m"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · Café · Prueba · Café · sin etapa · sano · 7 de dic de 2026 · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/nuevo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "227,3 kg · 522,6 kg · IC95 % 235–1.007 kg (±74 %) · 12,00 m · AGB = 0,0673·(ρ·D²·H)^0,976 con D = 25,0 ± 0,6 cm, H = 12,00 ± 0,75 m, ρ = 0.55 g/cm³. CO₂ = AGB·(1 + R)·FC·44/12 con R = 0.334 y FC = 0.47. · Aporte a la incertidumbre: ecuación"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Árboles · 0,33 t · 0,76 t · CO₂ eq. · 23,5 cm · DAP medio · CV 9 % · 9,5 m · Altura media · ＋ Nuevo · CSV · Prueba · Prueba · DAP 25,0 cm · H 12,0 m · CO₂ 522,6 kg · A1 · A1 · DAP 22,0 cm · H 7,0 m · CO₂ 240,6 kg · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo": [
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · 14,4 kg · Prueba · 8 de dic de 2026 · 14,4 kg Café cereza · Prueba"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lotes": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "＋ Dibujar lote",
+    "resultado": "◎📏 · 300 m · ✏️ Dibujar tocando · 🚶 Agregar mi posición · ↶ Deshacer · Borrar borde · 🪄 Detectar borde con satélite · Toca el mapa en cada esquina del lote (mínimo 3 puntos). · Datos · Clima y riego · NDVI satelital · Economía · Nombre ·"
+   },
+   {
+    "boton": "Importar KML/GeoJSON",
+    "resultado": "50 m"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/mapa": [
+   {
+    "boton": "📏",
+    "resultado": "Distancia: 0,0 m · borrar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/mapa": [
+   {
+    "boton": "🗂️\nCapas",
+    "resultado": "✕ · Aún no hay capas propias. Usa ➕ Añadir para importar SHP, KML, GeoJSON, GeoPackage, CSV o GeoTIFF, o crea una capa y digitaliza con el GPS. · DATOS DEL PROYECTO · Lotes · ▱ 1 entidades · del proyecto · ⋯ · Árboles · • 2 entidades · del "
+   },
+   {
+    "boton": "➕\nAñadir",
+    "resultado": "Añadir datos · 📂 · Importar archivo · 🆕 · Capa nueva para digitalizar · 📍 · Punto por coordenadas · 🔁 · Convertir coordenadas · Formatos: Shapefile (ZIP o .shp+.dbf+.shx+.prj juntos), KML/KMZ, GeoJSON, GeoPackage, CSV (lat/lon, X/Y en 9"
+   },
+   {
+    "boton": "🧰\nGeoproc.",
+    "resultado": "Geoprocesos y análisis · VECTORIAL · ⭕ · Buffer (área de influencia) · ∩ · Intersección · ∪ · Unión · ✂️ · Recortar · ⌫ · Borrar (diferencia) · 🫧 · Disolver · 🔷 · Envolvente convexa · ⊙ · Centroides · 〽️ · Simplificar · 🔢 · Contar puntos"
+   },
+   {
+    "boton": "✏️\nEditar",
+    "resultado": "No hay capas editables. Crea una con ➕ Añadir › Capa nueva, o copia una capa del proyecto. · 🆕 Capa nueva"
+   },
+   {
+    "boton": "📏\nMedir",
+    "resultado": "Distancia · Área · Toca el mapa para agregar vértices. Distancias geodésicas sobre el elipsoide (Vincenty); áreas exactas (Lambert equivalente). · Distancia 0,00 m · ↶ Deshacer · 📡 Vértice GPS · Borrar · 💾 Guardar en capa"
+   },
+   {
+    "boton": "🎯\nConsultar",
+    "resultado": "Identificar · Toca una entidad o un píxel del mapa para ver sus atributos y valores."
+   },
+   {
+    "boton": "📡\nGPS",
+    "resultado": "Buscando señal GPS… sal a cielo abierto. · 🎯 Seguir · 📍 Guardar punto (promedio) · El celular da 3–10 m. Para levantamientos con precisión centimétrica conecta una antena RTK por la app nativa."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance": [
+   {
+    "boton": "🌦️ Calcular con el clima del lote",
+    "resultado": "Hoy · 💧 Regar hoy 107,4 mm netos = 179,0 mm brutos · 2.210 m³ en el lote · 22,4 h de riego · 107,4 mm · Agotamiento Dr · 92,4 mm · RAW (umbral) · p ajustado 0,43 · 216,0 mm · TAW · 1000·(θcc − θpmp)·Zr · 0,84 · Ks hoy · ETc ajustada = Ks·K"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "67,5 t/ha·año · 5,19 mm/año · 8.676 · ✗ Supera la tolerancia de 10 t/ha Para cumplir, C debe bajar a 0,030 o menos (cobertura, sombrío, barreras vivas)."
+   },
+   {
+    "boton": "⛰️ Bajar elevación y trazar curvas",
+    "resultado": "7,1 t/ha·año · Ligera · 0,55 mm/año · 0,22 · ✓ Bajo la tolerancia de 10 t/ha · 0,98 m · 48,8 m · 458 m · Elevación 457–459 m (121 puntos, DEM 30 m Copernicus). Pendiente media 2,0 %. Guardado para usar sin señal."
+   },
+   {
+    "boton": "💾 Guardar cálculo",
+    "resultado": "4,9 t/ha·año · 0,37 mm/año · 5.941 · Elevación guardada: 121 puntos, 457–459 m, pendiente media 2,0 %. · Marca dos para compararlos (A = el más antiguo). · Fecha\tLote\tPérdida A\tPendiente\tC\tP\tDistancia entre curvas · \t7 de dic de 2026 ☁︎\tLot"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo": [
+   {
+    "boton": "⛰️ Cargar terreno 3D",
+    "resultado": "Terreno descargado y guardado (7 de dic de 2026): Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer. Cargando imagen satelital… · Toca el terreno para ver la cota · Satélite · Relieve · Pendiente · Exageración vertical 1,5× · ⬇️ Vista "
+   },
+   {
+    "boton": "🌊 Quebradas y lluvia",
+    "resultado": "Área mínima para un cauce · Menor = más quebradas · Cobertura de la cuenca · Grupo hidrológico del suelo · Lluvia · Lluvia del evento · Duración · 🌊 Trazar quebradas y calcular"
+   },
+   {
+    "boton": "🌊 Trazar quebradas y calcular",
+    "resultado": "57 · cauce desde 5,0 ha · 60,0 mm · 3 h · manual · 4,0 mm · Escorrentía · CN 61 · 1,77 m³/s · Caudal pico máx. · Cauces en el lote · Toca una fila o una quebrada en el 3D para ver su cuenca (amarillo). Color de la quebrada: azul = poco caud"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/calendario": [
+   {
+    "boton": "‹",
+    "resultado": "Noviembre De 2026"
+   },
+   {
+    "boton": "›",
+    "resultado": "Diciembre De 2026 · 31"
+   },
+   {
+    "boton": "1",
+    "resultado": "1 de dic de 2026 · Nada este día."
+   },
+   {
+    "boton": "2",
+    "resultado": "2 de dic de 2026"
+   },
+   {
+    "boton": "3",
+    "resultado": "3 de dic de 2026"
+   },
+   {
+    "boton": "4",
+    "resultado": "4 de dic de 2026"
+   },
+   {
+    "boton": "5",
+    "resultado": "5 de dic de 2026"
+   },
+   {
+    "boton": "6",
+    "resultado": "6 de dic de 2026"
+   },
+   {
+    "boton": "7",
+    "resultado": "7 de dic de 2026"
+   },
+   {
+    "boton": "8\n⚖️",
+    "resultado": ""
+   },
+   {
+    "boton": "9",
+    "resultado": "9 de dic de 2026 · Nada este día."
+   },
+   {
+    "boton": "10",
+    "resultado": "10 de dic de 2026"
+   },
+   {
+    "boton": "11",
+    "resultado": "11 de dic de 2026"
+   },
+   {
+    "boton": "12",
+    "resultado": "12 de dic de 2026"
+   },
+   {
+    "boton": "13",
+    "resultado": "13 de dic de 2026"
+   },
+   {
+    "boton": "14",
+    "resultado": "14 de dic de 2026"
+   },
+   {
+    "boton": "15",
+    "resultado": "15 de dic de 2026"
+   },
+   {
+    "boton": "16",
+    "resultado": "16 de dic de 2026"
+   },
+   {
+    "boton": "17",
+    "resultado": "17 de dic de 2026"
+   },
+   {
+    "boton": "18",
+    "resultado": "18 de dic de 2026"
+   },
+   {
+    "boton": "19",
+    "resultado": "19 de dic de 2026"
+   },
+   {
+    "boton": "20",
+    "resultado": "20 de dic de 2026"
+   },
+   {
+    "boton": "21",
+    "resultado": "21 de dic de 2026"
+   },
+   {
+    "boton": "22",
+    "resultado": "22 de dic de 2026"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/tree": [
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Código · El análisis en R empareja por código (ej. M001). · Número de inventario (árbol en la hilera) · Hilera · Con hilera y número, Ubicación precisa → Marco de plantación da la coordenada (≈1,8 m bajo dosel). · Especie · Variedad · Lote "
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ia": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "0,33 t · 0,76 t · 23,5 cm · CV 9 % · 9,5 m · Prueba · DAP 25,0 cm · H 12,0 m · CO₂ 522,6 kg · A1 · A1 · DAP 22,0 cm · H 7,0 m · CO₂ 240,6 kg · Lote 1"
+   },
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Código · El análisis en R empareja por código (ej. M001). · Número de inventario (árbol en la hilera) · Hilera · Con hilera y número, Ubicación precisa → Marco de plantación da la coordenada (≈1,8 m bajo dosel). · Especie · Variedad · Parce"
+   },
+   {
+    "boton": "Plátano",
+    "resultado": "98,6 % · 516 fotos no vistas · 7 · Marchitez por Fusarium, Moko, No planta, Sana, Sigatoka amarilla, Sigatoka negra, Virus bract"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/notas": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "＋ Sin foto",
+    "resultado": "📷 Añadir foto · 🖼️ Galería · Categoría · Título · Lote · Severidad · Estado · Fecha · Observación / qué hacer · 📍 2,927300, -75,281900 (±0 m) Actualizar GPS aquí 🧭 Cómo llegar · Guardar · 🤖 Diagnosticar con IA · Compartir · Eliminar"
+   },
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "🧭 Ruta para visitarlas",
+    "resultado": "Ruta: 0,00 km · 1 paradas · 🐛 Plaga Lote 1 · Abrir en Google Maps (primeras 10)"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/crop": [
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Cultivo · Variedad · Etapa fenológica · Altura del cultivo · m · SANIDAD · Tipo de problema · Problema · Incidencia · % · Plantas afectadas / plantas evaluadas × 100 · Severidad · Diagnóstico confirmado en campo · ÍNDICES RGB DE LA FOTO (NO"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/soil": [
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Código de muestra · Fecha · Profundidad · cm · Latitud · ° · Longitud · ° · RESULTADOS DE LABORATORIO · pH (1:1 agua) · Materia orgánica · Fósforo (Bray II) · mg/kg · K · cmol(+)/kg · Ca · cmol(+)/kg · Mg · cmol(+)/kg · Al · cmol(+)/kg · CI"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/fertil": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "pH\t6,24\tLigeramente ácido"
+   },
+   {
+    "boton": "💾 Guardar plan",
+    "resultado": "pH\t5,20\tFuertemente ácido · Marca dos para compararlos (A = el más antiguo). · Fecha\tLote\tN\tP₂O₅\tK₂O\tCal\tMeta · \t7 de dic de 2026 ☁︎\tLote 1\t0\t0\t37\t0,22\t2,0"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/carbono": [
+   {
+    "boton": "＋ Crear proyecto de carbono",
+    "resultado": "Nombre del proyecto de carbono · Cliente / propietario · Estándar y metodología · ID en RENARE · ID en el estándar (VCS/Cercarbono/ICR) · Fecha de inicio del proyecto · Período de acreditación · años · PARÁMETROS DE CÁLCULO · Nivel de confi"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/tareas": [
+   {
+    "boton": "＋ Tarea",
+    "resultado": "⏳ Pendiente · Estado · 9 de dic de 2026 · Vence · — · Responsable · ▶️ Empezar · ✅ Terminar · Tipo · Lote · Responsable (correo o nombre) · Inicio · Vence · Prioridad · Repetir cada · días · 0 = no se repite · Instrucciones / resultado · 📷"
+   },
+   {
+    "boton": "Por revisar",
+    "resultado": "No hay tareas con este filtro."
+   },
+   {
+    "boton": "Todas",
+    "resultado": "Inspección · ⏳ Pendiente · vence 9 de dic de 2026 · — · 🟠 Media"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/voz": [
+   {
+    "boton": "✍️ Nota dictada (solo texto)",
+    "resultado": "Título · Lote · Tema · Transcripción (toca el 🎤 del teclado para dictar) · 📍 2,927300, -75,281900 · 7 de dic de 2026 · Guardar · ✅ Crear tarea con esto · 📝 Pasar a nota de campo · Eliminar"
+   }
+  ],
+  "#/monitor": [
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/harvest": [
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Fecha · Lote · Producto · Cantidad · Unidad · Peso de la unidad · kg = 1 · arroba = 12,5 · bulto = 50 · carga = 125. La caneca varía: pésala una vez y escribe su peso. · Área que representa · m² · Opcional. Con área el mapa sale en t/ha; co"
+   }
+  ],
+  "#/t/calib": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "200 L/ha · 1.000 m² · 150 mL o g"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/riego": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "3,08 mm/d · 30,8 L/d · 3 h 51 min"
+   },
+   {
+    "boton": "🌧️ Aspersión",
+    "resultado": "Caudal del aspersor · Separación entre aspersores · Separación entre laterales · Textura (infiltración) · Lámina neta por riego · Aspersores por lateral · Tubería del lateral · Presión del aspersor · 6,67 mm/h · Intensidad de aplicación · q"
+   },
+   {
+    "boton": "🧪 Prueba en campo",
+    "resultado": "Aspersión: pon pluviómetros en cuadrícula, riega 1 h y anota la lámina (mm) de cada uno. Goteo: mide el caudal (L/h) de 16 goteros repartidos en el sector (método de Merriam y Keller, 1978). Separa los valores con espacio o coma. · Medicion"
+   },
+   {
+    "boton": "🔧 Tubería y bomba",
+    "resultado": "Caudal · L/s · Longitud · C Hazen-Williams · Rugosidad ε · Pérdida máxima admisible · Desnivel bomba → punto más alto · Presión requerida al final · Pérdidas locales (% de la fricción) · Eficiencia de la bomba · PVC 3\" · Diámetro sugerido ·"
+   },
+   {
+    "boton": "💾 Guardar diseño",
+    "resultado": "Marca dos para compararlos (A = el más antiguo). · Fecha\tLote\tEU / CU\tΔH lateral\tCaudal del sector\tTiempo de riego\tPotencia de bomba · \t7 de dic de 2026 ☁︎\t—\t91,5\t4,7\t2,47\t3,85\t1,68"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "4,87 mm/d · 6,28 mm/d · 2,060 kPa · 10,79 MJ/m²·d · Tmedia\t30,20 °C · Δ = 4098·e°(T)/(T + 237,3)²\t0,2458 kPa/°C · es = [e°(Tmáx) + e°(Tmín)]/2\t4,707 kPa · ea (HRmáx y HRmín, ec. 17)\t2,647 kPa · Rnl (ec. 39)\t2,55 · Rn = Rns − Rnl\t10,79 · ET₀"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos": [
+   {
+    "boton": "💾 Guardar corte",
+    "resultado": "Marca dos para compararlos (A = el más antiguo). · Fecha\tLote\tCosto/ha\tMargen/ha\tCosto/kg\tB/C\tCosecha · \t7 de dic de 2026 ☁︎\tLote 1\t0\t0\t0\t0,00\t0"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/maquinaria": [
+   {
+    "boton": "＋ Equipo",
+    "resultado": "0,0 h · Horómetro · en 250 h · Próximo servicio · — · Consumo · — · Costo por hora · 0,0 h registradas · Registrar · Tipo · Horómetro al terminar · Horas trabajadas · Si lo dejas vacío se calcula con el horómetro · Combustible · L · Lote · "
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/inventario": [
+   {
+    "boton": "＋ Insumo",
+    "resultado": "0,00 kg · Existencia · $0/kg · Costo promedio · Movimientos · Movimiento rápido · Tipo · Cantidad · kg · En ajuste, usa negativo para restar · Costo unitario (entradas) · Lote · Fecha · Nota (factura, labor, operario) · Registrar · En salid"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/historial": [
+   {
+    "boton": "Comparar",
+    "resultado": "Lote\tA\tB\tCambio\t% · Proyecto\t—\t—\t—\t · Promedio de NDVI en cada período."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/capas": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "Interpolar",
+    "resultado": "Se necesitan al menos 3 puntos con pH dentro del lote (hay 1). Registra muestras de suelo con GPS o importa un CSV."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/piedras": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "☀️ Paneles solares\n0",
+    "resultado": "Reparadas · Graves o críticas · Cómo volar: paneles solares · Paneles solares registrados"
+   },
+   {
+    "boton": "💧 Fugas y humedad\n0",
+    "resultado": "Cómo volar: fugas y humedad · Fugas y humedad registrados"
+   },
+   {
+    "boton": "🐄 Animales\n0",
+    "resultado": "Revisados · Cómo volar: animales · Animales registrados"
+   },
+   {
+    "boton": "📍 Marcar aquí (GPS)",
+    "resultado": "1 · 1 · 🐄 A001 · · GPS del celular ±0 m · 7 de dic de 2026 · Lote 1 · Ver · KML · Shapefile · CSV"
+   },
+   {
+    "boton": "🧭 Ruta para visitarlas",
+    "resultado": "🐄1 · 10 m"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/vuelo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "19 min · 200 · 89 L · 3 tanques · 0,50 h"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/georef": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/protocolo": [
+   {
+    "boton": "📍 Agregar árbol aquí",
+    "resultado": "Inventario completo (2) · M015 · Prueba · 2.927300, -75.281900 ·"
+   },
+   {
+    "boton": "Agregar sin GPS",
+    "resultado": "Inventario completo (3) · M016 · Prueba · sin GPS ·"
+   },
+   {
+    "boton": "Seleccionar muestra por cuadrantes",
+    "resultado": "3 / 3 · 1 / 1 · Prueba ⭐ · DAP 25,0 cm · H 12,00 m · copa 12,00 m · NE · Pendiente de medir · SO · Pendiente de medir · sin cuadrante · Prueba ✅ · Prueba · 2.930000, 0.000000 · NE · M015 ✅ · Prueba · 2.927300, -75.281900 · SO · M016 ✅"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/gcp": [
+   {
+    "boton": "＋ Nuevo",
+    "resultado": "Código · Ej. GCP01, VAL01 · Tipo · Este (X) · m · Coordenadas del GNSS (MAGNA-SIRGAS Origen-Nacional, EPSG 9377). · Norte (Y) · m · Altura (Z) · m · EPSG · Latitud (GPS del teléfono) · ° · Longitud (GPS del teléfono) · ° · Notas · 📡 Usar m"
+   }
+  ],
+  "#/t/co2": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "30,0 cm · 164,98 kg · 220,08 kg · 103,44 kg C · 379,27 kg · IC95 % 161,1–767,9 kg · Aporte a la incertidumbre: ecuación 85 % · DAP 5 % · ρ 5 % · altura 3 % · R 1 % · FC 0 %. Monte Carlo, IPCC (2006) Vol. 1, Cap. 3, Enfoque 2."
+   }
+  ],
+  "#/t/muestra": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "n = N·Z²·p·q / [e²·(N − 1) + Z²·p·q] = 59,40 → redondeado a la decena: 60 (12,5 % de la población)."
+   }
+  ],
+  "#/t/medir": [
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "📏",
+    "resultado": "Distancia: 0,0 m · borrar"
+   }
+  ],
+  "#/t/coords": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "4.746.590,082 m · 1.946.500,417 m"
+   },
+   {
+    "boton": "📡 Usar mi GPS",
+    "resultado": "4.746.445,114 m · 1.881.735,443 m"
+   }
+  ],
+  "#/t/densidad": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "130 · 130"
+   }
+  ],
+  "#/t/ia": [
+   {
+    "boton": "Cacao",
+    "resultado": "94,2 % · 223 fotos no vistas · 4 · Mazorca negra, Monilia, No planta, Sana"
+   },
+   {
+    "boton": "Plátano",
+    "resultado": "98,6 % · 516 fotos no vistas · 7 · Marchitez por Fusarium, Moko, No planta, Sana, Sigatoka amarilla, Sigatoka negra, Virus bract"
+   },
+   {
+    "boton": "Arroz",
+    "resultado": "94,0 % · 900 fotos no vistas · Lesión bacteriana, Añublo de la vaina, Hoja blanca, Mancha parda, No planta, Piricularia / quemazón, Sana"
+   },
+   {
+    "boton": "Mango",
+    "resultado": "99,8 % · 595 fotos no vistas · Antracnosis, Cancro bacteriano, Fumagina, Muerte descendente, No planta, Oídio, Sana"
+   },
+   {
+    "boton": "Fríjol",
+    "resultado": "94,6 % · 258 fotos no vistas · 4 · Mancha angular, No planta, Roya, Sana"
+   },
+   {
+    "boton": "Caña de azúcar y panelera",
+    "resultado": "95,6 % · 542 fotos no vistas · 7 · Carbón, Hoja amarilla, Mancha parda, No planta, Pokkah boeng, Roya, Sana"
+   },
+   {
+    "boton": "Fresa",
+    "resultado": "100,0 % · 258 fotos no vistas · 3 · No planta, Quemadura de la hoja, Sana"
+   },
+   {
+    "boton": "Papaya",
+    "resultado": "99,6 % · 900 fotos no vistas · 7 · Enrollamiento de hoja, Cochinilla harinosa, Ácaro, Mosaico, No planta, Mancha anillada, Sana"
+   }
+  ],
+  "#/t/eto": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "4,87 mm/d · 6,28 mm/d · 2,060 kPa · 10,79 MJ/m²·d · Tmedia\t30,20 °C · Δ = 4098·e°(T)/(T + 237,3)²\t0,2458 kPa/°C · es = [e°(Tmáx) + e°(Tmín)]/2\t4,707 kPa · ea (HRmáx y HRmín, ec. 17)\t2,647 kPa · Rnl (ec. 39)\t2,55 · Rn = Rns − Rnl\t10,79 · ET₀"
+   }
+  ],
+  "#/t/disenoriego": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "1,14 m/s · 2,98 m · 2,95 m · f = 0,0184 · Re = 92.793 · 23,3 m · 2,10 kW · 2,82 HP"
+   },
+   {
+    "boton": "💧 Goteo",
+    "resultado": "Necesidad de agua · ET₀ · mm/d · Kc · Fracción sombreada / mojada Kr · Keller: Kr = mín(1; 1,34·cobertura) · Distancia entre plantas · Distancia entre hileras · Goteros por planta · Área del sector · ha · Lateral (manguera) · Caudal del got"
+   },
+   {
+    "boton": "🌧️ Aspersión",
+    "resultado": "Caudal del aspersor · Separación entre aspersores · Separación entre laterales · Textura (infiltración) · Lámina neta por riego · Aspersores por lateral · Tubería del lateral · Presión del aspersor · 6,67 mm/h · Intensidad de aplicación · q"
+   },
+   {
+    "boton": "🧪 Prueba en campo",
+    "resultado": "Aspersión: pon pluviómetros en cuadrícula, riega 1 h y anota la lámina (mm) de cada uno. Goteo: mide el caudal (L/h) de 16 goteros repartidos en el sector (método de Merriam y Keller, 1978). Separa los valores con espacio o coma. · Medicion"
+   },
+   {
+    "boton": "🔧 Tubería y bomba",
+    "resultado": "Caudal · L/s · Longitud · C Hazen-Williams · Rugosidad ε · Pérdida máxima admisible · Desnivel bomba → punto más alto · Presión requerida al final · Pérdidas locales (% de la fricción) · Eficiencia de la bomba · PVC 3\" · Diámetro sugerido ·"
+   }
+  ],
+  "#/t/etc": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "4,56 mm/día · 4,56 mm/día · 5,07 mm/día · 50,7 m³/día · 1,76 L/s"
+   }
+  ],
+  "#/t/riego": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "3,02 mm/día · 3,36 mm/día · 215,0 L/día · 13 h 26 min · 33,6 m³"
+   }
+  ],
+  "#/t/canal": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "0,2700 m² · 1,449 m · 0,1864 m · 111,4 L/s · 0,41 m/s · 0,28 · 0,283 m · 0,43 m · 1,47 m"
+   }
+  ],
+  "#/t/vuelo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "19 min · 200 · 89 L · 3 tanques · 0,50 h"
+   }
+  ],
+  "#/dispositivos": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "1 · Coordenadas 9377 · 2 · 3 · ET₀ FAO-56 Penman-Monteith · 4"
+   }
+  ],
+  "#/marca": [
+   {
+    "boton": "Guardar",
+    "resultado": "Sin cuenta · Modo sin cuenta: los datos solo están en este dispositivo. · Crear cuenta o ingresar · 📱 · Face ID y ajustes del iPhone · Bloqueo, valores por defecto de árboles y modelos de IA · › · 🛰️ · Dispositivos · RTK/GNSS por Bluetoot"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "📏",
+    "resultado": "Distancia: 0,0 m · borrar"
+   },
+   {
+    "boton": "✏️ Dibujar tocando",
+    "resultado": "Área: 1,2348 ha (12.348 m²) · Perímetro: 444,5 m · 4 vértices"
+   },
+   {
+    "boton": "🚶 Agregar mi posición",
+    "resultado": "Área: 1,0496 ha (10.496 m²) · Perímetro: 474,0 m · 5 vértices"
+   },
+   {
+    "boton": "↶ Deshacer",
+    "resultado": "Área: 1,2348 ha (12.348 m²) · Perímetro: 444,5 m · 4 vértices"
+   },
+   {
+    "boton": "🪄 Detectar borde con satélite",
+    "resultado": "🪄 Toca un punto dentro del lote, en una parte representativa del cultivo."
+   },
+   {
+    "boton": "Clima y riego",
+    "resultado": "🌦️ Lluvia próximas 4 h, acumulados desde la siembra y grados-día · mar 7 a. m. · Próxima ventana de aspersión · viento 3–15 km/h, T < 30 °C, HR ≥ 50 %, sin lluvia · -3,0 mm · Balance 7 días · lluvia 26,7 − ETc 29,7 · -12,3 mm · Balance 30 "
+   },
+   {
+    "boton": "NDVI satelital",
+    "resultado": "NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Gratis y sin cuenta (Microsoft Planetary Computer); si conectas Copernicus en Perfil → Conexiones se usa esa. Al abrir est"
+   },
+   {
+    "boton": "Economía",
+    "resultado": "$0 · Costos registrados · $0 · Costo por ha · 0,00 t · Producción · Labores · Registra labores en «Labores y costos» y asígnalas a este lote."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/nuevo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "100 m"
+   },
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "📏",
+    "resultado": "Distancia: 0,0 m · borrar"
+   },
+   {
+    "boton": "✏️ Dibujar tocando",
+    "resultado": ""
+   },
+   {
+    "boton": "🪄 Detectar borde con satélite",
+    "resultado": "🪄 Toca un punto dentro del lote, en una parte representativa del cultivo."
+   },
+   {
+    "boton": "Clima y riego",
+    "resultado": "Guarda el lote para ver el clima."
+   },
+   {
+    "boton": "NDVI satelital",
+    "resultado": "NDVI de Sentinel-2 L2A (10 m) con nubes y sombras filtradas (capa SCL). Solo fechas con ≥ 60 % de píxeles despejados. Gratis y sin cuenta (Microsoft Planetary Computer); si conectas Copernicus en Perfil → Conexiones se usa esa. Al abrir est"
+   },
+   {
+    "boton": "Economía",
+    "resultado": "$0 · Costos registrados · — · Costo por ha · 0,00 t · Producción · Labores · Registra labores en «Labores y costos» y asígnalas a este lote."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/CBB19D12-75F8-4EAC-ABE0-2BB88E4113D1": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "pH: Fuertemente ácido · Saturación de Al: 25,0 % = Al/(Ca+Mg+K+Al)·100 · Fósforo bajo (< 15 ppm, Bray II). · Relación Ca/Mg = 1.0 (fuera de 2–6). · Relación Mg/K = 1.0 (fuera de 6–25). · CE > 4 dS/m: suelo salino. · Densidad aparente > 1,6 "
+   },
+   {
+    "boton": "📡 Usar mi GPS",
+    "resultado": "📡 0 s · n 1 · ±12.2 m"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Muestras · 5,20 · pH medio · 4,00 % · MO media · 🌍 Suelo estimado por SoilGrids (sin muestrear): Lote 1 · ＋ Nuevo · CSV · S1 · pH 5,2 (Fuertemente ácido) · MO 4,0 % · 8 de dic de 2026 · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/056590CE-7987-4F9A-8892-3A7948095F27": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "12,00 m · Control de calidad entre operadores (±5 %) · Altura: 0,0 % · DAP: 12,8 % · Copa: 0,0 % · Diferencia mayor a ±5 %: repite la medición."
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Árboles · 0,33 t · 0,76 t · CO₂ eq. · 23,5 cm · DAP medio · CV 9 % · 12,0 m · Altura media · ＋ Nuevo · CSV · M016 · M016 · DAP 0,0 cm · H 0,0 m · CO₂ 0,0 kg · M015 · M015 · DAP 0,0 cm · H 0,0 m · CO₂ 0,0 kg · Prueba · Prueba · DAP 25,0 cm ·"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/entorno/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "100 m"
+   },
+   {
+    "boton": "🌗 Sombras",
+    "resultado": "Sombras reales del relieve (Copernicus GLO-30, 30 m) alrededor del lote. Árboles y casas no están en el modelo: para eso usa un DEM de dron en el SIG. · Sombras a esta hora · Horas de sol del día"
+   },
+   {
+    "boton": "🌬️ Viento",
+    "resultado": "Viento horario de los últimos 12 meses (reanálisis ERA5 por Open-Meteo, 10 m de altura). Sirve para orientar barreras rompevientos, planear fumigaciones y ubicar el secadero o la compostera. · Rosa de vientos del lote"
+   },
+   {
+    "boton": "🗺️ Entorno",
+    "resultado": "Mapa abierto (OpenStreetMap): vías, quebradas y ríos, poblados, construcciones, redes eléctricas y servicios cerca del lote, con la distancia a cada uno. · Radio alrededor · Buscar en OpenStreetMap"
+   },
+   {
+    "boton": "📋 Análisis",
+    "resultado": "Junta lo que ya calculaste (sol, sombras, viento y entorno) en un análisis del sitio con recomendaciones. Lo que falte se calcula solo. · Hacer el análisis del sitio"
+   },
+   {
+    "boton": "Hacer el análisis del sitio",
+    "resultado": "Juntando sol, sombras, viento y entorno…"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/CB8487F2-5A72-4E47-805D-D293F5CAA080": [
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · 17,3 kg · Prueba · 8 de dic de 2026 · 17,3 kg Café cereza · Prueba"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/9D6AB9C5-C0BB-4230-9D56-BB1B607473F6": [
+   {
+    "boton": "Guardar",
+    "resultado": "Árboles · 0,33 t · 0,76 t · CO₂ eq. · 23,5 cm · DAP medio · CV 9 % · 12,0 m · Altura media · ＋ Nuevo · CSV · M016 · M016 · DAP 0,0 cm · H 0,0 m · CO₂ 0,0 kg · M015 · M015 · DAP 0,0 cm · H 0,0 m · CO₂ 0,0 kg · Prueba · Prueba · DAP 25,0 cm ·"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/0A07A8FD-F862-4A10-BCC9-4138A4B74372": [
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · Café · Prueba · Café · sin etapa · sano · 7 de dic de 2026 · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/suelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "🌍 Consultar SoilGrids",
+    "resultado": "Consultando… (1)"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/poligonal": [
+   {
+    "boton": "＋ Cerrar tramo",
+    "resultado": "12,0 m a 12°"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "💾 Guardar corte",
+    "resultado": "0.00 · 0.00 · 0.00 · 0.00 · 0.00 · 7 de dic de 26 · 7 de dic de 26 · Costo/ha COP"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/activity/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "Guardar",
+    "resultado": "$12 · $10 · Costo por ha · 1,23 ha · 12 h · 1,5 jornales · 0,00 t · Costos por labor (COP) · 0,00 M · Fertilizac · ＋ Nuevo · CSV · Fertilización · 8 de dic de 2026 · Prueba · $12 · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sat/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m · ⏳ Buscando fechas despejadas de NDVI (10–40 s)…"
+   },
+   {
+    "boton": "Zonas débiles",
+    "resultado": "⏳ Descargando NDVI del 27 de nov de 2026… · Busca las zonas que salen por debajo del resto del lote en varias fechas despejadas (no en una sola, que puede ser una nube mal filtrada). Una zona que se repite merece visita: drenaje, compactaci"
+   },
+   {
+    "boton": "Zonas de productividad",
+    "resultado": "-0,03 · 0,68 NDVI · NDVI · 27 de nov de 2026 · media 0,283 · 121 píxeles de 10 m. Toca el mapa para ver un valor o dejar una nota. · Zonas de productividad estables: percentil del índice por píxel en todas las pasadas despejadas de varios a"
+   },
+   {
+    "boton": "Dosis variable",
+    "resultado": "Primero calcula o guarda un mapa de zonas."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/indices3/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "⏳ NDVI listo (23 de nov de 2026). Descargando NDMI y NDRE de la misma pasada… · 50 m"
+   },
+   {
+    "boton": "📈 Serie de los 3 (cada pasada, 120 días)",
+    "resultado": "NDVI 0,255 · Vigor y crecimiento · NDMI -0,082 · Agua en la planta · NDRE 0,127 · Clorofila y nutrición · Pasada 23 de nov de 2026 · 121 píxeles de 10 m. · DIAGNÓSTICO COMBINADO · 0,94 ha · Normal ·  94 píxeles · 0,02 ha · Estrés hídrico · "
+   },
+   {
+    "boton": "◎",
+    "resultado": "⏳ Serie de NDMI…"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cambios/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "50 m"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/resolucion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "Landsat 8/9\t30 m\t16\t4 (0,36 ha)\t0,4\t3 (cada 8 d)\t11 · 14 bits (16.384 niveles)\tSolo un promedio del lote · Sentinel-2 (visible, NIR)\t10 m\t144\t100 (1,00 ha)\t1,1\t6 (cada 5 d)\t13 · 12 bits (4.096 niveles)\tZonas dentro del lote · PlanetScope (p"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo": [
+   {
+    "boton": "Contar",
+    "resultado": "89 · Plantas · ● en su sitio · 423 · Por confirmar · ● débil o joven · 405 · Huecos · ● resembrar · 70 · Fuera del marco · ● plantas de más · 55/ha · Densidad · 9,26 ha · Marco encontrado: 10,80 m entre plantas, 42 líneas, rumbo 158°, calce"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/gcp/nuevo": [
+   {
+    "boton": "📡 Usar mi GPS",
+    "resultado": "📡 0 s · n 1 · ±12.2 mConvertir lat/lon a EPSG 9377"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · Prueba · control · X 16.200.359,27 Y 2.446.524,66 · Z 0,00"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/topo/nuevo": [
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/corte/nuevo": [
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/via/nuevo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "946,5 L/s · S = 8,00 % · 4,67 m/s · 5.345 m · 3,85"
+   },
+   {
+    "boton": "✕",
+    "resultado": ""
+   },
+   {
+    "boton": "✕",
+    "resultado": ""
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/hidro/nuevo": [
+   {
+    "boton": "◎",
+    "resultado": "50 m"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "300 m · Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/bitacora/nuevo": [
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/fisura/nuevo": [
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/agregado/nuevo": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "35,06 t"
+   },
+   {
+    "boton": "📡 GPS aquí",
+    "resultado": "📍 2,927300, -75,281900 (±0 m)"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=granulometria": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "583,3 % · 500,0 % · -983,3 % · Finos (pasa N.º 200) · 72,606 / — / — mm · D10 / D30 / D60 · 75\t12,0\t83,33\t83,33\t16,67 · 50\t12,0\t83,33\t166,67\t-66,67 · 37.5\t12,0\t83,33\t250,00\t-150,00 · 25\t12,0\t83,33\t333,33\t-233,33 · 19\t12,0\t83,33\t416,67\t-316,"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=atterberg": [
+   {
+    "boton": "＋ Punto",
+    "resultado": ""
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=proctor": [
+   {
+    "boton": "＋ Punto",
+    "resultado": ""
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Eliminar"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "13 · 83 · 80 · 11 · 78/ha · 1,23 ha · Marco encontrado: 9,00 m entre plantas, 17 líneas, rumbo 163°, calce 38 %. Imagen: Esri World Imagery z18 (0,6 m/píxel: aquí no hay más detalle, sirve para copas grandes; para plantas pequeñas usa fotos"
+   },
+   {
+    "boton": "Contar",
+    "resultado": "14 · 64 · 45 · 10 · 63/ha · Marco encontrado: 10,80 m entre plantas, 15 líneas, rumbo 162°, calce 33 %. Imagen: Esri World Imagery z18 (0,6 m/píxel: aquí no hay más detalle, sirve para copas grandes; para plantas pequeñas usa fotos de dron)"
+   },
+   {
+    "boton": "💾 Guardar y ver en el mapa",
+    "resultado": "Mapa · 🧭 Censo palma a palma · Exportar · + · − · ◎ · 100 m ·  Leaflet | Esri, Maxar · ● Planta · ● Por confirmar · ● Hueco · ● Fuera del marco · Palma de aceite · marco 10,80 m · Esri World Imagery z18 (0,6 m/píxel: aquí no hay más detall"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "📡 Usar mi GPS",
+    "resultado": "📡 0 s · n 1 · ±12.2 m"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · Café · Prueba · Café · sin etapa · sano · 7 de dic de 2026 · Lote 1 · Café · Prueba · Café · sin etapa · sano · 7 de dic de 2026 · Lote 1"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "pH: Fuertemente alcalino · Saturación de Al: 25,0 % = Al/(Ca+Mg+K+Al)·100 · Materia orgánica alta (> 5 %). · Fósforo bajo (< 15 ppm, Bray II). · Relación Ca/Mg = 1.0 (fuera de 2–6). · Relación Mg/K = 1.0 (fuera de 6–25). · CE > 4 dS/m: suel"
+   },
+   {
+    "boton": "Guardar",
+    "resultado": "Muestras · 8,60 · pH medio · 6,00 % · MO media · 🌍 Suelo estimado por SoilGrids (sin muestrear): Lote 1 · ＋ Nuevo · CSV · Prueba · pH 12,0 (Fuertemente alcalino) · MO 8,0 % · 8 de dic de 2026 · Lote 1 · S1 · pH 5,2 (Fuertemente ácido) · MO"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "Guardar",
+    "resultado": "＋ Nuevo · CSV · 14,4 kg · Prueba · 8 de dic de 2026 · 14,4 kg Café cereza · Prueba · Lote 1 · 17,3 kg · Prueba · 8 de dic de 2026 · 17,3 kg Café cereza · Prueba"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "💧 Regar hoy 107,4 mm netos = 179,0 mm brutos · 2.210 m³ en el lote · 22,4 h de riego · 107,4 mm · 92,4 mm · 216,0 mm · 109 mm · 81 · 54 · 108 · 162 · 216"
+   },
+   {
+    "boton": "💾 Guardar estado de hoy",
+    "resultado": "💧 Regar hoy 75,9 mm netos = 126,5 mm brutos · 1.561 m³ en el lote · 15,8 h de riego · 75,9 mm · 66,7 mm · 156,0 mm · 110 mm · 39 · 78 · 117 · 156 · Marca dos para compararlos (A = el más antiguo). · Fecha\tLote\tAgotamiento Dr\tRAW\tRiego neto"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "7,1 t/ha·año · 0,55 mm/año · 8.676"
+   },
+   {
+    "boton": "⛰️ Bajar elevación y trazar curvas",
+    "resultado": "Elevación 457–459 m (121 puntos, DEM 30 m Copernicus). Pendiente media 2,0 %. Guardado para usar sin señal."
+   },
+   {
+    "boton": "💾 Guardar cálculo",
+    "resultado": "4,9 t/ha·año · 0,37 mm/año · 5.941 · Elevación guardada: 121 puntos, 457–459 m, pendiente media 2,0 %. · 7.11 · 7.11 · 7.11 · 7.11 · 7.11 · 7 de dic de 26 · 7 de dic de 26 · Pérdida A t/ha·año"
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "🔄 Descargar de nuevo",
+    "resultado": "Terreno descargado y guardado (7 de dic de 2026): Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer. Cargando imagen satelital… · Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer · celda 12 × 12 m · 260×260 · cota 429–522 m · sin"
+   },
+   {
+    "boton": "⬇️ Vista de arriba",
+    "resultado": "Listo: terreno y imagen guardados en el teléfono (7 de dic de 2026). Gira con un dedo, acerca con dos. · Copernicus DEM GLO-30 (ESA, 30 m) · Planetary Computer · celda 12 × 12 m · 260×260 · cota 429–522 m · Imagen Sentinel-2 (menos nubes, ú"
+   },
+   {
+    "boton": "🌊 Quebradas y lluvia",
+    "resultado": "Área mínima para un cauce · Menor = más quebradas · Cobertura de la cuenca · Grupo hidrológico del suelo · Lluvia · Lluvia del evento · Duración · 🌊 Trazar quebradas y calcular"
+   },
+   {
+    "boton": "🌊 Trazar quebradas y calcular",
+    "resultado": "cauce desde 5,0 ha · 60,0 mm · 3 h · manual · 4,0 mm · Escorrentía · CN 61 · Caudal pico máx. · Cauces en el lote · Toca una fila o una quebrada en el 3D para ver su cuenca (amarillo). Color de la quebrada: azul = poco caudal, rojo = mucho."
+   }
+  ],
+  "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776": [
+   {
+    "boton": "(al escribir)",
+    "resultado": "4,87 mm/d · 6,28 mm/d · 2,060 kPa · 10,79 MJ/m²·d · Tmedia\t30,20 °C · Δ = 4098·e°(T)/(T + 237,3)²\t0,2458 kPa/°C · es = [e°(Tmáx) + e°(Tmín)]/2\t4,707 kPa · ea (HRmáx y HRmín, ec. 17)\t2,647 kPa · Rnl (ec. 39)\t2,55 · Rn = Rns − Rnl\t10,79 · ET₀"
+   },
+   {
+    "boton": "🌦️ Clima del lote (92 días)",
+    "resultado": "ET₀ diaria del lote · 5 de sept · 12 de dic · 5,09 mm/d · ET₀ media · 0,02 mm/d · Sesgo vs Open-Meteo · 0,14 mm/d · RMSE · 457 m · Altitud usada · Verde: calculada aquí con FAO-56. Naranja: la de Open-Meteo (también FAO-56, con datos horari"
+   }
+  ]
+ },
+ "lista": [
+  {
+   "hash": "#/",
+   "etiqueta": "#/",
+   "titulo": "Inicio",
+   "ms": 28,
+   "errores": [],
+   "captura": "003-_.png"
+  },
+  {
+   "hash": "#/t",
+   "etiqueta": "#/t",
+   "titulo": "Herramientas",
+   "ms": 13,
+   "errores": [],
+   "captura": "006-_t.png"
+  },
+  {
+   "hash": "#/perfil",
+   "etiqueta": "#/perfil",
+   "titulo": "Perfil",
+   "ms": 42,
+   "errores": [],
+   "captura": "008-_perfil.png"
+  },
+  {
+   "hash": "#/b/1",
+   "etiqueta": "#/b/1",
+   "titulo": "Lotes y mapa",
+   "ms": 117,
+   "errores": [],
+   "captura": "011-_b_1.png"
+  },
+  {
+   "hash": "#/b/2",
+   "etiqueta": "#/b/2",
+   "titulo": "Medir en campo",
+   "ms": 28,
+   "errores": [],
+   "captura": "013-_b_2.png"
+  },
+  {
+   "hash": "#/b/3",
+   "etiqueta": "#/b/3",
+   "titulo": "Maquinaria y cosecha",
+   "ms": 9,
+   "errores": [],
+   "captura": "016-_b_3.png"
+  },
+  {
+   "hash": "#/b/4",
+   "etiqueta": "#/b/4",
+   "titulo": "Satélite y drones",
+   "ms": 9,
+   "errores": [],
+   "captura": "019-_b_4.png"
+  },
+  {
+   "hash": "#/b/6",
+   "etiqueta": "#/b/6",
+   "titulo": "Obra civil",
+   "ms": 12,
+   "errores": [],
+   "captura": "022-_b_6.png"
+  },
+  {
+   "hash": "#/b/5",
+   "etiqueta": "#/b/5",
+   "titulo": "Análisis y entrega",
+   "ms": 12,
+   "errores": [],
+   "captura": "025-_b_5.png"
+  },
+  {
+   "hash": "#/mapa",
+   "etiqueta": "#/mapa",
+   "titulo": "Mapa",
+   "ms": 48,
+   "errores": [],
+   "captura": "028-_mapa.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C",
+   "titulo": "Finca de prueba",
+   "ms": 30,
+   "errores": [],
+   "captura": "030-_p_9D02A923-5948-4A15-AE89-911086FFFB6C.png"
+  },
+  {
+   "hash": "#/proyectos",
+   "etiqueta": "#/proyectos",
+   "titulo": "Proyectos",
+   "ms": 4,
+   "errores": [],
+   "captura": "033-_proyectos.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo",
+   "titulo": "Nuevo · Monitoreo de cultivos",
+   "ms": 49,
+   "errores": [],
+   "captura": "036-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_crop_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/nuevo",
+   "titulo": "Nuevo · Árboles y carbono",
+   "ms": 32,
+   "errores": [],
+   "captura": "040-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_tree_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo",
+   "titulo": "Nuevo · Pesajes de cosecha",
+   "ms": 14,
+   "errores": [],
+   "captura": "044-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_harvest_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/recorrido/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/recorrido/nuevo",
+   "titulo": "Nuevo recorrido",
+   "ms": 15,
+   "errores": [],
+   "captura": "048-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_recorrido_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lotes",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lotes",
+   "titulo": "Lotes",
+   "ms": 38,
+   "errores": [],
+   "captura": "050-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_lotes.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/mapa",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/mapa",
+   "titulo": "Mapa del proyecto",
+   "ms": 101,
+   "errores": [],
+   "captura": "053-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_mapa.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/mapa",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/mapa",
+   "titulo": "SIG · Finca de prueba",
+   "ms": 439,
+   "errores": [],
+   "captura": "056-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_sig_mapa.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/rotacion",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/rotacion",
+   "titulo": "🔄 Rotación de cultivos",
+   "ms": 27,
+   "errores": [],
+   "captura": "059-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_rotacion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance",
+   "titulo": "Balance hídrico y riego",
+   "ms": 20,
+   "errores": [],
+   "captura": "061-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_balance.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion",
+   "titulo": "Erosión y curvas de nivel",
+   "ms": 32,
+   "errores": [],
+   "captura": "064-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_erosion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo",
+   "titulo": "Gemelo digital 3D",
+   "ms": 56,
+   "errores": [],
+   "captura": "066-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_gemelo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/entorno",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/entorno",
+   "titulo": "☀️ Sol, viento y entorno",
+   "ms": 35,
+   "errores": [],
+   "captura": "069-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_entorno.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/calendario",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/calendario",
+   "titulo": "📅 Calendario agrícola",
+   "ms": 27,
+   "errores": [],
+   "captura": "071-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_calendario.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/tree",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/tree",
+   "titulo": "Árboles y carbono",
+   "ms": 18,
+   "errores": [],
+   "captura": "074-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_tree.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/arbol",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/arbol",
+   "titulo": "Medir árbol con LiDAR",
+   "ms": 31,
+   "errores": [],
+   "captura": "078-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_nativa_arbol.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/acopio",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/acopio",
+   "titulo": "Acopio con LiDAR",
+   "ms": 5,
+   "errores": [],
+   "captura": "079-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_nativa_acopio.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/seccion",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/seccion",
+   "titulo": "Sección de canal con LiDAR",
+   "ms": 7,
+   "errores": [],
+   "captura": "080-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_nativa_seccion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/escaner",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/escaner",
+   "titulo": "Escáner 3D (malla PLY)",
+   "ms": 5,
+   "errores": [],
+   "captura": "081-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_nativa_escaner.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ia",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ia",
+   "titulo": "Medir árbol con LiDAR",
+   "ms": 26,
+   "errores": [],
+   "captura": "082-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_ia.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/notas",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/notas",
+   "titulo": "📝 Notas de campo",
+   "ms": 69,
+   "errores": [],
+   "captura": "085-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_notas.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/crop",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/crop",
+   "titulo": "Monitoreo de cultivos",
+   "ms": 6,
+   "errores": [],
+   "captura": "088-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_crop.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/soil",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/soil",
+   "titulo": "Suelos",
+   "ms": 26,
+   "errores": [],
+   "captura": "092-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_soil.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/fertil",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/fertil",
+   "titulo": "Fertilización por análisis de suelo",
+   "ms": 48,
+   "errores": [],
+   "captura": "096-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_fertil.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ubicacion",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ubicacion",
+   "titulo": "Ubicación precisa",
+   "ms": 13,
+   "errores": [],
+   "captura": "098-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_ubicacion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/carbono",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/carbono",
+   "titulo": "🌍 Proyecto de carbono",
+   "ms": 30,
+   "errores": [],
+   "captura": "100-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_carbono.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/tareas",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/tareas",
+   "titulo": "✅ Tareas de campo",
+   "ms": 17,
+   "errores": [],
+   "captura": "104-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_tareas.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/voz",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/voz",
+   "titulo": "🎙️ Notas de voz",
+   "ms": 11,
+   "errores": [],
+   "captura": "108-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_voz.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/formularios",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/formularios",
+   "titulo": "🧾 Formularios",
+   "ms": 15,
+   "errores": [],
+   "captura": "112-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_formularios.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/recorridos",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/recorridos",
+   "titulo": "Recorridos del tractor",
+   "ms": 12,
+   "errores": [],
+   "captura": "119-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_recorridos.png"
+  },
+  {
+   "hash": "#/monitor",
+   "etiqueta": "#/monitor",
+   "titulo": "Monitor en vivo",
+   "ms": 49,
+   "errores": [],
+   "captura": "121-_monitor.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/harvest",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/harvest",
+   "titulo": "Pesajes de cosecha",
+   "ms": 9,
+   "errores": [],
+   "captura": "125-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_harvest.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/rendimiento",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/rendimiento",
+   "titulo": "Mapa de rendimiento",
+   "ms": 11,
+   "errores": [],
+   "captura": "129-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_rendimiento.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/activity",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/activity",
+   "titulo": "Labores y costos",
+   "ms": 8,
+   "errores": [],
+   "captura": "131-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_activity.png"
+  },
+  {
+   "hash": "#/t/calib",
+   "etiqueta": "#/t/calib",
+   "titulo": "Calibración de aspersora",
+   "ms": 15,
+   "errores": [],
+   "captura": "134-_t_calib.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/riego",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/riego",
+   "titulo": "Diseño de riego",
+   "ms": 57,
+   "errores": [],
+   "captura": "136-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_riego.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 18,
+   "errores": [],
+   "captura": "138-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_eto.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos",
+   "titulo": "Costos por lote",
+   "ms": 19,
+   "errores": [],
+   "captura": "140-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_costos.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cosecha",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cosecha",
+   "titulo": "🌾 Fecha y orden de cosecha",
+   "ms": 29,
+   "errores": [],
+   "captura": "143-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_cosecha.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ensayos",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/ensayos",
+   "titulo": "🧪 Ensayos en franjas",
+   "ms": 29,
+   "errores": [],
+   "captura": "145-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_ensayos.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/maquinaria",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/maquinaria",
+   "titulo": "🚜 Maquinaria y equipos",
+   "ms": 9,
+   "errores": [],
+   "captura": "147-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_maquinaria.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/inventario",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/inventario",
+   "titulo": "📦 Inventario de insumos",
+   "ms": 13,
+   "errores": [],
+   "captura": "151-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_inventario.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sat",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sat",
+   "titulo": "Satélite y zonas",
+   "ms": 19,
+   "errores": [],
+   "captura": "155-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_sat.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/historial",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/historial",
+   "titulo": "📈 Historial y comparación",
+   "ms": 15,
+   "errores": [],
+   "captura": "157-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_historial.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/capas",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/capas",
+   "titulo": "🧪 Capas de suelo y EC → zonas",
+   "ms": 32,
+   "errores": [],
+   "captura": "160-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_capas.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/dron",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/dron",
+   "titulo": "📸 Fotos de dron y cámara",
+   "ms": 38,
+   "errores": [],
+   "captura": "162-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_dron.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/piedras",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/piedras",
+   "titulo": "Inspección térmica",
+   "ms": 38,
+   "errores": [],
+   "captura": "164-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_piedras.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/vuelo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/vuelo",
+   "titulo": "Planificación de vuelo",
+   "ms": 32,
+   "errores": [],
+   "captura": "166-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_vuelo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/indices3",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/indices3",
+   "titulo": "NDVI, NDMI y NDRE",
+   "ms": 64,
+   "errores": [],
+   "captura": "168-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_indices3.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cambios",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cambios",
+   "titulo": "Cambios entre fechas",
+   "ms": 9,
+   "errores": [],
+   "captura": "170-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_cambios.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/resolucion",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/resolucion",
+   "titulo": "¿Qué satélite sirve?",
+   "ms": 10,
+   "errores": [],
+   "captura": "172-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_resolucion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo",
+   "titulo": "🌴 Conteo de plantas",
+   "ms": 38,
+   "errores": [],
+   "captura": "174-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_conteo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/imagen",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/imagen",
+   "titulo": "🔬 Análisis de imagen",
+   "ms": 15,
+   "errores": [],
+   "captura": "176-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_imagen.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/scan",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/scan",
+   "titulo": "Nubes y escaneos 3D",
+   "ms": 13,
+   "errores": [],
+   "captura": "178-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_scan.png"
+  },
+  {
+   "hash": "#/visor",
+   "etiqueta": "#/visor",
+   "titulo": "Visor de nubes",
+   "ms": 16,
+   "errores": [],
+   "captura": "181-_visor.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/georef",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig/georef",
+   "titulo": "📍 Georreferenciar imagen",
+   "ms": 17,
+   "errores": [],
+   "captura": "183-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_sig_georef.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/informe",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/informe",
+   "titulo": "📋 Informe semanal",
+   "ms": 11,
+   "errores": [],
+   "captura": "185-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_informe.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/consejos",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/consejos",
+   "titulo": "Consejos",
+   "ms": 9,
+   "errores": [],
+   "captura": "187-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_consejos.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/modelos",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/modelos",
+   "titulo": "Estadística y modelos",
+   "ms": 31,
+   "errores": [],
+   "captura": "189-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_modelos.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/protocolo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/protocolo",
+   "titulo": "Protocolo de campo",
+   "ms": 18,
+   "errores": [],
+   "captura": "191-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_protocolo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/gcp",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/l/gcp",
+   "titulo": "Puntos de control (GCP)",
+   "ms": 5,
+   "errores": [],
+   "captura": "194-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_l_gcp.png"
+  },
+  {
+   "hash": "#/t/co2",
+   "etiqueta": "#/t/co2",
+   "titulo": "Biomasa y CO₂",
+   "ms": 35,
+   "errores": [],
+   "captura": "198-_t_co2.png"
+  },
+  {
+   "hash": "#/t/muestra",
+   "etiqueta": "#/t/muestra",
+   "titulo": "Tamaño de muestra",
+   "ms": 6,
+   "errores": [],
+   "captura": "200-_t_muestra.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/importar",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/importar",
+   "titulo": "Importar resultados",
+   "ms": 5,
+   "errores": [],
+   "captura": "202-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_importar.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sig",
+   "titulo": "Exportar a SIG",
+   "ms": 16,
+   "errores": [],
+   "captura": "204-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_sig.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/reporte",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/reporte",
+   "titulo": "📄 Informe PDF",
+   "ms": 114,
+   "errores": [],
+   "captura": "206-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_reporte.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/excel",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/excel",
+   "titulo": "📊 Exportar a Excel",
+   "ms": 15,
+   "errores": [],
+   "captura": "208-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_excel.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/equipo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/equipo",
+   "titulo": "👥 Equipo del proyecto",
+   "ms": 22,
+   "errores": [],
+   "captura": "210-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_equipo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/alertas",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/alertas",
+   "titulo": "🔔 Alertas",
+   "ms": 14,
+   "errores": [],
+   "captura": "212-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_alertas.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/topo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/topo",
+   "titulo": "📐 Topografía y MDT",
+   "ms": 14,
+   "errores": [],
+   "captura": "214-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_topo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/corte",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/corte",
+   "titulo": "🚧 Corte y relleno",
+   "ms": 6,
+   "errores": [],
+   "captura": "216-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_corte.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/via",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/via",
+   "titulo": "🛣️ Vías: rasante y cunetas",
+   "ms": 11,
+   "errores": [],
+   "captura": "218-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_via.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/hidro",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/hidro",
+   "titulo": "🌧️ Hidrología: cuenca y caudal",
+   "ms": 10,
+   "errores": [],
+   "captura": "220-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_hidro.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/bitacora",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/bitacora",
+   "titulo": "📒 Bitácora de obra",
+   "ms": 7,
+   "errores": [],
+   "captura": "222-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_bitacora.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/fisura",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/fisura",
+   "titulo": "🔍 Fisuras con cámara",
+   "ms": 4,
+   "errores": [],
+   "captura": "224-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_fisura.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/agregado",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/agregado",
+   "titulo": "🪨 Agregados y concreto",
+   "ms": 5,
+   "errores": [],
+   "captura": "226-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_agregado.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab",
+   "titulo": "🧪 Laboratorio de suelos",
+   "ms": 9,
+   "errores": [],
+   "captura": "228-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_lab.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/historial",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/historial",
+   "titulo": "📈 Historial y comparación",
+   "ms": 11,
+   "errores": [],
+   "captura": "230-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_historial.png"
+  },
+  {
+   "hash": "#/t/clino",
+   "etiqueta": "#/t/clino",
+   "titulo": "Clinómetro",
+   "ms": 4,
+   "errores": [],
+   "captura": "232-_t_clino.png"
+  },
+  {
+   "hash": "#/t/medir",
+   "etiqueta": "#/t/medir",
+   "titulo": "Medir distancia y área",
+   "ms": 121,
+   "errores": [],
+   "captura": "235-_t_medir.png"
+  },
+  {
+   "hash": "#/t/gps",
+   "etiqueta": "#/t/gps",
+   "titulo": "Ubicación precisa",
+   "ms": 8,
+   "errores": [],
+   "captura": "238-_t_gps.png"
+  },
+  {
+   "hash": "#/t/coords",
+   "etiqueta": "#/t/coords",
+   "titulo": "Coordenadas EPSG 9377",
+   "ms": 19,
+   "errores": [],
+   "captura": "240-_t_coords.png"
+  },
+  {
+   "hash": "#/t/densidad",
+   "etiqueta": "#/t/densidad",
+   "titulo": "Densidad de siembra",
+   "ms": 13,
+   "errores": [],
+   "captura": "242-_t_densidad.png"
+  },
+  {
+   "hash": "#/t/rgb",
+   "etiqueta": "#/t/rgb",
+   "titulo": "Índices RGB",
+   "ms": 6,
+   "errores": [],
+   "captura": "244-_t_rgb.png"
+  },
+  {
+   "hash": "#/t/ia",
+   "etiqueta": "#/t/ia",
+   "titulo": "🤖 Diagnóstico con IA",
+   "ms": 107,
+   "errores": [],
+   "captura": "246-_t_ia.png"
+  },
+  {
+   "hash": "#/t/eto",
+   "etiqueta": "#/t/eto",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 24,
+   "errores": [],
+   "captura": "249-_t_eto.png"
+  },
+  {
+   "hash": "#/t/disenoriego",
+   "etiqueta": "#/t/disenoriego",
+   "titulo": "Diseño de riego",
+   "ms": 36,
+   "errores": [],
+   "captura": "251-_t_disenoriego.png"
+  },
+  {
+   "hash": "#/t/etc",
+   "etiqueta": "#/t/etc",
+   "titulo": "Requerimiento de riego",
+   "ms": 18,
+   "errores": [],
+   "captura": "253-_t_etc.png"
+  },
+  {
+   "hash": "#/t/riego",
+   "etiqueta": "#/t/riego",
+   "titulo": "Riego por goteo",
+   "ms": 16,
+   "errores": [],
+   "captura": "255-_t_riego.png"
+  },
+  {
+   "hash": "#/t/canal",
+   "etiqueta": "#/t/canal",
+   "titulo": "Canal trapezoidal",
+   "ms": 13,
+   "errores": [],
+   "captura": "257-_t_canal.png"
+  },
+  {
+   "hash": "#/t/vuelo",
+   "etiqueta": "#/t/vuelo",
+   "titulo": "Planificación de vuelo",
+   "ms": 22,
+   "errores": [],
+   "captura": "259-_t_vuelo.png"
+  },
+  {
+   "hash": "#/nativa/ajustes",
+   "etiqueta": "#/nativa/ajustes",
+   "titulo": "Ajustes del iPhone",
+   "ms": 15,
+   "errores": [],
+   "captura": "261-_nativa_ajustes.png"
+  },
+  {
+   "hash": "#/dispositivos",
+   "etiqueta": "#/dispositivos",
+   "titulo": "Dispositivos",
+   "ms": 20,
+   "errores": [],
+   "captura": "262-_dispositivos.png"
+  },
+  {
+   "hash": "#/marca",
+   "etiqueta": "#/marca",
+   "titulo": "🏷️ Marca de los informes",
+   "ms": 10,
+   "errores": [],
+   "captura": "264-_marca.png"
+  },
+  {
+   "hash": "#/acerca",
+   "etiqueta": "#/acerca",
+   "titulo": "Acerca de",
+   "ms": 36,
+   "errores": [],
+   "captura": "268-_acerca.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Lote 1",
+   "ms": 75,
+   "errores": [],
+   "captura": "270-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_lote_DCEC42B4-6B93-4.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/lote/nuevo",
+   "titulo": "Nuevo lote",
+   "ms": 66,
+   "errores": [],
+   "captura": "272-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_lote_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/CBB19D12-75F8-4EAC-ABE0-2BB88E4113D1",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/CBB19D12-75F8-4EAC-ABE0-2BB88E4113D1",
+   "titulo": "S1",
+   "ms": 28,
+   "errores": [],
+   "captura": "274-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_soil_CBB19D12-75F8.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/056590CE-7987-4F9A-8892-3A7948095F27",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/056590CE-7987-4F9A-8892-3A7948095F27",
+   "titulo": "A1",
+   "ms": 24,
+   "errores": [],
+   "captura": "277-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_tree_056590CE-7987.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/entorno/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/entorno/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "☀️ Sol y entorno · Lote 1",
+   "ms": 95,
+   "errores": [],
+   "captura": "281-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_entorno_DCEC42B4-6B9.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/CB8487F2-5A72-4E47-805D-D293F5CAA080",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/CB8487F2-5A72-4E47-805D-D293F5CAA080",
+   "titulo": "14,4 kg · Prueba",
+   "ms": 21,
+   "errores": [],
+   "captura": "283-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_harvest_CB8487F2-5.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/9D6AB9C5-C0BB-4230-9D56-BB1B607473F6",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/tree/9D6AB9C5-C0BB-4230-9D56-BB1B607473F6",
+   "titulo": "Prueba",
+   "ms": 26,
+   "errores": [],
+   "captura": "287-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_tree_9D6AB9C5-C0BB.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/0A07A8FD-F862-4A10-BCC9-4138A4B74372",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/0A07A8FD-F862-4A10-BCC9-4138A4B74372",
+   "titulo": "Café · Prueba",
+   "ms": 17,
+   "errores": [],
+   "captura": "292-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_crop_0A07A8FD-F862.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/suelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/suelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Suelo · Lote 1",
+   "ms": 13,
+   "errores": [],
+   "captura": "296-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_suelo_DCEC42B4-6B93-.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gps",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gps",
+   "titulo": "Ubicación precisa",
+   "ms": 18,
+   "errores": [],
+   "captura": "299-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_gps.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/marco",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/marco",
+   "titulo": "Marco de plantación",
+   "ms": 13,
+   "errores": [],
+   "captura": "301-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_marco.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/poligonal",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/poligonal",
+   "titulo": "Pasos y brújula",
+   "ms": 11,
+   "errores": [],
+   "captura": "303-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_poligonal.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/amarre",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/amarre",
+   "titulo": "Amarrar al dron",
+   "ms": 12,
+   "errores": [],
+   "captura": "306-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_amarre.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/control",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/control",
+   "titulo": "Puntos de control",
+   "ms": 17,
+   "errores": [],
+   "captura": "308-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_control.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/costos/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Costos por lote",
+   "ms": 24,
+   "errores": [],
+   "captura": "310-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_costos_DCEC42B4-6B93.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/activity/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/activity/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Nuevo · Labores y costos",
+   "ms": 15,
+   "errores": [],
+   "captura": "313-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_activity_nuevo_lot.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sat/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/sat/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🛰️ Lote 1",
+   "ms": 39,
+   "errores": [],
+   "captura": "317-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_sat_DCEC42B4-6B93-40.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/comparar/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/comparar/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🗺️ Comparar mapas · Lote 1",
+   "ms": 9,
+   "errores": [],
+   "captura": "319-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_comparar_DCEC42B4-6B.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/indices3/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/indices3/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🛰️ 3 índices · Lote 1",
+   "ms": 63,
+   "errores": [],
+   "captura": "321-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_indices3_DCEC42B4-6B.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cambios/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/cambios/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🔁 Cambios · Lote 1",
+   "ms": 18,
+   "errores": [],
+   "captura": "323-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_cambios_DCEC42B4-6B9.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/resolucion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/resolucion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🔍 Resolución · Lote 1",
+   "ms": 129,
+   "errores": [],
+   "captura": "325-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_resolucion_DCEC42B4-.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo",
+   "titulo": "🌴 Nuevo conteo",
+   "ms": 60,
+   "errores": [],
+   "captura": "327-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_conteo_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/gcp/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/gcp/nuevo",
+   "titulo": "Nuevo · Puntos de control (GCP)",
+   "ms": 11,
+   "errores": [],
+   "captura": "330-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_gcp_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/topo/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/topo/nuevo",
+   "titulo": "📐 Levantamiento",
+   "ms": 21,
+   "errores": [],
+   "captura": "334-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_topo_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/corte/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/corte/nuevo",
+   "titulo": "🚧 Corte y relleno",
+   "ms": 24,
+   "errores": [],
+   "captura": "338-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_corte_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/via/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/via/nuevo",
+   "titulo": "🛣️ Vía",
+   "ms": 35,
+   "errores": [],
+   "captura": "342-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_via_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/hidro/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/hidro/nuevo",
+   "titulo": "🌧️ Cuenca",
+   "ms": 31,
+   "errores": [],
+   "captura": "346-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_hidro_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/bitacora/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/bitacora/nuevo",
+   "titulo": "📒 Nueva entrada",
+   "ms": 17,
+   "errores": [],
+   "captura": "350-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_bitacora_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/fisura/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/fisura/nuevo",
+   "titulo": "🔍 Fisura",
+   "ms": 14,
+   "errores": [],
+   "captura": "354-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_fisura_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/agregado/nuevo",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/agregado/nuevo",
+   "titulo": "🪨 Agregados",
+   "ms": 21,
+   "errores": [],
+   "captura": "358-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_agregado_nuevo.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=granulometria",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=granulometria",
+   "titulo": "📊 Granulometría INV E-123",
+   "ms": 13,
+   "errores": [],
+   "captura": "361-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_lab_nuevo_t_gr.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=atterberg",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=atterberg",
+   "titulo": "💧 Límites INV E-125/126",
+   "ms": 10,
+   "errores": [],
+   "captura": "364-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_lab_nuevo_t_at.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=proctor",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/civil/lab/nuevo?t=proctor",
+   "titulo": "🔨 Proctor INV E-141/142",
+   "ms": 16,
+   "errores": [],
+   "captura": "368-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_civil_lab_nuevo_t_pr.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/clima/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/clima/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🌦️ Clima · Lote 1",
+   "ms": 9,
+   "errores": [],
+   "captura": "372-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_clima_DCEC42B4-6B93-.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/conteo/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "🌴 Nuevo conteo",
+   "ms": 6,
+   "errores": [],
+   "captura": "374-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_conteo_nuevo_lote_DC.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/crop/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Nuevo · Monitoreo de cultivos",
+   "ms": 31,
+   "errores": [],
+   "captura": "377-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_crop_nuevo_lote_DC.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/soil/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Nuevo · Suelos",
+   "ms": 16,
+   "errores": [],
+   "captura": "381-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_soil_nuevo_lote_DC.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/e/harvest/nuevo?lote=DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Nuevo · Pesajes de cosecha",
+   "ms": 14,
+   "errores": [],
+   "captura": "384-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_e_harvest_nuevo_lote.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/balance/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Balance hídrico y riego",
+   "ms": 18,
+   "errores": [],
+   "captura": "388-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_balance_DCEC42B4-6B9.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/erosion/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Erosión y curvas de nivel",
+   "ms": 47,
+   "errores": [],
+   "captura": "391-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_erosion_DCEC42B4-6B9.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/gemelo/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "Gemelo digital 3D",
+   "ms": 85,
+   "errores": [],
+   "captura": "393-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_gemelo_DCEC42B4-6B93.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/eto/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "ET₀ FAO-56 Penman-Monteith",
+   "ms": 26,
+   "errores": [],
+   "captura": "396-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_eto_DCEC42B4-6B93-40.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/reporte/lote/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "etiqueta": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/reporte/lote/DCEC42B4-6B93-4019-8A0D-4FC26D9BF776",
+   "titulo": "📄 Informe PDF",
+   "ms": 45,
+   "errores": [],
+   "captura": "398-_p_9D02A923-5948-4A15-AE89-911086FFFB6C_reporte_lote_DCEC42B.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/arbol",
+   "etiqueta": "nativa-arbol",
+   "titulo": "Medir árbol con LiDAR",
+   "ms": 30,
+   "errores": [],
+   "captura": "400-nativa-arbol.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/acopio",
+   "etiqueta": "nativa-acopio",
+   "titulo": "Acopio con LiDAR",
+   "ms": 22,
+   "errores": [],
+   "captura": "401-nativa-acopio.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/seccion",
+   "etiqueta": "nativa-seccion",
+   "titulo": "Sección de canal con LiDAR",
+   "ms": 7,
+   "errores": [],
+   "captura": "402-nativa-seccion.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/escaner",
+   "etiqueta": "nativa-escaner",
+   "titulo": "Escáner 3D (malla PLY)",
+   "ms": 6,
+   "errores": [],
+   "captura": "403-nativa-escaner.png"
+  },
+  {
+   "hash": "#/p/9D02A923-5948-4A15-AE89-911086FFFB6C/nativa/ia",
+   "etiqueta": "nativa-ia",
+   "titulo": "Diagnóstico de enfermedades con IA",
+   "ms": 6,
+   "errores": [],
+   "captura": "404-nativa-ia.png"
+  }
+ ]
+}

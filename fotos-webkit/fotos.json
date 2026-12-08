@@ -1,0 +1,93 @@
+[
+ {
+  "nombre": "Cultivo y sanidad: foto → índices",
+  "ok": true,
+  "detalle": "canopyCoverPct=21 exg=0.102 vari=0.168 gli=0.075 greenIndexClass=Verde moderado (referencial)",
+  "errores": [],
+  "captura": "01-Cultivo_y_sanidad_foto_ndices.png"
+ },
+ {
+  "nombre": "Índices RGB",
+  "ok": true,
+  "detalle": "21,0 % Cobertura 0,102 ExG 0,168 VARI 0,074 GLI Verde moderado (referencial) Clase",
+  "errores": [],
+  "captura": "02-_ndices_RGB.png"
+ },
+ {
+  "nombre": "Foto en registro de árbol",
+  "ok": true,
+  "detalle": "miniatura visible",
+  "errores": [],
+  "captura": "03-Foto_en_registro_de_rbol.png"
+ },
+ {
+  "nombre": "Nota de campo con foto",
+  "ok": true,
+  "detalle": "1 fotos visibles en la nota, con GPS: no",
+  "errores": [],
+  "captura": "04-Nota_de_campo_con_foto.png"
+ },
+ {
+  "nombre": "Cultivo y sanidad: foto → índices (foto de cámara 4032 px)",
+  "ok": true,
+  "detalle": "canopyCoverPct=20.9 exg=0.102 vari=0.168 gli=0.074 greenIndexClass=Verde moderado (referencial)",
+  "errores": [],
+  "captura": "05-Cultivo_y_sanidad_foto_ndices_foto_de_c_mara_4032_px_.png"
+ },
+ {
+  "nombre": "Índices RGB (foto de cámara 4032 px)",
+  "ok": true,
+  "detalle": "20,9 % Cobertura 0,102 ExG 0,168 VARI 0,074 GLI Verde moderado (referencial) Clase",
+  "errores": [],
+  "captura": "06-_ndices_RGB_foto_de_c_mara_4032_px_.png"
+ },
+ {
+  "nombre": "Foto en registro de árbol (foto de cámara 4032 px)",
+  "ok": true,
+  "detalle": "miniatura visible",
+  "errores": [],
+  "captura": "07-Foto_en_registro_de_rbol_foto_de_c_mara_4032_px_.png"
+ },
+ {
+  "nombre": "Nota de campo con foto (foto de cámara 4032 px)",
+  "ok": true,
+  "detalle": "1 fotos visibles en la nota, con GPS: no",
+  "errores": [],
+  "captura": "08-Nota_de_campo_con_foto_foto_de_c_mara_4032_px_.png"
+ },
+ {
+  "nombre": "IA de enfermedades (hojas reales de cultivos publicados)",
+  "ok": true,
+  "detalle": "Banana___black_sigatoka__2.jpg [sigatoka_negra 100.0%, sigatoka_amarilla 0.0%, fusarium 0.0%] → Sigatoka negra (Pseudocercospora fijiensis) 100,0 % || Banana___black_sigatoka__3.jpg [fusarium 91.0%, sigatoka_negra 8.5%, sigatoka_amarilla 0.5%] → ⚠️ No seguro || Banana___fusarium_wilt__1.jpg [fusarium 100.0%, sigatoka_negra 0.0%, sigatoka_amarilla 0.0%] → Marchitez por Fusarium (Foc R4T) 100,0 % || Banana___healthy__4.jpg [sana 99.6%, fusarium 0.4%, no_planta 0.0%] → Sana 99,6 % || Coffee___Cerscospora__1.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Healthy__2.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Leaf_rust__3.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Miner__4.jpg: sin modelo publicado de cafe (en entrenamiento) || maiz: en entrenamiento, no se ofrece",
+  "errores": [],
+  "captura": "11-IA_de_enfermedades_hojas_reales_de_cultivos_publicados_.png"
+ },
+ {
+  "nombre": "IA: hoja en foto de cámara 4032 px",
+  "ok": true,
+  "detalle": "platano: Sigatoka negra (Pseudocercospora fijiensis) 100,0 %",
+  "errores": [],
+  "captura": "12-IA_hoja_en_foto_de_c_mara_4032_px.png"
+ },
+ {
+  "nombre": "IA: foto de noche sintética (debe rechazarla)",
+  "ok": true,
+  "detalle": "platano: 🚫 Foto no apta para diagnóstico",
+  "errores": [],
+  "captura": "13-IA_foto_de_noche_sint_tica_debe_rechazarla_.png"
+ },
+ {
+  "nombre": "IA: foto real de Andrés grava_andres.jpg (debe rechazarla)",
+  "ok": true,
+  "detalle": "platano: 🚫 Foto no apta para diagnóstico",
+  "errores": [],
+  "captura": "14-IA_foto_real_de_Andr_s_grava_andres_jpg_debe_rechazarla_.png"
+ },
+ {
+  "nombre": "IA: foto real de Andrés noche_andres.jpg (debe rechazarla)",
+  "ok": true,
+  "detalle": "platano: 🚫 Foto no apta para diagnóstico",
+  "errores": [],
+  "captura": "15-IA_foto_real_de_Andr_s_noche_andres_jpg_debe_rechazarla_.png"
+ }
+]

@@ -1,0 +1,15 @@
+OK    Cultivo y sanidad: foto → índices: canopyCoverPct=21.1 exg=0.102 vari=0.169 gli=0.075 greenIndexClass=Verde moderado (referencial)
+OK    Índices RGB: 21,0 % Cobertura 0,102 ExG 0,169 VARI 0,075 GLI Verde moderado (referencial) Clase
+OK    Foto en registro de árbol: miniatura visible
+OK    Nota de campo con foto: 1 fotos visibles en la nota, con GPS: no
+OK    Cultivo y sanidad: foto → índices (foto de cámara 4032 px): canopyCoverPct=20.9 exg=0.102 vari=0.169 gli=0.075 greenIndexClass=Verde moderado (referencial)
+OK    Índices RGB (foto de cámara 4032 px): 21,0 % Cobertura 0,102 ExG 0,169 VARI 0,075 GLI Verde moderado (referencial) Clase
+OK    Foto en registro de árbol (foto de cámara 4032 px): miniatura visible
+OK    Nota de campo con foto (foto de cámara 4032 px): 1 fotos visibles en la nota, con GPS: no
+OK    IA de enfermedades (hojas reales de cultivos publicados): Banana___black_sigatoka__2.jpg [sigatoka_negra 100.0%, sigatoka_amarilla 0.0%, fusarium 0.0%] → Sigatoka negra (Pseudocercospora fijiensis) 100,0 % || Banana___black_sigatoka__3.jpg [fusarium 91.0%, sigatoka_negra 8.4%, sigatoka_amarilla 0.5%] → ⚠️ No seguro || Banana___fusarium_wilt__1.jpg [fusarium 100.0%, sigatoka_negra 0.0%, sigatoka_amarilla 0.0%] → Marchitez por Fusarium (Foc R4T) 100,0 % || Banana___healthy__4.jpg [sana 99.5%, fusarium 0.4%, no_planta 0.0%] → Sana 99,5 % || Coffee___Cerscospora__1.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Healthy__2.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Leaf_rust__3.jpg: sin modelo publicado de cafe (en entrenamiento) || Coffee___Miner__4.jpg: sin modelo publicado de cafe (en entrenamiento) || maiz: en entrenamiento, no se ofrece
+OK    IA: hoja en foto de cámara 4032 px: platano: Sigatoka negra (Pseudocercospora fijiensis) 100,0 %
+OK    IA: foto de noche sintética (debe rechazarla): platano: 🚫 Foto no apta para diagnóstico
+OK    IA: foto real de Andrés grava_andres.jpg (debe rechazarla): platano: 🚫 Foto no apta para diagnóstico
+OK    IA: foto real de Andrés noche_andres.jpg (debe rechazarla): platano: 🚫 Foto no apta para diagnóstico
+
+FOTOS (app): 13/13 flujos OK

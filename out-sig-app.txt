@@ -1,0 +1,43 @@
+OK    Importar GeoJSON (puntos, línea, polígonos): muestras_suelo (24), camino (1), zonas_manejo (2)
+OK    Descargar DEM Copernicus del lote nuevo: DEM listo: 60×60 celdas de 10 m · capa: DEM Copernicus 30 m · Lotes (raster, 1) · Celdas 60 × 60 de 10 m (resolución real 30 m) Cota mín – máx 1.334,7 – 1.480,6 m Fuente Copernicus DEM GLO-30 (ESA), Planetary Computer Úsalo en Pendiente, Orie
+OK    Buffer: Capa «Buffer 15 m · muestras_suelo» creada (24 entidades) · capa: Buffer 15 m · muestras_suelo (vector, 24)
+OK    Intersección: Capa «muestras_suelo ∩ zonas_manejo» creada (30 entidades) · capa: muestras_suelo ∩ zonas_manejo (vector, 30)
+OK    Unión: Capa «zonas_manejo ∪ Lotes» creada (4 entidades) · capa: zonas_manejo ∪ Lotes (vector, 4)
+OK    Recortar: Capa «muestras_suelo recortada» creada (24 entidades) · capa: muestras_suelo recortada (vector, 24)
+OK    Borrar (diferencia): Capa «zonas_manejo − Lotes» creada (2 entidades) · capa: zonas_manejo − Lotes (vector, 2)
+OK    Disolver: Capa «zonas_manejo disuelta» creada (1 entidades) · capa: zonas_manejo disuelta (vector, 1)
+OK    Envolvente convexa: Capa «Envolvente · muestras_suelo» creada (1 entidades) · capa: Envolvente · muestras_suelo (vector, 1)
+OK    Centroides: Capa «Centroides · zonas_manejo» creada (2 entidades) · capa: Centroides · zonas_manejo (vector, 2)
+OK    Simplificar: Capa «camino simplificada» creada (1 entidades) · capa: camino simplificada (vector, 1)
+OK    Contar puntos en polígonos: Capa «Conteo · zonas_manejo» creada (2 entidades) · capa: Conteo · zonas_manejo (vector, 2)
+OK    Malla de muestreo: Capa «Malla 40 m · Lotes» creada (69 entidades) · capa: Malla 40 m · Lotes (vector, 69)
+OK    Fusionar capas: Capa «zonas_manejo + Lotes» creada (3 entidades) · capa: zonas_manejo + Lotes (vector, 3)
+OK    IDW (pH): Ráster «IDW ph» creado · capa: IDW ph (raster, 1) · VALIDACIÓN CRUZADA (DEJANDO UNO FUERA) Puntos 24 RMSE 0,460 Error medio (sesgo) 0,018 Celdas 74 × 62 de 5 m
+OK    Kriging ordinario (pH): Ráster «Kriging ph» creado · capa: Kriging ph (raster, 2) · VALIDACIÓN CRUZADA (DEJANDO UNO FUERA) Puntos 24 RMSE 0,398 Error medio (sesgo) 0,025 Celdas 74 × 62 de 5 m SEMIVARIOGRAMA (ESFERICO) Pepita (C₀) 0,147 Meseta p
+OK    Curvas de nivel: Capa «Curvas 5 m · DEM Copernicus 30 m · Lotes» creada (30 entidades) · capa: Curvas 5 m · DEM Copernicus 30 m · Lotes (vector, 30) · 30 curvas de 1.335 a 1.480 m, cada 5,0 m.
+OK    Álgebra de mapas: Ráster «Álgebra prueba» creado · capa: Álgebra prueba (raster, 1)
+OK    Pendiente: Ráster «Pendiente · DEM Copernicus 30 m · Lotes» creado · capa: Pendiente · DEM Copernicus 30 m · Lotes (raster, 1)
+OK    Orientación: Ráster «Orientación · DEM Copernicus 30 m · Lotes» creado · capa: Orientación · DEM Copernicus 30 m · Lotes (raster, 1)
+OK    Sombreado: Ráster «Sombreado · DEM Copernicus 30 m · Lotes» creado · capa: Sombreado · DEM Copernicus 30 m · Lotes (raster, 1)
+OK    Zonas donde se encharca (relleno de depresiones): Ráster «Encharcamiento · DEM Copernicus 30 m · Lotes» creado · capa: Encharcamiento · DEM Copernicus 30 m · Lotes (raster, 1) · Área que se encharca 0,420 ha (42 celdas de 10,00 × 10,00 m) Agua retenida 3.718 m³ Capa azul: más oscuro = más hondo. Úsala para drenajes o para no sembrar ahí
+OK    Escurrimiento (D8 + acumulación): Ráster «Escurrimiento · DEM Copernicus 30 m · Lotes» creado · capa: Escurrimiento · DEM Copernicus 30 m · Lotes (raster, 1) · Mayor área que drena a un punto: 22,98 ha. Escala logarítmica (log₁₀ m²): azul fuerte = cauce, claro o vacío = ladera.
+OK    Reclasificar (pendiente en 4 clases): Ráster «Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes» creado · capa: Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes (raster, 1)
+OK    Estadística zonal (DEM por zona): Capa «Zonal DEM Copernicus 30 m · Lotes · zonas_manejo» creada (2 entidades) · capa: Zonal DEM Copernicus 30 m · Lotes · zonas_manejo (vector, 2) · Zona media mín máx ha A 1.432,46 1.386,25 1.471,90 8,971 B 1.384,49 1.350,62 1.432,25 10,531
+OK    Ráster a polígonos: Capa «Zonas · Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes» creada (4 entidades) · capa: Zonas · Reclasificado · Pendiente · DEM Copernicus 30 m · Lotes (vector, 4)
+OK    Perfil de elevación:  · 1348 1370 1392 1414 1436 0 m 708 m Cota (m) Longitud 708,2 m Cota mín – máx 1.348,3 – 1.435,9 m Desnivel inicio → fin -73,7 m (pendiente media -10,41 %) Subida 
+OK    Extraer valores a puntos: Valores agregados a la tabla
+OK    Orientación con DEM descargado desde la herramienta (zonas importadas): Ráster «Orientación · DEM Copernicus 30 m · zonas_manejo» creado · capa: DEM Copernicus 30 m · zonas_manejo (raster, 1), Orientación · DEM Copernicus 30 m · zonas_manejo (raster, 1)
+OK    Barra del SIG completa en pantalla: 🗂️
+Capas · ➕
+Añadir · 🧰
+Geoproc. · ✏️
+Editar · 📏
+Medir · 🎯
+Consultar · 📡
+GPS · 🖨️
+Imprimir
+OK    Medir distancia: Distancia 379,01 m
+OK    Imprimir mapa a PDF: Finca_ladera_Caldas.pdf · 346 KB
+OK    Erosión: curvas del lote con DEM 30 m: Elevación 1.356–1.467 m (1147 puntos, DEM 30 m Copernicus). Pendiente media 30,3 %. Guardado para usar sin señal. · 2071 trazos
+
+SIG (app): 33/33 herramientas OK
