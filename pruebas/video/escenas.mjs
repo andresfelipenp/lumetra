@@ -350,12 +350,12 @@ E(3, 'p3_cosecha_ensayos', 'Fecha de cosecha y ensayos en franjas', async (h) =>
 E(3, 'p3_maquinaria', 'Maquinaria e inventario', async (h) => {
   const p = h.ID.pid;
   await h.say('Maquinaria y mantenimiento: registra cada equipo con su horómetro, combustible y cada cuántas horas lleva servicio.', async () => {
-    await h.tap('[data-new]', 1300); await h.bajar(600, 18); await h.texto('#main [data-k=name]', 'Tractor John Deere 5075E'); await h.elegir('#main [data-k=type]', 'Tractor'); await h.poner({ serviceEveryH: 250, lastServiceH: 1200 }); await h.tap('[data-save]', 1200);
+    await h.tap('[data-new]', 1300); h.maq = await h.hash(); await h.bajar(600, 18); await h.texto('#main [data-k=name]', 'Tractor John Deere 5075E'); await h.elegir('#main [data-k=type]', 'Tractor'); await h.poner({ serviceEveryH: 250, lastServiceH: 1200 }); await h.tap('[data-save]', 1200);
   });
-  await h.say('En la bitácora del equipo anotas las jornadas, el combustible y las fallas. La app calcula el consumo, el costo por hora y avisa cuando se acerca el mantenimiento.', async () => { await h.arriba(); await h.poner({ lg_meter: 1236, lg_fuel: 28, lg_cost: 300000 }); await h.tap('[data-log]', 1300); await h.arriba(); });
+  await h.say('En la bitácora del equipo anotas las jornadas, el combustible y las fallas. La app calcula el consumo, el costo por hora y avisa cuando se acerca el mantenimiento.', async () => { await h.go(h.maq, 1300); await h.ver('#main [data-k=lg_meter]'); await h.poner({ lg_meter: 1236, lg_fuel: 28, lg_cost: 300000 }); await h.tap('[data-log]', 1300); await h.arriba(); });
   await h.say('Inventario de insumos: fertilizantes, agroquímicos y semillas, con existencias, costo promedio y vencimiento. Cada salida se carga al lote y a la labor.', async () => {
-    await h.go(`#/p/${p}/inventario`, 1200); await h.tap('[data-new]', 1300); await h.bajar(500, 16); await h.texto('#main [data-k=name]', 'Urea 46 %'); await h.elegir('#main [data-k=category]', 'Fertilizante'); await h.poner({ unit: 'kg', minStock: 100, unitCostCOP: 3100 }); await h.tap('[data-save]', 1200);
-    await h.arriba(); await h.poner({ mv_type: 'entrada', mv_qty: 500, mv_cost: 3100 }); await h.tap('[data-mv]', 1300); await h.arriba();
+    await h.go(`#/p/${p}/inventario`, 1200); await h.tap('[data-new]', 1300); h.ins = await h.hash(); await h.bajar(500, 16); await h.texto('#main [data-k=name]', 'Urea 46 %'); await h.elegir('#main [data-k=category]', 'Fertilizante'); await h.poner({ unit: 'kg', minStock: 100, unitCostCOP: 3100 }); await h.tap('[data-save]', 1200);
+    await h.go(h.ins, 1300); await h.ver('#main [data-k=mv_type]'); await h.poner({ mv_type: 'entrada', mv_qty: 500, mv_cost: 3100 }); await h.tap('[data-mv]', 1300); await h.arriba();
   });
 }, { antes: async (h) => { await h.go(`#/p/${h.ID.pid}/maquinaria`, 1300); } });
 

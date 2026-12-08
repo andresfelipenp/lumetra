@@ -117,6 +117,7 @@ const H = {
   },
   async elegir(sel, v) { const l = pg.locator(sel).first(); await l.evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' })); await sleep(350); await l.selectOption(v); await sleep(500); },
   async bajar(px, pasos = 14) { for (let i = 0; i < pasos; i++) { await pg.evaluate((d) => window.scrollBy(0, d), px / pasos); await sleep(40); } await sleep(350); },
+  async hash() { return pg.evaluate(() => location.hash); },
   async arriba() { await pg.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' })); await sleep(500); },
   async archivo(sel, files) { const fc = pg.waitForEvent('filechooser', { timeout: 10000 }); await H.tap(sel, 200); await (await fc).setFiles(files); await sleep(800); },
   async tocarMapa(sel, pts, pausa = 650) { const m = pg.locator(sel).first(); const b = await m.boundingBox(); for (const [fx, fy] of pts) { await m.click({ position: { x: b.width * fx, y: b.height * fy } }); await sleep(pausa); } },
