@@ -1,0 +1,83 @@
+name: Grabar video tutorial
+# Graba el tutorial de Lumetra con la app real y red real (mapas, Sentinel-2, DEM, clima, SoilGrids, OpenStreetMap),
+# voz en español (edge-tts) y música. Cada parte corre en paralelo; los videos quedan en la rama resultados/video.
+# Qué partes: pruebas/video/partes.txt (ej. "0 1 2 3 4 5 6 7"). SOLO en pruebas/video/solo.txt limita a esas escenas.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['pruebas/video/**', '.github/workflows/grabar-video.yml']
+concurrency:
+  group: grabar-video-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.p.outputs.partes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "partes=$(tr -s ' \n' ' ' < pruebas/video/partes.txt | xargs | sed 's/ /,/g; s/^/[/; s/$/]/')" >> $GITHUB_OUTPUT
+  grabar:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(needs.plan.outputs.partes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: La app de main (la versión publicada), no la de esta rama
+        run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- web pruebas/web && git log -1 --format='main %h %s' FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Herramientas (ffmpeg, fuentes, edge-tts, Playwright)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
+          pip install -q edge-tts numpy pillow
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          echo NODE_PATH=/tmp/pw/node_modules >> $GITHUB_ENV
+      - name: Fotos de ejemplo (hojas reales de Hugging Face y 18 fotos DJI de licencia abierta)
+        run: |
+          mkdir -p fotos fotos-dji
+          python3 pruebas/web/bajar-hojas.py fotos || true
+          cd fotos-dji && for i in $(seq 18 35); do n=$(printf "DJI_%04d.JPG" $i); curl -sfL -o $n "https://raw.githubusercontent.com/pierotofy/drone_dataset_brighton_beach/master/images/$n" || true; done; ls | wc -l
+      - name: Servidor local de la app
+        run: (cd web && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
+      - name: Grabar parte ${{ matrix.parte }}
+        run: |
+          [ -s pruebas/video/solo.txt ] && export SOLO=$(tr -s ' \n' ',' < pruebas/video/solo.txt | sed 's/,$//')
+          FOTOS=$PWD/fotos FOTOS_DJI=$PWD/fotos-dji node pruebas/video/grabar.mjs http://127.0.0.1:8080/ $PWD/out ${{ matrix.parte }} 2>&1 | tee grabar.txt
+      - name: Hojas de revisión y montaje
+        run: |
+          python3 pruebas/video/hoja.py out
+          python3 pruebas/video/componer.py out ${{ matrix.parte }} 2>&1 | tee componer.txt
+      - name: Subir resultado
+        if: always()
+        run: |
+          mkdir -p r/p${{ matrix.parte }}; cp out/final/* r/p${{ matrix.parte }}/ 2>/dev/null || true; cp -r out/hojas r/p${{ matrix.parte }}/ 2>/dev/null || true
+          cp out/log-*.txt grabar.txt componer.txt r/p${{ matrix.parte }}/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parte-${{ matrix.parte }}
+          path: r
+          retention-days: 3
+  juntar:
+    needs: grabar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: nuevos, merge-multiple: true }
+      - name: Guardar en la rama resultados/video (conserva las partes que no se grabaron en esta corrida)
+        run: |
+          git clone -q --depth 1 -b resultados/video "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" res 2>/dev/null || (mkdir res && cd res && git init -q && git checkout -q -b resultados/video)
+          cd res && for d in ../nuevos/p*; do n=$(basename $d); rm -rf $n; cp -r $d $n; done
+          echo "${{ github.sha }}" > commit.txt
+          rm -rf .git && git init -q && git checkout -q -b r && git config user.name "Lumetra video" && git config user.email "video@users.noreply.github.com"
+          git add -A && git commit -qm "Video ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/resultados/video
+          find . -name '*.mp4' -exec ls -la {} \;
