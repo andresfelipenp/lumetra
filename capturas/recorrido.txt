@@ -1,0 +1,209 @@
+alerta del sistema: Allow “Lumetra LiDAR” to use your location?
+arranque hasta ver la interfaz: 32.4 s (incluye la alerta de ubicación)
+barra inferior: ️ Lotes · Campo · Maquinaria · ️ Satélite · ️ Obra · Análisis
+️ Lotes (Lotes y mapa): 5 accesos → Cambiar | ️ Lotes y grupos | Mapa del proyecto | SIG capas y geoprocesos | ️ Clima y NDVI
+️ Lotes › Cambiar: 3.0 s · Atrás
+️ Lotes › ️ Lotes y grupos: 3.0 s · Atrás
+️ Lotes › Mapa del proyecto: 3.0 s · Atrás
+️ Lotes › SIG capas y geoprocesos: 3.0 s · Atrás
+️ Lotes › ️ Clima y NDVI: 3.0 s · Atrás
+Campo (Medir en campo): 16 accesos → Cambiar | Árboles y CO₂ | Árbol con LiDAR | ️ Acopio con LiDAR | Canal con LiDAR | Escáner 3D | IA de enfermedades | Notas de campo | Cultivo y sanidad | Muestras de suelo | Fertilización y cal | Ubicación precisa sin RTK | Carbono MRV y créditos | Tareas de campo | ️ Notas de voz | Formularios propios
+Campo › Cambiar: 2.9 s · Atrás
+Campo › Árboles y CO₂: 2.8 s · Atrás
+Campo › Árbol con LiDAR: PANTALLA NATIVA → Medir árbol / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Campo › Árbol con LiDAR: 7.5 s · nativa
+Campo › ️ Acopio con LiDAR: PANTALLA NATIVA → Volumen de acopio / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Campo › ️ Acopio con LiDAR: 3.2 s · nativa
+Campo › Canal con LiDAR: PANTALLA NATIVA → Sección de surco / canal / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Campo › Canal con LiDAR: 4.6 s · nativa
+Campo › Escáner 3D: PANTALLA NATIVA → Escáner 3D / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Campo › Escáner 3D: 4.6 s · nativa
+Campo › IA de enfermedades: 3.6 s · Atrás
+Campo › Notas de campo: 3.0 s · Atrás
+Campo › Cultivo y sanidad: 2.8 s · Atrás
+Campo › Muestras de suelo: 2.8 s · Atrás
+Campo › Fertilización y cal: 3.2 s · Atrás
+Campo › Ubicación precisa sin RTK: 3.0 s · Atrás
+Campo › Carbono MRV y créditos: 3.1 s · Atrás
+Campo › Tareas de campo: 3.1 s · Atrás
+Campo › ️ Notas de voz: 3.1 s · Atrás
+Campo › Formularios propios: 2.9 s · Atrás
+Maquinaria (Maquinaria y cosecha): 14 accesos → Cambiar | Recorridos | Monitor en vivo | ️ Pesajes | Rendimiento | Labores y costos | Calibrar aspersora | Diseño de riego | ️ ET FAO 56 | Costos por lote | Fecha de cosecha | Ensayos en franjas | ️ Maquinaria y mantenimiento | Inventario de insumos
+Maquinaria › Cambiar: 2.8 s · Atrás
+Maquinaria › Recorridos: 2.8 s · Atrás
+Maquinaria › Monitor en vivo: 2.8 s · Atrás
+Maquinaria › ️ Pesajes: 2.8 s · Atrás
+Maquinaria › Rendimiento: 3.0 s · Atrás
+Maquinaria › Labores y costos: 2.9 s · Atrás
+Maquinaria › Calibrar aspersora: 3.0 s · Atrás
+Maquinaria › Diseño de riego: 3.4 s · Atrás
+Maquinaria › ️ ET FAO 56: 2.8 s · Atrás
+Maquinaria › Costos por lote: 2.8 s · Atrás
+Maquinaria › Fecha de cosecha: 2.9 s · Atrás
+Maquinaria › Ensayos en franjas: 3.5 s · Atrás
+Maquinaria › ️ Maquinaria y mantenimiento: 3.6 s · Atrás
+Maquinaria › Inventario de insumos: 3.0 s · Atrás
+️ Satélite (Satélite y drones): 16 accesos → Cambiar | ️ Satélite e índices | ️ Comparar fechas e historial | Zonas de manejo | Dosis variable | Capas suelo EC zonas | Fotos de dron y cámara | ️ Térmica con dron | Plan de vuelo | NDVI NDMI y NDRE diagnóstico | Cambios entre fechas ha | Qué satélite sirve para mi lote | Conteo de plantas y censo con flecha | Análisis de imagen copa GVI segmentar | ️ Nubes de puntos | Visor 3D
+️ Satélite › Cambiar: 2.8 s · Atrás
+️ Satélite › ️ Satélite e índices: 4.5 s · Atrás
+️ Satélite › ️ Comparar fechas e historial: 2.8 s · Atrás
+️ Satélite › Zonas de manejo: 3.0 s · Atrás
+️ Satélite › Dosis variable: 2.8 s · Atrás
+️ Satélite › Capas suelo EC zonas: 2.7 s · Atrás
+️ Satélite › Fotos de dron y cámara: 3.3 s · Atrás
+️ Satélite › ️ Térmica con dron: 2.8 s · Atrás
+️ Satélite › Plan de vuelo: 3.1 s · Atrás
+️ Satélite › NDVI NDMI y NDRE diagnóstico: 2.7 s · Atrás
+️ Satélite › Cambios entre fechas ha: 2.7 s · Atrás
+️ Satélite › Qué satélite sirve para mi lote: 2.9 s · Atrás
+️ Satélite › Conteo de plantas y censo con flecha: 2.8 s · Atrás
+️ Satélite › Análisis de imagen copa GVI segmentar: 2.9 s · Atrás
+️ Satélite › ️ Nubes de puntos: 2.7 s · Atrás
+️ Satélite › Visor 3D: 2.8 s · Atrás
+️ Obra (Obra civil): 12 accesos → Cambiar | Topografía y MDT | Corte y relleno | ️ Vías rasante y cunetas | ️ Hidrología y caudal | Bitácora de obra | Fisuras con cámara | Agregados y concreto | Laboratorio de suelos | Historial y comparación | ️ Acopio con LiDAR | Sección con LiDAR
+️ Obra › Cambiar: 2.9 s · Atrás
+️ Obra › Topografía y MDT: 2.7 s · Atrás
+️ Obra › Corte y relleno: 2.7 s · Atrás
+️ Obra › ️ Vías rasante y cunetas: 2.7 s · Atrás
+️ Obra › ️ Hidrología y caudal: 2.7 s · Atrás
+️ Obra › Bitácora de obra: 2.6 s · Atrás
+️ Obra › Fisuras con cámara: 2.6 s · Atrás
+️ Obra › Agregados y concreto: 2.6 s · Atrás
+️ Obra › Laboratorio de suelos: 2.7 s · Atrás
+️ Obra › Historial y comparación: 2.7 s · Atrás
+️ Obra › ️ Acopio con LiDAR: PANTALLA NATIVA → Volumen de acopio / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+️ Obra › ️ Acopio con LiDAR: 3.6 s · nativa
+️ Obra › Sección con LiDAR: PANTALLA NATIVA → Sección de surco / canal / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+️ Obra › Sección con LiDAR: 3.0 s · nativa
+Análisis (Análisis y entrega): 19 accesos → Cambiar | SIG tipo ArcGIS | Georreferenciar foto o plano | Informe semanal | Historial y comparación | Consejos | Estadística | Protocolo tesis | Puntos GCP | Biomasa y CO₂ | Tamaño de muestra | Importar resultados | ️ Exportar a SIG | Informe PDF con logo | Exportar a Excel | Proyecto de carbono | Equipo y roles | Alertas | Tareas y aprobación
+Análisis › Cambiar: 2.8 s · Atrás
+Análisis › SIG tipo ArcGIS: 2.9 s · Atrás
+Análisis › Georreferenciar foto o plano: 2.9 s · Atrás
+Análisis › Informe semanal: 3.3 s · Atrás
+Análisis › Historial y comparación: 2.7 s · Atrás
+Análisis › Consejos: 2.8 s · Atrás
+Análisis › Estadística: 2.8 s · Atrás
+Análisis › Protocolo tesis: 2.8 s · Atrás
+Análisis › Puntos GCP: 2.6 s · Atrás
+Análisis › Biomasa y CO₂: 2.8 s · Atrás
+Análisis › Tamaño de muestra: 2.7 s · Atrás
+Análisis › Importar resultados: 2.7 s · Atrás
+Análisis › ️ Exportar a SIG: 2.7 s · Atrás
+Análisis › Informe PDF con logo: 2.8 s · Atrás
+Análisis › Exportar a Excel: 2.7 s · Atrás
+Análisis › Proyecto de carbono: 2.8 s · Atrás
+Análisis › Equipo y roles: 2.8 s · Atrás
+Análisis › Alertas: 2.7 s · Atrás
+Análisis › Tareas y aprobación: 2.7 s · Atrás
+Inicio (Inicio): 79 accesos → Proyectos | Foto de campo | Árbol | ️ Pesaje | Recorrido | ️ Lotes y grupos | Mapa del proyecto | SIG capas y geoprocesos | ️ Clima y NDVI | Suelo SoilGrids | Rotación de cultivos | Balance hídrico y riego | ️ Erosión y curvas de nivel | ️ Gemelo 3D reservorio y quebradas | ️ Sol viento y entorno del lote | Calendario agrícola | Árboles y CO₂ | Árbol con LiDAR | ️ Acopio con LiDAR | Canal con LiDAR | Escáner 3D | IA de enfermedades | Notas de campo | Cultivo y sanidad | Muestras de suelo | Fertilización y cal | Ubicación precisa sin RTK | Carbono MRV y créditos | Tareas de campo | ️ Notas de voz | Formularios propios | Recorridos | Monitor en vivo | ️ Pesajes | Rendimiento | Costos por lote | Fecha de cosecha | Ensayos en franjas | ️ Maquinaria y mantenimiento | Inventario de insumos | ️ Satélite e índices | ️ Comparar fechas e historial | Zonas de manejo | Dosis variable | Capas suelo EC zonas | Fotos de dron y cámara | ️ Térmica con dron | Plan de vuelo | NDVI NDMI y NDRE diagnóstico | Cambios entre fechas ha | Qué satélite sirve para mi lote | Conteo de plantas y censo con flecha | SIG tipo ArcGIS | Georreferenciar foto o plano | Informe semanal | Historial y comparación | Consejos | Estadística | Protocolo tesis | Puntos GCP | Biomasa y CO₂ | Tamaño de muestra | Importar resultados | ️ Exportar a SIG | Informe PDF con logo | Exportar a Excel | Proyecto de carbono | Equipo y roles | Alertas | Tareas y aprobación | Topografía y MDT | Corte y relleno | ️ Vías rasante y cunetas | ️ Hidrología y caudal | Bitácora de obra | Fisuras con cámara | Agregados y concreto | Laboratorio de suelos | Sección con LiDAR
+Inicio › Proyectos: 2.8 s · Atrás
+Inicio › Foto de campo: 2.9 s · Atrás
+Inicio › Árbol: 3.0 s · Atrás
+Inicio › ️ Pesaje: 2.8 s · Atrás
+Inicio › Recorrido: 2.8 s · Atrás
+Inicio › ️ Lotes y grupos: 2.8 s · Atrás
+Inicio › Mapa del proyecto: 2.8 s · Atrás
+Inicio › SIG capas y geoprocesos: 2.8 s · Atrás
+Inicio › ️ Clima y NDVI: 2.8 s · Atrás
+Inicio › Suelo SoilGrids: 2.7 s · Atrás
+Inicio › Rotación de cultivos: 2.7 s · Atrás
+Inicio › Balance hídrico y riego: 2.7 s · Atrás
+Inicio › ️ Erosión y curvas de nivel: 3.0 s · Atrás
+Inicio › ️ Gemelo 3D reservorio y quebradas: 2.8 s · Atrás
+Inicio › ️ Sol viento y entorno del lote: 2.7 s · Atrás
+Inicio › Calendario agrícola: 2.7 s · Atrás
+Inicio › Árboles y CO₂: 2.7 s · Atrás
+Inicio › Árbol con LiDAR: PANTALLA NATIVA → Medir árbol / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Inicio › Árbol con LiDAR: 4.0 s · nativa
+Inicio › ️ Acopio con LiDAR: PANTALLA NATIVA → Volumen de acopio / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Inicio › ️ Acopio con LiDAR: 2.8 s · nativa
+Inicio › Canal con LiDAR: PANTALLA NATIVA → Sección de surco / canal / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Inicio › Canal con LiDAR: 2.7 s · nativa
+Inicio › Escáner 3D: PANTALLA NATIVA → Escáner 3D / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Inicio › Escáner 3D: 2.8 s · nativa
+Inicio › IA de enfermedades: 2.7 s · Atrás
+Inicio › Notas de campo: 2.7 s · Atrás
+Inicio › Cultivo y sanidad: 2.6 s · Atrás
+Inicio › Muestras de suelo: 2.7 s · Atrás
+Inicio › Fertilización y cal: 3.1 s · Atrás
+Inicio › Ubicación precisa sin RTK: 2.7 s · Atrás
+Inicio › Carbono MRV y créditos: 2.7 s · Atrás
+Inicio › Tareas de campo: 2.7 s · Atrás
+Inicio › ️ Notas de voz: 2.7 s · Atrás
+Inicio › Formularios propios: 2.7 s · Atrás
+Inicio › Recorridos: 2.8 s · Atrás
+Inicio › Monitor en vivo: 3.1 s · Atrás
+Inicio › ️ Pesajes: 3.0 s · Atrás
+Inicio › Rendimiento: 2.8 s · Atrás
+Inicio › Costos por lote: 2.9 s · Atrás
+Inicio › Fecha de cosecha: 2.7 s · Atrás
+Inicio › Ensayos en franjas: 2.8 s · Atrás
+Inicio › ️ Maquinaria y mantenimiento: 3.1 s · Atrás
+Inicio › Inventario de insumos: 2.8 s · Atrás
+Inicio › ️ Satélite e índices: 2.9 s · Atrás
+Inicio › ️ Comparar fechas e historial: 3.0 s · Atrás
+Inicio › Zonas de manejo: 2.7 s · Atrás
+Inicio › Dosis variable: 2.7 s · Atrás
+Inicio › Capas suelo EC zonas: 2.7 s · Atrás
+Inicio › Fotos de dron y cámara: 2.8 s · Atrás
+Inicio › ️ Térmica con dron: 2.7 s · Atrás
+Inicio › Plan de vuelo: 2.9 s · Atrás
+Inicio › NDVI NDMI y NDRE diagnóstico: 2.8 s · Atrás
+Inicio › Cambios entre fechas ha: 3.0 s · Atrás
+Inicio › Qué satélite sirve para mi lote: 2.8 s · Atrás
+Inicio › Conteo de plantas y censo con flecha: 3.0 s · Atrás
+Inicio › SIG tipo ArcGIS: 3.0 s · Atrás
+Inicio › Georreferenciar foto o plano: 2.9 s · Atrás
+Inicio › Informe semanal: 2.8 s · Atrás
+Inicio › Historial y comparación: 2.8 s · Atrás
+Inicio › Consejos: 2.7 s · Atrás
+Inicio › Estadística: 2.8 s · Atrás
+Inicio › Protocolo tesis: 4.4 s · Atrás
+Inicio › Puntos GCP: 3.5 s · Atrás
+Inicio › Biomasa y CO₂: 3.0 s · Atrás
+Inicio › Tamaño de muestra: 3.0 s · Atrás
+Inicio › Importar resultados: 2.8 s · Atrás
+Inicio › ️ Exportar a SIG: 3.0 s · Atrás
+Inicio › Informe PDF con logo: 2.9 s · Atrás
+Inicio › Exportar a Excel: 2.8 s · Atrás
+Inicio › Proyecto de carbono: 2.9 s · Atrás
+Inicio › Equipo y roles: 2.9 s · Atrás
+Inicio › Alertas: 2.8 s · Atrás
+Inicio › Tareas y aprobación: 3.0 s · Atrás
+Inicio › Topografía y MDT: 2.9 s · Atrás
+Inicio › Corte y relleno: 2.7 s · Atrás
+Inicio › ️ Vías rasante y cunetas: 2.6 s · Atrás
+Inicio › ️ Hidrología y caudal: 3.0 s · Atrás
+Inicio › Bitácora de obra: 3.1 s · Atrás
+Inicio › Fisuras con cámara: 2.8 s · Atrás
+Inicio › Agregados y concreto: 2.9 s · Atrás
+Inicio › Laboratorio de suelos: 2.9 s · Atrás
+Inicio › Sección con LiDAR: PANTALLA NATIVA → Sección de surco / canal / Se requiere LiDAR / Esta herramienta necesita un iPhone Pro o iPad Pro con escáner LiDAR.
+Inicio › Sección con LiDAR: 4.9 s · nativa
+Herramientas (Herramientas): 19 accesos → Clinómetro | Medir distancia y área | Ubicación precisa | Coordenadas 9377 | ️ Mapa de todo | Biomasa y CO₂ | Densidad de siembra | Índices RGB de foto | Tamaño de muestra | Diagnóstico de enfermedades con IA | ️ ET FAO 56 Penman Monteith | Diseño de riego | Riego ETc | Riego por goteo | Canal Manning | Calibrar aspersora | Monitor en vivo | Plan de vuelo | ️ Visor de nubes
+Herramientas › Clinómetro: 2.7 s · Atrás
+Herramientas › Medir distancia y área: 2.9 s · Atrás
+Herramientas › Ubicación precisa: 2.7 s · Atrás
+Herramientas › Coordenadas 9377: 2.7 s · Atrás
+Herramientas › ️ Mapa de todo: 2.8 s · Mapa
+Herramientas › Biomasa y CO₂: 2.7 s · Atrás
+Herramientas › Densidad de siembra: 2.8 s · Atrás
+Herramientas › Índices RGB de foto: 2.8 s · Atrás
+Herramientas › Tamaño de muestra: 2.9 s · Atrás
+Herramientas › Diagnóstico de enfermedades con IA: 2.8 s · Atrás
+Herramientas › ️ ET FAO 56 Penman Monteith: 2.8 s · Atrás
+Herramientas › Diseño de riego: 2.8 s · Atrás
+Herramientas › Riego ETc: 2.6 s · Atrás
+Herramientas › Riego por goteo: 2.7 s · Atrás
+Herramientas › Canal Manning: 2.8 s · Atrás
+Herramientas › Calibrar aspersora: 2.7 s · Atrás
+Herramientas › Monitor en vivo: 2.7 s · Atrás
+Herramientas › Plan de vuelo: 3.1 s · Atrás
+Herramientas › ️ Visor de nubes: 2.6 s · Atrás
+Perfil (Perfil): 4 accesos → Face ID y ajustes del iPhone Bloqueo valores por defecto de árboles y modelos de IA | ️ Dispositivos RTK GNSS por Bluetooth NTRIP balizas básculas estaciones y sondas | ️ Logo y firma de los informes Empresa responsable matrícula y color | ℹ️ Acerca de Lumetra Versión 2 0 0
+Perfil › Face ID y ajustes del iPhone Bloqueo valores por defecto de árboles y modelos de IA: PANTALLA NATIVA → Ajustes del iPhone / SEGURIDAD / Bloquear la app con Face ID / VALORES POR DEFECTO – MEDICIÓN CON LIDAR / Altura de medición del diámetro (m)
+Perfil › Face ID y ajustes del iPhone Bloqueo valores por defecto de árboles y modelos de IA: 5.9 s · nativa
+Perfil › ️ Dispositivos RTK GNSS por Bluetooth NTRIP balizas básculas estaciones y sondas: 3.0 s · Atrás
+Perfil › ️ Logo y firma de los informes Empresa responsable matrícula y color: 3.0 s · Atrás
+Perfil › ℹ️ Acerca de Lumetra Versión 2 0 0: 3.1 s · Atrás
+TOTAL: 184 pantallas tocadas, 197 capturas, 0 fallos, 2434 s
