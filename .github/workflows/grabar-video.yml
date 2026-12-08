@@ -62,7 +62,10 @@ jobs:
           cp out/log-*.txt grabar.txt componer.txt r/p${{ matrix.parte }}/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: parte-${{ matrix.parte }}, path: r, retention-days: 3 }
+        with:
+          name: parte-${{ matrix.parte }}
+          path: r
+          retention-days: 3
   juntar:
     needs: grabar
     if: always()
