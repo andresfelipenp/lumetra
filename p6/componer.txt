@@ -1,0 +1,6 @@
+p6_topo 33.8 s
+p6_corte_via 23.1 s
+p6_hidro_agregados 28.3 s
+p6_bitacora_fisura 35.9 s
+p6_lab 38.7 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_6 164.8 s

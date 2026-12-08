@@ -1,0 +1,4 @@
+p7_herramientas 46.4 s
+p7_perfil 41.9 s
+p7_sin_senal 29.2 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_7 122.5 s

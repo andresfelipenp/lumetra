@@ -1,0 +1,9 @@
+p3_recorrido 56.9 s
+p3_monitor 21.2 s
+p3_rendimiento 30.5 s
+p3_costos 31.3 s
+p3_calib 30.9 s
+p3_riego 35.4 s
+p3_cosecha_ensayos 32.9 s
+p3_maquinaria 33.6 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_3 277.7 s

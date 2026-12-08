@@ -1,0 +1,43 @@
+1
+00:00:05,554 --> 00:00:17,551
+La caja de herramientas tiene las calculadoras rápidas, que no necesitan proyecto. Densidad de siembra: con 3 por 3 metros en tresbolillo salen las plantas por hectárea.
+
+2
+00:00:17,601 --> 00:00:30,015
+Canal con la ecuación de Manning: base, talud, tirante, pendiente y rugosidad dan el área, el radio hidráulico, el caudal, la velocidad y el número de Froude.
+
+3
+00:00:30,065 --> 00:00:40,677
+Coordenadas convierte latitud y longitud al sistema oficial MAGNA SIRGAS Origen Nacional, EPSG 9377, con tu GPS.
+
+4
+00:00:40,727 --> 00:00:51,368
+Y también están el riego rápido, la biomasa y el CO₂ de un árbol, el plan de vuelo, los índices de color de una foto y medir en el mapa.
+
+5
+00:00:51,972 --> 00:01:01,697
+En Perfil está tu cuenta y el estado de las conexiones: la nube y el satélite. En el iPhone, también el bloqueo con Face ID.
+
+6
+00:01:01,747 --> 00:01:11,607
+Dispositivos conecta receptores RTK por Bluetooth, correcciones NTRIP, básculas, estaciones meteorológicas y sondas de suelo.
+
+7
+00:01:11,657 --> 00:01:18,738
+La copia de seguridad descarga todos tus datos en un archivo, para guardarlos o pasarlos a otro equipo.
+
+8
+00:01:18,788 --> 00:01:33,248
+Para instalarla en el iPhone desde Safari: Compartir y Agregar a pantalla de inicio. En el PC, con Chrome o Edge, el botón Instalar. Queda con su ícono y funciona sin internet.
+
+9
+00:01:33,851 --> 00:01:43,184
+Por último, lo más importante en campo: sin señal todo sigue funcionando. Aquí apagamos la red y registramos una nota.
+
+10
+00:01:43,234 --> 00:01:52,855
+La nota queda guardada en el teléfono y marcada como pendiente de subir. Cuando vuelve la señal, la app la sube sola, sin que hagas nada.
+
+11
+00:01:52,905 --> 00:02:02,465
+Eso es Lumetra: mide, analiza y entrega, en el campo y en la oficina. Gracias por ver el tutorial.

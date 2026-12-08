@@ -1,0 +1,6 @@
+== p7_herramientas · Calculadoras rápidas
+p7_herramientas: 182 cuadros, 46.4 s, 4 frases
+== p7_perfil · Perfil, dispositivos, copia de seguridad e instalar
+p7_perfil: 86 cuadros, 41.9 s, 4 frases
+== p7_sin_senal · Trabajar sin señal y cierre
+p7_sin_senal: 177 cuadros, 29.2 s, 3 frases

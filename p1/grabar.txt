@@ -1,0 +1,22 @@
+== p1_lotes · Lotes: dibujar, importar y agrupar
+p1_lotes: 361 cuadros, 60.3 s, 6 frases
+== p1_ficha · La ficha del lote: clima, NDVI y economía
+p1_ficha: 365 cuadros, 51.1 s, 6 frases
+== p1_mapa · Mapa del proyecto
+p1_mapa: 127 cuadros, 24.5 s, 3 frases
+== p1_clima · Lluvia de las próximas horas y grados-día
+p1_clima: 28 cuadros, 22.2 s, 2 frases
+== p1_suelo · Suelo del lote con SoilGrids
+p1_suelo: 75 cuadros, 32.1 s, 3 frases
+== p1_rotacion · Rotación de cultivos
+p1_rotacion: 67 cuadros, 26.9 s, 3 frases
+== p1_balance · Balance hídrico: cuándo y cuánto regar
+p1_balance: 78 cuadros, 33.0 s, 3 frases
+== p1_erosion · Erosión (USLE) y curvas de nivel
+p1_erosion: 112 cuadros, 45.6 s, 4 frases
+== p1_gemelo · Gemelo 3D: reservorio y quebradas
+p1_gemelo: 499 cuadros, 67.2 s, 7 frases
+== p1_entorno · Sol, viento y entorno del lote
+p1_entorno: 423 cuadros, 51.2 s, 5 frases
+== p1_calendario · Calendario agrícola
+p1_calendario: 24 cuadros, 19.5 s, 2 frases

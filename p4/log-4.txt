@@ -1,0 +1,20 @@
+== p4_satelite · Satélite: índices y fechas
+p4_satelite: 493 cuadros, 52.0 s, 5 frases
+== p4_zonas · Zonas de manejo, dosis variable y muestreo
+p4_zonas: 506 cuadros, 34.5 s, 4 frases
+== p4_historial · Comparar fechas e historial
+p4_historial: 111 cuadros, 31.9 s, 3 frases
+== p4_capas · Capas de suelo → zonas
+p4_capas: 83 cuadros, 22.1 s, 2 frases
+== p4_indices3 · NDVI, NDMI y NDRE con diagnóstico
+p4_indices3: 45 cuadros, 25.5 s, 2 frases
+== p4_cambios · Cambios entre fechas y qué satélite sirve
+p4_cambios: 133 cuadros, 32.1 s, 3 frases
+== p4_dron · Fotos de dron, telemetría y mosaico
+p4_dron: 187 cuadros, 49.2 s, 4 frases
+== p4_termica_vuelo · Térmica con dron y plan de vuelo
+p4_termica_vuelo: 189 cuadros, 39.8 s, 4 frases
+== p4_conteo · Conteo de plantas y censo con flecha
+p4_conteo: 368 cuadros, 42.4 s, 4 frases
+== p4_imagen · Análisis de imagen y visor 3D
+p4_imagen: 476 cuadros, 41.3 s, 4 frases

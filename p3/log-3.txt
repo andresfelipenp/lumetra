@@ -1,0 +1,16 @@
+== p3_recorrido · Recorrido del tractor
+p3_recorrido: 635 cuadros, 56.9 s, 6 frases
+== p3_monitor · Monitor en vivo
+p3_monitor: 73 cuadros, 21.2 s, 2 frases
+== p3_rendimiento · Pesajes y mapa de rendimiento
+p3_rendimiento: 239 cuadros, 30.5 s, 3 frases
+== p3_costos · Labores, costos y margen por lote
+p3_costos: 293 cuadros, 31.3 s, 3 frases
+== p3_calib · Calibrar la aspersora
+p3_calib: 213 cuadros, 30.9 s, 3 frases
+== p3_riego · Diseño de riego y ET₀
+p3_riego: 146 cuadros, 35.4 s, 3 frases
+== p3_cosecha_ensayos · Fecha de cosecha y ensayos en franjas
+p3_cosecha_ensayos: 165 cuadros, 32.9 s, 3 frases
+== p3_maquinaria · Maquinaria e inventario
+p3_maquinaria: 467 cuadros, 33.6 s, 3 frases

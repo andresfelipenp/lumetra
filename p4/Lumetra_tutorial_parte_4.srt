@@ -1,0 +1,139 @@
+1
+00:00:05,554 --> 00:00:18,419
+Bloque 4, Satélite y drones. Lumetra usa imágenes Sentinel 2, que pasan cada cinco días con píxeles de 10 metros. Son gratis y no necesitan cuenta.
+
+2
+00:00:18,469 --> 00:00:26,823
+Elige el índice y el período, y toca Buscar fechas despejadas: la app descarta las fechas con nubes sobre el lote.
+
+3
+00:00:26,873 --> 00:00:40,201
+Toca una fecha y aparece el mapa del índice sobre el lote, con su media y su rango. El NDVI mide el vigor; el NDRE, la clorofila; el NDMI, el agua en la hoja.
+
+4
+00:00:40,251 --> 00:00:48,373
+Guardar esta fecha como mapa deja el mapa en el teléfono. Guardamos dos fechas para compararlas.
+
+5
+00:00:48,423 --> 00:00:56,971
+Color real muestra la foto del satélite tal cual, y Comparar resta dos fechas para ver qué zonas mejoraron o empeoraron.
+
+6
+00:00:57,572 --> 00:01:04,336
+Zonas débiles marca las partes del lote que están por debajo de lo normal, para ir a revisarlas.
+
+7
+00:01:04,386 --> 00:01:12,663
+Zonas de productividad junta varias fechas y divide el lote en zonas alta, media y baja, que se mantienen en el tiempo.
+
+8
+00:01:12,713 --> 00:01:23,347
+Dosis variable convierte las zonas en una prescripción: escribes la dosis de cada zona y descargas el SHP con el campo RATE para la consola del tractor o el dron.
+
+9
+00:01:23,397 --> 00:01:31,464
+Y Muestreo de suelo pone puntos de muestreo dentro de cada zona, con su código, para ir con el GPS.
+
+10
+00:01:32,068 --> 00:01:44,022
+Comparar fechas e historial: cualquier dato contra su historia. Eliges el índice o la variable y el lote, y ves la curva en el tiempo, este año contra los anteriores.
+
+11
+00:01:44,072 --> 00:01:55,258
+También compara dos períodos lado a lado. Funciona con NDVI, rendimiento, árboles, suelo, sanidad, lluvia y costos.
+
+12
+00:01:55,308 --> 00:02:03,377
+Comparar mapas pone dos mapas del mismo lote con una cortina que se desliza, y el mapa de diferencias.
+
+13
+00:02:03,980 --> 00:02:13,343
+Capas de suelo a zonas: convierte los análisis de suelo con GPS, o un archivo de conductividad eléctrica, en un mapa interpolado.
+
+14
+00:02:13,393 --> 00:02:25,497
+Toca Interpolar. Con las nueve muestras de pH del lote, la app arma el mapa por distancia inversa y lo divide en zonas, que sirven para encalar con dosis variable.
+
+15
+00:02:26,099 --> 00:02:36,831
+NDVI, NDMI y NDRE: los tres mapas del mismo lote y la misma fecha, uno al lado del otro, porque confundirlos cuesta cosecha.
+
+16
+00:02:36,881 --> 00:02:50,970
+El NDVI mide el vigor, el NDMI el agua dentro de la hoja y el NDRE la clorofila y el nitrógeno. El diagnóstico combinado explica qué significa cada zona.
+
+17
+00:02:51,573 --> 00:03:02,762
+Cambios entre fechas clasifica cada píxel en agua, vegetación densa, pasto, suelo o construido, en dos fechas, y cuenta cuántas hectáreas cambiaron.
+
+18
+00:03:02,812 --> 00:03:11,696
+La matriz de cambio dice, por ejemplo, cuánto bosque pasó a pasto. Sirve para verificar deforestación cero.
+
+19
+00:03:11,746 --> 00:03:23,105
+Y Qué satélite sirve cuenta cuántos píxeles puros caen dentro del lote con cada sensor: Sentinel, Landsat o imágenes comerciales, y cada cuánto pasan.
+
+20
+00:03:23,708 --> 00:03:36,365
+Fotos de dron y cámara: sube las fotos como vengan, desordenadas, de varios vuelos o del celular. La app las ordena por equipo, hora y GPS y lee todos sus metadatos.
+
+21
+00:03:36,415 --> 00:03:49,236
+Aquí subimos 18 fotos reales de un dron DJI. La app arma el vuelo, la trayectoria y la telemetría: altura, velocidad y distancia, y lo pasa como recorrido.
+
+22
+00:03:49,286 --> 00:03:59,828
+El mapa muestra cada foto en su sitio. Desde aquí se hace el mosaico rápido, los índices de color, la IA sobre las fotos y los puntos de control.
+
+23
+00:03:59,878 --> 00:04:12,294
+En Telemetría están las gráficas del vuelo, que se descargan en CSV y GPX. Para un ortomosaico profesional, la app lo procesa con OpenDroneMap en la nube.
+
+24
+00:04:12,897 --> 00:04:22,262
+Térmica con dron: busca piedras en el lote, paneles solares calientes, fugas de riego o animales en las fotos térmicas.
+
+25
+00:04:22,312 --> 00:04:31,189
+Subes la foto térmica; la app detecta los puntos calientes y los ubica en el mapa. Luego la ruta te lleva a recogerlos.
+
+26
+00:04:31,239 --> 00:04:43,406
+Plan de vuelo: para LiDAR o fotogrametría, calcula la franja, la separación entre líneas, la densidad de puntos o el tamaño de píxel, el tiempo y las baterías.
+
+27
+00:04:43,456 --> 00:04:52,103
+Para un DJI Mini arma el plan 3D con cuadrícula y órbita, y descarga el KML del lote con las líneas de vuelo.
+
+28
+00:04:52,707 --> 00:05:03,287
+Conteo de plantas: sobre el mosaico del dron o la imagen satelital, la app encuentra el marco de siembra y marca cada sitio como planta, por confirmar o hueco.
+
+29
+00:05:03,337 --> 00:05:11,835
+Aquí, un lote de palma en tresbolillo a 9 metros: cuenta las palmas, las que hay que confirmar y los huecos para resembrar.
+
+30
+00:05:11,885 --> 00:05:22,825
+Después, el censo palma a palma: escribes la línea y la palma, y una flecha con los metros te lleva hasta ella. Al llegar, el teléfono vibra.
+
+31
+00:05:22,875 --> 00:05:34,545
+Marcas el estado de la palma, por ejemplo grado 3, y sigues con la siguiente. El censo se exporta en CSV, GeoJSON y KML.
+
+32
+00:05:35,151 --> 00:05:46,981
+Análisis de imagen: sube una foto de dron, del celular o una captura satelital, escribe el tamaño del píxel y mide la cobertura de copa y el índice de verde visible.
+
+33
+00:05:47,031 --> 00:05:55,360
+Copas encuentra cada árbol por separado, y si tocas un objeto la app lo recorta y mide su área, como un segmentador.
+
+34
+00:05:55,410 --> 00:06:07,262
+El visor 3D abre nubes de puntos LAS o PLY, del dron LiDAR, del análisis en R o del escáner del iPhone, y las colorea por altura, clase o color real.
+
+35
+00:06:07,312 --> 00:06:15,867
+Gira con un dedo, acerca con dos, y toca dos puntos para medir distancias y alturas dentro de la nube.

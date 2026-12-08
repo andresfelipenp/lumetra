@@ -1,0 +1,175 @@
+1
+00:00:05,555 --> 00:00:16,091
+Bloque 1, Lotes y mapa. Todo en Lumetra gira alrededor del lote: cada registro queda amarrado a uno, con su borde en el mapa satelital.
+
+2
+00:00:16,141 --> 00:00:28,211
+Aquí están los tres lotes de la finca, agrupados: El Llano, con café y maíz, y La Loma, con cacao. Los grupos suman área y filtran la lista y el mapa.
+
+3
+00:00:28,261 --> 00:00:36,804
+Para crear un lote toca Dibujar lote. Toca el mapa en cada esquina; el área y el perímetro se calculan al instante.
+
+4
+00:00:36,854 --> 00:00:45,954
+También puedes caminar el borde con Agregar mi posición, o dejar que la app lo detecte sola con la imagen de satélite, con la varita mágica.
+
+5
+00:00:46,004 --> 00:00:55,649
+Debajo escribes nombre, grupo, cultivo, variedad, fecha de siembra y distancia de siembra. Guardas y listo.
+
+6
+00:00:55,699 --> 00:01:05,211
+Si ya tienes los bordes en Google Earth, QGIS o del dron, impórtalos en KML o GeoJSON y la app crea los lotes.
+
+7
+00:01:05,815 --> 00:01:14,027
+Al tocar un lote se abre su ficha: el mapa con el borde y, debajo, todas las herramientas que se pueden usar en ese lote.
+
+8
+00:01:14,077 --> 00:01:20,126
+Desde aquí cada registro, foto, muestra o labor queda con el lote ya puesto.
+
+9
+00:01:20,176 --> 00:01:27,787
+La pestaña Clima y riego trae el pronóstico del lote: temperatura, lluvia, viento y cuánto regar.
+
+10
+00:01:27,837 --> 00:01:37,101
+En NDVI satelital pides la serie de los últimos doce meses del satélite Sentinel 2: la curva muestra el vigor del cultivo en el tiempo.
+
+11
+00:01:37,151 --> 00:01:46,511
+Y con Mapa NDVI reciente ves cómo está cada parte del lote: verde intenso es buen vigor; amarillo y rojo, zonas a revisar.
+
+12
+00:01:46,561 --> 00:01:56,265
+La pestaña Economía junta costos, ingresos y margen del lote, y con Compartir lote mandas un enlace para que otra persona lo vea.
+
+13
+00:01:56,868 --> 00:02:08,058
+El Mapa del proyecto pone todo junto sobre la imagen satelital: lotes, árboles coloreados por CO₂, puntos de control, muestras de suelo y monitoreos.
+
+14
+00:02:08,108 --> 00:02:14,730
+Con las casillas prendes o apagas cada capa, y tocando cualquier elemento abres su registro.
+
+15
+00:02:14,780 --> 00:02:20,782
+La regla mide distancias y áreas: toca los puntos sobre el mapa.
+
+16
+00:02:21,387 --> 00:02:32,002
+Lluvia y grados-día. Arriba, la lluvia de las próximas cuatro horas en intervalos de 15 minutos: sirve para decidir si fumigar o cosechar hoy.
+
+17
+00:02:32,052 --> 00:02:42,976
+Abajo, el calor acumulado desde la siembra en grados-día. Con el ciclo del cultivo estima en qué etapa va el maíz y cuándo se cosecha.
+
+18
+00:02:43,579 --> 00:02:53,904
+Suelo SoilGrids: antes de muestrear, conoce el suelo del lote con el modelo mundial de ISRIC a 250 metros, de 0 a 100 centímetros.
+
+19
+00:02:53,954 --> 00:03:03,098
+Toca Consultar. La app trae pH, textura, carbono orgánico, densidad aparente y nitrógeno por profundidad.
+
+20
+00:03:03,148 --> 00:03:15,065
+Con la profundidad de raíces calcula el agua disponible para el cultivo. Es una estimación para planificar: no reemplaza el análisis de laboratorio.
+
+21
+00:03:15,668 --> 00:03:23,277
+Rotación de cultivos: una tabla por lote y por temporada, A para el primer semestre y B para el segundo.
+
+22
+00:03:23,327 --> 00:03:33,549
+Toca una casilla, elige el cultivo, las fechas y el rendimiento. Aquí registramos fríjol en el lote 2 en 2026 A.
+
+23
+00:03:33,599 --> 00:03:42,007
+La app avisa cuando se repite el mismo cultivo y sugiere qué sembrar después. Todo se exporta en CSV.
+
+24
+00:03:42,612 --> 00:03:56,781
+Balance hídrico y riego, con el método FAO 56. Eliges el lote, la textura del suelo y la profundidad de raíces; la app propone la humedad a capacidad de campo y en punto de marchitez.
+
+25
+00:03:56,831 --> 00:04:04,320
+Toca Calcular con el clima del lote: trae la lluvia y la evapotranspiración de los últimos días y del pronóstico.
+
+26
+00:04:04,370 --> 00:04:15,025
+El resultado dice cuánta agua queda en la zona de raíces, qué día se llega al límite sin estrés y cuántos milímetros y horas de riego aplicar.
+
+27
+00:04:15,629 --> 00:04:27,301
+Erosión y curvas de nivel, en el lote de cacao en ladera. La app calcula la pérdida de suelo con la ecuación universal USLE: A igual a R por K por LS por C por P.
+
+28
+00:04:27,351 --> 00:04:38,275
+Escribes la lluvia anual, la textura y la materia orgánica para el factor K, la pendiente y la longitud para LS, la cobertura y la práctica de conservación.
+
+29
+00:04:38,325 --> 00:04:47,158
+Con Bajar elevación y trazar, la app descarga el modelo de elevación Copernicus de 30 metros y dibuja las curvas de nivel sobre el lote.
+
+30
+00:04:47,208 --> 00:05:00,669
+El resultado se compara con la pérdida tolerable: si la supera, la app sugiere barreras vivas, siembra en contorno o terrazas, y las curvas sirven para trazarlas en campo.
+
+31
+00:05:01,273 --> 00:05:10,974
+El gemelo 3D arma el terreno del lote y sus alrededores en tres dimensiones, con el modelo de elevación Copernicus y la imagen Sentinel 2 encima.
+
+32
+00:05:11,024 --> 00:05:18,032
+Toca Cargar terreno 3D. Se descarga una vez y queda guardado para usarlo sin señal.
+
+33
+00:05:18,082 --> 00:05:26,827
+Puedes ver el relieve o la pendiente, exagerar la altura para notar mejor las formas, y girar el modelo con el dedo.
+
+34
+00:05:26,877 --> 00:05:41,354
+Reservorio: con la altura del muro, Buscar el mejor sitio prueba las cañadas cercanas y ordena las que guardan más agua por cada metro cúbico de tierra. Usar calcula el volumen, el área inundada y la curva cota volumen.
+
+35
+00:05:41,404 --> 00:05:49,328
+Si el sitio no conviene, Buscar el mejor sitio cercano compara opciones por la relación entre agua guardada y tierra movida.
+
+36
+00:05:49,378 --> 00:06:00,254
+Quebradas y lluvia: traza los cauces con su orden de Strahler y calcula el caudal pico de cada quebrada para una lluvia, con el método del número de curva y el tiempo de Kirpich.
+
+37
+00:06:00,304 --> 00:06:07,823
+Todo se guarda como análisis del lote, y con Imagen del 3D sacas una captura para el informe.
+
+38
+00:06:08,427 --> 00:06:20,794
+Sol, viento y entorno del lote. En la pestaña Sol ves la trayectoria del sol para cualquier fecha: amanecer, atardecer, horas de luz y la altura del sol a cada hora.
+
+39
+00:06:20,844 --> 00:06:29,940
+En Sombras, la app usa el relieve para calcular qué parte del lote queda en sombra a una hora, y cuántas horas de sol directo recibe en el día.
+
+40
+00:06:29,990 --> 00:06:40,050
+En Viento, la rosa de vientos de los últimos 12 meses con datos ERA5: de dónde viene el viento, las calmas y las mejores horas para fumigar.
+
+41
+00:06:40,100 --> 00:06:51,358
+En Entorno, OpenStreetMap: la vía, el agua y el poblado más cercanos, y la red eléctrica. Se pasa al SIG o se descarga en GeoJSON.
+
+42
+00:06:51,408 --> 00:06:58,993
+Y Análisis junta todo en un informe del sitio con recomendaciones, que queda guardado en el lote.
+
+43
+00:06:59,597 --> 00:07:10,066
+El calendario agrícola junta en un mes las tareas, las labores, las notas y las fechas de cosecha. Los íconos en cada día dicen qué hay.
+
+44
+00:07:10,116 --> 00:07:18,469
+Toca un día para ver su detalle, o agrega una tarea para esa fecha. Las flechas cambian de mes.

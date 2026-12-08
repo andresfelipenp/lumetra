@@ -1,0 +1,7 @@
+p5_sig 70.6 s
+p5_georef 24.7 s
+p5_informe 32.6 s
+p5_tesis 48.0 s
+p5_exportar 46.3 s
+p5_equipo 25.2 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_5 252.5 s

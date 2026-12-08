@@ -1,0 +1,51 @@
+1
+00:00:05,554 --> 00:00:17,120
+Bloque 6, Obra civil. Topografía: levanta puntos con el GPS promediado o importa el CSV de la estación total, del GNSS RTK o del dron.
+
+2
+00:00:17,170 --> 00:00:25,785
+Importamos 36 puntos con coordenadas y cotas. La app arma el modelo de triángulos y traza las curvas de nivel.
+
+3
+00:00:25,835 --> 00:00:38,783
+El resumen da el número de puntos, el área y el desnivel. Con Trazar perfil sacas el perfil del terreno, y todo se exporta en DXF, CSV o KML.
+
+4
+00:00:39,388 --> 00:00:49,514
+Corte y relleno: compara el terreno con una plataforma a una cota, o dos levantamientos de antes y después, y da los volúmenes de corte y de relleno.
+
+5
+00:00:49,564 --> 00:01:01,859
+Vías: diseña la rasante con curvas verticales y revisa la longitud mínima según el manual del INVÍAS, con el corte y el relleno por abscisa y la capacidad de las cunetas.
+
+6
+00:01:02,463 --> 00:01:18,870
+Hidrología y caudal: con el área, el perímetro, la longitud del cauce y las cotas, calcula la forma de la cuenca, el tiempo de concentración, la intensidad con las curvas IDF y el caudal por el método racional.
+
+7
+00:01:18,920 --> 00:01:30,110
+Agregados y concreto: el volumen y la masa de una pila de arena o grava, cuántos viajes de volqueta son, y las cantidades de concreto por dosificación.
+
+8
+00:01:30,713 --> 00:01:40,887
+La bitácora de obra es el diario: frente, actividad, personal, equipo, avance, fotos y clima, con GPS y fecha.
+
+9
+00:01:40,937 --> 00:01:52,985
+Fisuras con cámara: pones en la foto una referencia de largo conocido, como una tarjeta de 85,6 milímetros, marcas sus extremos y luego atraviesas la fisura.
+
+10
+00:01:53,035 --> 00:02:06,055
+La app lee el perfil de brillo y mide el ancho de la fisura en milímetros. Con el mismo código, la sigues en el tiempo para saber si está activa, según el ACI 224.
+
+11
+00:02:06,659 --> 00:02:19,567
+Laboratorio de suelos: granulometría, límites de Atterberg y Proctor, con las normas INV E y gráficas automáticas. Aquí, límites de Atterberg de la muestra AP 1.
+
+12
+00:02:19,617 --> 00:02:30,687
+Escribes los golpes y las masas húmeda, seca y del recipiente de cada punto. La app traza la curva de fluidez y lee el límite líquido a 25 golpes.
+
+13
+00:02:30,737 --> 00:02:44,718
+Con el límite plástico calcula el índice de plasticidad y ubica el suelo en la carta de plasticidad: aquí, una arcilla de baja plasticidad, CL, en la clasificación USCS.

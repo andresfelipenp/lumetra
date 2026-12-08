@@ -1,0 +1,83 @@
+1
+00:00:05,556 --> 00:00:22,916
+Bloque 5, Análisis y entrega. En el PC la app es la misma, con más espacio. Este es el SIG: capas, geoprocesos e impresión de mapas, al estilo de ArcGIS o QGIS, en coordenadas MAGNA SIRGAS Origen Nacional.
+
+2
+00:00:22,966 --> 00:00:35,975
+Con Añadir importas Shapefile, KML, GeoPackage, GeoJSON, CSV o GeoTIFF. Aquí, las muestras de suelo del lote en GeoJSON.
+
+3
+00:00:36,025 --> 00:00:49,271
+En Geoprocesos están el buffer, la intersección, el recorte, la unión, los centroides y más. Por ejemplo, interpolar el pH de las muestras con IDW dentro del lote.
+
+4
+00:00:49,321 --> 00:01:01,153
+El modelo de elevación se descarga solo para los lotes, y con él salen la pendiente, la orientación, el sombreado, las curvas de nivel y las zonas donde se encharca el agua.
+
+5
+00:01:01,203 --> 00:01:05,734
+Las curvas de nivel cada 5 metros sobre el lote de La Loma.
+
+6
+00:01:05,784 --> 00:01:15,507
+Con Imprimir armas el mapa con título, leyenda, escala, norte y grilla, y lo descargas en PDF listo para entregar.
+
+7
+00:01:16,111 --> 00:01:26,981
+Georreferenciar pone en el mapa una foto aérea vieja, un plano escaneado o una captura. Eliges la imagen y marcas el mismo punto en la imagen y en el mapa.
+
+8
+00:01:27,031 --> 00:01:40,209
+Con dos puntos se ajusta por similitud; con tres o más, una transformación afín con su error RMSE en metros. Al guardar queda como capa del SIG y se descarga en GeoTIFF.
+
+9
+00:01:40,813 --> 00:01:52,579
+El informe semanal se arma solo con lo guardado en el teléfono: curvas NDVI, clima, notas, sanidad, labores y rotación, ordenado por prioridad.
+
+10
+00:01:52,629 --> 00:01:56,588
+Se comparte por WhatsApp o se imprime en PDF.
+
+11
+00:01:56,638 --> 00:02:12,826
+Consejos revisa los datos de cada lote y avisa lo crítico, lo importante y las sugerencias. Y Alertas notifica las tareas vencidas, las plagas, el clima, el inventario bajo y las imágenes satelitales nuevas.
+
+12
+00:02:13,430 --> 00:02:25,749
+Estadística: media, desviación, coeficiente de variación, mínimo y máximo de los árboles medidos, y los modelos entre DAP, copa y altura con su ajuste.
+
+13
+00:02:25,799 --> 00:02:37,540
+Protocolo de tesis guía un inventario científico: numera los árboles con GPS, calcula el tamaño de muestra, la selecciona al azar por cuadrantes y lleva las repeticiones.
+
+14
+00:02:37,590 --> 00:02:48,842
+El tamaño de muestra usa la fórmula para población finita: con 400 árboles, 90 por ciento de confianza y 10 por ciento de error, hay que medir 60.
+
+15
+00:02:48,892 --> 00:03:00,830
+Y los puntos GCP guardan los puntos de control y validación del GNSS, en EPSG 9377, para el dron y para verificar el GPS.
+
+16
+00:03:01,436 --> 00:03:18,310
+Exportar a SIG descarga árboles, lotes, puntos de control, suelos y monitoreos en Shapefile, KML, GeoJSON o CSV en coordenadas 9377, para ArcGIS, QGIS o Google Earth.
+
+17
+00:03:18,360 --> 00:03:24,792
+Excel arma un archivo con una hoja por tipo de registro, en el teléfono y sin internet.
+
+18
+00:03:24,842 --> 00:03:38,551
+El informe PDF lleva el logo y la firma de tu empresa: el del proyecto, el de carbono o el de un lote. En Logo y firma pones la empresa, el responsable y la matrícula.
+
+19
+00:03:38,601 --> 00:03:47,175
+Importar resultados trae los árboles del análisis LiDAR del dron hecho en R, sin borrar las mediciones de campo.
+
+20
+00:03:47,777 --> 00:03:59,135
+Equipo y roles: invitas a otras personas por correo y cada una ve el proyecto en su app, con su cuenta. Los roles son dueño, editor, campo y lector.
+
+21
+00:03:59,185 --> 00:04:12,422
+El de campo llena tareas y registros; el lector solo mira. Todo trabaja sin señal y se sincroniza solo. Para invitar se necesita haber iniciado sesión con una cuenta.

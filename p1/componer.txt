@@ -1,0 +1,12 @@
+p1_lotes 60.3 s
+p1_ficha 51.1 s
+p1_mapa 24.5 s
+p1_clima 22.2 s
+p1_suelo 32.1 s
+p1_rotacion 26.9 s
+p1_balance 33.0 s
+p1_erosion 45.6 s
+p1_gemelo 67.2 s
+p1_entorno 51.2 s
+p1_calendario 19.5 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_1 438.5 s

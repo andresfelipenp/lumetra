@@ -1,0 +1,11 @@
+p2_arbol 56.6 s
+p2_clino 28.1 s
+p2_lidar 34.5 s
+p2_ia 44.9 s
+p2_notas 35.5 s
+p2_sanidad 29.1 s
+p2_suelo_fertil 45.1 s
+p2_ubicacion 35.0 s
+p2_carbono 41.3 s
+p2_tareas 48.0 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_2 403.3 s

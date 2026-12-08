@@ -1,0 +1,103 @@
+1
+00:00:05,555 --> 00:00:15,105
+Bloque 3, Maquinaria y cosecha. Para el recorrido del tractor pones un celular en un soporte de la cabina con esta pantalla abierta.
+
+2
+00:00:15,155 --> 00:00:24,151
+Escribe el nombre, el lote, la labor y el ancho de trabajo del implemento; aquí una abonadora de 6 metros en el lote de maíz.
+
+3
+00:00:24,201 --> 00:00:35,171
+Toca Empezar a grabar. El trazo verde es el área trabajada; arriba ves la velocidad, el área neta, el traslape y el rendimiento en hectáreas por hora.
+
+4
+00:00:35,221 --> 00:00:41,146
+Con el botón del implemento marcas cuándo vas en tránsito: ese tramo no suma área.
+
+5
+00:00:41,196 --> 00:00:48,806
+Los botones de eventos marcan en el punto exacto la maleza, una plaga, una piedra o un encharcamiento.
+
+6
+00:00:48,856 --> 00:01:01,825
+Sin señal sigue grabando en el teléfono. Al terminar, guarda el recorrido con su cobertura del lote y sus traslapes, y se exporta en KML, SHP o CSV.
+
+7
+00:01:02,428 --> 00:01:12,864
+Monitor en vivo: en otro celular o en el PC escribes el código de seis letras que muestra el celular del tractor, y sigues su posición y su trazo en tiempo real.
+
+8
+00:01:12,914 --> 00:01:23,044
+Si no hay internet en el campo, conecta los dos equipos al punto de acceso del celular del tractor y lee su código QR: funciona sin nube.
+
+9
+00:01:23,647 --> 00:01:33,611
+Pesajes: cada pesaje se guarda donde se cosechó, con GPS, recolector y unidad: kilos, arrobas, bultos o cargas.
+
+10
+00:01:33,661 --> 00:01:42,922
+Con tres o más pesajes con GPS, la app interpola el mapa de rendimiento del lote y da la media, el rango y el coeficiente de variación.
+
+11
+00:01:42,972 --> 00:01:53,589
+Las zonas de rendimiento se guardan como mapa del lote para compararlas con el NDVI. También importa el CSV del monitor de una cosechadora.
+
+12
+00:01:54,192 --> 00:02:06,094
+Labores y costos: cada labor con fecha, lote, producto, dosis, horas de trabajo y costo. Aquí registramos una aplicación de fungicida en el café.
+
+13
+00:02:06,144 --> 00:02:17,830
+En Costos por lote ves el costo por hectárea de cada lote. Agregas costos por categoría y escribes el precio de venta para calcular ingreso, margen y relación beneficio costo.
+
+14
+00:02:17,880 --> 00:02:24,846
+En rojo quedan los lotes con margen negativo: así se ve rápido dónde se pierde plata.
+
+15
+00:02:25,451 --> 00:02:35,245
+Calibrar la aspersora con el método del área conocida: aplica agua limpia en una franja medida, a tu paso normal, y mide cuánta agua gastaste.
+
+16
+00:02:35,295 --> 00:02:46,595
+Aquí: 25 metros de largo por 1 metro de franja, y se gastaron 0,6 litros. Eso da 240 litros por hectárea de volumen de aplicación.
+
+17
+00:02:46,645 --> 00:02:55,789
+Con la capacidad del tanque y la dosis del producto, la app dice cuánto producto echar por tanque y cuántos tanques necesitas para el área.
+
+18
+00:02:56,392 --> 00:03:08,665
+Diseño de riego por goteo: con la evapotranspiración, el coeficiente del cultivo y la cobertura, calcula la lámina, el agua por planta y el tiempo de riego.
+
+19
+00:03:08,715 --> 00:03:18,990
+Las otras pestañas diseñan aspersión, evalúan la uniformidad con una prueba de vasos en campo y dimensionan la tubería y la bomba con las pérdidas por fricción.
+
+20
+00:03:19,040 --> 00:03:31,145
+La evapotranspiración de referencia se calcula con FAO 56 Penman Monteith a partir de los datos de una estación: temperaturas, humedad, viento y horas de sol.
+
+21
+00:03:31,748 --> 00:03:43,347
+Fecha de cosecha ordena los lotes por fecha probable de cosecha: usa la curva NDVI del satélite cuando hay fechas guardadas, y si no, la siembra más el ciclo del cultivo.
+
+22
+00:03:43,397 --> 00:03:51,961
+Ensayos en franjas: compara dosis, variedades o productos en tu propio lote, con franjas en bloques al azar.
+
+23
+00:03:52,011 --> 00:04:04,092
+Diseñar franjas las dibuja sobre el lote; exportas el SHP con el campo RATE a la consola, cosechas cada franja y la app hace el ANOVA y dice cuál dosis deja más plata.
+
+24
+00:04:04,695 --> 00:04:12,948
+Maquinaria y mantenimiento: registra cada equipo con su horómetro, combustible y cada cuántas horas lleva servicio.
+
+25
+00:04:12,998 --> 00:04:24,228
+En la bitácora del equipo anotas las jornadas, el combustible y las fallas. La app calcula el consumo, el costo por hora y avisa cuando se acerca el mantenimiento.
+
+26
+00:04:24,278 --> 00:04:37,680
+Inventario de insumos: fertilizantes, agroquímicos y semillas, con existencias, costo promedio y vencimiento. Cada salida se carga al lote y a la labor.

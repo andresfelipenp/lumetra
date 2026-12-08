@@ -1,0 +1,55 @@
+1
+00:00:05,561 --> 00:00:17,653
+Bienvenido a Lumetra, la app de agricultura de precisión de MANDingeniería. En este video vas a ver qué hace y cómo se usa cada herramienta, con un ejemplo real de principio a fin.
+
+2
+00:00:17,703 --> 00:00:31,451
+Lumetra reúne en una sola app lo que normalmente está repartido en varias: mapas y lotes, mediciones de campo, maquinaria, satélite, drones, SIG, informes y obra civil.
+
+3
+00:00:31,501 --> 00:00:44,841
+Funciona igual en tres lugares: en el iPhone como app nativa, que además usa el sensor LiDAR; en cualquier celular desde el navegador; y en el PC. Las funciones y la interfaz son las mismas.
+
+4
+00:00:44,891 --> 00:00:53,431
+Está pensada para el campo, donde casi no hay señal: todo se guarda primero en el teléfono y se sube solo a la nube cuando vuelve la red.
+
+5
+00:00:53,481 --> 00:01:05,141
+Para empezar puedes crear una cuenta con tu correo, y así tus datos quedan respaldados y los puedes ver en el celular y en el PC. Cada cliente tiene su cuenta y sus datos aparte.
+
+6
+00:01:05,191 --> 00:01:16,547
+También puedes usarla sin cuenta: los datos quedan solo en ese dispositivo. En este video usamos ese modo con una finca de ejemplo en Neiva, Huila.
+
+7
+00:01:17,152 --> 00:01:29,148
+Esta es la pantalla de Inicio. Arriba está el proyecto activo: aquí, la Finca La Esperanza. Un proyecto puede ser una finca, un cliente o una tesis.
+
+8
+00:01:29,198 --> 00:01:39,547
+Las tarjetas resumen el proyecto: área de los lotes, árboles medidos, CO₂ almacenado, alertas pendientes y el estado de la nube.
+
+9
+00:01:39,597 --> 00:01:49,723
+Debajo están las acciones rápidas que más se usan en campo: tomar una foto, medir un árbol, registrar un pesaje o arrancar el recorrido del tractor.
+
+10
+00:01:49,773 --> 00:02:05,290
+Y luego todas las herramientas, agrupadas en seis bloques numerados: lotes y mapa, medir en campo, maquinaria y cosecha, satélite y drones, análisis y entrega, y obra civil.
+
+11
+00:02:05,340 --> 00:02:17,443
+La barra de abajo lleva a cada bloque. Por ejemplo, el bloque Lotes tiene sus herramientas, el historial de registros, un resumen y la opción Más para exportar y ajustar.
+
+12
+00:02:17,493 --> 00:02:24,311
+El historial muestra lo último registrado en ese bloque, y el resumen sus cifras principales.
+
+13
+00:02:24,361 --> 00:02:36,844
+Arriba siempre tienes tres botones: la casa para volver al inicio, la caja de herramientas con las calculadoras rápidas y tu perfil. Y en cada pantalla, el botón Atrás.
+
+14
+00:02:36,894 --> 00:02:44,049
+Con Proyectos cambias de finca o creas una nueva: solo le pones nombre.

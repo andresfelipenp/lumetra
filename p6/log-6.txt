@@ -1,0 +1,10 @@
+== p6_topo · Topografía: modelo del terreno y curvas
+p6_topo: 264 cuadros, 33.8 s, 3 frases
+== p6_corte_via · Corte y relleno, y vías
+p6_corte_via: 216 cuadros, 23.1 s, 2 frases
+== p6_hidro_agregados · Hidrología y agregados
+p6_hidro_agregados: 128 cuadros, 28.3 s, 2 frases
+== p6_bitacora_fisura · Bitácora de obra y fisuras con cámara
+p6_bitacora_fisura: 399 cuadros, 35.9 s, 3 frases
+== p6_lab · Laboratorio de suelos
+p6_lab: 112 cuadros, 38.7 s, 3 frases

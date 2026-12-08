@@ -1,0 +1,20 @@
+== p2_arbol · Árboles y CO₂: medir un árbol
+p2_arbol: 415 cuadros, 56.6 s, 5 frases
+== p2_clino · Clinómetro: altura con el celular
+p2_clino: 283 cuadros, 28.1 s, 4 frases
+== p2_lidar · LiDAR del iPhone (app nativa)
+p2_lidar: 3 cuadros, 34.5 s, 3 frases
+== p2_ia · IA de enfermedades
+p2_ia: 69 cuadros, 44.9 s, 4 frases
+== p2_notas · Notas de campo y ruta para visitarlas
+p2_notas: 335 cuadros, 35.5 s, 3 frases
+== p2_sanidad · Cultivo y sanidad (monitoreo)
+p2_sanidad: 227 cuadros, 29.1 s, 3 frases
+== p2_suelo_fertil · Muestras de suelo, fertilización y cal
+p2_suelo_fertil: 125 cuadros, 45.1 s, 4 frases
+== p2_ubicacion · Ubicación precisa sin RTK
+p2_ubicacion: 41 cuadros, 35.0 s, 3 frases
+== p2_carbono · Carbono MRV y créditos
+p2_carbono: 222 cuadros, 41.3 s, 4 frases
+== p2_tareas · Tareas, voz y formularios
+p2_tareas: 493 cuadros, 48.0 s, 5 frases

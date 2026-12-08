@@ -1,0 +1,11 @@
+p4_satelite 52.0 s
+p4_zonas 34.5 s
+p4_historial 31.9 s
+p4_capas 22.1 s
+p4_indices3 25.5 s
+p4_cambios 32.1 s
+p4_dron 49.2 s
+p4_termica_vuelo 39.8 s
+p4_conteo 42.4 s
+p4_imagen 41.3 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_4 375.9 s

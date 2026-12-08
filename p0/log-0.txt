@@ -1,0 +1,4 @@
+== p0_bienvenida · ¿Qué es Lumetra?
+p0_bienvenida: 2924 cuadros, 71.6 s, 6 frases
+== p0_inicio · La pantalla de inicio y cómo moverse
+p0_inicio: 229 cuadros, 87.5 s, 8 frases

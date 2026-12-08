@@ -1,0 +1,151 @@
+1
+00:00:05,552 --> 00:00:16,205
+Bloque 2, Medir en campo. Empezamos con un árbol de sombrío del café. Abre Árbol: el código y el número se ponen solos.
+
+2
+00:00:16,255 --> 00:00:27,892
+Escribe la especie, el lote y toma el GPS. Con la hilera y el número, la app también puede ubicar el árbol por el marco de plantación cuando el GPS falla bajo el dosel.
+
+3
+00:00:27,942 --> 00:00:38,310
+Mide el DAP con cinta diamétrica a 1,30 metros y escribe la altura y el diámetro de copa. La altura también se mide con el clinómetro del celular.
+
+4
+00:00:38,360 --> 00:00:49,810
+Al guardar, la app calcula la biomasa aérea con la ecuación pantropical de Chave 2014, la convierte en carbono y en CO₂ equivalente, con su intervalo de confianza.
+
+5
+00:00:49,860 --> 00:01:01,554
+La lista de árboles muestra el resumen del inventario: número de árboles, DAP y altura medios y el CO₂ total. Se exporta en CSV.
+
+6
+00:01:02,158 --> 00:01:11,948
+El clinómetro mide la altura del árbol con el sensor de inclinación del celular. Escribe la distancia horizontal al tronco y activa los sensores.
+
+7
+00:01:11,998 --> 00:01:16,242
+Apunta la cruz a la base del árbol y toca Fijar base.
+
+8
+00:01:16,292 --> 00:01:25,269
+Luego apunta a la punta de la copa y toca Fijar copa. La altura sale de la distancia por la diferencia de tangentes de los dos ángulos.
+
+9
+00:01:25,319 --> 00:01:29,691
+Con Usar esta altura queda guardada en el árbol.
+
+10
+00:01:30,294 --> 00:01:41,148
+En la app nativa del iPhone Pro, Lumetra usa el sensor LiDAR. Árbol con LiDAR mide el DAP ajustando un círculo a la nube de puntos del tronco, y la altura.
+
+11
+00:01:41,198 --> 00:01:52,123
+Acopio con LiDAR escanea un montón de material y calcula su volumen; Canal con LiDAR levanta el perfil de una sección; y el Escáner 3D guarda la malla del entorno.
+
+12
+00:01:52,173 --> 00:02:04,232
+En la versión web estas cuatro funciones aparecen con un celular y el aviso No disponible en la versión web, porque el navegador no da acceso al LiDAR. En la app se abren directo.
+
+13
+00:02:04,835 --> 00:02:16,307
+La IA de enfermedades diagnostica con una foto de la hoja, sin señal, porque el modelo se guarda en el teléfono. Primero elige el cultivo; aquí, plátano.
+
+14
+00:02:16,357 --> 00:02:27,682
+Cada cultivo muestra su exactitud medida en fotos que el modelo nunca vio. Solo se publican los cultivos con 90 por ciento o más; los demás siguen en entrenamiento.
+
+15
+00:02:27,732 --> 00:02:37,457
+Toma la foto de una sola hoja, de cerca y de día. La app revisa primero que la foto sirva y luego da el diagnóstico con su certeza.
+
+16
+00:02:37,507 --> 00:02:49,158
+Si la certeza es menor al 90 por ciento, o la foto no es una hoja, la app lo dice y no recomienda nada. Así se evitan aplicaciones innecesarias.
+
+17
+00:02:49,761 --> 00:03:01,335
+Notas de campo: lo que ves en el recorrido, con foto, GPS, lote y fecha, aunque no haya señal. En el mapa están las notas abiertas de la finca.
+
+18
+00:03:01,385 --> 00:03:11,693
+Toca Nueva nota. Elige la categoría, escribe un título, la severidad y qué hacer.
+
+19
+00:03:11,743 --> 00:03:24,640
+Ruta para visitarlas ordena las notas abiertas en el camino más corto, para recorrerlas en una sola salida. También se exportan en KML, CSV y SHP.
+
+20
+00:03:25,242 --> 00:03:34,557
+Cultivo y sanidad es el monitoreo del cultivo: etapa fenológica, altura y el problema encontrado, con su incidencia y severidad.
+
+21
+00:03:34,607 --> 00:03:46,770
+Por ejemplo, roya: tipo Enfermedad, incidencia del 12 por ciento y severidad 2. Con la foto, la app calcula además la cobertura verde y los índices de color.
+
+22
+00:03:46,820 --> 00:03:53,756
+Con estos monitoreos la app arma la curva de la plaga en el tiempo y genera los consejos del lote.
+
+23
+00:03:54,359 --> 00:04:05,307
+Muestras de suelo: cada muestra con su código, GPS, profundidad y los resultados del laboratorio. En la finca ya hay nueve muestras del lote de café.
+
+24
+00:04:05,357 --> 00:04:18,203
+Fertilización y cal usa esos resultados. Puedes tomarle foto al reporte del laboratorio, o escribir el pH, la materia orgánica, el fósforo, las bases y el aluminio.
+
+25
+00:04:18,253 --> 00:04:32,107
+Con el cultivo y el rendimiento esperado, la app calcula la cal para bajar la saturación de aluminio y las dosis de nitrógeno, fósforo y potasio, en kilos por hectárea y en bultos de fertilizante.
+
+26
+00:04:32,157 --> 00:04:38,882
+Guardar plan deja el plan en el lote, y sirve para las labores y los costos.
+
+27
+00:04:39,485 --> 00:04:50,387
+El GPS del celular tiene un error de 3 a 5 metros. Ubicación precisa sin RTK junta varios métodos para mejorarlo, probados por simulación.
+
+28
+00:04:50,437 --> 00:05:03,258
+El más usado es promediar: quédate quieto entre 30 segundos y 5 minutos, y la app filtra las lecturas malas y promedia. Al final da la coordenada y su error del 95 por ciento.
+
+29
+00:05:03,308 --> 00:05:13,926
+Si tienes un receptor RTK por Bluetooth, en Perfil, Dispositivos, lo conectas y todas las herramientas usan su posición automáticamente.
+
+30
+00:05:14,531 --> 00:05:22,479
+Carbono MRV convierte el inventario de árboles en un proyecto de carbono, con incertidumbre y créditos estimados.
+
+31
+00:05:22,529 --> 00:05:34,002
+Crea el proyecto: nombre, estándar, por ejemplo Verra VM0047, el año de inicio, el porcentaje de reserva y los estratos con su área.
+
+32
+00:05:34,052 --> 00:05:46,104
+Al guardar, la app calcula el carbono por estrato con el árbol medido, el intervalo de confianza, el descuento por incertidumbre y la reserva, y estima los créditos y su valor.
+
+33
+00:05:46,154 --> 00:05:55,257
+Las parcelas permanentes se remiden cada año y el informe MRV sale en PDF, listo para el registro en RENARE.
+
+34
+00:05:55,861 --> 00:06:06,517
+Tareas de campo: asigna un trabajo a una persona del equipo, con lote, fecha límite y prioridad. Cuando la termina, el dueño la aprueba.
+
+35
+00:06:06,567 --> 00:06:14,180
+Nueva tarea: escribe qué hacer, el tipo, el lote y quién la hace, y guarda.
+
+36
+00:06:14,230 --> 00:06:20,710
+Las tareas aparecen en el calendario y se exportan al calendario del celular en formato ics.
+
+37
+00:06:20,760 --> 00:06:31,629
+Notas de voz: graba lo que ves con las manos ocupadas. Queda el audio, el GPS y el texto dictado, y con un toque se vuelve tarea o nota de campo.
+
+38
+00:06:31,679 --> 00:06:43,231
+Y Formularios propios: arma tus formularios de campo o usa una plantilla, como el conteo de broca del café. Se llenan sin señal y salen en Excel.

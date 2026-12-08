@@ -1,0 +1,12 @@
+== p5_sig · SIG tipo ArcGIS (en el PC)
+p5_sig: 274 cuadros, 70.6 s, 6 frases
+== p5_georef · Georreferenciar una foto o un plano
+p5_georef: 354 cuadros, 24.7 s, 2 frases
+== p5_informe · Informe semanal, consejos y alertas
+p5_informe: 20 cuadros, 32.6 s, 3 frases
+== p5_tesis · Estadística, protocolo de tesis y GCP
+p5_tesis: 99 cuadros, 48.0 s, 4 frases
+== p5_exportar · Exportar: SIG, Excel e informe PDF con logo
+p5_exportar: 100 cuadros, 46.3 s, 4 frases
+== p5_equipo · Equipo y roles
+p5_equipo: 1 cuadros, 25.2 s, 2 frases

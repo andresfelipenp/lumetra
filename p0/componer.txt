@@ -1,0 +1,3 @@
+p0_bienvenida 71.6 s
+p0_inicio 87.5 s
+listo /home/runner/work/lumetra/lumetra/out/final/Lumetra_tutorial_parte_0 164.1 s
