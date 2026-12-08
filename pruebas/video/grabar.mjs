@@ -137,6 +137,8 @@ async function abrir(pc) {
   await ctx.route(/dataspace\.copernicus\.eu|supabase\.co/, (r) => r.abort());
   if (process.env.SIN_RED === '1') await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
   await ctx.addInitScript(() => {
+    // el logo de entrada solo en la primera carga de la pestaña: tras un location.reload() no se repite en el video
+    try { if (sessionStorage.getItem('vt_visto')) document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#splash{display:none!important}'; document.head.appendChild(st); }); else sessionStorage.setItem('vt_visto', '1'); } catch {}
     // GPS controlado por el guion (lecturas con hora propia para el tractor)
     const cbs = new Map(); let n = 0; window.__pos = { lat: 2.9895, lon: -75.303, acc: 3.5, speed: 0 };
     const mk = (p, ts) => ({ coords: { latitude: p.lat, longitude: p.lon, accuracy: p.acc, speed: p.speed, altitude: 452, heading: null, altitudeAccuracy: 6 }, timestamp: ts || Date.now() });
