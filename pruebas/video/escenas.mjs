@@ -509,7 +509,7 @@ E(4, 'p4_imagen', 'Análisis de imagen y visor 3D', async (h) => {
     await h.tap('[data-v="crowns"]', 1500); const cv = h.pg.locator('[data-box] canvas'); const b = await cv.boundingBox(); await cv.click({ position: { x: b.width * 215 / 400, y: b.height * 78.5 / 400 } }); await h.sleep(1200); await h.bajar(300, 10);
   });
   await h.say('El visor 3D abre nubes de puntos LAS o PLY, del dron LiDAR, del análisis en R o del escáner del iPhone, y las colorea por altura, clase o color real.', async () => {
-    await h.go('#/visor', 1200); const fc = h.pg.waitForEvent('filechooser', { timeout: 8000 }); await h.tap('[data-open]', 200); await (await fc).setFiles(h.asset('parcela_agroforestal.ply')); await h.sleep(3000);
+    await h.go('#/visor', 1200); const fc = h.pg.waitForEvent('filechooser', { timeout: 8000 }); await h.tap('[data-open]', 200); await (await fc).setFiles(h.asset('parcela_agroforestal_ascii.ply')); await h.sleep(3000);
   });
   await h.say('Gira con un dedo, acerca con dos, y toca dos puntos para medir distancias y alturas dentro de la nube.', async () => {
     const c = h.pg.locator('#main canvas').first(); const b = await c.boundingBox(); await h.pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await h.pg.mouse.down(); for (let i = 0; i < 25; i++) { await h.pg.mouse.move(b.x + b.width / 2 + i * 6, b.y + b.height / 2 + i * 1.5); await h.sleep(35); } await h.pg.mouse.up();
