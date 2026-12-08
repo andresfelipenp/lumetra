@@ -146,8 +146,10 @@ E(1, 'p1_gemelo', 'Gemelo 3D: reservorio y quebradas', async (h) => {
     await h.pg.locator('[data-ex]').fill('2.5'); await h.sleep(600);
     const b = await h.pg.locator('.g3d canvas').boundingBox(); await h.pg.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5); await h.pg.mouse.down(); for (let i = 0; i < 20; i++) { await h.pg.mouse.move(b.x + b.width * (0.5 + i * 0.012), b.y + b.height * 0.5); await h.sleep(30); } await h.pg.mouse.up();
   });
-  await h.say('Reservorio: con Salida del agua del lote la app busca el punto más bajo, y con la altura del muro calcula el volumen almacenado, el área inundada y la curva cota volumen.', async () => {
-    await h.tap('[data-t=res]', 300); await h.tap('[data-low]', 600); await h.poner({ hdam: 6 }); await h.tap('[data-calc]', 300);
+  await h.say('Reservorio: con la altura del muro, Buscar el mejor sitio prueba las cañadas cercanas y ordena las que guardan más agua por cada metro cúbico de tierra. Usar calcula el volumen, el área inundada y la curva cota volumen.', async () => {
+    await h.tap('[data-t=res]', 300); await h.poner({ hdam: 6 }); await h.tap('[data-sites]', 300);
+    await h.espera(() => document.querySelector('[data-use]') || /Ninguna/.test(document.querySelector('[data-sitesout]')?.innerText || ''), 90000); await h.ver('[data-sitesout]', 'center'); await h.sleep(900);
+    if (await h.pg.locator('[data-use]').count()) await h.tap('[data-use] >> nth=0', 300); else { await h.tap('[data-low]', 600); await h.tap('[data-calc]', 300); }
     await h.espera(() => /m³/.test(document.querySelector('[data-resout]')?.innerText || ''), 60000); await h.ver('[data-resout]', 'center');
   });
   await h.say('Si el sitio no conviene, Buscar el mejor sitio cercano compara opciones por la relación entre agua guardada y tierra movida.', () => h.bajar(250, 10));
