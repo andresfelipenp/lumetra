@@ -22,13 +22,13 @@
  },
  "prueba": {
   "n": 516,
-  "exactitud": 0.9864,
-  "top2": 0.9953,
+  "exactitud": 0.9845,
+  "top2": 0.9938,
   "por_clase": {
    "fusarium": {
     "n": 150,
-    "sensibilidad": 0.98,
-    "precision": 0.98
+    "sensibilidad": 0.9533,
+    "precision": 0.9931
    },
    "moko": {
     "n": 22,
@@ -42,34 +42,34 @@
    },
    "sana": {
     "n": 150,
-    "sensibilidad": 0.9933,
-    "precision": 0.9868
+    "sensibilidad": 1.0,
+    "precision": 0.9615
    },
    "sigatoka_amarilla": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 0.9565
+    "precision": 1.0
    },
    "sigatoka_negra": {
     "n": 150,
-    "sensibilidad": 0.98,
-    "precision": 0.9932
+    "sensibilidad": 0.9933,
+    "precision": 1.0
    },
    "virus_bract": {
     "n": 22,
     "sensibilidad": 1.0,
-    "precision": 1.0
+    "precision": 0.9565
    }
   },
   "confusion": [
    [
-    147,
-    0,
-    0,
+    143,
     2,
     0,
-    1,
-    0
+    4,
+    0,
+    0,
+    1
    ],
    [
     0,
@@ -81,39 +81,39 @@
     0
    ],
    [
-    2,
     1,
-    125,
     0,
+    125,
+    2,
     0,
     0,
     0
    ],
    [
+    0,
+    0,
+    0,
+    150,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    22,
+    0,
+    0
+   ],
+   [
+    0,
     1,
+    0,
     0,
     0,
     149,
-    0,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    0,
-    22,
-    0,
-    0
-   ],
-   [
-    0,
-    2,
-    0,
-    0,
-    1,
-    147,
     0
    ],
    [
@@ -128,12 +128,12 @@
   ],
   "umbral": 0.3,
   "cobertura": 1.0,
-  "ece": 0.006
+  "ece": 0.0085
  },
  "prueba_campo": null,
  "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
- "fecha": "2026-12-07",
- "minutos": 18.2,
+ "fecha": "2027-01-01",
+ "minutos": 20.3,
  "fuentes": [
   "Banano de Tanzania: sigatoka negra, fusarium y sanas (Project-AgML)",
   "Enfermedades de banano (as-cle-bert)",
@@ -141,9 +141,9 @@
  ],
  "paridad_tfjs": {
   "n": 240,
-  "coincidencia": 1.0,
-  "exactitud_keras": 0.9683,
-  "exactitud_tfjs": 0.9683,
-  "no_planta_tfjs": 0.2
+  "coincidencia": 0.9958,
+  "exactitud_keras": 0.9735,
+  "exactitud_tfjs": 0.9788,
+  "no_planta_tfjs": 0.2125
  }
 }

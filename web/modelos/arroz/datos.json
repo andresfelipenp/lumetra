@@ -9,19 +9,15 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "sana": {
-   "train": 600,
-   "prueba": 150
-  },
   "mancha_parda": {
    "train": 600,
    "prueba": 150
   },
-  "anublo_bacteriano": {
+  "piricularia": {
    "train": 600,
    "prueba": 150
   },
-  "piricularia": {
+  "anublo_bacteriano": {
    "train": 600,
    "prueba": 150
   },
@@ -30,6 +26,10 @@
    "prueba": 150
   },
   "hoja_blanca": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
    "train": 600,
    "prueba": 150
   },

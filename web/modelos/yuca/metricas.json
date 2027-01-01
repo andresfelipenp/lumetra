@@ -20,100 +20,107 @@
  },
  "prueba": {
   "n": 705,
-  "exactitud": 0.7674,
-  "top2": 0.9316,
+  "exactitud": 0.7603,
+  "top2": 0.9304,
   "por_clase": {
    "acaro_verde": {
     "n": 150,
-    "sensibilidad": 0.7467,
-    "precision": 0.8058
+    "sensibilidad": 0.8667,
+    "precision": 0.8025
    },
    "bacteriosis": {
     "n": 150,
-    "sensibilidad": 0.8667,
-    "precision": 0.6341
+    "sensibilidad": 0.8,
+    "precision": 0.6452
    },
    "estria_marron": {
     "n": 150,
-    "sensibilidad": 0.62,
-    "precision": 0.823
+    "sensibilidad": 0.4133,
+    "precision": 0.8732
    },
    "mosaico": {
     "n": 150,
-    "sensibilidad": 0.76,
-    "precision": 0.8769
+    "sensibilidad": 0.9067,
+    "precision": 0.7771
    },
    "no_planta": {
     "n": 128,
-    "sensibilidad": 0.9844,
+    "sensibilidad": 1.0,
     "precision": 1.0
    },
    "sana": {
     "n": 105,
-    "sensibilidad": 0.8762,
-    "precision": 0.7667
+    "sensibilidad": 0.8381,
+    "precision": 0.7928
    }
   },
   "confusion": [
    [
-    112,
-    20,
-    2,
-    8,
-    0,
-    8
-   ],
-   [
-    5,
     130,
-    7,
-    3,
-    0,
-    5
-   ],
-   [
-    5,
-    40,
-    93,
-    4,
-    0,
-    8
-   ],
-   [
-    14,
-    7,
     8,
-    114,
+    1,
+    5,
+    0,
+    6
+   ],
+   [
+    7,
+    120,
+    6,
+    8,
+    0,
+    9
+   ],
+   [
+    13,
+    45,
+    62,
+    23,
     0,
     7
    ],
    [
-    1,
-    1,
+    10,
+    3,
+    0,
+    136,
+    0,
+    1
+   ],
+   [
     0,
     0,
-    126,
+    0,
+    0,
+    128,
     0
    ],
    [
     2,
-    7,
+    10,
+    2,
     3,
-    1,
     0,
-    92
+    88
    ]
   ],
-  "umbral": 0.75,
-  "cobertura": 0.7575,
-  "ece": 0.0661
+  "umbral": 0.76,
+  "cobertura": 0.7539,
+  "ece": 0.064
  },
  "prueba_campo": null,
- "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 8 bits",
- "fecha": "2026-12-07",
- "minutos": 53.1,
+ "modelo": "MobileNetV2 (ImageNet) + capa propia, TF.js 16 bits",
+ "fecha": "2027-01-01",
+ "minutos": 27.1,
  "fuentes": [
   "iCassava (Makerere AI Lab, fotos de campo)",
   "Fotos que no son plantas (DTD, texturas)"
- ]
+ ],
+ "paridad_tfjs": {
+  "n": 240,
+  "coincidencia": 0.9958,
+  "exactitud_keras": 0.7718,
+  "exactitud_tfjs": 0.767,
+  "no_planta_tfjs": 0.1458
+ }
 }

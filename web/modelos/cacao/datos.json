@@ -6,13 +6,13 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "monilia": {
-   "train": 296,
-   "prueba": 73
-  },
   "sana": {
    "train": 302,
    "prueba": 75
+  },
+  "monilia": {
+   "train": 296,
+   "prueba": 73
   },
   "mazorca_negra": {
    "train": 302,

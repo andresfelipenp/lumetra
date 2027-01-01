@@ -11,6 +11,10 @@
    "train": 421,
    "prueba": 105
   },
+  "mancha_de_hierro": {
+   "train": 241,
+   "prueba": 60
+  },
   "sana": {
    "train": 600,
    "prueba": 150
@@ -22,10 +26,6 @@
   "roya": {
    "train": 600,
    "prueba": 150
-  },
-  "mancha_de_hierro": {
-   "train": 241,
-   "prueba": 60
   },
   "arana_roja": {
    "train": 133,

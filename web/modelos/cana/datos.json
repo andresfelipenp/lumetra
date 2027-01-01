@@ -7,29 +7,29 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "mancha_parda": {
-   "train": 600,
-   "prueba": 150
-  },
-  "pokkah_boeng": {
-   "train": 238,
-   "prueba": 59
+  "carbon": {
+   "train": 253,
+   "prueba": 63
   },
   "hoja_amarilla": {
    "train": 600,
    "prueba": 150
   },
-  "carbon": {
-   "train": 165,
-   "prueba": 41
+  "mancha_parda": {
+   "train": 600,
+   "prueba": 150
   },
-  "sana": {
-   "train": 344,
-   "prueba": 86
+  "pokkah_boeng": {
+   "train": 150,
+   "prueba": 37
   },
   "roya": {
    "train": 228,
    "prueba": 56
+  },
+  "sana": {
+   "train": 344,
+   "prueba": 86
   },
   "no_planta": {
    "train": 516,

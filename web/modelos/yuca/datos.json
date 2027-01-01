@@ -6,15 +6,11 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "sana": {
-   "train": 422,
-   "prueba": 105
-  },
   "estria_marron": {
    "train": 600,
    "prueba": 150
   },
-  "mosaico": {
+  "acaro_verde": {
    "train": 600,
    "prueba": 150
   },
@@ -22,7 +18,11 @@
    "train": 600,
    "prueba": 150
   },
-  "acaro_verde": {
+  "sana": {
+   "train": 422,
+   "prueba": 105
+  },
+  "mosaico": {
    "train": 600,
    "prueba": 150
   },

@@ -7,7 +7,7 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "sana": {
+  "dot": {
    "train": 600,
    "prueba": 150
   },
@@ -23,15 +23,15 @@
    "train": 600,
    "prueba": 150
   },
-  "dot": {
+  "rust": {
+   "train": 600,
+   "prueba": 150
+  },
+  "sana": {
    "train": 600,
    "prueba": 150
   },
   "scab": {
-   "train": 600,
-   "prueba": 150
-  },
-  "rust": {
    "train": 600,
    "prueba": 150
   },

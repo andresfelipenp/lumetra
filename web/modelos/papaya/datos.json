@@ -6,6 +6,10 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
+  "curl": {
+   "train": 600,
+   "prueba": 150
+  },
   "ring_spot": {
    "train": 600,
    "prueba": 150
@@ -15,10 +19,6 @@
    "prueba": 150
   },
   "sana": {
-   "train": 600,
-   "prueba": 150
-  },
-  "curl": {
    "train": 600,
    "prueba": 150
   },

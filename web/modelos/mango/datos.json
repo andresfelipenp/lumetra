@@ -6,18 +6,6 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "muerte_descendente": {
-   "train": 395,
-   "prueba": 98
-  },
-  "sana": {
-   "train": 400,
-   "prueba": 100
-  },
-  "oidio": {
-   "train": 400,
-   "prueba": 100
-  },
   "antracnosis": {
    "train": 389,
    "prueba": 97
@@ -26,9 +14,21 @@
    "train": 400,
    "prueba": 100
   },
+  "oidio": {
+   "train": 400,
+   "prueba": 100
+  },
+  "sana": {
+   "train": 400,
+   "prueba": 100
+  },
   "fumagina": {
    "train": 400,
    "prueba": 100
+  },
+  "muerte_descendente": {
+   "train": 395,
+   "prueba": 98
   },
   "no_planta": {
    "train": 516,

@@ -7,11 +7,11 @@
   "Fotos que no son plantas (DTD, texturas)"
  ],
  "clases": {
-  "sana": {
+  "sigatoka_negra": {
    "train": 600,
    "prueba": 150
   },
-  "sigatoka_negra": {
+  "sana": {
    "train": 600,
    "prueba": 150
   },
@@ -23,11 +23,11 @@
    "train": 88,
    "prueba": 22
   },
-  "moko": {
+  "virus_bract": {
    "train": 88,
    "prueba": 22
   },
-  "virus_bract": {
+  "moko": {
    "train": 88,
    "prueba": 22
   },
